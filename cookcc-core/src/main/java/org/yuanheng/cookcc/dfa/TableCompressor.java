@@ -764,37 +764,31 @@ class TableCompressor
 			m_default = new short[0];
 
 		//
-		// check if the indices at the end are all valid
+		// Make sure every lookup stays inside m_next and m_check. A DFA state
+		// reads base + [0, m_rowSize), an error vector reads base + [0, number
+		// of error groups), and the default error state, placed at
+		// m_next.length below, reads [0, number of error groups).
 		//
-		int expand;
-		if (m_useDefault)
-			expand = m_ecsError.getGroupCount ();    // reserve space for default error state
-		else
-			expand = 0;
-
-		for (int i = m_next.length - m_rowSize; i < m_next.length; ++i)
+		int errorGroups = m_ecsError.getGroupCount ();
+		int needed = 0;
+		for (int i = 0; i < m_base.length; ++i)
 		{
-			if (i < 0)
-				i = 0;
-			if (m_check[i] == SHORT_MIN)
-				continue;
-
-			if (m_check[i] < m_dfaCopy.size ())
+			int width;
+			if (i < m_dfaCopy.size ())
 			{
-				if (m_base[m_check[i]] + m_rowSize > m_next.length + expand)
-				{
-					expand = m_base[m_check[i]] + m_rowSize - m_next.length;
-				}
+				width = m_rowSize;
 			}
 			else
 			{
-				if (m_base[m_check[i]] + m_ecsError.getGroupCount () >
-					m_next.length + expand)
-				{
-					expand = m_base[m_check[i]] + m_ecsError.getGroupCount () - m_next.length;
-				}
+				width = errorGroups;
 			}
+			needed = Math.max (needed, m_base[i] + width);
 		}
+		if (m_useDefault)
+		{
+			needed = Math.max (needed, m_next.length + errorGroups);
+		}
+		int expand = Math.max (0, needed - m_next.length);
 
 		short defaultError = (short)m_base.length;
 

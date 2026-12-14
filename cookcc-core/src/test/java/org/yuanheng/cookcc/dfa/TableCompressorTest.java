@@ -35,7 +35,9 @@ import org.junit.rules.TemporaryFolder;
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.input.xml.XmlParser;
+import org.yuanheng.cookcc.input.yacc.YaccParser;
 import org.yuanheng.cookcc.lexer.Lexer;
+import org.yuanheng.cookcc.parser.Parser;
 
 /**
  * Tests {@link TableCompressor} and {@link CompressedTable} correctness,
@@ -145,6 +147,80 @@ public class TableCompressorTest
 			(meta == null ? 0 : meta.length);
 	}
 
+	private static DFATable makeTable (int[][] rows)
+	{
+		DFATable table = new DFATable ();
+		for (int[] rowData : rows)
+		{
+			DFARow row = new DFARow (rowData.length);
+			for (int i = 0; i < rowData.length; ++i)
+			{
+				row.setState (i, rowData[i]);
+			}
+			table.add (row);
+		}
+		return table;
+	}
+
+	private static void verifyCompressor (DFATable dfa)
+	{
+		TableCompressor compressor = new TableCompressor (dfa);
+		compressor.compute ();
+
+		short[] base = compressor.getBase ();
+		short[] next = compressor.getNext ();
+		short[] check = compressor.getCheck ();
+		short[] defaults = compressor.getDefault ();
+		short[] meta = compressor.getMeta ();
+
+		int numStates = dfa.size ();
+		int numSymbols = dfa.getRow (0).getStates ().length;
+		int maxProbes = TableCompressor.MAX_CHAIN_DEPTH + 3;
+
+		for (int state = 0; state < numStates; ++state)
+		{
+			short[] row = dfa.getRow (state).getStates ();
+			for (int symbol = 0; symbol < numSymbols; ++symbol)
+			{
+				int result;
+				int probes;
+				if (defaults == null)
+				{
+					probes = 1;
+					if (check[symbol + base[state]] == state)
+					{
+						result = next[symbol + base[state]];
+					}
+					else
+					{
+						result = 0;
+					}
+				}
+				else
+				{
+					int cur = state;
+					int e = symbol;
+					probes = 1;
+					while (check[e + base[cur]] != cur)
+					{
+						cur = defaults[cur];
+						++probes;
+						if (cur >= numStates)
+						{
+							e = (meta == null) ? 0 : meta[e];
+						}
+					}
+					result = next[e + base[cur]];
+				}
+				Assert.assertEquals ("state=" + state + ", symbol=" + symbol, row[symbol], result);
+				Assert.assertTrue ("state=" + state + ", symbol=" + symbol + ", probes=" + probes,
+					probes <= maxProbes);
+			}
+		}
+
+		Assert.assertEquals (defaults != null, compressor.getError ());
+	}
+
 	private static void collectXccFiles (File dir, List<File> files)
 	{
 		File[] entries = dir.listFiles ();
@@ -160,6 +236,27 @@ public class TableCompressorTest
 				collectXccFiles (entry, files);
 			}
 			else if (entry.getName ().endsWith (".xcc"))
+			{
+				files.add (entry);
+			}
+		}
+	}
+
+	private static void collectParserFiles (File dir, List<File> files)
+	{
+		File[] entries = dir.listFiles ();
+		if (entries == null)
+		{
+			return;
+		}
+		Arrays.sort (entries);
+		for (File entry : entries)
+		{
+			if (entry.isDirectory ())
+			{
+				collectParserFiles (entry, files);
+			}
+			else if (entry.getName ().endsWith (".xcc") || entry.getName ().endsWith (".y"))
 			{
 				files.add (entry);
 			}
@@ -261,7 +358,153 @@ public class TableCompressorTest
 		Assert.assertTrue ("Expected at least 20 lexers, checked " + checked, checked >= 20);
 	}
 
-	@Test (expected = IllegalStateException.class)
+	@Test
+	public void testAllRowsEmptyBlocks ()
+	{
+		int[][] rows = new int[3][20];
+		for (int i = 1; i < 20; ++i)
+		{
+			rows[1][i] = 2;
+		}
+		for (int i = 2; i < 20; ++i)
+		{
+			rows[2][i] = 2;
+		}
+		verifyCompressor (makeTable (rows));
+	}
+
+	@Test
+	public void testAllZeroTable ()
+	{
+		verifyCompressor (makeTable (new int[2][5]));
+	}
+
+	@Test
+	public void testRandomTables ()
+	{
+		Random random = new Random (1);
+		for (int iter = 0; iter < 3000; ++iter)
+		{
+			int n = 1 + random.nextInt (8);
+			int k = 1 + random.nextInt (30);
+			int[][] rows = new int[n][k];
+			for (int r = 0; r < n; ++r)
+			{
+				int mode = random.nextInt (3);
+				int v = random.nextInt (n);
+				for (int c = 0; c < k; ++c)
+				{
+					if (mode == 0)
+					{
+						rows[r][c] = random.nextInt (n);
+					}
+					else if (random.nextInt (4) == 0)
+					{
+						rows[r][c] = random.nextInt (n);
+					}
+					else if (mode == 1)
+					{
+						rows[r][c] = v;
+					}
+					else
+					{
+						rows[r][c] = 0;
+					}
+				}
+			}
+			verifyCompressor (makeTable (rows));
+		}
+	}
+
+	@Test
+	public void testParserTables ()
+	{
+		File testsDir = new File ("../tests");
+		Assume.assumeTrue (testsDir.isDirectory ());
+
+		List<File> files = new ArrayList<File> ();
+		collectParserFiles (testsDir, files);
+
+		int checked = 0;
+		boolean sawNegative = false;
+		for (File file : files)
+		{
+			Document doc;
+			Parser parser;
+			try
+			{
+				if (file.getName ().endsWith (".y"))
+				{
+					doc = YaccParser.parse (file);
+				}
+				else
+				{
+					doc = XmlParser.parse (file);
+				}
+				if (doc == null || doc.getParser () == null)
+				{
+					continue;
+				}
+				parser = Parser.getParser (doc, new OptionMap ());
+			}
+			catch (Exception ex)
+			{
+				continue;
+			}
+			if (parser == null)
+			{
+				continue;
+			}
+			Assert.assertTrue (file.getPath (), new CompressedParserTable (parser).getCorrect ());
+			++checked;
+
+			if (!sawNegative)
+			{
+				DFATable dfa = parser.getDFA ();
+				for (int state = 0; state < dfa.size () && !sawNegative; ++state)
+				{
+					short[] row = dfa.getRow (state).getStates ();
+					for (short entry : row)
+					{
+						if (entry < 0)
+						{
+							sawNegative = true;
+							break;
+						}
+					}
+				}
+			}
+		}
+		Assert.assertTrue ("Expected at least 20 parsers, checked " + checked, checked >= 20);
+		Assert.assertTrue ("Expected at least one parser DFA with negative reduce entries",
+			sawNegative);
+	}
+
+	@Test
+	public void testTableEntriesOverflowGuard ()
+	{
+		DFATable table = new DFATable ();
+		for (int i = 0; i < 20000; ++i)
+		{
+			DFARow row = new DFARow (3);
+			row.setState (0, i);
+			row.setState (1, (i + 1) % 20000);
+			row.setState (2, (i + 2) % 20000);
+			table.add (row);
+		}
+		try
+		{
+			new TableCompressor (table).compute ();
+			Assert.fail ("Expected IllegalStateException");
+		}
+		catch (IllegalStateException ex)
+		{
+			Assert.assertTrue (ex.getMessage (),
+				ex.getMessage () != null && ex.getMessage ().contains ("table entries"));
+		}
+	}
+
+	@Test
 	public void testOverflowGuard ()
 	{
 		DFATable table = new DFATable ();
@@ -273,6 +516,15 @@ public class TableCompressorTest
 			row.setState (2, 0);
 			table.add (row);
 		}
-		new TableCompressor (table).compute ();
+		try
+		{
+			new TableCompressor (table).compute ();
+			Assert.fail ("Expected IllegalStateException");
+		}
+		catch (IllegalStateException ex)
+		{
+			Assert.assertTrue (ex.getMessage (),
+				ex.getMessage () != null && ex.getMessage ().contains ("states"));
+		}
 	}
 }

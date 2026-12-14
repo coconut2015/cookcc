@@ -196,7 +196,9 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
-					<version>3.7.0</version>
+					<!-- 3.7.0 and later need Maven 3.9.0; 3.6.1 is the latest that runs on
+						 the minimum Maven enforced below (3.6.3). -->
+					<version>3.6.1</version>
 				</plugin>
 				<plugin>
 					<groupId>org.jacoco</groupId>

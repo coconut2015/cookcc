@@ -33,14 +33,6 @@ ignore:
   # they never run.
   - "cookcc-annot/src/main/java/org/yuanheng/cookcc/CookCCByte.java"
   - "cookcc-annot/src/main/java/org/yuanheng/cookcc/CookCCChar.java"
-  # CookCC's own generated scanners: unused template helpers are tested via
-  # tests/ grammars.
-  - "cookcc-core/src/main/java/org/yuanheng/cookcc/input/yacc/YaccLexer.java"
-  - "cookcc-core/src/main/java/org/yuanheng/cookcc/parser/ast/ProductionScanner.java"
-  - "cookcc-core/src/main/java/org/yuanheng/cookcc/lexer/PatternScanner.java"
-  - "cookcc-core/src/main/java/org/yuanheng/cookcc/lexer/CCLScanner.java"
-  - "cookcc-core/src/main/java/org/yuanheng/cookcc/util/TokenParser.java"
-  - "cookcc-ap/src/main/java/org/yuanheng/cookcc/util/FileHeaderLexer.java"
 
 flags:
   unit:

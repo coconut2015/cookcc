@@ -5,7 +5,7 @@
 		 cookcc -public -class org.yuanheng.cookcc.util.TokenParser org\yuanheng\cookcc\util\TokenParser.xcc
 	-->
 	<code name="fileheader">/*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,12 +46,11 @@ import java.io.ByteArrayInputStream;
 import java.util.LinkedList;
 
 /**
- * This class is used to parse tokens inside &lt;tokens> tag or similar tags that
+ * This class is used to parse tokens inside {@code <tokens>} tag or similar tags that
  * list a series of symbols.  Things get complicated with single quoted characters
  * and such.
  *
  * @author Heng Yuan
- * @version $Id$
  */]]></code>
 	<code><![CDATA[
 		private final LinkedList<String> m_tokenList = new LinkedList<String> ();

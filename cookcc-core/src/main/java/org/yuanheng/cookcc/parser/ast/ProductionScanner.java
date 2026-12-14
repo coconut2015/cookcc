@@ -1,12 +1,14 @@
 package org.yuanheng.cookcc.parser.ast;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.FileInputStream;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Stack;
 
+@org.yuanheng.cookcc.Generated
 abstract class ProductionScanner
 {
 	////////////////////////////////////////////////////////////////////////
@@ -31,39 +33,43 @@ abstract class ProductionScanner
 	protected final static int INITIAL = 0;
 
 	// an internal class for lazy initiation
+	@org.yuanheng.cookcc.Generated
 	private final static class cc_lexer
 	{
 		private final static char[] accept = ("\000\016\014\015\016\016\002\003\005\006\004\007\001\017\000\000\010\000\000\000\011\000\000\013\000\012\000").toCharArray ();
 		private final static char[] ecs = ("\000\000\000\000\000\000\000\000\000\001\002\000\001\003\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\001\000\000\000\000\000\000\004\005\006\007\010\000\000\000\000\011\011\011\011\011\011\011\011\011\011\000\000\000\000\000\012\000\013\013\013\013\013\013\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\000\015\000\000\014\000\013\013\013\013\013\013\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\014\016\014\014\000\017\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\020").toCharArray ();
-		private final static char[] base = ("\025\000\000\000\000\000\000\000\000\000\000\005\000\000\001\001\000\042\036\011\000\003\000\000\044\000\045\000\006\052").toCharArray ();
-		private final static char[] next = ("\016\002\003\016\031\020\021\027\021\032\022\032\030\017\013\023\013\013\026\013\026\001\002\003\004\005\006\007\010\011\001\012\013\013\001\013\014\015\024\025\027\031\000\000\000\000\000\000\000\000\000\000\000\000").toCharArray ();
-		private final static char[] check = ("\033\002\004\033\026\016\034\025\034\026\017\026\025\005\013\017\013\013\023\013\023\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\021\022\030\032\035\035\035\035\035\035\035\035\035\035\035\035").toCharArray ();
+		private final static char[] base = ("\025\000\000\000\001\000\000\000\000\000\000\005\000\000\001\001\000\002\035\011\000\003\000\000\004\000\043\050\000\051").toCharArray ();
+		private final static char[] next = ("\021\002\021\003\031\020\024\027\027\032\022\032\030\017\013\023\013\013\026\013\026\001\002\003\004\005\006\007\010\011\001\012\013\013\001\013\014\015\025\031\016\000\000\000\000\000\000\000\000\000\000\000").toCharArray ();
+		private final static char[] check = ("\034\002\034\004\026\016\021\025\030\026\017\026\025\005\013\017\013\013\023\013\023\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\022\032\033\035\035\035\035\035\035\035\035\035\035\035").toCharArray ();
 		private final static char[] defaults = ("\035\035\001\035\001\033\035\035\035\035\035\001\035\035\001\034\035\001\021\021\035\001\001\035\001\035\001\035\035\035").toCharArray ();
-		private final static char[] meta = ("\000\000\001\002\002\000\000\000\000\003\000\000\000\002\003\000\001").toCharArray ();
+		private final static char[] meta = ("\000\000\001\002\002\000\000\000\000\000\000\000\000\000\000\000\001").toCharArray ();
 	}
 
 	// an internal class for lazy initiation
+	@org.yuanheng.cookcc.Generated
 	private final static class cc_parser
 	{
 		private final static char[] rule = ("\000\001\000\001\001\001\001\002\002\003\003\003\003\001\002\002\002\002\002\002").toCharArray ();
 		private final static char[] ecs = ("\000\001\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\003\004\005\006\007\010\011").toCharArray ();
-		private final static char[] base = ("\017\020\002\005\000\001\000\023\000\000\000\030\003\000\000\030\000\000\000\000\000\000\004\013\015\025\042\043\044\045\046\047\050\051\052\014\024\053\055\073\062\073\062\073\073\073\073\073\073\000\073\066\073\073\070\073\073\073\073\073\000\000\073").toCharArray ();
-		private final static char[] next = ("\ufffd\ufffc\000\000\ufff7\uffff\015\020\025\ufff7\ufff7\ufff6\ufff5\ufff3\ufff5\ufffe\ufff6\ufff6\001\002\ufff4\ufffb\ufff4\010\011\012\021\022\023\024\015\021\022\023\ufffa\uffee\ufff0\ufff2\ufff9\ufff8\uffed\uffef\ufff1\000\000\000\003\004\005\006\007\000\013\014\016\017\026\000\027\000\000\000\000\000\000").toCharArray ();
-		private final static char[] check = ("\004\005\002\014\026\003\004\005\014\026\026\027\043\030\043\000\027\027\000\000\044\031\044\001\001\001\007\007\007\013\013\017\017\017\032\033\034\035\036\037\040\041\042\045\045\045\046\046\046\046\046\050\050\050\052\052\063\063\066\076\076\076\076\076\076").toCharArray ();
-		private final static char[] defaults = ("\045\030\000\045\000\003\031\032\033\034\035\002\005\002\036\037\002\040\041\042\043\044\000\000\045\045\045\045\045\045\045\045\045\045\045\045\045\045").toCharArray ();
+		private final static char[] base = ("\017\025\002\005\000\001\030\000\000\000\000\035\003\000\035\000\000\000\000\000\000\000\004\013\014\024\015\047\050\051\025\052\053\054\055\030\031\056\060\076\065\076\065\076\076\076\076\076\076\000\076\071\076\076\073\076\076\076\076\076\000\000\076").toCharArray ();
+		private final static char[] next = ("\ufffd\ufffc\000\000\ufff7\uffff\015\020\025\ufff7\ufff7\ufff6\ufff3\ufffb\ufff3\ufffe\ufff6\ufff6\001\002\ufffa\ufff8\ufffa\ufff8\ufff5\ufff4\ufff5\ufff4\010\011\012\021\022\023\024\015\021\022\023\uffee\ufff0\ufff2\ufff9\uffed\uffef\ufff1\000\000\000\003\004\005\006\007\000\013\014\016\017\026\000\027\000\000\000\000\000\000").toCharArray ();
+		private final static char[] check = ("\004\005\002\014\026\003\004\005\014\026\026\027\030\032\030\000\027\027\000\000\031\036\031\036\043\044\043\044\001\001\001\006\006\006\013\013\016\016\016\033\034\035\037\040\041\042\045\045\045\046\046\046\046\046\050\050\050\052\052\063\063\066\076\076\076\076\076\076").toCharArray ();
+		private final static char[] defaults = ("\045\030\000\045\000\045\031\032\033\034\035\002\005\002\036\037\002\040\041\042\043\044\000\000\045\045\045\045\045\045\045\045\045\045\045\045\045\045").toCharArray ();
 		private final static char[] meta = ("\000\001\001\000\000\000\000\002\002\002").toCharArray ();
 		private final static char[] gotoDefault = ("\076\076\046\076\076\076\076\076\076\076\076\052\076\050\076\076\063\076\076\076\076\076\052\052\076").toCharArray ();
-		private final static char[] lhs = ("\000\012\013\013\013\014\014\014\014\015\015\017\017\016\016\016\016\016\016\016").toCharArray ();
+		private final static char[] lhs = ("\000\012\013\013\013\014\014\014\014\015\015\016\016\017\017\017\017\017\017\017").toCharArray ();
 	}
 
+	@org.yuanheng.cookcc.Generated
 	private final static class cc_parser_symbol
 	{
 		private final static String[] symbols =
 		{
-			"SYMBOL","LPAREN","RPAREN","OR","QUESTION","STAR","PLUS","@start","start","rule","orRule","symbol","parenRule"
+			"SYMBOL","LPAREN","RPAREN","OR","QUESTION","STAR","PLUS","@start","start","rule","orRule","parenRule","symbol"
 		};
 	}
 
+	@org.yuanheng.cookcc.Generated
 	private final static class YYParserState	// internal tracking tool
 	{
 		int token;			// the current token type
@@ -167,6 +173,7 @@ abstract class ProductionScanner
 	public void yyPopInput ()
 	{
 		Object[] states = _yyInputStack.pop ();
+
 		_yyIs = (InputStream)states[0];
 		byte[] leftOver = (byte[])states[1];
 
@@ -280,6 +287,7 @@ abstract class ProductionScanner
 	{
 		if (_yyLexerStack == null)
 			_yyLexerStack = new Stack<Integer> ();
+
 		_yyLexerStack.push (new Integer (_yyBaseState));
 		begin (newState);
 	}
@@ -648,7 +656,7 @@ abstract class ProductionScanner
 	 * @throws	IOException
 	 *			in case of error
 	 */
-	@SuppressWarnings ("unchecked")
+	@SuppressWarnings ("unchecked") 
 	public int yyParse () throws IOException
 	{
 		char[] cc_ecs = cc_parser.ecs;
@@ -663,6 +671,7 @@ abstract class ProductionScanner
 
 		ArrayList<YYParserState> cc_lookaheadStack = _yyLookaheadStack;
 		ArrayList<YYParserState> cc_stateStack = _yyStateStack;
+
 		if (cc_stateStack.size () == 0)
 			cc_stateStack.add (new YYParserState ());
 
@@ -781,96 +790,114 @@ abstract class ProductionScanner
 			{
 				case 1:					// accept
 					return 0;
-				case 2:	// start :
+				case 2:	// start : 
+
 				{
 					m_this.parseStart ();
 				}
-				case 22: break;
+				case 21: break;
 				case 3:	// start : rule
+
 				{
 					m_this.parseStart ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 23: break;
+				case 22: break;
 				case 4:	// start : orRule
+
 				{
 					m_this.parseStart ((org.yuanheng.cookcc.parser.ast.OrSymbol)yyGetValue (1));
 				}
-				case 24: break;
+				case 23: break;
 				case 5:	// rule : symbol
+
 				{
 					_yyValue = m_this.parseRule ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 25: break;
+				case 24: break;
 				case 6:	// rule : parenRule
+
 				{
 					_yyValue = m_this.parseRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 26: break;
+				case 25: break;
 				case 7:	// rule : rule symbol
+
 				{
 					_yyValue = m_this.parseRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (2));
 				}
-				case 27: break;
+				case 26: break;
 				case 8:	// rule : rule parenRule
+
 				{
 					_yyValue = m_this.parseRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (2));
 				}
-				case 28: break;
+				case 27: break;
 				case 9:	// orRule : rule OR rule
+
 				{
 					_yyValue = m_this.parseOr ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (3));
 				}
-				case 29: break;
+				case 28: break;
 				case 10:	// orRule : orRule OR rule
+
 				{
 					_yyValue = m_this.parseOr ((org.yuanheng.cookcc.parser.ast.OrSymbol)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (3));
 				}
-				case 30: break;
+				case 29: break;
 				case 11:	// parenRule : LPAREN rule RPAREN
+
 				{
 					_yyValue = m_this.parseParenRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (2));
 				}
-				case 31: break;
+				case 30: break;
 				case 12:	// parenRule : LPAREN orRule RPAREN
+
 				{
 					_yyValue = m_this.parseParenRule ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (2));
 				}
-				case 32: break;
+				case 31: break;
 				case 13:	// symbol : SYMBOL
+
 				{
 					_yyValue = m_this.parseSymbol ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 33: break;
+				case 32: break;
 				case 14:	// symbol : SYMBOL PLUS
+
 				{
 					_yyValue = m_this.parsePlus ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 34: break;
+				case 33: break;
 				case 15:	// symbol : parenRule PLUS
+
 				{
 					_yyValue = m_this.parsePlus ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 35: break;
+				case 34: break;
 				case 16:	// symbol : SYMBOL STAR
+
 				{
 					_yyValue = m_this.parseStar ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 36: break;
+				case 35: break;
 				case 17:	// symbol : parenRule STAR
+
 				{
 					_yyValue = m_this.parseStar ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 37: break;
+				case 36: break;
 				case 18:	// symbol : SYMBOL QUESTION
+
 				{
 					_yyValue = m_this.parseQuestion ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 38: break;
+				case 37: break;
 				case 19:	// symbol : parenRule QUESTION
+
 				{
 					_yyValue = m_this.parseQuestion ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 39: break;
+				case 38: break;
 				default:
 					throw new IOException ("Internal error in ProductionScanner parser.");
 			}
@@ -985,6 +1012,7 @@ abstract class ProductionScanner
 		return null;
 	}
 
+
 	private final org.yuanheng.cookcc.parser.ast.ProductionParser m_this = (org.yuanheng.cookcc.parser.ast.ProductionParser)this;
 
 	/**
@@ -1059,11 +1087,11 @@ abstract class ProductionScanner
  * memory usage:
  * full table = 6939
  * ecs table = 716
- * next = 54
- * check = 54
+ * next = 52
+ * check = 52
  * default = 30
  * meta = 17
- * compressed table = 412
+ * compressed table = 408
  *
  * parser properties:
  * symbols = 13
@@ -1076,6 +1104,6 @@ abstract class ProductionScanner
  *
  * memory usage:
  * ecs table = 647
- * compressed table = 529
+ * compressed table = 535
  */
 }

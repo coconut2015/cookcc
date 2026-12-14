@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,25 +17,37 @@ package org.yuanheng.cookcc.util;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.FileInputStream;
+
 import java.util.Stack;
 
 /**
  * @author Heng Yuan
  */
+@org.yuanheng.cookcc.Generated
 abstract class FileHeaderLexer
 {
 
+
+	////////////////////////////////////////////////////////////////////////
+	//
+	// Lexer States
+	//
+	////////////////////////////////////////////////////////////////////////
 	protected final static int INITIAL = 0;
-	protected final static int BLOCKCOMMENT = 14;
+	protected final static int BLOCKCOMMENT = 13;
 
 	// an internal class for lazy initiation
+	@org.yuanheng.cookcc.Generated
 	private final static class cc_lexer
 	{
-		private static char[] accept = ("\000\000\006\001\002\006\007\005\001\005\004\000\005\003\000\000\015\014\015\016\016\017\014\012\014\000\013\014").toCharArray ();
-		private static char[] ecs = ("\000\000\000\000\000\000\000\000\000\001\002\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\001\000\000\000\000\000\000\000\000\000\003\000\000\000\000\004\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\005").toCharArray ();
-		private static char[][] next = {("\002\003\004\002\005\006").toCharArray (),("\007\010\004\007\011\006").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\003\000\000\000\000").toCharArray (),("\000\000\004\000\000\000").toCharArray (),("\000\000\000\012\013\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\014\010\014\014\014\000").toCharArray (),("\000\000\000\012\013\000").toCharArray (),("\000\000\000\012\000\000").toCharArray (),("\013\013\015\013\013\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\020\021\022\023\024\025").toCharArray (),("\020\026\022\027\024\025").toCharArray (),("\022\000\022\000\000\000").toCharArray (),("\000\030\000\031\000\000").toCharArray (),("\022\000\022\000\000\000").toCharArray (),("\000\000\000\031\032\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\033\000\027\000\000").toCharArray (),("\000\000\000\031\032\000").toCharArray (),("\000\030\000\031\000\000").toCharArray (),("\000\000\000\031\032\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\033\000\027\000\000").toCharArray ()};
+		private final static char[] accept = ("\000\000\006\001\002\006\007\005\001\005\004\000\003\000\000\015\014\016\016\017\014\012\000\013").toCharArray ();
+		private final static char[] ecs = ("\000\000\000\000\000\000\000\000\000\001\002\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\001\000\000\000\000\000\000\000\000\000\003\000\000\000\000\004\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\005").toCharArray ();
+		private final static char[][] next = {("\002\003\004\002\005\006").toCharArray (),("\007\010\004\007\011\006").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\003\000\000\000\000").toCharArray (),("\000\000\004\000\000\000").toCharArray (),("\000\000\000\012\013\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\007\010\007\007\007\000").toCharArray (),("\000\000\000\012\013\000").toCharArray (),("\000\000\000\012\000\000").toCharArray (),("\013\013\014\013\013\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\017\020\017\021\022\023").toCharArray (),("\017\024\017\025\022\023").toCharArray (),("\017\000\017\000\000\000").toCharArray (),("\000\020\000\026\000\000").toCharArray (),("\000\000\000\026\027\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\000\000\000\000\000").toCharArray (),("\000\024\000\025\000\000").toCharArray (),("\000\000\000\026\027\000").toCharArray (),("\000\000\000\026\027\000").toCharArray (),("\000\000\000\000\000\000").toCharArray ()};
 	}
 
+	// for passing value from lexer to parser
+	private Object _yyValue;
 
 	private InputStream _yyIs = System.in;
 	private byte[] _yyBuffer;
@@ -55,6 +67,16 @@ abstract class FileHeaderLexer
 	private boolean _yyIsNextBOL = true;
 	private boolean _yyBOL = true;
 
+	/**
+	 * Return the object associate with the token.  This function is only generated
+	 * when the parser is not specified.
+	 *
+	 * @return	the object assoicated with the token.
+	 */
+	public Object yyValue ()
+	{
+		return _yyValue;
+	}
 	/**
 	 * Set the current input.
 	 *
@@ -109,6 +131,7 @@ abstract class FileHeaderLexer
 	public void yyPopInput ()
 	{
 		Object[] states = _yyInputStack.pop ();
+
 		_yyIs = (InputStream)states[0];
 		byte[] leftOver = (byte[])states[1];
 
@@ -244,6 +267,7 @@ abstract class FileHeaderLexer
 	{
 		if (_yyLexerStack == null)
 			_yyLexerStack = new Stack<Integer> ();
+
 		_yyLexerStack.push (new Integer (_yyBaseState));
 		begin (newState);
 	}
@@ -279,6 +303,7 @@ abstract class FileHeaderLexer
 		else if (_yyBufferEnd == _yyBuffer.length)
 		{
 			byte[] newBuffer = new byte[_yyBuffer.length + _yyBuffer.length / 2];
+
 			System.arraycopy (_yyBuffer, 0, newBuffer, 0, _yyBufferEnd);
 			_yyBuffer = newBuffer;
 		}
@@ -317,6 +342,33 @@ abstract class FileHeaderLexer
 		_yyBufferEnd = 0;
 		if (_yyBuffer != null && bufferSize != _yyBuffer.length)
 			_yyBuffer = new byte[bufferSize];
+	}
+
+	/**
+	 * Reset the internal state to reuse the same parser.
+	 * <p>
+	 * Note, it does not change the buffer size, the input buffer, and the input stream.
+	 * <p>
+	 * Making this function protected so that it can be enabled only if the child class
+	 * decides to make it public.
+	 */
+	protected void reset ()
+	{
+
+		// reset lexer state
+		_yyMatchStart = 0;
+		_yyBufferEnd = 0;
+		_yyBaseState = 0;
+		_yyTextStart = 0;
+		_yyLength = 0;
+
+		if (_yyLexerStack != null)
+			_yyLexerStack.clear ();
+		if (_yyInputStack != null)
+			_yyInputStack.clear ();
+
+		_yyIsNextBOL = true;
+		_yyBOL = true;
 	}
 
 	/**
@@ -491,14 +543,14 @@ abstract class FileHeaderLexer
 
 			// specifically used _yyBuffer since it could be changed by user
 			if (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n')
+			{
 				_yyIsNextBOL = true;
+			}
 		}
 	}
 
 
-
-
-	private final FileHeaderScanner m_this = (FileHeaderScanner)this;
+	private final org.yuanheng.cookcc.util.FileHeaderScanner m_this = (org.yuanheng.cookcc.util.FileHeaderScanner)this;
 
 	/**
 	 * This function is used to change the initial state for the lexer.
@@ -553,7 +605,18 @@ abstract class FileHeaderLexer
 	 */
 	protected boolean yyWrap () throws IOException
 	{
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
 		return true;
+	}
+
+
+	protected static InputStream open (String file) throws IOException
+	{
+		return new FileInputStream (file);
 	}
 
 
@@ -565,12 +628,12 @@ abstract class FileHeaderLexer
  * cases = 15
  * table = ecs
  * ecs = 6
- * states = 28
+ * states = 24
  * max symbol value = 256
  *
  * memory usage:
- * full table = 7196
- * ecs table = 425
+ * full table = 6168
+ * ecs table = 401
  *
  */
 }

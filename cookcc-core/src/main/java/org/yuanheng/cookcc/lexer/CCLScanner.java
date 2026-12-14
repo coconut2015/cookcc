@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,25 +17,37 @@ package org.yuanheng.cookcc.lexer;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.FileInputStream;
+
 import java.util.Stack;
 
+@org.yuanheng.cookcc.Generated
 abstract class CCLScanner
 {
 
+
+	////////////////////////////////////////////////////////////////////////
+	//
+	// Lexer States
+	//
+	////////////////////////////////////////////////////////////////////////
 	protected final static int INITIAL = 0;
 
 	// an internal class for lazy initiation
+	@org.yuanheng.cookcc.Generated
 	private final static class cc_lexer
 	{
-		private static char[] accept = ("\000\000\015\014\015\012\003\016\001\000\011\004\010\007\002\000\000\004\000\005\000\004\000\005\013\000\006").toCharArray ();
-		private static char[] ecs = ("\000\000\000\000\000\000\000\000\000\000\001\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\002\000\000\003\003\003\003\003\003\003\003\003\003\004\000\000\000\000\000\000\005\005\005\005\005\005\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\007\010\011\012\000\000\005\005\005\005\005\005\006\006\006\006\006\006\006\006\006\006\006\006\006\006\013\006\006\014\006\006\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\015").toCharArray ();
-		private static char[] base = ("\000\012\000\000\001\000\000\000\030\011\000\003\015\023\000\000\031\041\024\027\034\000\030\000\000\033\000\000\037\046").toCharArray ();
-		private static char[] next = ("\002\002\003\013\024\011\021\004\005\006\000\014\015\007\017\017\022\010\022\020\017\017\023\026\023\026\027\031\027\031\032\012\032\012\016\000\025\030\000\000\000\000\000\000\000\000\000").toCharArray ();
-		private static char[] check = ("\033\033\000\005\017\004\013\000\000\000\017\005\005\000\011\011\014\001\014\011\011\011\015\022\015\022\023\026\023\026\031\034\031\034\010\020\021\024\035\035\035\035\035\035\035\035\035").toCharArray ();
-		private static char[] defaults = ("\033\000\035\035\002\034\035\035\004\002\035\002\002\002\035\011\011\002\002\002\002\035\002\035\035\002\035\035\035\035").toCharArray ();
-		private static char[] meta = ("\000\001\002\001\000\000\000\002\002\002\000\001\001\003").toCharArray ();
+		private final static char[] accept = ("\000\000\015\014\015\012\003\016\001\000\011\004\010\007\002\000\000\004\000\005\000\004\000\005\013\000\006").toCharArray ();
+		private final static char[] ecs = ("\000\000\000\000\000\000\000\000\000\000\001\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\002\000\000\003\003\003\003\003\003\003\003\003\003\004\000\000\000\000\000\000\005\005\005\005\005\005\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\007\010\011\012\000\000\005\005\005\005\005\005\006\006\006\006\006\006\006\006\006\006\006\006\006\006\013\006\006\014\006\006\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\015").toCharArray ();
+		private final static char[] base = ("\000\012\000\000\001\000\000\000\025\011\000\003\015\023\000\000\027\037\024\027\032\000\030\000\000\033\000\000\044\045").toCharArray ();
+		private final static char[] next = ("\002\002\003\013\024\011\021\004\005\006\000\014\015\007\017\017\022\010\022\020\017\017\023\026\023\026\027\031\027\031\032\016\032\000\025\030\012\000\000\000\000\000\000\000\000").toCharArray ();
+		private final static char[] check = ("\033\033\000\005\017\004\013\000\000\000\017\005\005\000\011\011\014\001\014\011\011\011\015\022\015\022\023\026\023\026\031\010\031\020\021\024\034\035\035\035\035\035\035\035\035").toCharArray ();
+		private final static char[] defaults = ("\033\000\035\035\002\034\035\035\004\002\035\002\002\002\035\011\011\002\002\002\002\035\002\035\035\002\035\035\035\035").toCharArray ();
+		private final static char[] meta = ("\000\001\000\000\000\000\000\000\000\000\000\000\000\001").toCharArray ();
 	}
 
+	// for passing value from lexer to parser
+	private Object _yyValue;
 
 	private InputStream _yyIs = System.in;
 	private byte[] _yyBuffer;
@@ -56,9 +68,20 @@ abstract class CCLScanner
 	private boolean _yyBOL = true;
 
 	/**
+	 * Return the object associate with the token.  This function is only generated
+	 * when the parser is not specified.
+	 *
+	 * @return	the object assoicated with the token.
+	 */
+	public Object yyValue ()
+	{
+		return _yyValue;
+	}
+	/**
 	 * Set the current input.
 	 *
-	 * @param    is the new input.
+	 * @param	is
+	 *			the new input.
 	 */
 	public void setInput (InputStream is)
 	{
@@ -68,7 +91,7 @@ abstract class CCLScanner
 	/**
 	 * Obtain the current input.
 	 *
-	 * @return the current input
+	 * @return	the current input
 	 */
 	public InputStream getInput ()
 	{
@@ -79,7 +102,8 @@ abstract class CCLScanner
 	 * Switch the current input to the new input.  The old input and already
 	 * buffered characters are pushed onto the stack.
 	 *
-	 * @param    is the new input
+	 * @param	is
+	 * 			the new input
 	 */
 	public void yyPushInput (InputStream is)
 	{
@@ -107,6 +131,7 @@ abstract class CCLScanner
 	public void yyPopInput ()
 	{
 		Object[] states = _yyInputStack.pop ();
+
 		_yyIs = (InputStream)states[0];
 		byte[] leftOver = (byte[])states[1];
 
@@ -138,7 +163,7 @@ abstract class CCLScanner
 	/**
 	 * Obtain the number of input objects on the stack.
 	 *
-	 * @return the number of input objects on the stack.
+	 * @return	the number of input objects on the stack.
 	 */
 	public int yyInputStackSize ()
 	{
@@ -150,7 +175,7 @@ abstract class CCLScanner
 	 * function is not accurate if the user does multi-line pattern matching or
 	 * have trail contexts at the end of the line.
 	 *
-	 * @return whether or not the current token is at the beginning of the line.
+	 * @return	whether or not the current token is at the beginning of the line.
 	 */
 	public boolean isBOL ()
 	{
@@ -160,7 +185,8 @@ abstract class CCLScanner
 	/**
 	 * Set whether or not the next token at the beginning of the line.
 	 *
-	 * @param    bol the bol status
+	 * @param	bol
+	 *			the bol status
 	 */
 	public void setBOL (boolean bol)
 	{
@@ -174,11 +200,11 @@ abstract class CCLScanner
 	 * a copy of the token string.  The string length can be found by reading _yyLength
 	 * or calling yyLength () function.
 	 *
-	 * @return the current text token.
+	 * @return	the current text token.
 	 */
 	public String yyText ()
 	{
-		if (_yyMatchStart == _yyTextStart)        // this is the case when we have EOF
+		if (_yyMatchStart == _yyTextStart)		// this is the case when we have EOF
 			return null;
 		return new String (_yyBuffer, _yyTextStart, _yyMatchStart - _yyTextStart);
 	}
@@ -187,14 +213,16 @@ abstract class CCLScanner
 	 * Get the current text token's length.  Actions specified in the CookCC file
 	 * can directly access the variable _yyLength.
 	 *
-	 * @return the string token length
+	 * @return	the string token length
 	 */
 	public int yyLength ()
 	{
 		return _yyLength;
 	}
 
-	/** Print the current string token to the standard output. */
+	/**
+	 * Print the current string token to the standard output.
+	 */
 	public void echo ()
 	{
 		System.out.print (yyText ());
@@ -205,7 +233,8 @@ abstract class CCLScanner
 	 * yyLess (0) is allowed, but be sure to change the state some how to avoid
 	 * an endless loop.
 	 *
-	 * @param    n The number of characters.
+	 * @param	n
+	 * 			The number of characters.
 	 */
 	protected void yyLess (int n)
 	{
@@ -219,7 +248,8 @@ abstract class CCLScanner
 	/**
 	 * Set the lexer's current state.
 	 *
-	 * @param    baseState the base state index
+	 * @param	baseState
+	 *			the base state index
 	 */
 	protected void begin (int baseState)
 	{
@@ -230,17 +260,21 @@ abstract class CCLScanner
 	 * Push the current state onto lexer state onto stack and
 	 * begin the new state specified by the user.
 	 *
-	 * @param    newState the new state.
+	 * @param	newState
+	 *			the new state.
 	 */
 	protected void yyPushLexerState (int newState)
 	{
 		if (_yyLexerStack == null)
 			_yyLexerStack = new Stack<Integer> ();
+
 		_yyLexerStack.push (new Integer (_yyBaseState));
 		begin (newState);
 	}
 
-	/** Restore the previous lexer state. */
+	/**
+	 * Restore the previous lexer state.
+	 */
 	protected void yyPopLexerState ()
 	{
 		begin (_yyLexerStack.pop ());
@@ -269,6 +303,7 @@ abstract class CCLScanner
 		else if (_yyBufferEnd == _yyBuffer.length)
 		{
 			byte[] newBuffer = new byte[_yyBuffer.length + _yyBuffer.length / 2];
+
 			System.arraycopy (_yyBuffer, 0, newBuffer, 0, _yyBufferEnd);
 			_yyBuffer = newBuffer;
 		}
@@ -276,12 +311,14 @@ abstract class CCLScanner
 		int readSize = _yyIs.read (_yyBuffer, _yyBufferEnd, _yyBuffer.length - _yyBufferEnd);
 		if (readSize > 0)
 			_yyBufferEnd += readSize;
-		else if (readSize < 0 && !yyWrap ())        // since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
+		else if (readSize < 0 && !yyWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
 			return yyRefreshBuffer ();
 		return readSize >= 0;
 	}
 
-	/** Reset the internal buffer. */
+	/**
+	 * Reset the internal buffer.
+	 */
 	public void yyResetBuffer ()
 	{
 		_yyMatchStart = 0;
@@ -293,7 +330,8 @@ abstract class CCLScanner
 	 * when the buffer is empty.  Having a large buffer is useful to read
 	 * a whole file in to increase the performance sometimes.
 	 *
-	 * @param    bufferSize the new buffer size.
+	 * @param	bufferSize
+	 *			the new buffer size.
 	 */
 	public void setBufferSize (int bufferSize)
 	{
@@ -331,14 +369,14 @@ abstract class CCLScanner
 
 		_yyIsNextBOL = true;
 		_yyBOL = true;
-
 	}
 
 	/**
 	 * Call this function to start the scanning of the input.
 	 *
-	 * @return a token or status value.
-	 * @throws IOException in case of I/O error.
+	 * @return	a token or status value.
+	 * @throws	IOException
+	 *			in case of I/O error.
 	 */
 	public int yyLex () throws IOException
 	{
@@ -410,7 +448,7 @@ abstract class CCLScanner
 					buffer = _yyBuffer;
 					internalBufferEnd = _yyBufferEnd;
 					lookahead = _yyMatchStart + lookPos;
-					if (!refresh)
+					if (! refresh)
 					{
 						// <<EOF>>
 						int cc_toState;
@@ -443,102 +481,86 @@ abstract class CCLScanner
 
 			switch (cc_accept[cc_matchedState])
 			{
-				case 1:    // ^'['
+				case 1:	// ^'['
 				{
 					m_this.scanCCLStart ();
 				}
-				case 18:
-					break;
-				case 2:    // ^'[^'
+				case 18: break;
+				case 2:	// ^'[^'
 				{
 					m_this.scanNotCCLStart ();
 				}
-				case 19:
-					break;
-				case 3:    // ']'
+				case 19: break;
+				case 3:	// ']'
 				{
 					return m_this.scanCCLEnd ();
 				}
-				case 20:
-					break;
-				case 4:    // '\\'([0-9]{1,3})
+				case 20: break;
+				case 4:	// '\\'([0-9]{1,3})
 				{
 					m_this.scanOct ();
 				}
-				case 21:
-					break;
-				case 5:    // '\\x'[a-fA-F0-9]{1,2}
+				case 21: break;
+				case 5:	// '\\x'[a-fA-F0-9]{1,2}
 				{
 					m_this.scanHex ();
 				}
-				case 22:
-					break;
-				case 6:    // '\\u'[a-fA-F0-9]{4}
+				case 22: break;
+				case 6:	// '\\u'[a-fA-F0-9]{4}
 				{
 					m_this.scanUnicode ();
 				}
-				case 23:
-					break;
-				case 7:    // '\\x'
+				case 23: break;
+				case 7:	// '\\x'
 				{
 					m_this.scanEscapeError ();
 				}
-				case 24:
-					break;
-				case 8:    // '\\u'
+				case 24: break;
+				case 8:	// '\\u'
 				{
 					m_this.scanEscapeError ();
 				}
-				case 25:
-					break;
-				case 9:    // '\\'.
+				case 25: break;
+				case 9:	// '\\'.
 				{
 					m_this.scanEscape ();
 				}
-				case 26:
-					break;
-				case 10:    // '\\'
+				case 26: break;
+				case 10:	// '\\'
 				{
 					m_this.scanEscapeError2 ();
 				}
-				case 27:
-					break;
-				case 11:    // '[:'('^'?)([a-zA-Z]+)':]'
+				case 27: break;
+				case 11:	// '[:'('^'?)([a-zA-Z]+)':]'
 				{
 					m_this.scanPosixCCL ();
 				}
-				case 28:
-					break;
-				case 12:    // '-'
+				case 28: break;
+				case 12:	// '-'
 				{
 					m_this.scanRange ();
 				}
-				case 29:
-					break;
-				case 13:    // .|\n
+				case 29: break;
+				case 13:	// .|\n
 				{
 					m_this.scanChar ();
 				}
-				case 30:
-					break;
-				case 14:    // <<EOF>>
+				case 30: break;
+				case 14:	// <<EOF>>
 				{
 					return m_this.scanEOF ();
 				}
-				case 31:
-					break;
-				case 15:    // .|\n
+				case 31: break;
+				case 15:	// .|\n
 				{
-					echo ();            // default character action
+					echo ();			// default character action
 				}
-				case 32:
-					break;
-				case 16:    // <<EOF>>
+				case 32: break;
+				case 16:	// <<EOF>>
 				{
-					return 0;            // default EOF action
+					return 0;			// default EOF action
 				}
-				case 33:
-					break;
+				case 33: break;
 				default:
 					throw new IOException ("Internal error in CCLScanner lexer.");
 			}
@@ -547,7 +569,9 @@ abstract class CCLScanner
 
 			// specifically used _yyBuffer since it could be changed by user
 			if (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n')
+			{
 				_yyIsNextBOL = true;
+			}
 		}
 	}
 
@@ -557,7 +581,8 @@ abstract class CCLScanner
 	/**
 	 * This function is used to change the initial state for the lexer.
 	 *
-	 * @param    state the name of the state
+	 * @param	state
+	 *			the name of the state
 	 */
 	protected void begin (String state)
 	{
@@ -573,7 +598,8 @@ abstract class CCLScanner
 	 * Push the current state onto lexer state onto stack and
 	 * begin the new state specified by the user.
 	 *
-	 * @param    state the new state.
+	 * @param	state
+	 *			the new state.
 	 */
 	protected void yyPushLexerState (String state)
 	{
@@ -589,8 +615,9 @@ abstract class CCLScanner
 	 * Check if there are more inputs.  This function is called when EOF is
 	 * encountered.
 	 *
-	 * @return true to indicate no more inputs.
-	 * @throws IOException in case of an IO error
+	 * @return	true to indicate no more inputs.
+	 * @throws	IOException
+	 * 			in case of an IO error
 	 */
 	protected boolean yyWrap () throws IOException
 	{
@@ -600,6 +627,12 @@ abstract class CCLScanner
 			return false;
 		}
 		return true;
+	}
+
+
+	protected static InputStream open (String file) throws IOException
+	{
+		return new FileInputStream (file);
 	}
 
 
@@ -617,11 +650,11 @@ abstract class CCLScanner
  * memory usage:
  * full table = 6939
  * ecs table = 635
- * next = 47
- * check = 47
+ * next = 45
+ * check = 45
  * default = 30
  * meta = 14
- * compressed table = 395
+ * compressed table = 391
  *
  */
 }

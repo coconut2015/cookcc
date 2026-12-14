@@ -13,7 +13,8 @@ Usage: ./make.sh <command> [options] [extra Maven arguments]
 
 Commands:
   package     Build all modules, run the unit tests, generate the javadoc,
-              and collect the jars in dist/.
+              and collect the jars in dist/.  The combined unit test coverage
+              report is in cookcc-build/target/site/jacoco-aggregate.
   test        Run the integration tests in tests/ against the jars in dist/.
               Run package first.
   docs        Build the HTML documentation in docs_src/_build/html.

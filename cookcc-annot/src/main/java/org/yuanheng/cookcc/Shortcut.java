@@ -20,7 +20,7 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Use this annotation to create a lexical shortcut.  When a particular
- * <tt>{name}</tt> in any lexical patterns, CookCC would try to find the
+ * <code>{name}</code> in any lexical patterns, CookCC would try to find the
  * shortcut with the given name and substitute it with its shortcut
  * pattern.
  * <p>

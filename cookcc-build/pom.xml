@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
@@ -89,6 +89,22 @@
 						<pomFile>pom.xml</pomFile>
 						<version>4.5.1</version>
 					</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- One unit test coverage report for all the modules, in
+				 cookcc-build/target/site/jacoco-aggregate/index.html.  This module
+				 depends on all the others, so it is built last. -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>report-aggregate</id>
+						<phase>package</phase>
+						<goals>
+							<goal>report-aggregate</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>

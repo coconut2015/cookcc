@@ -30,6 +30,10 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
   account. So AGENTS.md tells every run "edit files only, do not run commands", and **the reviewer
   runs every build, test and generator run.**
 - Always use `--mode accept-edits` so edits land without prompts, and run from the repo root.
+- **Quota fallback:** when Gemini 4 Neon's usage limit is reached (a 429 / quota error; `agy usage`
+  shows it), don't wait for the reset. Rerun the same prompt on Antigravity's Claude model,
+  `--model claude-opus-5-5-medium`, and keep using it for implementation until Neon's quota resets.
+  A run that fails on quota leaves no edits, so the same prompt can be resent as is.
 - **agy auto-loads `AGENTS.md`** (and `GEMINI.md`) from the repo root on every run; it does not load
   CLAUDE.md. CookCC's `AGENTS.md` holds the must-follow rules for every agy run: Java 8, follow
   CODE_STYLE.md, always braces, copyright year, never hand-edit generated parsers, edit files only

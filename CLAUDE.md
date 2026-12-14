@@ -19,7 +19,7 @@ showing what will be committed, and wait for their OK.
 | `cookcc-rt` | Small runtime library (AST node classes) for generated parsers. |
 | `cookcc-build` | Bundles everything into `dist/cookcc-<version>.jar`. |
 | `tests/` | Integration tests: bash scripts that run the built jar on grammars and compare output. |
-| `docs_src/` | Sphinx documentation (`.rst`). |
+| `docs_src/` | Sphinx documentation (`.rst`). `.github/workflows/gh-pages.yml` builds it and deploys it to GitHub Pages on every push to master; no built HTML is checked in. |
 | `tool/cookcc-latest.jar` | Released CookCC used to regenerate CookCC's own lexers and parsers. |
 
 ## Conventions

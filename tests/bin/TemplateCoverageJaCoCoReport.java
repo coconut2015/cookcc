@@ -54,7 +54,7 @@ import org.w3c.dom.NodeList;
  * </ul>
  * <p>
  * Usage: TemplateCoverageJaCoCoReport tcovDir generatedDir siteDir textOut
- * markdownOut templateRoot...
+ * markdownOut lcovOut templateRoot...
  *
  * @author Heng Yuan
  */
@@ -92,6 +92,7 @@ public class TemplateCoverageJaCoCoReport
 		int runs;
 		int mappedFiles;
 		List<String> source;
+		String path;
 
 		TemplateInfo (String name)
 		{
@@ -104,23 +105,24 @@ public class TemplateCoverageJaCoCoReport
 
 	public static void main (String[] args) throws Exception
 	{
-		if (args.length < 5)
+		if (args.length < 6)
 		{
 			System.err.println ("usage: TemplateCoverageJaCoCoReport tcovDir generatedDir siteDir textOut markdownOut"
-				+ " templateRoot...");
+				+ " lcovOut templateRoot...");
 			System.exit (1);
 		}
 		TemplateCoverageJaCoCoReport report = new TemplateCoverageJaCoCoReport ();
 		report.readRuns (new File (args[0]));
 		report.readJaCoCo (new File (args[1]), new File (args[2]));
 		List<File> roots = new ArrayList<File> ();
-		for (int i = 5; i < args.length; ++i)
+		for (int i = 6; i < args.length; ++i)
 		{
 			roots.add (new File (args[i]));
 		}
 		report.readSources (roots);
 		report.writeText (new File (args[3]));
 		report.writeMarkdown (new File (args[4]));
+		report.writeLcov (new File (args[5]), roots);
 	}
 
 	private static List<String> readLines (File file) throws IOException
@@ -370,7 +372,48 @@ public class TemplateCoverageJaCoCoReport
 				if (file.isFile ())
 				{
 					info.source = readLines (file);
+					info.path = toPath (root, info.name);
 					break;
+				}
+			}
+		}
+	}
+
+	private static String toPath (File root, String name)
+	{
+		String path = new File (root, name).getPath ().replace ('\\', '/');
+		while (path.startsWith ("./"))
+		{
+			path = path.substring (2);
+		}
+		return path;
+	}
+
+	private static void findTemplates (File root, File dir, String prefix,
+		Map<String, TemplateInfo> byPath) throws IOException
+	{
+		File[] files = dir.listFiles ();
+		if (files == null)
+		{
+			return;
+		}
+		Arrays.sort (files);
+		for (File file : files)
+		{
+			String name = prefix + "/" + file.getName ();
+			if (file.isDirectory ())
+			{
+				findTemplates (root, file, name, byPath);
+			}
+			else if (file.getName ().endsWith (".ftl"))
+			{
+				String path = toPath (root, name);
+				if (!byPath.containsKey (path))
+				{
+					TemplateInfo info = new TemplateInfo (name);
+					info.path = path;
+					info.source = readLines (file);
+					byPath.put (path, info);
 				}
 			}
 		}
@@ -577,6 +620,104 @@ public class TemplateCoverageJaCoCoReport
 				out.println ();
 				out.println ("</details>");
 				out.println ();
+			}
+		}
+		finally
+		{
+			out.close ();
+		}
+	}
+
+	private static int regionHits (TemplateInfo info, int marker)
+	{
+		if (!info.generated.contains (marker))
+		{
+			return 0;
+		}
+		if (info.withCode.contains (marker) && !info.executed.contains (marker))
+		{
+			return 0;
+		}
+		return 1;
+	}
+
+	private static Map<Integer, Integer> lineHits (TemplateInfo info)
+	{
+		Map<Integer, Integer> hits = new TreeMap<Integer, Integer> ();
+		if (info.source == null)
+		{
+			return hits;
+		}
+		if (info.markers.length == 0)
+		{
+			for (int line = 1; line <= info.source.size (); ++line)
+			{
+				if (info.source.get (line - 1).trim ().length () > 0)
+				{
+					hits.put (line, 0);
+				}
+			}
+			return hits;
+		}
+		for (int i = 0; i < info.markers.length; ++i)
+		{
+			int marker = info.markers[i];
+			int count = regionHits (info, marker);
+			int start = regionStart (marker);
+			int end = Math.min (regionEnd (info, i), info.source.size ());
+			for (int line = start; line <= end; ++line)
+			{
+				if (line >= 1 && info.source.get (line - 1).trim ().length () > 0
+					&& !hits.containsKey (line))
+				{
+					hits.put (line, count);
+				}
+			}
+		}
+		return hits;
+	}
+
+	private void writeLcov (File file, List<File> roots) throws IOException
+	{
+		Map<String, TemplateInfo> byPath = new TreeMap<String, TemplateInfo> ();
+		for (TemplateInfo info : m_templates.values ())
+		{
+			if (info.path != null && info.source != null)
+			{
+				byPath.put (info.path, info);
+			}
+		}
+		for (File root : roots)
+		{
+			File templatesDir = new File (root, "templates");
+			if (templatesDir.isDirectory ())
+			{
+				findTemplates (root, templatesDir, "templates", byPath);
+			}
+		}
+
+		PrintWriter out = open (file);
+		try
+		{
+			for (Map.Entry<String, TemplateInfo> entry : byPath.entrySet ())
+			{
+				String path = entry.getKey ();
+				Map<Integer, Integer> hits = lineHits (entry.getValue ());
+				int hit = 0;
+				out.print ("TN:\n");
+				out.print ("SF:" + path + "\n");
+				for (Map.Entry<Integer, Integer> lineEntry : hits.entrySet ())
+				{
+					int count = lineEntry.getValue ();
+					out.print ("DA:" + lineEntry.getKey () + "," + count + "\n");
+					if (count > 0)
+					{
+						++hit;
+					}
+				}
+				out.print ("LF:" + hits.size () + "\n");
+				out.print ("LH:" + hit + "\n");
+				out.print ("end_of_record\n");
 			}
 		}
 		finally

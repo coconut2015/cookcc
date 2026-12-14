@@ -1,0 +1,33 @@
+# AGENTS.md
+
+Rules for coding agents working in CookCC (a lexer and LALR(1) parser generator in Java). Antigravity
+(`agy`) loads this file on every run. These rules apply to every task, even when the prompt does not
+repeat them. A task prompt can add rules but does not relax these.
+
+## Must follow
+
+1. **Java 8 language level.** No `var`, records, switch expressions, text blocks or post-8 APIs.
+   Generated output (templates, codegen) must stay free of runtime dependencies.
+2. **Follow [CODE_STYLE.md](CODE_STYLE.md)** for every line you write or change: tabs for
+   indentation, braces on their own line, a space before every `(`, `m_`/`s_` field prefixes,
+   no diamond `<>`, import order, javadoc with `@author Heng Yuan` on new classes.
+3. **Always use braces** on `if`, `else`, `for`, `while` and `do` bodies, even a single statement.
+4. **Update the copyright year** in the header of every file you change: set the end of the year
+   range to the current year. Check today's date; do not assume or copy a year. For example, in
+   2027, `2008-2013` becomes `2008-2027` and `2015` becomes `2015-2027`. New files get the Apache
+   2.0 header from CODE_STYLE.md.
+5. **Never hand-edit generated parsers and lexers** (`CCLParser`, `PatternParser`, `YaccParser`,
+   `ProductionParser`, `FileHeaderScanner`, `TokenParser` and the like). Change the grammar
+   (annotations or `.xcc`) only; they are regenerated with the matching target in
+   `cookcc-core/build.xml`. Do not replace `tool/cookcc-latest.jar`.
+6. **Edit files only. Do not run commands** (builds, tests, the generator, git). The reviewer runs
+   them. Never claim you verified, built or tested anything.
+7. Change only the files the task needs. Do not reformat untouched code, and keep each file's
+   existing line endings.
+8. When done, list the files you changed.
+
+## More detail
+
+- [CODE_STYLE.md](CODE_STYLE.md): the full code style, with examples.
+- [CLAUDE.md](CLAUDE.md): module layout, generated code, tests (`<module>/src/test/java` and
+  `tests/`), docs (`docs_src/*.rst`), build commands.

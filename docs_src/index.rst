@@ -10,7 +10,7 @@ of yacc and bison), both packed into one self-contained Java class.
 What makes CookCC different
 ---------------------------
 
-**Grammars written as Java annotations.**
+**Lexers and parsers written as Java annotations.**
    Lexer patterns and grammar rules can be written as annotations on ordinary
    Java methods, so the grammar lives in your source code. Your IDE's syntax
    highlighting, code completion, refactoring and error checking all work on

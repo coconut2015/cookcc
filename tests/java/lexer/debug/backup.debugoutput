@@ -1,0 +1,9 @@
+lexer backup: 0, 6: abcd
+lexer: 0, 5, 1: abc
+lexer backup: 0, 1: d
+lexer: 0, 1, 3: d
+lexer backup: 0, 1: x
+lexer: 0, 1, 3: x
+lexer: 0, 1, 3: 
+
+lexer: 0, 3, 4: null

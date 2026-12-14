@@ -1,0 +1,98 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc main="false">
+	<lexer>
+		<state name="INITIAL">
+			<rule>
+				<pattern>"(*"</pattern>
+				<action>yyPushLexerState (COMMENT); System.out.print ("[open]");</action>
+			</rule>
+			<rule>
+				<pattern>less</pattern>
+				<action>
+					System.out.print ("[" + yyText () + "]");
+					yyLess (2);
+					if (!m_checkedLess)
+					{
+						m_checkedLess = true;
+						try
+						{
+							yyLess (-1);
+						}
+						catch (IllegalArgumentException ex)
+						{
+							System.out.print ("[" + ex.getClass ().getSimpleName () + ": " + ex.getMessage () + "]");
+						}
+						try
+						{
+							yyLess (100);
+						}
+						catch (IndexOutOfBoundsException ex)
+						{
+							System.out.print ("[" + ex.getClass ().getSimpleName () + ": " + ex.getMessage () + "]");
+						}
+					}
+				</action>
+			</rule>
+			<rule>
+				<pattern>STOP</pattern>
+				<action>System.out.print ("[stop]"); yyResetBuffer ();</action>
+			</rule>
+			<rule>
+				<pattern>^#</pattern>
+				<action>System.out.print ("[bol#]");</action>
+			</rule>
+			<rule>
+				<pattern>#</pattern>
+				<action>System.out.print ("[#]");</action>
+			</rule>
+			<rule>
+				<pattern>\\</pattern>
+				<action>setBOL (true);</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<action>echo ();</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>System.out.println ("[[EOF]]"); return 0;</action>
+			</rule>
+		</state>
+		<state name="COMMENT">
+			<rule>
+				<pattern>"(*"</pattern>
+				<action>yyPushLexerState (COMMENT); System.out.print ("[nest]");</action>
+			</rule>
+			<rule>
+				<pattern>"*)"</pattern>
+				<action>yyPopLexerState (); System.out.print ("[close]");</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<action>/* ignore */</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>System.out.println ("[[EOF]]"); return 0;</action>
+			</rule>
+		</state>
+	</lexer>
+	<code name="default"><![CDATA[
+	private boolean m_checkedLess;
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		java.io.InputStream is = new java.io.FileInputStream (args[0]);
+		lexer.setInput (is);
+		System.out.println ("getInput same: " + (lexer.getInput () == is));
+		lexer.yyLex ();
+		is.close ();
+		System.out.println ("== second input ==");
+		lexer.reset ();
+		lexer.setInput (new java.io.ByteArrayInputStream ("less (* x *) done\n".getBytes ("UTF-8")));
+		lexer.yyLex ();
+	}
+	]]></code>
+</cookcc>

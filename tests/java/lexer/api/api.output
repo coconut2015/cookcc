@@ -1,0 +1,8 @@
+getInput same: true
+a [open][nest][close][close] b
+[less][IllegalArgumentException: yyLess function requires a non-zero value.][IndexOutOfBoundsException: yyLess function called with a too large index value 100.]ss end
+[bol#]mid [#] [bol#]bol
+[stop][[EOF]]
+== second input ==
+[less]ss [open][close] done
+[[EOF]]

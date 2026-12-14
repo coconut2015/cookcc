@@ -1,0 +1,69 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<tokens>IDENTIFIER NUMBER</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-zA-Z_][a-zA-Z_0-9]*</pattern>
+			<action>yySetValue (yyText ()); return IDENTIFIER;</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+</pattern>
+			<action>yySetValue (yyText ()); return NUMBER;</action>
+		</rule>
+		<rule>
+			<pattern>[=;]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\r\n]+</pattern>
+			<action>/* ignore white spaces */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>stmt_list</rhs>
+		</grammar>
+		<grammar rule="stmt_list">
+			<rhs>stmt_list stmt</rhs>
+			<action>
+				if ($2 != null)
+				{
+					System.out.println ($2);
+				}
+				yySetValue ($2);
+			</action>
+			<rhs></rhs>
+			<action>
+				yySetValue (null);
+			</action>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>IDENTIFIER '=' value ';'</rhs>
+			<action>
+				yySetValue ("set " + $1 + " = " + $3);
+			</action>
+			<rhs>error ';'</rhs>
+			<action>
+				System.out.println ("stack: " + getStateString (_yyStateStack));
+				System.out.println ("recovered");
+				yyClearError ();
+				yySetValue (null);
+			</action>
+		</grammar>
+		<grammar rule="value">
+			<rhs>NUMBER</rhs>
+			<action>
+				yySetValue ($1);
+			</action>
+		</grammar>
+	</parser>
+</cookcc>

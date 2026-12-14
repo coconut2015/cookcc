@@ -4,7 +4,7 @@ Table of Contents
 	:maxdepth: 3
 
 	index
-	Tutorial (pdf) <https://github.com/coconut2015/cookcc/blob/master/doc/CookCC.pdf>
+	Tutorial (pdf) <https://github.com/coconut2015/cookcc/blob/master/docs_src/CookCC.pdf>
 	Command-Line
 	Maven
 	Ant-Task

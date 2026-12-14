@@ -10,7 +10,7 @@ Why Java Annotation
 ~~~~~~~~~~~~~~~~~~~
 
 You can look at `CookCC presentation
-slides <https://github.com/coconut2015/cookcc/blob/master/doc/CookCC.pdf>`__
+slides <https://github.com/coconut2015/cookcc/blob/master/docs_src/CookCC.pdf>`__
 for more detailed comparisons and a quick tutorial.
 
 Java Annotation vs Lex/Yacc

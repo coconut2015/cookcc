@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,8 +22,9 @@ import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import org.yuanheng.cookcc.doc.RhsDoc;
 import org.yuanheng.cookcc.parser.Production;
 
@@ -75,20 +76,20 @@ public class TypeBITest
 	@Test
 	public void testDollarDollarUsesLhsType () throws Exception
 	{
-		Assert.assertEquals ("((Expr)yyGetValue ($))", type ("$"));
+		Assertions.assertEquals ("((Expr)yyGetValue ($))", type ("$"));
 	}
 
 	@Test
 	public void testPositionalTermUsesItsType () throws Exception
 	{
-		Assert.assertEquals ("((Expr)yyGetValue (1))", type ("1"));
-		Assert.assertEquals ("((Integer)yyGetValue (3))", type ("3"));
+		Assertions.assertEquals ("((Expr)yyGetValue (1))", type ("1"));
+		Assertions.assertEquals ("((Integer)yyGetValue (3))", type ("3"));
 	}
 
 	@Test
 	public void testUntypedTermIsUnchanged () throws Exception
 	{
-		Assert.assertEquals ("yyGetValue (2)", type ("2"));
+		Assertions.assertEquals ("yyGetValue (2)", type ("2"));
 	}
 
 	@Test
@@ -99,7 +100,7 @@ public class TypeBITest
 					  + "<#else>${rhs?type(a, formats, \"yyGetValue (\" + a + \")\")}</#if></#list>";
 		String output = render (source, model ("rhs", createRhs (), "formats", createFormats (),
 											   "action", "$$ = add ($1, $3);"));
-		Assert.assertEquals ("_yyValue = add (((Expr)yyGetValue (1)), ((Integer)yyGetValue (3)));", output);
+		Assertions.assertEquals ("_yyValue = add (((Expr)yyGetValue (1)), ((Integer)yyGetValue (3)));", output);
 	}
 
 	@Test
@@ -116,6 +117,8 @@ public class TypeBITest
 	{
 		String[] inputs = { "abc$$def$1hij", "$$def$1hij", "", "abc", "$1$2", "f($10, $2)", "a$b" };
 		for (String input : inputs)
-			Assert.assertArrayEquals (input, ActionCodeBI.parseActionCode (input), TypeBI.parseActionCode (input));
+		{
+			Assertions.assertArrayEquals (ActionCodeBI.parseActionCode (input), TypeBI.parseActionCode (input), input);
+		}
 	}
 }

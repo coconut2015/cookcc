@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,8 +19,8 @@ import static freemarker.core.TemplateTestHelper.*;
 
 import java.util.Arrays;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Heng Yuan
@@ -46,14 +46,14 @@ public class JavaStringBITest
 	@Test
 	public void testAsciiUsesOctal () throws Exception
 	{
-		Assert.assertEquals ("(\"\\000\\012\\015\\042\\101\\177\").toCharArray ()",
+		Assertions.assertEquals ("(\"\\000\\012\\015\\042\\101\\177\").toCharArray ()",
 							 javaString (new int[]{ 0, '\n', '\r', '"', 'A', 127 }));
 	}
 
 	@Test
 	public void testNonAsciiUsesUnicodeEscape () throws Exception
 	{
-		Assert.assertEquals ("(\"\\u0080\\u07ff\\u1234\\uffff\").toCharArray ()",
+		Assertions.assertEquals ("(\"\\u0080\\u07ff\\u1234\\uffff\").toCharArray ()",
 							 javaString (new int[]{ 0x80, 0x7ff, 0x1234, 0xffff }));
 	}
 
@@ -61,20 +61,20 @@ public class JavaStringBITest
 	public void testValuesAreTruncatedToChar () throws Exception
 	{
 		// Values go through shortValue () & 0xffff.
-		Assert.assertEquals ("(\"\\uffff\\000\\001\").toCharArray ()",
+		Assertions.assertEquals ("(\"\\uffff\\000\\001\").toCharArray ()",
 							 javaString (new int[]{ -1, 0x10000, 0x10001 }));
 	}
 
 	@Test
 	public void testShortArray () throws Exception
 	{
-		Assert.assertEquals ("(\"\\001\\uffff\").toCharArray ()", javaString (new short[]{ 1, -1 }));
+		Assertions.assertEquals ("(\"\\001\\uffff\").toCharArray ()", javaString (new short[]{ 1, -1 }));
 	}
 
 	@Test
 	public void testEmptyArray () throws Exception
 	{
-		Assert.assertEquals ("(\"\").toCharArray ()", javaString (new int[0]));
+		Assertions.assertEquals ("(\"\").toCharArray ()", javaString (new int[0]));
 	}
 
 	@Test
@@ -83,7 +83,7 @@ public class JavaStringBITest
 		int[] array = new int[MAX_LEN + 1];
 		Arrays.fill (array, 'a');
 		String expected = "(\"" + repeat ("\\141", MAX_LEN) + "\" + \"\\141\").toCharArray ()";
-		Assert.assertEquals (expected, javaString (array));
+		Assertions.assertEquals (expected, javaString (array));
 	}
 
 	@Test
@@ -91,7 +91,7 @@ public class JavaStringBITest
 	{
 		int[] array = new int[MAX_LEN];
 		Arrays.fill (array, 'a');
-		Assert.assertFalse (javaString (array).contains ("\" + \""));
+		Assertions.assertFalse (javaString (array).contains ("\" + \""));
 	}
 
 	@Test
@@ -100,21 +100,21 @@ public class JavaStringBITest
 		// 0x80 takes 2 bytes in UTF-8: 8191 of them is 16382 bytes, which fits.
 		int[] array = new int[MAX_LEN / 2];
 		Arrays.fill (array, 0x80);
-		Assert.assertFalse (javaString (array).contains ("\" + \""));
+		Assertions.assertFalse (javaString (array).contains ("\" + \""));
 
 		// One more makes 16384 bytes, so the last character starts a new piece.
 		array = new int[MAX_LEN / 2 + 1];
 		Arrays.fill (array, 0x80);
-		Assert.assertTrue (javaString (array).endsWith ("\" + \"\\u0080\").toCharArray ()"));
+		Assertions.assertTrue (javaString (array).endsWith ("\" + \"\\u0080\").toCharArray ()"));
 
 		// 0x800 takes 3 bytes: 5461 of them is 16383 bytes, which fits.
 		array = new int[MAX_LEN / 3];
 		Arrays.fill (array, 0x800);
-		Assert.assertFalse (javaString (array).contains ("\" + \""));
+		Assertions.assertFalse (javaString (array).contains ("\" + \""));
 
 		array = new int[MAX_LEN / 3 + 1];
 		Arrays.fill (array, 0x800);
-		Assert.assertTrue (javaString (array).endsWith ("\" + \"\\u0800\").toCharArray ()"));
+		Assertions.assertTrue (javaString (array).endsWith ("\" + \"\\u0800\").toCharArray ()"));
 	}
 
 	@Test

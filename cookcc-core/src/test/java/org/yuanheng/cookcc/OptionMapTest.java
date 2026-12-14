@@ -18,8 +18,9 @@ package org.yuanheng.cookcc;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
@@ -68,10 +69,10 @@ public class OptionMapTest
 		RecordingHandler handler = new RecordingHandler ("-flag", false);
 		map.registerOptionHandler (handler);
 
-		Assert.assertEquals (1, map.handleOption (new String[] { "-flag", "file" }, 0));
-		Assert.assertTrue (map.hasOption ("-flag"));
-		Assert.assertNull (map.getArgument ("-flag"));
-		Assert.assertEquals (1, handler.m_values.size ());
+		Assertions.assertEquals (1, map.handleOption (new String[] { "-flag", "file" }, 0));
+		Assertions.assertTrue (map.hasOption ("-flag"));
+		Assertions.assertNull (map.getArgument ("-flag"));
+		Assertions.assertEquals (1, handler.m_values.size ());
 	}
 
 	@Test
@@ -81,25 +82,25 @@ public class OptionMapTest
 		RecordingHandler handler = new RecordingHandler ("-d", true);
 		map.registerOptionHandler (handler);
 
-		Assert.assertEquals (2, map.handleOption (new String[] { "-d", "out", "file" }, 0));
-		Assert.assertEquals ("out", map.getArgument ("-d"));
-		Assert.assertEquals ("out", handler.m_values.get (0));
+		Assertions.assertEquals (2, map.handleOption (new String[] { "-d", "out", "file" }, 0));
+		Assertions.assertEquals ("out", map.getArgument ("-d"));
+		Assertions.assertEquals ("out", handler.m_values.get (0));
 	}
 
-	@Test (expected = IllegalArgumentException.class)
+	@Test
 	public void testMissingArgument () throws Exception
 	{
 		OptionMap map = new OptionMap ();
 		map.registerOptionHandler (new RecordingHandler ("-d", true));
-		map.handleOption (new String[] { "-d" }, 0);
+		Assertions.assertThrows (IllegalArgumentException.class, () -> map.handleOption (new String[] { "-d" }, 0));
 	}
 
 	@Test
 	public void testUnknownOptionIsNotHandled () throws Exception
 	{
 		OptionMap map = new OptionMap ();
-		Assert.assertEquals (0, map.handleOption (new String[] { "-unknown" }, 0));
-		Assert.assertFalse (map.hasOption ("-unknown"));
+		Assertions.assertEquals (0, map.handleOption (new String[] { "-unknown" }, 0));
+		Assertions.assertFalse (map.hasOption ("-unknown"));
 	}
 
 	@Test
@@ -109,7 +110,7 @@ public class OptionMapTest
 		// table options reach the code generators.
 		OptionMap map = new OptionMap ();
 		map.addOption ("-lexertable", "ecs");
-		Assert.assertEquals ("ecs", map.getArgument ("-lexertable"));
+		Assertions.assertEquals ("ecs", map.getArgument ("-lexertable"));
 	}
 
 	@Test
@@ -118,7 +119,7 @@ public class OptionMapTest
 		OptionMap map = new OptionMap ();
 		map.addOption ("-x");
 		map.removeOption ("-x");
-		Assert.assertFalse (map.hasOption ("-x"));
+		Assertions.assertFalse (map.hasOption ("-x"));
 	}
 
 	@Test
@@ -127,7 +128,7 @@ public class OptionMapTest
 		OptionMap map = new OptionMap ();
 		map.registerOptionHandler (new RecordingHandler ("-b", false));
 		map.registerOptionHandler (new RecordingHandler ("-a", false));
-		Assert.assertEquals ("-b\thelp for -b\n-a\thelp for -a\n", map.toString ());
-		Assert.assertEquals (2, map.getAvailableOptions ().length);
+		Assertions.assertEquals ("-b\thelp for -b\n-a\thelp for -a\n", map.toString ());
+		Assertions.assertEquals (2, map.getAvailableOptions ().length);
 	}
 }

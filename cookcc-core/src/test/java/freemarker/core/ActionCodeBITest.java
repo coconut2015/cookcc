@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,8 @@ package freemarker.core;
 
 import static freemarker.core.TemplateTestHelper.*;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Heng Yuan
@@ -28,22 +28,22 @@ public class ActionCodeBITest
 	@Test
 	public void testActionParser () throws Exception
 	{
-		Assert.assertArrayEquals (new String[]{"abc", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("abc$$def$1hij"));
-		Assert.assertArrayEquals (new String[]{ "", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("$$def$1hij"));
+		Assertions.assertArrayEquals (new String[]{"abc", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("abc$$def$1hij"));
+		Assertions.assertArrayEquals (new String[]{ "", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("$$def$1hij"));
 	}
 
 	@Test
 	public void testNoDelimiters ()
 	{
-		Assert.assertArrayEquals (new String[]{ "abc" }, ActionCodeBI.parseActionCode ("abc"));
-		Assert.assertArrayEquals (new String[0], ActionCodeBI.parseActionCode (""));
+		Assertions.assertArrayEquals (new String[]{ "abc" }, ActionCodeBI.parseActionCode ("abc"));
+		Assertions.assertArrayEquals (new String[0], ActionCodeBI.parseActionCode (""));
 	}
 
 	@Test
 	public void testDelimiterAtEnd ()
 	{
-		Assert.assertArrayEquals (new String[]{ "abc", "$" }, ActionCodeBI.parseActionCode ("abc$$"));
-		Assert.assertArrayEquals (new String[]{ "x = ", "2" }, ActionCodeBI.parseActionCode ("x = $2"));
+		Assertions.assertArrayEquals (new String[]{ "abc", "$" }, ActionCodeBI.parseActionCode ("abc$$"));
+		Assertions.assertArrayEquals (new String[]{ "x = ", "2" }, ActionCodeBI.parseActionCode ("x = $2"));
 	}
 
 	@Test
@@ -51,21 +51,21 @@ public class ActionCodeBITest
 	{
 		// Even indexes are always code, odd indexes always delimiters, so an
 		// empty code string separates adjacent delimiters.
-		Assert.assertArrayEquals (new String[]{ "", "1", "", "2" }, ActionCodeBI.parseActionCode ("$1$2"));
-		Assert.assertArrayEquals (new String[]{ "", "$", "", "1", ";" }, ActionCodeBI.parseActionCode ("$$$1;"));
+		Assertions.assertArrayEquals (new String[]{ "", "1", "", "2" }, ActionCodeBI.parseActionCode ("$1$2"));
+		Assertions.assertArrayEquals (new String[]{ "", "$", "", "1", ";" }, ActionCodeBI.parseActionCode ("$$$1;"));
 	}
 
 	@Test
 	public void testMultiDigitIndex ()
 	{
-		Assert.assertArrayEquals (new String[]{ "f(", "10", ", ", "2", ")" }, ActionCodeBI.parseActionCode ("f($10, $2)"));
+		Assertions.assertArrayEquals (new String[]{ "f(", "10", ", ", "2", ")" }, ActionCodeBI.parseActionCode ("f($10, $2)"));
 	}
 
 	@Test
 	public void testLoneDollarIsCode ()
 	{
-		Assert.assertArrayEquals (new String[]{ "a$b" }, ActionCodeBI.parseActionCode ("a$b"));
-		Assert.assertArrayEquals (new String[]{ "$" }, ActionCodeBI.parseActionCode ("$"));
+		Assertions.assertArrayEquals (new String[]{ "a$b" }, ActionCodeBI.parseActionCode ("a$b"));
+		Assertions.assertArrayEquals (new String[]{ "$" }, ActionCodeBI.parseActionCode ("$"));
 	}
 
 	@Test
@@ -73,13 +73,13 @@ public class ActionCodeBITest
 	{
 		// The same pattern that templates/java/class.ftl uses for parser actions.
 		String source = "<#list action?actioncode() as a><#if a_index % 2 == 0>${a}<#elseif a == \"$\">VAL<#else>ARG(${a})</#if></#list>";
-		Assert.assertEquals ("VAL = ARG(1) + ARG(3);", render (source, model ("action", "$$ = $1 + $3;")));
+		Assertions.assertEquals ("VAL = ARG(1) + ARG(3);", render (source, model ("action", "$$ = $1 + $3;")));
 	}
 
 	@Test
 	public void testBuiltInReturnsSequence () throws Exception
 	{
-		Assert.assertEquals ("5", render ("${action?actioncode()?size}", model ("action", "abc$$def$1hij")));
+		Assertions.assertEquals ("5", render ("${action?actioncode()?size}", model ("action", "abc$$def$1hij")));
 	}
 
 	@Test

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Heng Yuan
@@ -29,27 +29,27 @@ public class PatternParserTest
 		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
 		LexerPattern pattern;
 		pattern = parser.parse (0, 1, ".");
-		Assert.assertEquals (".", pattern.toString ());
+		Assertions.assertEquals (".", pattern.toString ());
 		pattern = parser.parse (0, 1, ".|a");
-		Assert.assertEquals (".", pattern.toString ());
+		Assertions.assertEquals (".", pattern.toString ());
 		pattern = parser.parse (0, 1, ".|\n");
-		Assert.assertEquals ("(.|\\n)", pattern.toString ());
+		Assertions.assertEquals ("(.|\\n)", pattern.toString ());
 		pattern = parser.parse (0, 1, "a*b*c*");
-		Assert.assertEquals ("(a*b*c*)", pattern.toString ());
+		Assertions.assertEquals ("(a*b*c*)", pattern.toString ());
 		pattern = parser.parse (0, 1, "abcdefg");
-		Assert.assertEquals ("(abcdefg)", pattern.toString ());
+		Assertions.assertEquals ("(abcdefg)", pattern.toString ());
 		pattern = parser.parse (0, 1, "a[a-z]{-}[abc]{+}[c]b");
-		Assert.assertEquals ("(a[c-z]b)", pattern.toString ());
+		Assertions.assertEquals ("(a[c-z]b)", pattern.toString ());
 		pattern = parser.parse (0, 1, "a*a+a?a{1}a{1,}a{,1}a{1,2}");
-		Assert.assertEquals ("(a*a+a?a{1}a{1,}a{,1}a{1,2})", pattern.toString ());
+		Assertions.assertEquals ("(a*a+a?a{1}a{1,}a{,1}a{1,2})", pattern.toString ());
 		pattern = parser.parse (0, 1, "cat|dog");
-		Assert.assertEquals ("((cat)|(dog))", pattern.toString ());
+		Assertions.assertEquals ("((cat)|(dog))", pattern.toString ());
 		pattern = parser.parse (0, 1, "cat|d(og)");
-		Assert.assertEquals ("((cat)|(d(og)))", pattern.toString ());
+		Assertions.assertEquals ("((cat)|(d(og)))", pattern.toString ());
 		pattern = parser.parse (0, 1, "ca[t]|d(og)");
-		Assert.assertEquals ("((ca[t])|(d(og)))", pattern.toString ());
+		Assertions.assertEquals ("((ca[t])|(d(og)))", pattern.toString ());
 		pattern = parser.parse (0, 1, "a*b*|c*d+|e?f{2,3}");
-		Assert.assertEquals ("(((a*b*)|(c*d+))|(e?f{2,3}))", pattern.toString ());
+		Assertions.assertEquals ("(((a*b*)|(c*d+))|(e?f{2,3}))", pattern.toString ());
 	}
 
 	@Test
@@ -58,9 +58,9 @@ public class PatternParserTest
 		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
 		LexerPattern pattern;
 		pattern = parser.parse (0, 1, "a|b|c|d");
-		Assert.assertEquals ("[a-d]", pattern.toString ());
+		Assertions.assertEquals ("[a-d]", pattern.toString ());
 		pattern = parser.parse (0, 1, "[a-d]|b|c|[x-z]");
-		Assert.assertEquals ("[a-dx-z]", pattern.toString ());
+		Assertions.assertEquals ("[a-dx-z]", pattern.toString ());
 	}
 
 	@Test
@@ -69,11 +69,11 @@ public class PatternParserTest
 		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
 		LexerPattern pattern;
 		pattern = parser.parse (0, 1, "[a]|[b]");
-		Assert.assertEquals ("[ab]", pattern.toString ());
+		Assertions.assertEquals ("[ab]", pattern.toString ());
 		//pattern = parser.parse ("[[:alpha:]]");
 		//Assert.assertEquals ("[A-Za-z]", pattern.toString ());
 		pattern = parser.parse (0, 1, "[a-zA-Z]");
-		Assert.assertEquals ("[A-Za-z]", pattern.toString ());
+		Assertions.assertEquals ("[A-Za-z]", pattern.toString ());
 	}
 
 	@Test
@@ -82,18 +82,18 @@ public class PatternParserTest
 		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
 		LexerPattern pattern;
 		pattern = parser.parse (0, 1, "'a'");
-		Assert.assertEquals ("a", pattern.toString ());
+		Assertions.assertEquals ("a", pattern.toString ());
 		pattern = parser.parse (0, 1, "\"a\"");
-		Assert.assertEquals ("a", pattern.toString ());
+		Assertions.assertEquals ("a", pattern.toString ());
 		pattern = parser.parse (0, 1, "'ab'");
-		Assert.assertEquals ("(ab)", pattern.toString ());
+		Assertions.assertEquals ("(ab)", pattern.toString ());
 		pattern = parser.parse (0, 1, "\"ab\"");
-		Assert.assertEquals ("(ab)", pattern.toString ());
+		Assertions.assertEquals ("(ab)", pattern.toString ());
 		pattern = parser.parse (0, 1, "\"'ab'\"");
-		Assert.assertEquals ("(\\'ab\\')", pattern.toString ());
+		Assertions.assertEquals ("(\\'ab\\')", pattern.toString ());
 		pattern = parser.parse (0, 1, "'\"ab\"'");
-		Assert.assertEquals ("(\\\"ab\\\")", pattern.toString ());
+		Assertions.assertEquals ("(\\\"ab\\\")", pattern.toString ());
 		pattern = parser.parse (0, 1, "'\\s\\t'");
-		Assert.assertEquals ("(\\s\\t)", pattern.toString ());
+		Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
 	}
 }

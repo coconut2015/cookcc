@@ -17,13 +17,14 @@ package org.yuanheng.cookcc.parser;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 
-import org.junit.Assert;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.exception.ParserException;
@@ -38,8 +39,18 @@ import org.yuanheng.cookcc.input.yacc.YaccParser;
  */
 public class ParserConstructionTest
 {
-	@Rule
-	public final TemporaryFolder m_folder = new TemporaryFolder ();
+	@TempDir
+	public File m_folder;
+
+	private File newFile (String name) throws IOException
+	{
+		File file = new File (m_folder, name);
+		if (!file.createNewFile ())
+		{
+			throw new IOException ("Unable to create file " + file);
+		}
+		return file;
+	}
 
 	/**
 	 * Builds the parser for a yacc grammar.
@@ -50,13 +61,13 @@ public class ParserConstructionTest
 	 */
 	private Parser build (String declarations, String rules) throws Exception
 	{
-		File file = m_folder.newFile ("grammar.y");
+		File file = newFile ("grammar.y");
 		Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
 		writer.write (declarations + "\n%%\n" + rules + "\n%%\n");
 		writer.close ();
 
 		Document doc = YaccParser.parse (file);
-		Assert.assertNotNull (doc);
+		Assertions.assertNotNull (doc);
 		return Parser.getParser (doc, new OptionMap ());
 	}
 
@@ -69,8 +80,8 @@ public class ParserConstructionTest
 	public void testUnambiguousGrammarHasNoConflicts () throws Exception
 	{
 		Parser parser = build ("E : E '+' T | T ; T : T '*' 'a' | 'a' ;");
-		Assert.assertEquals (0, parser.getShiftConflict ());
-		Assert.assertEquals (0, parser.getReduceConflict ());
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getReduceConflict ());
 	}
 
 	@Test
@@ -78,53 +89,53 @@ public class ParserConstructionTest
 	{
 		// The classic grammar that has a conflict in SLR (1) but not in LALR (1).
 		Parser parser = build ("S : L '=' R | R ; L : '*' R | 'i' ; R : L ;");
-		Assert.assertEquals (0, parser.getShiftConflict ());
-		Assert.assertEquals (0, parser.getReduceConflict ());
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getReduceConflict ());
 	}
 
 	@Test
 	public void testAmbiguousGrammarHasShiftReduceConflict () throws Exception
 	{
 		Parser parser = build ("E : E '+' E | 'a' ;");
-		Assert.assertEquals (1, parser.getShiftConflict ());
-		Assert.assertEquals (0, parser.getReduceConflict ());
+		Assertions.assertEquals (1, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getReduceConflict ());
 	}
 
 	@Test
 	public void testPrecedenceResolvesConflicts () throws Exception
 	{
 		Parser parser = build ("%left '+'\n%left '*'", "E : E '+' E | E '*' E | 'a' ;");
-		Assert.assertEquals (0, parser.getShiftConflict ());
-		Assert.assertEquals (0, parser.getReduceConflict ());
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getReduceConflict ());
 	}
 
 	@Test
 	public void testDanglingElseHasShiftReduceConflict () throws Exception
 	{
 		Parser parser = build ("S : 'i' S | 'i' S 'e' S | 'x' ;");
-		Assert.assertEquals (1, parser.getShiftConflict ());
+		Assertions.assertEquals (1, parser.getShiftConflict ());
 	}
 
 	@Test
 	public void testDanglingElseResolvedWithPrec () throws Exception
 	{
 		Parser parser = build ("%nonassoc IFX\n%nonassoc 'e'", "S : 'i' S %prec IFX | 'i' S 'e' S | 'x' ;");
-		Assert.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getShiftConflict ());
 	}
 
 	@Test
 	public void testReduceReduceConflict () throws Exception
 	{
 		Parser parser = build ("S : A | B ; A : 'a' ; B : 'a' ;");
-		Assert.assertEquals (1, parser.getReduceConflict ());
+		Assertions.assertEquals (1, parser.getReduceConflict ());
 	}
 
 	@Test
 	public void testEmptyRule () throws Exception
 	{
 		Parser parser = build ("E : E o T | T ; T : 'a' | '(' E ')' ; o : 'x' | ;");
-		Assert.assertEquals (0, parser.getShiftConflict ());
-		Assert.assertEquals (0, parser.getReduceConflict ());
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getReduceConflict ());
 	}
 
 	@Test
@@ -132,26 +143,26 @@ public class ParserConstructionTest
 	{
 		Parser parser = build ("E : E '+' 'a' | 'a' ;");
 		// The two rules of E, plus the start rule CookCC adds.
-		Assert.assertEquals (3, parser.getRules ().size ());
-		Assert.assertEquals (1, parser.getNonTerminalCount () - 1);
+		Assertions.assertEquals (3, parser.getRules ().size ());
+		Assertions.assertEquals (1, parser.getNonTerminalCount () - 1);
 	}
 
 	@Test
 	public void testUnusedTokenIsAllowed () throws Exception
 	{
 		Parser parser = build ("%token UNUSED", "E : 'a' ;");
-		Assert.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertEquals (0, parser.getShiftConflict ());
 	}
 
-	@Test (expected = ParserException.class)
+	@Test
 	public void testMissingProductionIsAnError () throws Exception
 	{
-		build ("S : A 'b' ;");
+		Assertions.assertThrows (ParserException.class, () -> build ("S : A 'b' ;"));
 	}
 
-	@Test (expected = ParserException.class)
+	@Test
 	public void testInvalidPrecTerminalIsAnError () throws Exception
 	{
-		build ("E : 'a' %prec NOSUCHTOKEN ;");
+		Assertions.assertThrows (ParserException.class, () -> build ("E : 'a' %prec NOSUCHTOKEN ;"));
 	}
 }

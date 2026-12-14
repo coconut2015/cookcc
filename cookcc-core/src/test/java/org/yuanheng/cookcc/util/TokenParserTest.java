@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
  */
 package org.yuanheng.cookcc.util;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Heng Yuan
@@ -26,7 +26,7 @@ public class TokenParserTest
 	@Test
 	public void testActionParser () throws Exception
 	{
-		Assert.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, TokenParser.parseString ("abc def '<' '>' 123 "));
-		Assert.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, TokenParser.parseString ("abc \\x12 \\123 "));
+		Assertions.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, TokenParser.parseString ("abc def '<' '>' 123 "));
+		Assertions.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, TokenParser.parseString ("abc \\x12 \\123 "));
 	}
 }

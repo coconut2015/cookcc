@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,9 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import org.yuanheng.cookcc.exception.EscapeSequenceException;
 
 /**
@@ -27,32 +28,32 @@ public class CCLTest
 	@Test
 	public void escTest () throws EscapeSequenceException
 	{
-		Assert.assertEquals ('a', CCL.esc ("\\abc", new int[]{ 0 }));
-		Assert.assertEquals ('\b', CCL.esc ("\\bc", new int[]{ 0 }));
+		Assertions.assertEquals ('a', CCL.esc ("\\abc", new int[]{ 0 }));
+		Assertions.assertEquals ('\b', CCL.esc ("\\bc", new int[]{ 0 }));
 
-		Assert.assertEquals ('\1', CCL.esc ("\\1", new int[]{ 0 }));
-		Assert.assertEquals ('\12', CCL.esc ("\\12", new int[]{ 0 }));
-		Assert.assertEquals ('\123', CCL.esc ("\\123", new int[]{ 0 }));
-		Assert.assertEquals ('\123', CCL.esc ("\\1234", new int[]{ 0 }));
-		Assert.assertEquals ('\123', CCL.esc ("\\123]", new int[]{ 0 }));
+		Assertions.assertEquals ('\1', CCL.esc ("\\1", new int[]{ 0 }));
+		Assertions.assertEquals ('\12', CCL.esc ("\\12", new int[]{ 0 }));
+		Assertions.assertEquals ('\123', CCL.esc ("\\123", new int[]{ 0 }));
+		Assertions.assertEquals ('\123', CCL.esc ("\\1234", new int[]{ 0 }));
+		Assertions.assertEquals ('\123', CCL.esc ("\\123]", new int[]{ 0 }));
 
-		Assert.assertEquals ('\b', CCL.esc ("\b", new int[]{ 0 }));
+		Assertions.assertEquals ('\b', CCL.esc ("\b", new int[]{ 0 }));
 
-		Assert.assertEquals (1, CCL.esc ("\\x1", new int[]{ 0 }));
-		Assert.assertEquals (18, CCL.esc ("\\x12", new int[]{ 0 }));
+		Assertions.assertEquals (1, CCL.esc ("\\x1", new int[]{ 0 }));
+		Assertions.assertEquals (18, CCL.esc ("\\x12", new int[]{ 0 }));
 
-		Assert.assertEquals ('\u655f', CCL.esc ("\\u655f", new int[]{ 0 }));
-		Assert.assertEquals ('\u1234', CCL.esc ("\\u12345", new int[]{ 0 }));
-		Assert.assertEquals ('\u1234', CCL.esc ("\\u1234]", new int[]{ 0 }));
+		Assertions.assertEquals ('\u655f', CCL.esc ("\\u655f", new int[]{ 0 }));
+		Assertions.assertEquals ('\u1234', CCL.esc ("\\u12345", new int[]{ 0 }));
+		Assertions.assertEquals ('\u1234', CCL.esc ("\\u1234]", new int[]{ 0 }));
 	}
 
 	@Test
 	public void testCCL () throws Exception
 	{
 		CCL ccl = CCL.getByteCCL ();
-		Assert.assertEquals ("[x]", ccl.toString (ccl.parseCCL ("[x]")));
-		Assert.assertEquals ("[Zabj-o]", ccl.toString (ccl.parseCCL ("[abj-oZ]")));
-		Assert.assertEquals ("[^A-Z]", ccl.toString (ccl.parseCCL ("[^A-Z]")));
-		Assert.assertEquals ("[^\\nA-Z]", ccl.toString (ccl.parseCCL ("[^A-Z\\n]")));
+		Assertions.assertEquals ("[x]", ccl.toString (ccl.parseCCL ("[x]")));
+		Assertions.assertEquals ("[Zabj-o]", ccl.toString (ccl.parseCCL ("[abj-oZ]")));
+		Assertions.assertEquals ("[^A-Z]", ccl.toString (ccl.parseCCL ("[^A-Z]")));
+		Assertions.assertEquals ("[^\\nA-Z]", ccl.toString (ccl.parseCCL ("[^A-Z\\n]")));
 	}
 }

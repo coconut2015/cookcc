@@ -16,6 +16,7 @@
 package org.yuanheng.cookcc.ant;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,10 +25,9 @@ import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.types.Commandline;
 import org.apache.tools.ant.util.JavaEnvUtils;
-import org.junit.Assert;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for the CookCC Ant task.
@@ -44,8 +44,22 @@ public class TaskTest
 	private static final String COOKCC_PATH = "cookcc.jar";
 	private static final String PROCESSOR = "org.yuanheng.cookcc.input.ap.CookCCProcessor";
 
-	@Rule
-	public TemporaryFolder tmp = new TemporaryFolder ();
+	@TempDir
+	public File tmp;
+
+	private File newFolder (String name)
+	{
+		File dir = new File (tmp, name);
+		Assertions.assertTrue (dir.mkdirs (), "Unable to create folder " + dir);
+		return dir;
+	}
+
+	private File newFile (String name) throws IOException
+	{
+		File file = new File (tmp, name);
+		Assertions.assertTrue (file.createNewFile (), "Unable to create file " + file);
+		return file;
+	}
 
 	/**
 	 * A task that records the commands instead of executing them.
@@ -114,9 +128,9 @@ public class TaskTest
 		task.setSrc ("grammar.xcc");
 		task.execute ();
 
-		Assert.assertEquals (1, task.commands.size ());
-		Assert.assertTrue (task.executables.get (0).matches ("java(\\.exe)?"));
-		Assert.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "grammar.xcc"),
+		Assertions.assertEquals (1, task.commands.size ());
+		Assertions.assertTrue (task.executables.get (0).matches ("java(\\.exe)?"));
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "grammar.xcc"),
 							 task.commands.get (0));
 	}
 
@@ -133,7 +147,7 @@ public class TaskTest
 		task.setSrc ("grammar.xcc");
 		task.execute ();
 
-		Assert.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
 								   "-analysis", "-debug", "-defaultreduce",
 								   "-lexertable", "compressed",
 								   "-parsertable", "ecs",
@@ -154,7 +168,7 @@ public class TaskTest
 		task.setSrc ("grammar.xcc");
 		task.execute ();
 
-		Assert.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
 								   "-class", "MyLexer", "-public", "grammar.xcc"),
 							 task.commands.get (0));
 	}
@@ -168,10 +182,10 @@ public class TaskTest
 		task.setSrc (" a.xcc  b.xcc ");
 		task.execute ();
 
-		Assert.assertEquals (2, task.commands.size ());
-		Assert.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "-debug", "a.xcc"),
+		Assertions.assertEquals (2, task.commands.size ());
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "-debug", "a.xcc"),
 							 task.commands.get (0));
-		Assert.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "-debug", "b.xcc"),
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "-debug", "b.xcc"),
 							 task.commands.get (1));
 	}
 
@@ -184,13 +198,13 @@ public class TaskTest
 		try
 		{
 			task.execute ();
-			Assert.fail ("expected the task to fail");
+			Assertions.fail ("expected the task to fail");
 		}
 		catch (RuntimeException ex)
 		{
-			Assert.assertEquals ("Error executing CookCC", ex.getMessage ());
+			Assertions.assertEquals ("Error executing CookCC", ex.getMessage ());
 		}
-		Assert.assertEquals (1, task.commands.size ());
+		Assertions.assertEquals (1, task.commands.size ());
 	}
 
 	@Test
@@ -198,11 +212,11 @@ public class TaskTest
 	{
 		RecordingTask task = new RecordingTask ();
 		task.execute ();
-		Assert.assertTrue (task.commands.isEmpty ());
+		Assertions.assertTrue (task.commands.isEmpty ());
 
 		task.setSrc ("   ");
 		task.execute ();
-		Assert.assertTrue (task.commands.isEmpty ());
+		Assertions.assertTrue (task.commands.isEmpty ());
 	}
 
 	//
@@ -212,16 +226,16 @@ public class TaskTest
 	@Test
 	public void testJavaFile () throws Exception
 	{
-		File srcDir = tmp.newFolder ("src");
+		File srcDir = newFolder ("src");
 		RecordingTask task = new RecordingTask ();
 		task.setSrcDir (srcDir);
 		task.setSrc ("pkg/Lexer.java");
 		task.execute ();
 
 		String src = srcDir.getPath ();
-		Assert.assertEquals (1, task.commands.size ());
-		Assert.assertTrue (task.executables.get (0).matches ("javac(\\.exe)?"));
-		Assert.assertEquals (list ("-proc:only",
+		Assertions.assertEquals (1, task.commands.size ());
+		Assertions.assertTrue (task.executables.get (0).matches ("javac(\\.exe)?"));
+		Assertions.assertEquals (list ("-proc:only",
 								   "-processor", PROCESSOR,
 								   "-cp", COOKCC_PATH + File.pathSeparatorChar + src,
 								   "-s", src,
@@ -233,8 +247,8 @@ public class TaskTest
 	@Test
 	public void testJavaAllSettings () throws Exception
 	{
-		File srcDir = tmp.newFolder ("src");
-		File destDir = tmp.newFolder ("dest");
+		File srcDir = newFolder ("src");
+		File destDir = newFolder ("dest");
 		RecordingTask task = new RecordingTask ();
 		task.setSrcDir (srcDir);
 		task.setDestDir (destDir);
@@ -251,8 +265,8 @@ public class TaskTest
 		task.execute ();
 
 		String src = srcDir.getPath ();
-		Assert.assertEquals (1, task.commands.size ());
-		Assert.assertEquals (list ("-proc:only",
+		Assertions.assertEquals (1, task.commands.size ());
+		Assertions.assertEquals (list ("-proc:only",
 								   "-processor", PROCESSOR,
 								   "-cp", COOKCC_PATH + File.pathSeparatorChar + src,
 								   "-s", src,
@@ -270,7 +284,7 @@ public class TaskTest
 	@Test
 	public void testJavaNonJavaLangHasNoOutputDir () throws Exception
 	{
-		File srcDir = tmp.newFolder ("src");
+		File srcDir = newFolder ("src");
 		RecordingTask task = new RecordingTask ();
 		task.setSrcDir (srcDir);
 		task.setLang ("plain");
@@ -278,9 +292,11 @@ public class TaskTest
 		task.execute ();
 
 		List<String> args = task.commands.get (0);
-		Assert.assertTrue (args.contains ("-Alang=plain"));
+		Assertions.assertTrue (args.contains ("-Alang=plain"));
 		for (String arg : args)
-			Assert.assertFalse (arg, arg.startsWith ("-Ad="));
+		{
+			Assertions.assertFalse (arg.startsWith ("-Ad="), arg);
+		}
 	}
 
 	@Test
@@ -291,13 +307,13 @@ public class TaskTest
 		try
 		{
 			task.execute ();
-			Assert.fail ("expected the task to fail");
+			Assertions.fail ("expected the task to fail");
 		}
 		catch (IllegalArgumentException ex)
 		{
-			Assert.assertEquals ("Source directory is not specified.", ex.getMessage ());
+			Assertions.assertEquals ("Source directory is not specified.", ex.getMessage ());
 		}
-		Assert.assertTrue (task.commands.isEmpty ());
+		Assertions.assertTrue (task.commands.isEmpty ());
 	}
 
 	@Test
@@ -305,16 +321,16 @@ public class TaskTest
 	{
 		RecordingTask task = new RecordingTask ();
 		task.fail = true;
-		task.setSrcDir (tmp.newFolder ("src"));
+		task.setSrcDir (newFolder ("src"));
 		task.setSrc ("A.java");
 		try
 		{
 			task.execute ();
-			Assert.fail ("expected the task to fail");
+			Assertions.fail ("expected the task to fail");
 		}
 		catch (RuntimeException ex)
 		{
-			Assert.assertEquals ("Error executing CookCC using APT", ex.getMessage ());
+			Assertions.assertEquals ("Error executing CookCC using APT", ex.getMessage ());
 		}
 	}
 
@@ -322,13 +338,13 @@ public class TaskTest
 	public void testXccRunsBeforeJava () throws Exception
 	{
 		RecordingTask task = new RecordingTask ();
-		task.setSrcDir (tmp.newFolder ("src"));
+		task.setSrcDir (newFolder ("src"));
 		task.setSrc ("A.java grammar.xcc");
 		task.execute ();
 
-		Assert.assertEquals (2, task.commands.size ());
-		Assert.assertTrue (task.executables.get (0).matches ("java(\\.exe)?"));
-		Assert.assertTrue (task.executables.get (1).matches ("javac(\\.exe)?"));
+		Assertions.assertEquals (2, task.commands.size ());
+		Assertions.assertTrue (task.executables.get (0).matches ("java(\\.exe)?"));
+		Assertions.assertTrue (task.executables.get (1).matches ("javac(\\.exe)?"));
 	}
 
 	//
@@ -345,11 +361,11 @@ public class TaskTest
 		try
 		{
 			task.setLexerTable ("unknown");
-			Assert.fail ("expected an invalid lexer table to be rejected");
+			Assertions.fail ("expected an invalid lexer table to be rejected");
 		}
 		catch (IllegalArgumentException ex)
 		{
-			Assert.assertEquals ("Unknown lexer table: unknown", ex.getMessage ());
+			Assertions.assertEquals ("Unknown lexer table: unknown", ex.getMessage ());
 		}
 	}
 
@@ -363,24 +379,28 @@ public class TaskTest
 		{
 			// "full" is valid for the lexer, but not for the parser
 			task.setParserTable ("full");
-			Assert.fail ("expected an invalid parser table to be rejected");
+			Assertions.fail ("expected an invalid parser table to be rejected");
 		}
 		catch (IllegalArgumentException ex)
 		{
-			Assert.assertEquals ("Unknown parser table: full", ex.getMessage ());
+			Assertions.assertEquals ("Unknown parser table: full", ex.getMessage ());
 		}
 	}
 
-	@Test (expected = IllegalArgumentException.class)
+	@Test
 	public void testSrcDirMustExist ()
 	{
-		new Task ().setSrcDir (new File (tmp.getRoot (), "missing"));
+		Task task = new Task ();
+		File missing = new File (tmp, "missing");
+		Assertions.assertThrows (IllegalArgumentException.class, () -> task.setSrcDir (missing));
 	}
 
-	@Test (expected = IllegalArgumentException.class)
+	@Test
 	public void testDestDirMustBeDirectory () throws Exception
 	{
-		new Task ().setDestDir (tmp.newFile ("file.txt"));
+		Task task = new Task ();
+		File file = newFile ("file.txt");
+		Assertions.assertThrows (IllegalArgumentException.class, () -> task.setDestDir (file));
 	}
 
 	//
@@ -402,19 +422,19 @@ public class TaskTest
 		try
 		{
 			task.execute ();
-			Assert.fail ("expected the task to fail");
+			Assertions.fail ("expected the task to fail");
 		}
 		catch (BuildException ex)
 		{
-			Assert.assertTrue (ex.getMessage (), ex.getMessage ().startsWith ("CookCC requires Java 8 or later"));
+			Assertions.assertTrue (ex.getMessage ().startsWith ("CookCC requires Java 8 or later"), ex.getMessage ());
 		}
-		Assert.assertTrue (task.commands.isEmpty ());
+		Assertions.assertTrue (task.commands.isEmpty ());
 	}
 
 	@Test
 	public void testCurrentJavaIsAccepted ()
 	{
-		Assert.assertTrue (new Task ().isJava8OrLater ());
+		Assertions.assertTrue (new Task ().isJava8OrLater ());
 	}
 
 	@Test
@@ -423,8 +443,8 @@ public class TaskTest
 		// the tests run on a JDK, so javac is found without a warning
 		LoggingTask task = new LoggingTask ();
 		String javac = task.getJavacExecutable ();
-		Assert.assertTrue (javac, new File (javac).isFile ());
-		Assert.assertTrue (task.warnings.isEmpty ());
+		Assertions.assertTrue (new File (javac).isFile (), javac);
+		Assertions.assertTrue (task.warnings.isEmpty ());
 	}
 
 	//
@@ -439,8 +459,8 @@ public class TaskTest
 		cmd.setExecutable (JavaEnvUtils.getJreExecutable ("java"));
 		cmd.createArgument ().setValue ("-version");
 
-		Assert.assertFalse (task.executeCmd (cmd));
-		Assert.assertTrue (task.errors.isEmpty ());
+		Assertions.assertFalse (task.executeCmd (cmd));
+		Assertions.assertTrue (task.errors.isEmpty ());
 	}
 
 	@Test
@@ -451,9 +471,9 @@ public class TaskTest
 		cmd.setExecutable (JavaEnvUtils.getJreExecutable ("java"));
 		cmd.createArgument ().setValue ("-no-such-option");
 
-		Assert.assertTrue (task.executeCmd (cmd));
-		Assert.assertEquals (1, task.errors.size ());
-		Assert.assertTrue (task.errors.get (0), task.errors.get (0).contains ("exited with code"));
+		Assertions.assertTrue (task.executeCmd (cmd));
+		Assertions.assertEquals (1, task.errors.size ());
+		Assertions.assertTrue (task.errors.get (0).contains ("exited with code"), task.errors.get (0));
 	}
 
 	@Test
@@ -463,9 +483,9 @@ public class TaskTest
 		Commandline cmd = new Commandline ();
 		cmd.setExecutable ("cookcc-no-such-program");
 
-		Assert.assertTrue (task.executeCmd (cmd));
-		Assert.assertEquals (1, task.errors.size ());
-		Assert.assertTrue (task.errors.get (0), task.errors.get (0).startsWith ("Unable to run cookcc-no-such-program: "));
+		Assertions.assertTrue (task.executeCmd (cmd));
+		Assertions.assertEquals (1, task.errors.size ());
+		Assertions.assertTrue (task.errors.get (0).startsWith ("Unable to run cookcc-no-such-program: "), task.errors.get (0));
 	}
 
 	//
@@ -494,12 +514,12 @@ public class TaskTest
 		try
 		{
 			task.execute ();
-			Assert.fail ("expected the task to fail");
+			Assertions.fail ("expected the task to fail");
 		}
 		catch (RuntimeException ex)
 		{
-			Assert.assertEquals ("Unable to determine the runtime path of CookCC.", ex.getMessage ());
+			Assertions.assertEquals ("Unable to determine the runtime path of CookCC.", ex.getMessage ());
 		}
-		Assert.assertTrue (executed.isEmpty ());
+		Assertions.assertTrue (executed.isEmpty ());
 	}
 }

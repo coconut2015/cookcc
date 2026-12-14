@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,13 +20,12 @@ import java.io.StringWriter;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Assert;
-
 import freemarker.template.Configuration;
 import freemarker.template.ObjectWrapper;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateExceptionHandler;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * Renders small templates with the CookCC built-ins registered, using the
@@ -92,12 +91,12 @@ class TemplateTestHelper
 		{
 			return ex.getMessage ();
 		}
-		Assert.fail ("Expected the template to fail: " + source);
+		Assertions.fail ("Expected the template to fail: " + source);
 		return null;
 	}
 
 	static void assertContains (String expected, String actual)
 	{
-		Assert.assertTrue ("Expected \"" + expected + "\" in: " + actual, actual.contains (expected));
+		Assertions.assertTrue (actual.contains (expected), "Expected \"" + expected + "\" in: " + actual);
 	}
 }

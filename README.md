@@ -69,6 +69,6 @@ Build-only dependencies, not bundled:
 | Dependency | Version | Used for |
 |---|---|---|
 | [Apache Ant](https://ant.apache.org/) | 1.10.18 | Compiling the CookCC Ant task (`provided`; Ant supplies it at run time) |
-| [JUnit](https://junit.org/junit4/) | 4.13.2 | Unit tests |
+| [JUnit](https://junit.org/) | 5.14.5 | Unit tests |
 
 This software is licensed under [APL 2.0](https://www.apache.org/licenses/LICENSE-2.0).  This license only applies to CookCC itself.  The code generated belongs to you.

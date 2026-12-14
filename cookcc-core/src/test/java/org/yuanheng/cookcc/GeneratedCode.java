@@ -33,8 +33,9 @@ import java.util.List;
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 
-import org.junit.Assert;
-import org.junit.Assume;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.input.xml.XmlParser;
@@ -68,7 +69,7 @@ public class GeneratedCode
 	public static File grammar (String name) throws Exception
 	{
 		URL url = GeneratedCode.class.getResource ("grammars/" + name);
-		Assert.assertNotNull ("Missing test grammar " + name, url);
+		Assertions.assertNotNull (url, "Missing test grammar " + name);
 		return new File (url.toURI ());
 	}
 
@@ -82,7 +83,7 @@ public class GeneratedCode
 	public static Document parseXml (File file)
 	{
 		Document doc = XmlParser.parse (file);
-		Assert.assertNotNull ("Unable to parse " + file, doc);
+		Assertions.assertNotNull (doc, "Unable to parse " + file);
 		return doc;
 	}
 
@@ -100,7 +101,7 @@ public class GeneratedCode
 	public static GeneratedCode generate (Document doc, File dir, String className, String... options) throws Exception
 	{
 		JavaCompiler compiler = ToolProvider.getSystemJavaCompiler ();
-		Assume.assumeNotNull (compiler);
+		Assumptions.assumeTrue (compiler != null, "No system JavaCompiler available");
 
 		CodeGen codeGen = new JavaCodeGen ();
 		OptionMap optionMap = codeGen.getOptions ();
@@ -112,12 +113,12 @@ public class GeneratedCode
 		codeGen.generateOutput (doc);
 
 		File source = new File (dir, className + ".java");
-		Assert.assertTrue ("Not generated: " + source, source.isFile ());
+		Assertions.assertTrue (source.isFile (), "Not generated: " + source);
 
 		ByteArrayOutputStream messages = new ByteArrayOutputStream ();
 		int status = compiler.run (null, messages, messages,
 								   "-nowarn", "-encoding", "UTF-8", "-d", dir.getPath (), source.getPath ());
-		Assert.assertEquals ("Generated code did not compile:\n" + messages.toString ("UTF-8"), 0, status);
+		Assertions.assertEquals (0, status, "Generated code did not compile:\n" + messages.toString ("UTF-8"));
 
 		// The loader stays open: the generated class is used after this returns.
 		@SuppressWarnings ("resource")
@@ -175,7 +176,7 @@ public class GeneratedCode
 				continue;
 			return this;
 		}
-		Assert.fail ("setInput not found");
+		Assertions.fail ("setInput not found");
 		return this;
 	}
 

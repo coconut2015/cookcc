@@ -17,6 +17,7 @@ package org.yuanheng.cookcc.lexer;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.ArrayList;
@@ -24,10 +25,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Assert;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.LexerStateDoc;
@@ -46,8 +47,13 @@ import org.yuanheng.cookcc.input.xml.XmlParser;
  */
 public class LexerConstructionTest
 {
-	@Rule
-	public final TemporaryFolder m_folder = new TemporaryFolder ();
+	@TempDir
+	public File m_folder;
+
+	private File newFile () throws IOException
+	{
+		return File.createTempFile ("test", null, m_folder);
+	}
 
 	/**
 	 * Builds a lexer with one rule per pattern, all in the INITIAL state.
@@ -60,13 +66,13 @@ public class LexerConstructionTest
 			xml.append ("<rule><pattern><![CDATA[").append (pattern).append ("]]></pattern><action>return 1;</action></rule>\n");
 		xml.append ("</lexer>\n</cookcc>\n");
 
-		File file = m_folder.newFile ();
+		File file = newFile ();
 		Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
 		writer.write (xml.toString ());
 		writer.close ();
 
 		Document doc = XmlParser.parse (file);
-		Assert.assertNotNull (doc);
+		Assertions.assertNotNull (doc);
 		return Lexer.getLexer (doc, new OptionMap ());
 	}
 
@@ -88,37 +94,37 @@ public class LexerConstructionTest
 		// The same language written three ways.  Without minimization, each
 		// would give a different number of DFA states.
 		int size = build ("(a|b)*abb").getDFA ().size ();
-		Assert.assertEquals (size, build ("[ab]*abb").getDFA ().size ());
-		Assert.assertEquals (size, build ("(a*b*)*abb").getDFA ().size ());
-		Assert.assertEquals (size, build ("(a|b)*a(b|b)b").getDFA ().size ());
+		Assertions.assertEquals (size, build ("[ab]*abb").getDFA ().size ());
+		Assertions.assertEquals (size, build ("(a*b*)*abb").getDFA ().size ());
+		Assertions.assertEquals (size, build ("(a|b)*a(b|b)b").getDFA ().size ());
 	}
 
 	@Test
 	public void testRedundantAlternativesAddNoStates () throws Exception
 	{
-		Assert.assertEquals (build ("abc").getDFA ().size (), build ("abc|abc|(abc)").getDFA ().size ());
+		Assertions.assertEquals (build ("abc").getDFA ().size (), build ("abc|abc|(abc)").getDFA ().size ());
 	}
 
 	@Test
 	public void testShadowedPatternCannotMatch () throws Exception
 	{
 		Lexer lexer = build ("[a-z]+", "abc", "[0-9]+");
-		Assert.assertEquals (java.util.Arrays.asList ("abc"), patterns (lexer.getUnusedPatterns ()));
+		Assertions.assertEquals (java.util.Arrays.asList ("abc"), patterns (lexer.getUnusedPatterns ()));
 	}
 
 	@Test
 	public void testNoUnusedPatterns () throws Exception
 	{
 		Lexer lexer = build ("abc", "[a-z]+");
-		Assert.assertTrue (patterns (lexer.getUnusedPatterns ()).isEmpty ());
+		Assertions.assertTrue (patterns (lexer.getUnusedPatterns ()).isEmpty ());
 	}
 
 	@Test
 	public void testIncompleteState () throws Exception
 	{
 		Lexer lexer = build ("[a-z]+");
-		Assert.assertNotNull (lexer.getIncompleteStates ());
-		Assert.assertEquals ("INITIAL", lexer.getIncompleteStates ().iterator ().next ().getName ());
+		Assertions.assertNotNull (lexer.getIncompleteStates ());
+		Assertions.assertEquals ("INITIAL", lexer.getIncompleteStates ().iterator ().next ().getName ());
 	}
 
 	@Test
@@ -126,14 +132,14 @@ public class LexerConstructionTest
 	{
 		// Every character is covered, but end of file is not.
 		Lexer lexer = build ("[a-z]+", ".|\\n");
-		Assert.assertNotNull (lexer.getIncompleteStates ());
+		Assertions.assertNotNull (lexer.getIncompleteStates ());
 	}
 
 	@Test
 	public void testCompleteState () throws Exception
 	{
 		Lexer lexer = build ("[a-z]+", ".|\\n", "<<EOF>>");
-		Assert.assertNull (lexer.getIncompleteStates ());
+		Assertions.assertNull (lexer.getIncompleteStates ());
 	}
 
 	@Test
@@ -141,50 +147,50 @@ public class LexerConstructionTest
 	{
 		// After reading "ab", the lexer must back up to "a" if no "c" follows.
 		Lexer lexer = build ("abc", "a", ".|\\n");
-		Assert.assertTrue (lexer.hasBackup ());
+		Assertions.assertTrue (lexer.hasBackup ());
 	}
 
 	@Test
 	public void testNoBackup () throws Exception
 	{
 		Lexer lexer = build ("[a-z]+", "[0-9]+", ".|\\n");
-		Assert.assertFalse (lexer.hasBackup ());
+		Assertions.assertFalse (lexer.hasBackup ());
 	}
 
 	@Test
 	public void testShortcut () throws Exception
 	{
-		Assert.assertEquals (build ("[0-9]+").getDFA ().size (), build ("{digit}+").getDFA ().size ());
+		Assertions.assertEquals (build ("[0-9]+").getDFA ().size (), build ("{digit}+").getDFA ().size ());
 	}
 
-	@Test (expected = UnknownNameException.class)
+	@Test
 	public void testUnknownShortcut () throws Exception
 	{
-		build ("{nosuchshortcut}");
+		Assertions.assertThrows (UnknownNameException.class, () -> build ("{nosuchshortcut}"));
 	}
 
-	@Test (expected = VariableTrailContextException.class)
+	@Test
 	public void testVariableLengthTrailingContext () throws Exception
 	{
 		// Either the pattern or its trailing context must have a fixed length.
-		build ("a*/b*");
+		Assertions.assertThrows (VariableTrailContextException.class, () -> build ("a*/b*"));
 	}
 
 	@Test
 	public void testFixedLengthTrailingContext () throws Exception
 	{
-		Assert.assertNotNull (build ("a*/b", "a/b*", ".|\\n"));
+		Assertions.assertNotNull (build ("a*/b", "a/b*", ".|\\n"));
 	}
 
-	@Test (expected = LexerException.class)
+	@Test
 	public void testUnbalancedParenthesis () throws Exception
 	{
-		build ("(ab");
+		Assertions.assertThrows (LexerException.class, () -> build ("(ab"));
 	}
 
-	@Test (expected = LexerException.class)
+	@Test
 	public void testUnterminatedCharacterClass () throws Exception
 	{
-		build ("[ab");
+		Assertions.assertThrows (LexerException.class, () -> build ("[ab"));
 	}
 }

@@ -2,11 +2,11 @@
 [![Coverage](https://codecov.io/gh/coconut2015/cookcc/branch/master/graph/badge.svg)](https://codecov.io/gh/coconut2015/cookcc)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE-2.0.txt)
 
-CookCC is a lexer and parser (LALR (1)) generator project, combined.  It is written in Java, but the [target languages](http://coconut2015.github.io/cookcc/Target-Languages) can vary.
+CookCC is a lexer and parser (LALR (1)) generator project, combined.  It is written in Java and generates Java code, and it can also export grammars as yacc, XML or plain-text tables.  See the [documentation](https://coconut2015.github.io/cookcc/).
 
 CookCC comes with two unique features, which were the original motivations for this work.
 
-1. CookCC uses a unique approach of storing and loading DFA tables in Java that significantly reduces the starting up time.  Many efforts have been made to maximize the generated Java lexer and parser performances, painstakingly line-by-line, case-by-case fine turning the lexer and parser code.  I believe that CookCC is the fastest lexer for Java ( see the [performance test](../../wiki/TargetLanguageJava#performance) ).
+1. CookCC uses a unique approach of storing and loading DFA tables in Java that significantly reduces the starting up time.  Many efforts have been made to maximize the generated Java lexer and parser performances, painstakingly line-by-line, case-by-case fine turning the lexer and parser code.  I believe that CookCC is the fastest lexer for Java (see the [performance test](https://coconut2015.github.io/cookcc/output/java.html#performance)).
 1. CookCC allows lexer/parser patterns and rules to be specified using Java annotation.  This feature greatly simplifies and eases the writing of lexer and parser for Java.
 
 Other Features
@@ -32,7 +32,7 @@ Build with the script for your platform, run from any directory: `make.cmd` on W
 | `package` | Compiles all modules, runs the unit tests, generates the javadoc, and collects the jars in `dist/`.  The combined unit test coverage report is in `cookcc-build/target/site/jacoco-aggregate/index.html`. |
 | `package --skip-tests` | The same, without running the unit tests. |
 | `test` | Runs the integration tests in `tests/` against the jars in `dist/`, so run `package` first.  Add `--coverage` for a JaCoCo report in `target/site/jacoco-it`; it also writes coverage of the generated lexers and parsers the tests run, one report per test under `target/site/jacoco-generated/`, with `target/site/jacoco-generated/summary.txt` listing generated methods no test grammar executes, and `target/site/jacoco-generated/template.txt` showing which parts of the code generation templates the tests generate and execute (CI shows it on the run's summary page).  Template coverage is also uploaded to Codecov under the `template` flag, where a line counts as covered when a test generated it and, for Java code, ran it.  `make.sh` only: the tests are bash scripts for Linux / macOS. |
-| `docs` | Builds the HTML documentation in `docs_src/_build/html`.  Open `TOC.html` there. |
+| `docs` | Builds the HTML documentation in `docs_src/_build/html`.  Open `index.html` there. |
 | `full` | Builds everything: `package`, then `docs`.  Also accepts `--skip-tests`. |
 
 For example:

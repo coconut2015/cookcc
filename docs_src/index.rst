@@ -1,40 +1,148 @@
-CookCC documentation
-====================
+CookCC
+======
 
-CookCC is a `lexer <http://en.wikipedia.org/wiki/Lexical_analysis>`__
-and `parser <http://en.wikipedia.org/wiki/Parsing>`__ (`LALR
-(1) <http://en.wikipedia.org/wiki/LALR_parser>`__) generator project,
-combined. It is written in Java, but the `target
-languages <Target-Languages.html>`__ can vary.
+CookCC is a combined lexer and parser generator for Java. From a single
+grammar it generates a fast lexical analyzer (a DFA-based scanner in the style
+of `flex <https://github.com/westes/flex>`__) and an
+`LALR(1) <https://en.wikipedia.org/wiki/LALR_parser>`__ parser (in the style
+of yacc and bison), both packed into one self-contained Java class.
 
-CookCC comes with two unique features, which were the original
-motivations for this work.
+What makes CookCC different
+---------------------------
 
--  CookCC uses a unique approach of storing and loading DFA tables in
-   Java that significantly reduces the starting up time. Many efforts
-   have been made to maximize the generated Java lexer and parser
-   performances, painstakingly line-by-line, case-by-case fine turning
-   the lexer and parser code. I believe that CookCC is the fastest lexer
-   for Java (see the performance test).
--  CookCC allows lexer/parser patterns and rules to be specified using
-   Java annotation. This feature greatly simplifies and eases the
-   writing of lexer and parser for Java.
+**Grammars written as Java annotations.**
+   Lexer patterns and grammar rules can be written as annotations on ordinary
+   Java methods, so the grammar lives in your source code. Your IDE's syntax
+   highlighting, code completion, refactoring and error checking all work on
+   it, and there are no ``$1``/``$$`` placeholders to keep track of. See
+   :doc:`grammars/java-annotations`.
 
-Other Features
+**Fast generated code.**
+   CookCC stores and loads its DFA tables in a way that keeps the start-up
+   cost of the generated Java code low, and the generated lexer and parser
+   loops have been tuned case by case for speed. See
+   :ref:`java-performance`.
 
--  CookCC can produce highly compressed DFA tables for both the lexer
-   and parser, using the similar compression algorithm found in
-   `Flex <http://flex.sourceforge.net/>`__.
--  For the lexer, DFA states constructed were minimal. In contrast, Flex
-   does not construct minimal DFA states.
+**Small tables.**
+   The lexer DFA is minimized (flex does not minimize its DFA), and both the
+   lexer and the parser tables can be compressed with an algorithm similar to
+   the one flex uses. See :doc:`reference/table-formats`.
 
-The current release is 0.4 which requires 1.7+ to run, mainly due to the
-annotation processing API. The generated Java code can be compiled and
-run with earlier versions of Java. There are **zero dependencies** for
-the generated Java code unless you use extended grammar. So it is light
-and fast.
+**No runtime dependencies.**
+   The generated Java code needs no library at run time. The only exception
+   is the tiny ``cookcc-rt`` library, which is needed only when a grammar uses
+   the :doc:`extended grammar operators <parser/extended-grammar>`.
 
-Before 0.4, CookCC uses the new BSD license.  For 0.4+, it is moved to
-`APL 2.0 license <https://www.apache.org/licenses/LICENSE-2.0>`__.  It
-should be noted that the license only applies to CookCC itself. The
-code generated belongs to you.
+Other input formats are supported too: an XML grammar format (``.xcc``) and
+traditional yacc / bison files. Besides Java, CookCC can export a grammar as
+yacc, as XML, or as plain-text tables.
+
+Requirements
+------------
+
+- CookCC runs on Java 8 or later.
+- The generated Java code compiles and runs on Java 8, and it does not need
+  Java 8 features, so it can also be compiled for older Java versions.
+- The :doc:`Maven plugin <build/maven>` supports Maven 3.6.3 through 3.10.
+  An :doc:`Ant task <build/ant>` and a :doc:`command line <build/command-line>`
+  interface are available as well.
+
+The current release is |release|.
+
+License
+-------
+
+CookCC is licensed under the `Apache License 2.0
+<https://www.apache.org/licenses/LICENSE-2.0>`__. Versions before 0.4 were
+released under the new BSD license. The license only applies to CookCC itself:
+the code that CookCC generates belongs to you.
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Getting Started
+   :hidden:
+
+   getting-started/installation
+   getting-started/quick-start
+   Tutorial slides (PDF) <https://github.com/coconut2015/cookcc/blob/master/docs_src/CookCC.pdf>
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Writing Grammars
+   :hidden:
+
+   grammars/choosing
+   grammars/java-annotations
+   grammars/xml
+   grammars/yacc
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Lexer Guide
+   :hidden:
+
+   lexer/overview
+   lexer/patterns
+   lexer/warnings
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Parser Guide
+   :hidden:
+
+   parser/overview
+   parser/extended-grammar
+   parser/error-recovery
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Generated Output
+   :hidden:
+
+   output/java
+   output/yacc
+   output/xml
+   output/plain
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Build Integration
+   :hidden:
+
+   build/command-line
+   build/maven
+   build/ant
+   build/javac
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Reference
+   :hidden:
+
+   reference/options
+   reference/table-formats
+   reference/encoding-detection
+   reference/troubleshooting
+   reference/legacy
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Project
+   :hidden:
+
+   GitHub repository <https://github.com/coconut2015/cookcc>
+   Discussions <https://github.com/coconut2015/cookcc/discussions>
+   JavaDoc <https://javadoc.io/doc/org.yuanheng.cookcc/cookcc>
+   Test cases <https://github.com/coconut2015/cookcc/tree/master/tests>
+   License <https://www.apache.org/licenses/LICENSE-2.0>
+
+Where to go next
+----------------
+
+- New to CookCC? Start with :doc:`getting-started/installation` and the
+  :doc:`getting-started/quick-start`.
+- Not sure which grammar format to use? Read :doc:`grammars/choosing`.
+- Adding CookCC to a build? See :doc:`build/maven`, :doc:`build/ant` or
+  :doc:`build/command-line`.
+- Something not working? See :doc:`reference/troubleshooting`, or ask in
+  `Discussions <https://github.com/coconut2015/cookcc/discussions>`__.

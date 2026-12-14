@@ -1,0 +1,135 @@
+Maven
+=====
+
+The `CookCC Maven plugin <https://github.com/coconut2015/cookcc-maven-plugin>`__
+runs CookCC during the ``generate-sources`` phase of a Maven build. It
+supports Maven 3.6.3 through 3.10 on Java 8 or later.
+
+Setup
+-----
+
+First, add CookCC as a dependency. The plugin uses this dependency to decide
+which CookCC version to run, and Java annotation grammars need it to compile.
+The generated code does not need it at run time.
+
+.. code-block:: xml
+
+   <dependency>
+       <groupId>org.yuanheng.cookcc</groupId>
+       <artifactId>cookcc</artifactId>
+       <version>0.4.3</version>
+       <scope>compile</scope>
+   </dependency>
+
+Then add the plugin, with one ``<task>`` per grammar file:
+
+.. code-block:: xml
+
+   <plugin>
+       <groupId>org.yuanheng.cookcc</groupId>
+       <artifactId>cookcc-maven-plugin</artifactId>
+       <version>1.0.2</version>
+       <configuration>
+           <tasks>
+               <task src="src/main/java/org/example/Calculator.java"/>
+               <task src="src/main/java/org/example/WordCount.java" lexerAnalysis="true"/>
+               <task src="src/main/xcc/Grammar.xcc">
+                   <option name="-class" value="org.example.Grammar"/>
+               </task>
+           </tasks>
+       </configuration>
+       <executions>
+           <execution>
+               <phase>generate-sources</phase>
+               <goals>
+                   <goal>run</goal>
+               </goals>
+           </execution>
+       </executions>
+   </plugin>
+
+A ``.java`` source is processed as a :doc:`Java annotation grammar
+<../grammars/java-annotations>`; any other file is read as an ``.xcc`` or yacc
+grammar.
+
+A complete example project is in `cookcc-maven-test
+<https://github.com/coconut2015/cookcc-maven-test>`__.
+
+Plugin configuration
+--------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Element
+     - Default
+     - Description
+   * - ``<tasks>``
+     - (required)
+     - The list of ``<task>`` elements.
+   * - ``<source>``
+     - ``1.8``
+     - Java source level used when compiling annotation grammars.
+   * - ``<target>``
+     - ``1.8``
+     - Java target level used when compiling annotation grammars.
+
+``<task>`` attributes
+~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Attribute
+     - Description
+   * - ``src``
+     - The grammar file. Required.
+   * - ``debug``
+     - ``true`` is the same as ``-debug``.
+   * - ``analysis``
+     - ``true`` is the same as ``-analysis``.
+   * - ``lexerAnalysis``
+     - ``true`` is the same as ``-lexeranalysis``.
+   * - ``lexerTable``
+     - Same as ``-lexertable``.
+   * - ``parserTable``
+     - Same as ``-parsertable``.
+   * - ``defaultReduce``
+     - ``true`` is the same as ``-defaultreduce``.
+   * - ``public``
+     - ``true`` is the same as ``-public``.
+   * - ``abstract``
+     - ``true`` is the same as ``-abstract``.
+   * - ``extend``
+     - Same as ``-extend``.
+
+``<option>``
+~~~~~~~~~~~~
+
+Any other option, such as ``-class`` or ``-nogenerated``, is passed with a
+nested ``<option>`` element. ``name`` is the option, including the leading
+``-``, and ``value`` is its argument, if it has one.
+
+Running
+-------
+
+The plugin runs as part of every build that reaches ``generate-sources``,
+such as:
+
+.. code-block:: bash
+
+   mvn clean package
+
+To run only the CookCC tasks:
+
+.. code-block:: bash
+
+   mvn clean cookcc:run
+
+.. note::
+
+   Include ``clean``. For annotation grammars, CookCC reads the file and class
+   header comments of the generated class from its source, and the Java
+   compiler skips that source when an up-to-date class file exists.

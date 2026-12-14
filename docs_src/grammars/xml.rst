@@ -1,0 +1,315 @@
+XML (``.xcc``)
+==============
+
+An ``.xcc`` file is an XML document that contains a lexer, a parser, or both,
+along with the token declarations and any extra code for the generated class.
+CookCC validates the file against its `DTD
+<https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/cookcc.dtd>`__
+before reading it, and XML editors that understand DTDs (such as the one in
+IntelliJ IDEA) can check the file and suggest tags and attributes as you type.
+
+Generate Java code from an ``.xcc`` file on the :doc:`command line
+<../build/command-line>`, or with the :doc:`Maven plugin <../build/maven>`
+or the :doc:`Ant task <../build/ant>`:
+
+.. code-block:: bash
+
+   java -jar cookcc-0.4.3.jar -class org.example.Calc -d src Calc.xcc
+
+The `test cases <https://github.com/coconut2015/cookcc/tree/master/tests/java>`__
+contain many examples.
+
+File structure
+--------------
+
+.. code-block:: xml
+
+   <?xml version="1.0" encoding="UTF-8"?>
+   <!DOCTYPE cookcc PUBLIC "-//CookCC//1.0"
+       "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+   <cookcc unicode="false">
+       <tokens>VARIABLE INTEGER WHILE IF PRINT</tokens>
+       <tokens type="nonassoc">IFX</tokens>
+       <tokens type="nonassoc">ELSE</tokens>
+       <tokens type="left"><![CDATA[GE LE EQ NE '>' '<']]></tokens>
+       <tokens type="left">'+' '-'</tokens>
+       <tokens type="left">'*' '/'</tokens>
+       <tokens type="nonassoc">UMINUS</tokens>
+
+       <lexer>
+           <!-- lexer section -->
+       </lexer>
+
+       <parser start="program">
+           <!-- parser section -->
+       </parser>
+
+       <code name="default"><![CDATA[
+           // Extra members of the generated class.
+       ]]></code>
+   </cookcc>
+
+Either ``<lexer>`` or ``<parser>`` can be left out, to generate only a parser
+or only a lexer. Code that contains ``<``, ``>`` or ``&`` is easiest to write
+inside ``<![CDATA[ ... ]]>``.
+
+Top-level elements
+------------------
+
+``<cookcc>``
+~~~~~~~~~~~~
+
+The document root.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``unicode``
+     - ``false``
+     - Generate a lexer for 16-bit characters instead of bytes.
+   * - ``main``
+     - ``true``
+     - Generate a small ``main ()`` method that runs the lexer or parser on
+       the file named by the first argument. The ``-abstract`` option always
+       turns it off.
+
+``<tokens>``
+~~~~~~~~~~~~
+
+A list of token names separated by white space. Single-character tokens are
+written in quotes, such as ``'+'``.
+
+Tokens in one ``<tokens>`` element share a precedence level, and each later
+``<tokens>`` element has a higher precedence than the ones before it. The
+``type`` attribute sets the associativity: ``left``, ``right`` or
+``nonassoc`` (the default).
+
+``<code>``
+~~~~~~~~~~
+
+A piece of code copied into the generated class. There can be several, each
+with a unique ``name`` (``default`` if not given), anywhere directly under
+``<cookcc>``. Where each name is placed depends on the output language; for
+Java see :ref:`java-code-locations`.
+
+Lexer
+-----
+
+.. code-block:: xml
+
+   <lexer table="ecs">
+       <shortcut name="nonws">[^ \t\r\n]</shortcut>
+       <shortcut name="word">{nonws}+</shortcut>
+
+       <rule>
+           <pattern>{word}</pattern>
+           <action>++wordCount;</action>
+       </rule>
+
+       <state name="INITIAL,COMMENT">
+           <rule>
+               <pattern>.|\n</pattern>
+               <action>// ignore</action>
+           </rule>
+           <rule>
+               <pattern><![CDATA[<<EOF>>]]></pattern>
+               <action>return 0;  // exit the lexer</action>
+           </rule>
+       </state>
+   </lexer>
+
+``<lexer>``
+~~~~~~~~~~~
+
+Contains the shortcuts and rules of the lexer. All attributes are optional.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``table``
+     - ``ecs``
+     - Table format: ``full``, ``ecs`` or ``compressed``. The
+       ``-lexertable`` option overrides it. See
+       :doc:`../reference/table-formats`.
+   * - ``linemode``
+     - ``false``
+     - Match one line at a time; see :ref:`lexer-line-mode`.
+   * - ``bol``
+     - ``false``
+     - Track the beginning-of-line state even when no pattern uses ``^``.
+   * - ``warnbackup``
+     - ``false``
+     - Warn about states that need backing up; see :doc:`../lexer/warnings`.
+   * - ``yywrap``
+     - ``false``
+     - Call ``yyWrap ()`` at the end of each input; see :ref:`java-yywrap`.
+
+``<shortcut>``
+~~~~~~~~~~~~~~
+
+Names a pattern that other patterns can use as ``{name}``. In the example
+above, ``{word}`` expands to ``({nonws})+``, which expands to
+``([^ \t\r\n])+``. Shortcuts must come first, directly inside ``<lexer>``.
+
+``<state>``
+~~~~~~~~~~~
+
+Groups rules that belong to the lexer states listed in ``name``, separated by
+commas. Rules outside any ``<state>`` belong to ``INITIAL``, the state that
+the lexer starts in. See :ref:`lexer-states`.
+
+``<rule>``
+~~~~~~~~~~
+
+One or more ``<pattern>`` elements followed by exactly one ``<action>``. The
+optional ``state`` attribute adds the rule to more states, separated by
+commas, on top of those of an enclosing ``<state>``.
+
+When a rule has several patterns, the action code is copied for each of them
+in the generated code (because some patterns may need beginning-of-line
+handling and others not). To avoid the copies, combine the patterns into one
+with ``|``.
+
+``<pattern>``
+~~~~~~~~~~~~~
+
+A regular expression; see :doc:`../lexer/patterns`.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``bol``
+     - ``false``
+     - Match only at the beginning of a line, like a leading ``^``.
+   * - ``nocase``
+     - ``false``
+     - Match case-insensitively.
+
+``<action>``
+~~~~~~~~~~~~
+
+The code to run when a pattern matches. ``return`` a token to send it to the
+parser. Use ``yyText ()`` and ``yyLength ()`` for the matched text, and
+``begin (STATE)`` to switch states (see :ref:`lexer-states`).
+
+Parser
+------
+
+.. code-block:: xml
+
+   <parser start="program">
+       <type format="((Node){0})">stmt expr stmt_list</type>
+       <type format="((String){0})">VARIABLE</type>
+       <type format="((Integer){0})">INTEGER</type>
+
+       <grammar rule="program">
+           <rhs>function</rhs>
+           <action>return 0;</action>
+       </grammar>
+       <grammar rule="function">
+           <rhs>function stmt</rhs>
+           <action>interpret ($2);</action>
+           <rhs></rhs>
+       </grammar>
+       <grammar rule="stmt">
+           <rhs>';'</rhs>
+           <action>$$ = new SemiColonNode ();</action>
+
+           <rhs>expr ';'</rhs>
+           <action>$$ = $1;</action>
+
+           <rhs>VARIABLE '=' expr ';'</rhs>
+           <action>$$ = new AssignNode ($1, $3);</action>
+
+           <rhs precedence="IFX">IF '(' expr ')' stmt</rhs>
+           <action>$$ = new IfNode ($3, $5, null);</action>
+
+           <rhs>IF '(' expr ')' stmt ELSE stmt</rhs>
+           <action>$$ = new IfNode ($3, $5, $7);</action>
+       </grammar>
+   </parser>
+
+``<parser>``
+~~~~~~~~~~~~
+
+Contains the grammar. All attributes are optional.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``start``
+     - First rule
+     - The start symbol.
+   * - ``table``
+     - ``ecs``
+     - Table format: ``ecs`` or ``compressed``. The ``-parsertable`` option
+       overrides it.
+   * - ``defaultreduce``
+     - ``false``
+     - Same as the ``-defaultreduce`` option; see :ref:`parser-default-reduce`.
+   * - ``recovery``
+     - ``true``
+     - Generate error recovery code. With ``false``, the parser stops at the
+       first syntax error. See :doc:`../parser/error-recovery`.
+   * - ``parseerror``
+     - ``true``
+     - Generate the default ``yyParseError ()`` method. Set it to ``false``
+       when you write your own.
+
+.. _xml-ignore:
+
+``<ignore>``
+~~~~~~~~~~~~
+
+Optional, and must come first inside ``<parser>``. ``list`` names tokens that
+the parser skips, such as white space and comments. Tokens also named in
+``capture`` are skipped but kept with the next token that is not ignored.
+
+.. code-block:: xml
+
+   <ignore list="SPACE COMMENT" capture="COMMENT"/>
+
+``<type>``
+~~~~~~~~~~
+
+Says how to cast the values of the listed symbols when they are used as
+``$1``, ``$2``, and so on. ``{0}`` in ``format`` stands for the value. In the
+example above, ``$1`` becomes ``((Node)$1)`` when symbol 1 is a ``stmt``,
+``expr`` or ``stmt_list``. The format is not applied to ``$$``.
+
+``<grammar>``
+~~~~~~~~~~~~~
+
+All productions of the non-terminal named in ``rule``, as ``<rhs>``
+elements, each optionally followed by an ``<action>``.
+
+``<rhs>``
+~~~~~~~~~
+
+The symbols of one production, separated by spaces; an empty ``<rhs>`` is an
+empty production. The :doc:`extended grammar operators
+<../parser/extended-grammar>` can be used here. The ``precedence`` attribute
+gives the production the precedence of a token, like yacc's ``%prec``.
+
+``<action>``
+~~~~~~~~~~~~
+
+The code to run when the production before it is reduced. ``$$`` is the value
+of the left-hand side, and ``$1``, ``$2``, ... are the values of the
+right-hand side symbols, counting from 1. Returning an ``int`` ends the parse with that value.

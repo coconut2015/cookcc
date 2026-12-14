@@ -1,18 +1,17 @@
 ---
 name: multiagent-workflow
-description: Architect/reviewer (Claude) + implementer (Gemini 4 Neon via Google Antigravity `agy`) + escalation model (Claude Opus 5.5 Medium via `agy`) for CookCC. Use when planning, delegating, reviewing, or escalating coding work in this repo through the agy CLI.
+description: Architect/reviewer (Claude Code) + implementer (Gemini 4 Neon via Google Antigravity `agy`) for CookCC. Use when planning, delegating, reviewing, or escalating coding work in this repo through the agy CLI.
 ---
 
-# Multi-agent workflow for CookCC: architect, implementer, escalation
+# Multi-agent workflow for CookCC: architect and implementer
 
-Three roles, one repo. The aim is to spend the expensive reviewer's (Claude Code's) tokens on design
+Two roles, one repo. The aim is to spend the expensive reviewer's (Claude Code's) tokens on design
 and verification, and let Antigravity do the typing.
 
 | Role | Who | Runs as | Does |
 |---|---|---|---|
 | Architect + reviewer | Claude (Claude Code) | this session | Designs, breaks work into tasks, writes the handoff prompt, reviews diffs, runs the build and tests, commits and pushes. |
 | Implementer ("Neo") | Gemini 4 Neon in Google Antigravity | `agy --model gemini-4-neon-high` | Edits files to satisfy one task spec. Does not run commands. |
-| Spec writer + bug escalation | Claude Opus 5.5, Medium, through Antigravity | `agy --model claude-opus-5-5-medium` | Writes in-repo specs for larger features; takes over bugs the implementer failed twice. |
 
 Model ids come from `agy models` (checked Dec 13 2026). Effort is part of the model id
 (`-low/-medium/-high/-xhigh`); `agy --effort` also exists but the model id is the reliable switch.
@@ -31,11 +30,10 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
   runs every build, test and generator run.**
 - Always use `--mode accept-edits` so edits land without prompts, and run from the repo root.
 - **Quota fallback:** when Gemini 4 Neon's usage limit is reached (a 429 / quota error; `agy usage`
-  shows it), don't wait for the reset. Rerun the same prompt on Antigravity's Claude model,
-  `--model claude-opus-5-5-medium`, and keep using it for implementation until Neon's quota resets.
-  A run that fails on quota leaves no edits, so the same prompt can be resent as is.
-- **Second fallback:** if Antigravity's Claude model also hits its limit, the architect (Claude
-  Code) implements the task directly until Neon's quota resets, then hands implementation back.
+  shows it), don't wait for the reset: the architect (Claude Code) implements the task directly
+  until Neon's quota resets, then hands implementation back. Check `agy usage` before each new
+  task so work goes back to Neon as soon as it can. Antigravity's Claude models are not used: their
+  quota is too small to be worth it.
 - **agy auto-loads `AGENTS.md`** (and `GEMINI.md`) from the repo root on every run; it does not load
   CLAUDE.md. CookCC's `AGENTS.md` holds the must-follow rules for every agy run: Java 8, follow
   CODE_STYLE.md, always braces, copyright year, never hand-edit generated parsers, edit files only
@@ -49,18 +47,14 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
   **Goal**, **Rules** (exact behaviour, option names, grammar syntax, error messages),
   **Files to touch**, **Out of scope**, **Acceptance** (unit tests, `tests/` integration cases,
   generated output to compare), **Doc updates** (`docs_src/*.rst`, README.md).
-- The architect decides scope and rules; Opus 5.5 Medium may draft the spec file from those notes:
-  ```
-  agy -p "Read CLAUDE.md, CODE_STYLE.md and README.md. Draft specs/<file>.md for: <architect notes>. Use these sections: Goal, Rules, Files to touch, Out of scope, Acceptance, Doc updates. Edit only that file." --model claude-opus-5-5-medium --mode accept-edits
-  ```
-  The architect reviews and edits the draft before any code is written. The spec, not the chat, is
-  the source of truth; update it when a decision changes.
+- The architect decides scope and rules and writes the spec file before any code is written. The
+  spec, not the chat, is the source of truth; update it when a decision changes.
 
 ## The loop
 
 1. **Plan (architect).** Read the request, CLAUDE.md and the relevant code. Split into tasks that
    each touch a coherent set of files and can be verified alone (for example: grammar change and
-   regeneration, then codegen/template change, then tests, then docs). Write or commission the spec.
+   regeneration, then codegen/template change, then tests, then docs). Write the spec.
 2. **Hand off (architect to Neo).** One task per run:
    ```
    agy -p "<task prompt>" --model gemini-4-neon-high --mode accept-edits
@@ -75,11 +69,7 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
    (test output, file:line, what's wrong) using `agy -c` to continue the same conversation.
 4. **Escalate** when the same bug survives two fix rounds, or the fix needs cross-cutting reasoning
    (DFA/LALR table construction, table compression, state/ordering bugs, performance of generated
-   code):
-   ```
-   agy -p "Bug: <symptom>. Repro: <test or grammar>. Failing output: <paste>. Already tried: <what Neo changed and why it failed>. Find the root cause and fix it. Explain the cause in 3 lines." --model claude-opus-5-5-medium --mode accept-edits
-   ```
-   If Opus 5.5 Medium also fails twice, the architect fixes it directly.
+   code): the architect finds the root cause and fixes it directly.
 5. **Ship (architect).** When verification passes, show the user the changed files and a short diff
    summary, and **ask before each commit and each push to CookCC, and wait for their OK** (standing rule).
    After approval, commit on a branch, push, and open a pull request to master; CI must pass before

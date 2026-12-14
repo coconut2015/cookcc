@@ -1,7 +1,20 @@
 # Builds the Sphinx documentation in docs_src/ and publishes it to GitHub Pages.
 #
+# The site holds two versions of the documentation:
+#
+#   /      the released version, built from STABLE_REF (below)
+#   /dev/  the development version, built from master, with an "unreleased"
+#          banner
+#
+# Every page has a version menu.  Both versions are rebuilt on each run.
+#
+# To make a new release the default, set STABLE_REF and STABLE_LABEL to its
+# tag or maintenance branch and its version (for example "v1.0.0" and "1.0.0"),
+# and DEV_LABEL to the next development version.
+#
 # Pull requests only check that the documentation builds without warnings;
-# changes merged to master are deployed.
+# changes merged to master are deployed.  A push to the stable branch runs
+# this workflow on master through that branch's docs-stable.yml.
 #
 # Setup: in Settings > Pages, set "Source" to "GitHub Actions".
 name: Documentation
@@ -11,13 +24,22 @@ on:
     branches: [master]
     paths:
       - 'docs_src/**'
+      - '.github/docs-versions/**'
       - '.github/workflows/gh-pages.yml'
   pull_request:
     branches: [master]
     paths:
       - 'docs_src/**'
+      - '.github/docs-versions/**'
       - '.github/workflows/gh-pages.yml'
   workflow_dispatch:
+
+env:
+  # The released version, shown at the site root.
+  STABLE_REF: '0.4.x'
+  STABLE_LABEL: '0.4.3'
+  # The development version (master), shown under /dev/.
+  DEV_LABEL: '1.0-SNAPSHOT'
 
 permissions:
   contents: read
@@ -32,28 +54,62 @@ jobs:
     name: Build documentation
     runs-on: ubuntu-latest
     steps:
-      - name: Check out
+      - name: Check out the development version
         uses: actions/checkout@v7
+
+      - name: Check out the released version
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.STABLE_REF }}
+          path: stable
+          sparse-checkout: docs_src
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: '3.14'
           cache: pip
-          cache-dependency-path: docs_src/requirements.txt
+          cache-dependency-path: |
+            docs_src/requirements.txt
+            stable/docs_src/requirements.txt
 
+      # Each version is built with the Sphinx packages it lists, in its own
+      # virtual environment.
       - name: Install Sphinx
-        run: pip install -r docs_src/requirements.txt
+        run: |
+          python -m venv "$RUNNER_TEMP/dev-venv"
+          "$RUNNER_TEMP/dev-venv/bin/pip" install -r docs_src/requirements.txt
+          python -m venv "$RUNNER_TEMP/stable-venv"
+          "$RUNNER_TEMP/stable-venv/bin/pip" install -r stable/docs_src/requirements.txt
 
       # -W turns warnings into errors, so that broken references are caught.
-      - name: Build HTML
-        run: sphinx-build -W --keep-going -b html docs_src docs_src/_build/html
+      # -d keeps Sphinx's work files out of the published site.
+      - name: Build the released version
+        env:
+          COOKCC_DOCS_RELEASE: ${{ env.STABLE_LABEL }}
+          COOKCC_DOCS_GIT_REF: ${{ env.STABLE_REF }}
+        run: >
+          "$RUNNER_TEMP/stable-venv/bin/sphinx-build" -W --keep-going -b html
+          -d "$RUNNER_TEMP/doctrees-stable" stable/docs_src site
+
+      - name: Build the development version
+        env:
+          COOKCC_DOCS_RELEASE: ${{ env.DEV_LABEL }}
+          COOKCC_DOCS_GIT_REF: master
+        run: >
+          "$RUNNER_TEMP/dev-venv/bin/sphinx-build" -W --keep-going -b html
+          -d "$RUNNER_TEMP/doctrees-dev" docs_src site/dev
+
+      - name: Add the version menu and banner
+        run: >
+          python .github/docs-versions/inject.py site
+          "$STABLE_LABEL=" "$DEV_LABEL=dev:dev"
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs_src/_build/html
+          path: site
 
   deploy:
     name: Deploy to GitHub Pages

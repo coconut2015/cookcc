@@ -1,0 +1,6 @@
+# Editor defaults for CookCC; see CODE_STYLE.md for the full Java style.
+root = true
+
+[*.java]
+indent_style = tab
+tab_width = 4

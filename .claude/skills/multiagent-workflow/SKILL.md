@@ -40,7 +40,7 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
   generated output to compare), **Doc updates** (`docs_src/*.rst`, README.md).
 - The architect decides scope and rules; Opus 5.5 Medium may draft the spec file from those notes:
   ```
-  agy -p "Read CLAUDE.md and README.md. Draft specs/<file>.md for: <architect notes>. Use these sections: Goal, Rules, Files to touch, Out of scope, Acceptance, Doc updates. Edit only that file. Do not run commands." --model claude-opus-5-5-medium --mode accept-edits
+  agy -p "Read CLAUDE.md, CODE_STYLE.md and README.md. Draft specs/<file>.md for: <architect notes>. Use these sections: Goal, Rules, Files to touch, Out of scope, Acceptance, Doc updates. Edit only that file. Do not run commands." --model claude-opus-5-5-medium --mode accept-edits
   ```
   The architect reviews and edits the draft before any code is written. The spec, not the chat, is
   the source of truth; update it when a decision changes.
@@ -54,9 +54,12 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
    ```
    agy -p "<task prompt>" --model gemini-4-neon-high --mode accept-edits
    ```
-   The prompt contains: the spec path (or the full rules), the exact files to change, the CLAUDE.md
-   conventions that apply (Java 8 level, tabs, license header, never hand-edit generated parser
-   tables), the tests to add (JUnit under `<module>/src/test/java`, integration cases under
+   The prompt contains: the spec path (or the full rules), the exact files to change,
+   "Read CODE_STYLE.md and follow it for every line you write or change; set the end of the copyright
+   year range in the header of every file you change to the current year (check the date, do not
+   assume a year); always put { } around
+   if/else/for/while bodies, even single statements", the CLAUDE.md conventions that apply (Java 8
+   level, never hand-edit generated parser tables), the tests to add (JUnit under `<module>/src/test/java`, integration cases under
    `tests/`), "update the docs_src page if user-visible behaviour changes", and
    "Edit files only. Do not run any commands. When done, list the files you changed."
    If a grammar changes, Neo edits the grammar only; the architect regenerates the parser.
@@ -66,7 +69,7 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
    (DFA/LALR table construction, table compression, state/ordering bugs, performance of generated
    code):
    ```
-   agy -p "Bug: <symptom>. Repro: <test or grammar>. Failing output: <paste>. Already tried: <what Neo changed and why it failed>. Find the root cause and fix it. Edit files only, do not run commands. Explain the cause in 3 lines." --model claude-opus-5-5-medium --mode accept-edits
+   agy -p "Read CODE_STYLE.md and follow it. Bug: <symptom>. Repro: <test or grammar>. Failing output: <paste>. Already tried: <what Neo changed and why it failed>. Find the root cause and fix it. Edit files only, do not run commands. Explain the cause in 3 lines." --model claude-opus-5-5-medium --mode accept-edits
    ```
    If Opus 5.5 Medium also fails twice, the architect fixes it directly.
 5. **Ship (architect).** When verification passes, show the user the changed files and a short diff
@@ -78,8 +81,10 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
 
 - [ ] `git diff` read in full; only expected files changed; no stray debug output, temp files, or
       build output (`dist/`, `target/`, `docs_src/_build/`).
-- [ ] Matches the spec and CLAUDE.md conventions: Java 8 language level, tabs, license header on new
-      files, no runtime dependency added to generated code.
+- [ ] Matches the spec, CLAUDE.md and CODE_STYLE.md: Java 8 language level, tabs, Allman braces,
+      a space before `(`, braces on every if/else/for/while body, copyright year updated to the
+      current year in every changed file, license header on new files, no runtime dependency added
+      to generated code.
 - [ ] Generated lexers/parsers regenerated from their grammar with the `cookcc-core/build.xml`
       target, not hand-edited.
 - [ ] Unit tests added for new behaviour; build and unit tests pass: `make.cmd package` on Windows
@@ -97,4 +102,6 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
 - Give agy exact file paths, option names and expected output; vague prompts produce broad,
   off-spec diffs.
 - One task per run keeps diffs reviewable; continue with `agy -c` for fixes instead of starting over.
+- Neon does not know the house style unless told: every prompt must point it at CODE_STYLE.md and
+  repeat the copyright-year and always-braces rules. Fix style slips in the fix round, not by hand.
 - Check `agy models` rather than guessing model flags; ids change.

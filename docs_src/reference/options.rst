@@ -1,0 +1,161 @@
+Option Reference
+================
+
+All CookCC options in one place, with the equivalent setting in each build
+tool. On the command line they are written as shown. For the annotation
+processor, drop the leading ``-`` and add ``-A`` (``-Alexertable=ecs``); see
+:doc:`../build/javac`. Options without a Maven or Ant attribute can be passed
+there with a nested ``<option>`` element.
+
+General options
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 40 18 18
+
+   * - Option
+     - Description
+     - Maven ``<task>``
+     - Ant ``<cookcc>``
+   * - ``-help``
+     - List the options.
+     -
+     -
+   * - ``-lang <language>``
+     - ``java`` (default), ``yacc``, ``xml`` or ``plain``.
+     -
+     - ``lang``
+   * - ``-quiet``
+     - No console messages.
+     -
+     -
+   * - ``-debug``
+     - Generate debugging code.
+     - ``debug``
+     - ``debug``
+   * - ``-unicode``
+     - Lexer for 16-bit characters.
+     -
+     -
+   * - ``-lexertable <format>``
+     - ``ecs`` (default), ``full`` or ``compressed``.
+     - ``lexerTable``
+     - ``lexertable``
+   * - ``-parsertable <format>``
+     - ``ecs`` (default) or ``compressed``.
+     - ``parserTable``
+     - ``parsertable``
+   * - ``-defaultreduce``
+     - Reduce by default for smaller parser tables.
+     - ``defaultReduce``
+     - ``defaultreduce``
+   * - ``-analysis``
+     - Write ``cookcc_parser_analysis.txt``.
+     - ``analysis``
+     - ``analysis``
+   * - ``-lexeranalysis``
+     - Write ``cookcc_lexer_analysis.txt``.
+     - ``lexerAnalysis``
+     -
+
+Java output options
+-------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 40 18 18
+
+   * - Option
+     - Description
+     - Maven ``<task>``
+     - Ant ``<cookcc>``
+   * - ``-d <directory>``
+     - Output directory.
+     -
+     - ``destdir`` (annotation grammars)
+   * - ``-class <name>``
+     - Fully qualified class name. Default ``Lexer``.
+     -
+     -
+   * - ``-public``
+     - Make the class ``public``.
+     - ``public``
+     -
+   * - ``-abstract``
+     - Make the class ``abstract``, without ``main ()``.
+     - ``abstract``
+     -
+   * - ``-extend <class>``
+     - Parent class of the generated class.
+     - ``extend``
+     -
+   * - ``-generics``
+     - Use generics in the generated code.
+     -
+     -
+   * - ``-nogenerated``
+     - Do not add the ``Generated`` annotation.
+     -
+     -
+
+See :doc:`../output/java`.
+
+Yacc, XML and plain text output options
+---------------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Option
+     - Description
+   * - ``-o <file>``
+     - Output file. Without it, the output goes to the console.
+
+Grammar settings
+----------------
+
+Some settings are part of the grammar rather than options. The command line
+options above override the table formats.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Setting
+     - XML
+     - Java annotations
+     - Option
+   * - Unicode lexer
+     - ``<cookcc unicode>``
+     - ``@CookCCOption (unicode)``
+     - ``-unicode``
+   * - Lexer table format
+     - ``<lexer table>``
+     - ``@CookCCOption (lexerTable)``
+     - ``-lexertable``
+   * - Parser table format
+     - ``<parser table>``
+     - ``@CookCCOption (parserTable)``
+     - ``-parsertable``
+   * - Line mode
+     - ``<lexer linemode>``
+     - ``@CookCCOption (lineMode)``
+     -
+   * - Backup warnings
+     - ``<lexer warnbackup>``
+     - ``@CookCCOption (warnBackup)``
+     -
+   * - Start symbol
+     - ``<parser start>``
+     - ``@CookCCOption (start)``
+     -
+   * - Default reduce
+     - ``<parser defaultreduce>``
+     -
+     - ``-defaultreduce``
+   * - Error recovery
+     - ``<parser recovery>``
+     -
+     -

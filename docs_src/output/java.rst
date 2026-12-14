@@ -1,0 +1,247 @@
+Java
+====
+
+Java is CookCC's default output language (``-lang java``). CookCC writes the
+lexer and the parser into one class that contains everything it needs: the
+generated code does not depend on any library at run time, except
+``cookcc-rt`` for grammars that use the :doc:`extended grammar operators
+<../parser/extended-grammar>`.
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Option
+     - Description
+   * - ``-d <directory>``
+     - Output directory. The default is the current directory. The file is
+       written to the package subdirectory, which is created if needed.
+   * - ``-class <name>``
+     - Fully qualified name of the generated class. The default is
+       ``Lexer``.
+   * - ``-public``
+     - Make the class ``public``. By default it has package scope.
+   * - ``-abstract``
+     - Make the class ``abstract``. This also turns off the generated
+       ``main ()``. (Since 0.3.)
+   * - ``-extend <class>``
+     - Make the generated class extend the given class.
+   * - ``-generics``
+     - Use generics in the generated code.
+   * - ``-nogenerated``
+     - Do not mark the generated classes with a ``Generated`` annotation;
+       see `Code coverage`_. (Since 0.4.4.)
+
+``-debug`` adds tracing code to the generated lexer and parser. The options
+that apply to every language are listed in :doc:`../reference/options`.
+
+When the grammar comes from :doc:`Java annotations
+<../grammars/java-annotations>`, the class name, package and scope come
+from your source code, and options are passed as ``-A`` options to ``javac``;
+see :doc:`../build/javac`.
+
+.. _java-code-locations:
+
+Code locations
+--------------
+
+Code from ``<code name="...">`` elements in XML input (and the code sections
+of yacc input) is placed in the generated class as follows. Code without a
+name is ``default``.
+
+.. code-block:: java
+
+   /* code name="fileheader" */
+   package foo;
+
+   /**
+    * code name="classheader"
+    */
+   public class Bar
+   {
+       public int yyLex ()
+       {
+           // code name="lexerprolog"
+
+           // ... pattern actions ...
+       }
+
+       public int yyParse ()
+       {
+           // code name="parserprolog"
+
+           // ... production actions ...
+       }
+
+       // code name="default"
+   }
+
+``lexerprolog`` and ``parserprolog`` are the places for local variables used
+by the lexer and parser actions. The `Java template
+<https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/templates/java/class.ftl>`__
+shows the details.
+
+.. _java-code-coverage:
+
+Code coverage
+-------------
+
+.. versionadded:: 0.4.4
+
+CookCC marks the generated class and each of its nested classes with a
+``CLASS``-retention annotation named ``Generated``. Code coverage tools such
+as JaCoCo (0.8.2 and later) skip classes and methods whose annotations have
+``Generated`` in their simple name, so generated lexers and parsers do not
+count against your coverage.
+
+For grammars read from ``.xcc`` or yacc files, the generated class declares
+its own nested ``Generated`` annotation, so it still needs no library:
+
+.. code-block:: java
+
+   @Lexer.Generated
+   class Lexer
+   {
+       @java.lang.annotation.Retention (java.lang.annotation.RetentionPolicy.CLASS)
+       @interface Generated
+       {
+       }
+
+       @Lexer.Generated
+       private final static class cc_lexer
+       {
+           // ...
+       }
+   }
+
+For grammars written with Java annotations, the generated class uses
+``@org.yuanheng.cookcc.Generated`` from the CookCC jar, which is already on
+the compile class path. Because of its ``CLASS`` retention, it is not needed
+at run time.
+
+To keep generated code in coverage reports, pass ``-nogenerated`` on the
+command line (``<option name="-nogenerated"/>`` in Ant and Maven), or
+``-Anogenerated`` to the annotation processor.
+
+Lexer
+-----
+
+Input
+~~~~~
+
+Call ``setInput (InputStream)`` before ``yyLex ()`` or ``yyParse ()``. The
+lexer reads bytes; for 16-bit characters, see :ref:`java-unicode`.
+
+Buffer size
+~~~~~~~~~~~
+
+The input buffer starts at 4096 characters and grows by 50% whenever a single
+match does not fit. For inputs with very long matches, call
+``setBufferSize (n)`` with the size of the input to avoid repeated growth.
+
+.. _java-yywrap:
+
+yywrap
+~~~~~~
+
+At the end of the input the lexer normally matches ``<<EOF>>``. To be told
+first, set ``yywrap="true"`` on ``<lexer>`` and define:
+
+.. code-block:: java
+
+   protected boolean yyWrap () throws IOException
+   {
+       // for example: setInput (nextFile ()); return false;
+       return true;
+   }
+
+Return ``true`` when there is no more input, and ``false`` after switching to
+a new input to continue reading from it.
+
+.. _java-input-stack:
+
+Input stack
+~~~~~~~~~~~
+
+To read from another input for a while, such as a file named in an
+``#include``, call ``yyPushInput (InputStream)``. ``yyPopInput ()`` returns to
+the previous input, and ``yyInputStackSize ()`` tells how many inputs are
+saved. See the `push input test
+<https://github.com/coconut2015/cookcc/blob/master/tests/java/lexer/pushinput/pushinput.xcc>`__.
+
+.. _java-unicode:
+
+Unicode
+~~~~~~~
+
+With the ``unicode`` option, CookCC generates tables for 16-bit characters
+and the lexer reads characters instead of bytes. Deciding how the input is
+encoded is left to you; :doc:`../reference/encoding-detection` lists some
+approaches.
+
+.. _java-performance:
+
+Performance
+-----------
+
+The generated lexer and parser are designed to start fast: the DFA tables are
+stored compactly and unpacked quickly when the class loads. Word count tests
+on large files (5 MB to 22 MB) showed that the ``ecs`` table is about as fast
+as the ``full`` table in Java, so ``ecs`` is a good default.
+
+The table below compares word counters on a 5 MB text file, based on flex's
+``fastwc`` examples (five versions, each tuned a little more than the last).
+MinGW ``wc`` and the flex scanners (full tables) are C, while the CookCC
+(``ecs`` table) and JFlex (``ecs`` table) scanners are Java. Lower is better.
+
+.. list-table::
+   :header-rows: 1
+   :stub-columns: 1
+
+   * - Version
+     - 1
+     - 2
+     - 3
+     - 4
+     - 5
+   * - MinGW wc
+     - 12.9
+     - 12.9
+     - 12.9
+     - 12.9
+     - 12.9
+   * - Flex
+     - 15.7
+     - 15.5
+     - 15.0
+     - 15.0
+     - 15.1
+   * - CookCC
+     - 51.2
+     - 46.2
+     - 42.9
+     - 41.7
+     - 46.3
+   * - JFlex
+     - 74.0
+     - 75.9
+     - 74.1
+     - 77.3
+     - 74.9
+
+The file is too small to show the differences between flex's five versions,
+but the CookCC times follow the expected pattern: versions 1 to 4 improve
+step by step, and version 5 introduces :ref:`backing up <lexer-backup>` and
+is slower.
+
+JFlex was slower mainly because of its slow start-up: its table unpacking is
+inefficient, so table size has a large effect on its performance. It also
+has no place for local variables in the scanning loop, so all variables must
+be instance fields, and it has no ``yyLength`` variable, only a ``yylength ()``
+method.
+
+These measurements were made years ago with older versions of each tool and
+of Java.

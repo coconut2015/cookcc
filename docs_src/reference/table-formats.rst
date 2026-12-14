@@ -1,0 +1,55 @@
+Table Formats
+=============
+
+CookCC can store the lexer and parser DFA tables in several formats, which
+trade table size against speed. Set the format in the grammar
+(``<lexer table>``, ``<parser table>``, or ``@CookCCOption``) or with the
+``-lexertable`` and ``-parsertable`` options, which take precedence.
+
+Lexer tables
+------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Format
+     - Description
+   * - ``full``
+     - One row per state with an entry for every character. The fastest
+       lookups, but very large, especially for 16-bit characters.
+   * - ``ecs``
+     - Characters that always behave the same are merged into *equivalence
+       classes*, and the table has one entry per class. Much smaller than
+       ``full`` and, in Java, about as fast. The default on the command line
+       and in XML.
+   * - ``compressed``
+     - Equivalence classes plus row compression similar to flex's. Usually
+       the smallest, at some cost in speed. The default for Java annotation
+       grammars.
+
+Both 8-bit and 16-bit (``unicode``) lexers are supported in every format.
+
+Parser tables
+-------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Format
+     - Description
+   * - ``ecs``
+     - Good when the grammar does not have many symbols and states. The
+       default on the command line and in XML.
+   * - ``compressed``
+     - Usually smaller, at some cost in speed. The default for Java
+       annotation grammars. ``-defaultreduce`` makes it smaller still; see
+       :ref:`parser-default-reduce`.
+
+How the tables are stored
+-------------------------
+
+In the generated Java code, the tables are stored compactly in the class and
+unpacked when it is loaded, which keeps class loading and start-up fast even
+for large tables. See :ref:`java-performance`.

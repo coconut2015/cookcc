@@ -1,0 +1,75 @@
+Yacc
+====
+
+``-lang yacc`` writes the parser grammar in `yacc
+<https://en.wikipedia.org/wiki/Yacc>`__ format. Use it to share a grammar with
+other tools, or to check what CookCC made of a grammar. The output can be
+read back by CookCC's :doc:`yacc input <../grammars/yacc>`.
+
+.. code-block:: bash
+
+   java -jar cookcc-0.4.3.jar -lang yacc -o calc.y Calc.xcc
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Option
+     - Description
+   * - ``-o <file>``
+     - The output file. Without it, the output goes to the console. (Since
+       0.3.2.)
+
+What is exported
+----------------
+
+Extended grammar
+~~~~~~~~~~~~~~~~
+
+The :doc:`extended grammar operators <../parser/extended-grammar>` (``?``,
+``*``, ``+``, ``|`` and grouping) are expanded into plain yacc rules, named
+``cc_ebnf_1``, ``cc_ebnf_2``, and so on (with ``_`` appended if the name is
+already used by a rule or token). Their actions build
+``org.yuanheng.cookcc.ASTNode`` and ``org.yuanheng.cookcc.ASTListNode`` values,
+just as the generated Java parser does.
+
+Tokens
+~~~~~~
+
+The first ``<tokens>`` group without a type is written as ``%token``. Any
+later group without a type is written as ``%nonassoc``, which keeps its
+precedence level. Groups with a type keep ``%left``, ``%right`` or
+``%nonassoc``.
+
+Types
+~~~~~
+
+A ``<type>`` whose format is ``((X){0})`` (where ``X`` contains no ``)``) is
+written as ``%type <X> sym1 sym2 ...``. Other formats have no yacc equivalent
+and are written as a comment:
+
+.. code-block:: text
+
+   /* type format "FORMAT": sym1 sym2 */
+
+Ignore and capture lists
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+An ``<ignore>`` list is written in the first section, after the token and type
+directives and before ``%start``:
+
+.. code-block:: text
+
+   %ignore COMMENT SPACE
+   %capture COMMENT
+
+These are CookCC extensions: CookCC's yacc input reads them, but yacc and
+bison reject them.
+
+Lexer
+~~~~~
+
+Yacc has no lexer section, so a ``<lexer>`` is not exported.

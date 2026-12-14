@@ -148,5 +148,5 @@ rem -W turns warnings into errors, the same as the documentation CI build.
 if errorlevel 1 exit /b 1
 
 echo.
-echo Documentation complete.  Open docs_src\_build\html\TOC.html
+echo Documentation complete.  Open docs_src\_build\html\index.html
 exit /b 0

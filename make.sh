@@ -439,7 +439,7 @@ build_docs ()
 	"${sphinx[@]}" -W --keep-going -b html docs_src docs_src/_build/html
 
 	echo
-	echo "Documentation complete.  Open docs_src/_build/html/TOC.html"
+	echo "Documentation complete.  Open docs_src/_build/html/index.html"
 }
 
 command=${1:-help}

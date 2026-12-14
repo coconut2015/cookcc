@@ -1,0 +1,74 @@
+Troubleshooting
+===============
+
+If your problem is not listed here, search or ask in `GitHub Discussions
+<https://github.com/coconut2015/cookcc/discussions>`__, or open an `issue
+<https://github.com/coconut2015/cookcc/issues>`__.
+
+``pattern: /, parse error``
+---------------------------
+
+``/`` is the :ref:`trailing context <lexer-trailing-context>` operator. To
+match a slash, write ``[/]``, ``\/`` or ``"/"`` (``"\\/"`` in a Java
+annotation).
+
+A pattern does not match what you expect in a Java annotation
+---------------------------------------------------------------
+
+Java processes escape sequences in string literals before CookCC sees the
+pattern, so every backslash must be doubled: ``"[ \\t\\r\\n]+"``. A single
+``"\n"`` puts a real newline character into the pattern.
+
+``Following states have do not have patterns that cover all character sets``
+----------------------------------------------------------------------------
+
+Some characters are not matched by any rule in the listed states, and the
+lexer would copy them to standard output. Add a catch-all rule such as
+``.|\n`` (or ``.`` and ``\n`` separately) at the end of each state. See
+:doc:`../lexer/warnings`.
+
+The lexer never stops at the end of the input
+---------------------------------------------
+
+The ``<<EOF>>`` action must end the lexer: return ``0``, or the ``$`` token in
+a Java annotation (``@Lex (pattern = "<<EOF>>", token = "$")``). Otherwise
+the lexer matches ``<<EOF>>`` again and again.
+
+``$`` does not match in files with Windows (CRLF) line endings
+--------------------------------------------------------------
+
+``$`` matches just before ``\n`` and does not treat ``\r`` as part of the line
+ending. Match the ``\r`` yourself, for example with ``\r?$`` at the end of the
+pattern, or normalize the line endings before scanning.
+
+The parser stops at a token that the grammar accepts
+----------------------------------------------------
+
+A lexer action that returns an ``int`` returns that value as the token. If the
+value is not a token that the grammar knows, the parser reports an error.
+Return a value with a ``token`` attribute instead, or check the returned
+character against the grammar's single-character tokens.
+
+The generated class loses its comments, or is not regenerated, in Maven
+-----------------------------------------------------------------------
+
+For annotation grammars, CookCC copies the file and class comments of the
+generated class from its source, and ``javac`` skips sources whose class files
+are up to date. Run ``mvn clean`` before generating; see :doc:`../build/maven`.
+
+``javac`` cannot find the generated class or ``yyText ()``
+----------------------------------------------------------
+
+Before CookCC first runs, the parent class of an annotation grammar does not
+exist. Create a placeholder that extends ``CookCCByte`` (or ``CookCCChar``);
+see :doc:`../getting-started/quick-start`. When running the processor by
+hand, pass ``-proc:only`` and use ``;`` as the class path separator on
+Windows.
+
+Conflicts in the grammar
+------------------------
+
+Run CookCC with ``-analysis`` and look at ``cookcc_parser_analysis.txt``,
+which lists the conflicts and the states they occur in. Most expression
+grammar conflicts are solved with :ref:`precedence and associativity
+<parser-precedence>`.

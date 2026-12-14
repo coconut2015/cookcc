@@ -1,0 +1,20 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<tokens>NUM ID</tokens>
+	<tokens type="left">'+' '-'</tokens>
+	<tokens>MID</tokens>
+	<tokens type="right">POW</tokens>
+	<tokens type="nonassoc">EQ</tokens>
+	<parser start="expr">
+		<grammar rule="expr">
+			<rhs>NUM</rhs>
+			<rhs>ID</rhs>
+			<rhs>expr '+' expr</rhs>
+			<rhs>expr '-' expr</rhs>
+			<rhs>expr MID expr</rhs>
+			<rhs>expr POW expr</rhs>
+			<rhs>expr EQ expr</rhs>
+		</grammar>
+	</parser>
+</cookcc>

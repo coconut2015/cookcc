@@ -22,6 +22,7 @@ import java.util.ArrayList;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.doc.*;
+import org.yuanheng.cookcc.exception.ParserException;
 
 /**
  * @author Heng Yuan
@@ -32,7 +33,7 @@ public class YaccParser extends YaccLexer
 	@CookCCToken
 	static enum Token
 	{
-		TOKENTYPE, TYPE, TYPEINFO, TOKEN, START, SEPARATOR, PREC, PARTIAL_ACTION, ACTION_CODE
+		TOKENTYPE, TYPE, TYPEINFO, TOKEN, START, IGNORE, CAPTURE, SEPARATOR, PREC, PARTIAL_ACTION, ACTION_CODE
 	}
 
 	private final Document m_doc = new Document ();
@@ -46,6 +47,11 @@ public class YaccParser extends YaccLexer
 	private StringBuffer m_currentBuffer;
 
 	private StringBuffer m_section3Code;
+
+	private String m_ignoreList;
+	private long m_ignoreLineNum;
+	private String m_captureList;
+	private long m_captureLineNum;
 
 	private YaccParser ()
 	{
@@ -238,7 +244,9 @@ public class YaccParser extends YaccLexer
 
 	@Lexs (patterns = {
 		@Lex (pattern = "%start", token = "START", state = "INITIAL"),
-		@Lex (pattern = "%type", token = "TYPE", state = "INITIAL")
+		@Lex (pattern = "%type", token = "TYPE", state = "INITIAL"),
+		@Lex (pattern = "^{OPTWS}%ignore", token = "IGNORE", state = "INITIAL"),
+		@Lex (pattern = "^{OPTWS}%capture", token = "CAPTURE", state = "INITIAL")
 	})
 	void scanDirective ()
 	{
@@ -332,16 +340,38 @@ public class YaccParser extends YaccLexer
 	////////////////////////////////////////////////////////////////
 
 	@Rules (rules = {
-		@Rule (lhs = "yacc", rhs = "section1 SEPARATOR section2"),
+		@Rule (lhs = "yacc", rhs = "section1Header section2"),
 		@Rule (lhs = "section1", rhs = "section1 precedence"),
 		@Rule (lhs = "section1", rhs = "section1 start"),
 		@Rule (lhs = "section1", rhs = "section1 type"),
+		@Rule (lhs = "section1", rhs = "section1 ignore"),
+		@Rule (lhs = "section1", rhs = "section1 capture"),
 		@Rule (lhs = "section1", rhs = ""),
 		@Rule (lhs = "optTypeInfo", rhs = ""),
 		@Rule (lhs = "section2", rhs = "rules")
 	})
 	void parseYacc ()
 	{
+	}
+
+	@Rule (lhs = "section1Header", rhs = "section1 SEPARATOR")
+	void parseSection1End ()
+	{
+		if (m_ignoreList != null)
+		{
+			IgnoreDoc ignoreDoc = new IgnoreDoc ();
+			ignoreDoc.setLineNumber (m_ignoreLineNum);
+			ignoreDoc.setList (m_ignoreList);
+			if (m_captureList != null)
+			{
+				ignoreDoc.setCapture (m_captureList);
+			}
+			m_parser.add (ignoreDoc);
+		}
+		else if (m_captureList != null)
+		{
+			throw new ParserException (m_captureLineNum, "%capture needs an %ignore list");
+		}
 	}
 
 	@Rule (lhs = "precedence", rhs = "TOKENTYPE optTypeInfo tokenList", args = "1 2 3")
@@ -402,6 +432,28 @@ public class YaccParser extends YaccLexer
 	void parseStart (String start)
 	{
 		m_parser.setStart (start);
+	}
+
+	@Rule (lhs = "ignore", rhs = "IGNORE tokenList", args = "2")
+	void parseIgnore (String tokenList)
+	{
+		if (m_ignoreList != null)
+		{
+			throw new ParserException (m_lineNum, "multiple %ignore lines");
+		}
+		m_ignoreList = tokenList;
+		m_ignoreLineNum = m_lineNum;
+	}
+
+	@Rule (lhs = "capture", rhs = "CAPTURE tokenList", args = "2")
+	void parseCapture (String tokenList)
+	{
+		if (m_captureList != null)
+		{
+			throw new ParserException (m_lineNum, "multiple %capture lines");
+		}
+		m_captureList = tokenList;
+		m_captureLineNum = m_lineNum;
 	}
 
 	@Rules (rules = {

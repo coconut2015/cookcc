@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 0: Unable to find the start symbol for the parser.. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>return A;</action>
+		</rule>
+	</lexer>
+	<parser start="nosuch">
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

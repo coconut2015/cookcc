@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>echo ();</action>
+		</rule>
+	</lexer>
+</cookcc>

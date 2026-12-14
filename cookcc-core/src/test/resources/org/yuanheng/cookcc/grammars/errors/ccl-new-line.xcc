@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 7: pattern: [a
+b], Unexpected new line + in CCL.. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[[a
+b]]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

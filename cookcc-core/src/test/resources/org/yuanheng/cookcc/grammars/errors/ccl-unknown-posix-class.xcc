@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: InvalidPOSIXCharacterClassException: Error on line 6: Invalid POSIX Character Class: [:foo:]. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[[[:foo:]]]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

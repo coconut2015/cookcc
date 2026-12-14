@@ -1,0 +1,26 @@
+### cookcc 
+exit=0
+Usage: cookcc [cookcc options] [language options] file
+### cookcc -help
+exit=0
+Usage: cookcc [cookcc options] [language options] file
+### cookcc cli.txt
+exit=1
+error: unknown file type: cli.txt
+### cookcc -lexertable bad cli.xcc
+exit=1
+error: Invalid table choice: bad
+### cookcc -parsertable full cli.xcc
+exit=1
+error: Invalid table choice: full
+### cookcc -lang nosuch cli.xcc
+exit=1
+error: unknown output language: nosuch
+### cookcc -quiet -lexertable bad cli.xcc
+exit=1
+### cookcc -d nosuchdir cli.xcc
+exit=1
+error: nosuchdir does not exist.
+### cookcc -d
+exit=1
+error: Missing argument for option -d

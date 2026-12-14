@@ -1,0 +1,14 @@
+E1.y :
+error: [4]: unclosed block comment
+E2.y :
+error: [5]: unclosed code include.
+E3.y :
+error: [6]: unclosed action code.
+E4.y :
+error: [4]: grammar section not found.
+E5.y :
+warning: [4]: unknown directive: %nosuch
+warning: Following terminals are specified but not used:
+warning: 	B
+E6.y :
+error: [7]: empty grammar.

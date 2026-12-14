@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: VariableTrailContextException: Error on line 6: variable head and tail trail context used: a*/b*. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[a*/b*]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

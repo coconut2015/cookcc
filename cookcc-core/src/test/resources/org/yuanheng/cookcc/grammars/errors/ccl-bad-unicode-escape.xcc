@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: EscapeSequenceException: invalid escape sequence \u -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[[\u12]]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

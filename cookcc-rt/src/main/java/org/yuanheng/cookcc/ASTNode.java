@@ -134,7 +134,9 @@ public class ASTNode extends AST implements Collection<Object>
 	public boolean containsAll (Collection<?> c)
 	{
 		if (m_children == null)
-			return false;
+		{
+			return c.isEmpty ();
+		}
 		return m_children.containsAll (c);
 	}
 
@@ -142,7 +144,9 @@ public class ASTNode extends AST implements Collection<Object>
 	public boolean addAll (Collection<? extends Object> c)
 	{
 		if (m_children == null)
-			return false;
+		{
+			m_children = new ArrayList<Object> ();
+		}
 		return m_children.addAll (c);
 	}
 

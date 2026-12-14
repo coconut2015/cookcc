@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -383,6 +383,12 @@ public class CookCCProcessor implements Processor
 						options.removeOption (JavaCodeGen.OPTION_PUBLIC);
 					options.addOption (JavaCodeGen.OPTION_GENERICS);
 					options.addOption (AbstractOption.OPTION_ABSTRACT);
+					// Users of the annotation processor have cookcc-annot on their
+					// class path, so mark the output with its Generated annotation.
+					if (codeGen instanceof JavaCodeGen)
+					{
+						((JavaCodeGen)codeGen).setGeneratedAnnotation (Generated.class.getName ());
+					}
 					codeGen.generateOutput (doc);
 				}
 				catch (Exception ex)

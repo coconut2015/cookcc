@@ -26,7 +26,13 @@ Options for package and full:
 
 Options for test:
   --coverage    Record JaCoCo code coverage of CookCC while the tests run, and
-                write the report to target/site/jacoco-it.
+                write the report to target/site/jacoco-it.  Also record
+                coverage of the generated lexers and parsers that the tests
+                run (CookCC's tests turn the Generated annotation off for
+                this) and write one report per test run under
+                target/site/jacoco-generated/<test>/ plus
+                target/site/jacoco-generated/summary.txt listing generated
+                methods that no test grammar executes.
 
 Any other arguments to package and full are passed to Maven, for example -o
 for an offline build.
@@ -40,6 +46,17 @@ Examples:
 Requirements: JDK 8+ and Maven 3.6.3+ for package; Python 3.13+ with the
 packages in docs_src/requirements.txt for docs.
 EOF
+}
+
+# Prints a path in the form the JVM accepts: on Windows (Git Bash) the
+# JVM needs C:/... instead of /c/...
+native_path ()
+{
+	if command -v cygpath > /dev/null 2>&1; then
+		cygpath -m "$1"
+	else
+		echo "$1"
+	fi
 }
 
 error ()
@@ -107,7 +124,12 @@ run_tests ()
 		rm -f "$exec"
 		# The test scripts pass this to each JVM that runs CookCC.  Coverage
 		# from all of them is appended to the same file.
-		export COOKCC_JVM_OPTS="-javaagent:$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar=destfile=$exec,includes=org.yuanheng.*:freemarker.core.*"
+		export COOKCC_JVM_OPTS="-javaagent:$(native_path "$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar")=destfile=$(native_path "$exec"),includes=org.yuanheng.*:freemarker.core.*"
+		rm -rf target/jacoco-generated target/site/jacoco-generated
+		mkdir -p target/jacoco-generated
+		export COOKCC_GEN_AGENT="$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar"
+		export COOKCC_GEN_COVERAGE_DIR="$(pwd)/target/jacoco-generated"
+		export COOKCC_GEN_TESTS_DIR="$(pwd)/tests"
 	fi
 
 	echo "Running tests/ with $cookcc"
@@ -115,6 +137,7 @@ run_tests ()
 
 	if [ "$coverage" = 1 ]; then
 		report_coverage "$exec"
+		report_generated_coverage
 	fi
 }
 
@@ -156,6 +179,222 @@ report_coverage ()
 
 	echo
 	echo "Coverage report: target/site/jacoco-it/index.html (XML: target/site/jacoco-it/jacoco.xml)"
+}
+
+# Writes one JaCoCo report per test run for the generated lexers and parsers
+# under target/site/jacoco-generated/<test>/, and a summary listing generated
+# methods that no test executes.
+report_generated_coverage ()
+{
+	local exec_file d id has_class xml
+	local xml_files=()
+	while IFS= read -r exec_file; do
+		if [ -z "$exec_file" ]; then
+			continue
+		fi
+		d=$(dirname "$exec_file")
+		id="${d#target/jacoco-generated/}"
+		has_class=""
+		if [ -d "$d/classes" ]; then
+			has_class=$(find "$d/classes" -name '*.class')
+		fi
+		if [ -z "$has_class" ]; then
+			echo "warning: skipping generated coverage for $id (no .class files in $d/classes)" >&2
+			continue
+		fi
+		mkdir -p "target/site/jacoco-generated/$id"
+		"$JAVA_HOME/bin/java" -jar target/jacoco/org.jacoco.cli-nodeps.jar report "$d/jacoco.exec" \
+			--classfiles "$d/classes" --sourcefiles "$d/src" --name "$id" \
+			--xml "target/site/jacoco-generated/$id/jacoco.xml" \
+			--html "target/site/jacoco-generated/$id" > /dev/null
+		xml_files+=("target/site/jacoco-generated/$id/jacoco.xml")
+	done < <(find target/jacoco-generated -name jacoco.exec | sort)
+
+	mkdir -p target/site/jacoco-generated
+	{
+		for xml in ${xml_files[@]+"${xml_files[@]}"}; do
+			id="${xml#target/site/jacoco-generated/}"
+			id="${id%/jacoco.xml}"
+			printf 'TESTID\t%s\n' "$id"
+			sed 's/</\n</g' "$xml"
+			printf '\n'
+		done
+	} | awk '
+		function attr(line, key,    pat, p, rest, q, val) {
+			pat = " " key "=\""
+			p = index(line, pat)
+			if (p == 0) {
+				return ""
+			}
+			rest = substr(line, p + length(pat))
+			q = index(rest, "\"")
+			if (q == 0) {
+				return ""
+			}
+			val = substr(rest, 1, q - 1)
+			val = replace_all(val, "&lt;", "<")
+			val = replace_all(val, "&gt;", ">")
+			val = replace_all(val, "&quot;", "\"")
+			val = replace_all(val, "&amp;", "&")
+			return val
+		}
+		function dirprefix(s,    i) {
+			for (i = length(s); i > 0; i--) {
+				if (substr(s, i, 1) == "/") {
+					return substr(s, 1, i)
+				}
+			}
+			return ""
+		}
+		function replace_all(s, old, rep,    out, p, oldlen) {
+			if (old == "") {
+				return s
+			}
+			oldlen = length(old)
+			out = ""
+			while ((p = index(s, old)) > 0) {
+				out = out substr(s, 1, p - 1) rep
+				s = substr(s, p + oldlen)
+			}
+			return out s
+		}
+		/^TESTID\t/ {
+			testid = substr($0, 8)
+			ntests++
+			tests[ntests] = testid
+			line_covered[testid] = 0
+			line_missed[testid] = 0
+			inmethod = 0
+			next
+		}
+		/^<class / {
+			cname = attr($0, "name")
+			src = attr($0, "sourcefilename")
+			sbase = src
+			if (length(sbase) > 5 && substr(sbase, length(sbase) - 4) == ".java") {
+				sbase = substr(sbase, 1, length(sbase) - 5)
+			}
+			if (sbase != "") {
+				top = dirprefix(cname) sbase
+			} else {
+				top = cname
+			}
+			if (top != "" && index(cname, top) == 1) {
+				suffix = substr(cname, length(top) + 1)
+				classkey = "<generated>" suffix
+			} else {
+				classkey = cname
+			}
+			inmethod = 0
+			next
+		}
+		/^<\/class/ {
+			inmethod = 0
+			next
+		}
+		/^<method / {
+			mname = attr($0, "name")
+			mdesc = attr($0, "desc")
+			if (top != "") {
+				mdesc = replace_all(mdesc, "L" top ";", "L<generated>;")
+				mdesc = replace_all(mdesc, "L" top "$", "L<generated>$")
+			}
+			mline = attr($0, "line")
+			mkey = classkey "." mname mdesc
+			inmethod = 1
+			next
+		}
+		/^<\/method/ {
+			inmethod = 0
+			next
+		}
+		/^<counter / {
+			ctype = attr($0, "type")
+			cmissed = attr($0, "missed") + 0
+			ccovered = attr($0, "covered") + 0
+			if (inmethod && ctype == "METHOD") {
+				seen[mkey]++
+				if (ccovered > 0) {
+					hit[mkey]++
+				} else if (!(mkey in example)) {
+					if (mline != "") {
+						example[mkey] = testid " line " mline
+					} else {
+						example[mkey] = testid
+					}
+				}
+			}
+			if (ctype == "LINE") {
+				line_missed[testid] = cmissed
+				line_covered[testid] = ccovered
+			}
+			next
+		}
+		END {
+			print "Coverage of generated code in the CookCC integration tests"
+			print ""
+			print "Test runs: " ntests
+			print ""
+			maxid = 0
+			for (i = 1; i <= ntests; i++) {
+				if (length(tests[i]) > maxid) {
+					maxid = length(tests[i])
+				}
+			}
+			for (i = 1; i <= ntests; i++) {
+				t = tests[i]
+				cov = line_covered[t] + 0
+				mis = line_missed[t] + 0
+				tot = cov + mis
+				if (tot > 0) {
+					pct = sprintf("%.1f%%", (cov * 100.0) / tot)
+				} else {
+					pct = "n/a"
+				}
+				printf "  %-*s  %d/%d lines (%s)\n", maxid, t, cov, tot, pct
+			}
+			nmethods = 0
+			nhit = 0
+			nunhit = 0
+			for (k in seen) {
+				nmethods++
+				if (hit[k] + 0 > 0) {
+					nhit++
+				} else {
+					nunhit++
+					unhit[nunhit] = k
+				}
+			}
+			for (i = 2; i <= nunhit; i++) {
+				val = unhit[i]
+				j = i - 1
+				while (j >= 1 && unhit[j] > val) {
+					unhit[j + 1] = unhit[j]
+					j--
+				}
+				unhit[j + 1] = val
+			}
+			print ""
+			print "Distinct generated methods: " nmethods
+			print "Executed by at least one test: " nhit
+			print "Executed by none: " nunhit
+			print ""
+			print "Generated methods that no test executes:"
+			print "(Note: methods from a grammar\047s own <code> sections appear here too and usually show in only 1 test.)"
+			for (i = 1; i <= nunhit; i++) {
+				k = unhit[i]
+				n = seen[k]
+				if (n == 1) {
+					label = "test"
+				} else {
+					label = "tests"
+				}
+				printf "  %s  (in %d %s, e.g. %s)\n", k, n, label, example[k]
+			}
+		}
+	' > target/site/jacoco-generated/summary.txt
+
+	echo "Generated code coverage: target/site/jacoco-generated/summary.txt (reports per test in target/site/jacoco-generated/<test>/index.html)"
 }
 
 build_docs ()

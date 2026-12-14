@@ -33,6 +33,10 @@ Command Line Options
 |                         |           | disables the generation of ``main``     |
 |                         |           | function.                               |
 +-------------------------+-----------+-----------------------------------------+
+| ``-nogenerated``        | 0.4.4+    | Do not mark the generated class and its |
+|                         |           | nested classes with a ``Generated``     |
+|                         |           | annotation.                             |
++-------------------------+-----------+-----------------------------------------+
 
 Code Locations
 --------------
@@ -67,6 +71,48 @@ given, the name is assumed to be "default".
 
         // code name = "default"
     }
+
+Code Coverage
+-------------
+
+Starting in version 0.4.4, CookCC marks the generated class and each of
+its nested classes with a ``CLASS``-retention annotation named
+``Generated``. Code coverage tools such as JaCoCo (0.8.2 and later) skip
+classes and methods carrying an annotation whose simple name contains
+``Generated``, leaving CookCC-generated lexers and parsers out of
+coverage reports.
+
+For grammars read from ``.xcc`` or yacc files, the generated class
+declares its own nested ``Generated`` annotation type so the output
+still needs no extra library:
+
+.. code:: java
+
+    @Lexer.Generated
+    class Lexer
+    {
+        @java.lang.annotation.Retention (java.lang.annotation.RetentionPolicy.CLASS)
+        @interface Generated
+        {
+        }
+
+        @Lexer.Generated
+        private final static class cc_lexer
+        {
+            // ...
+        }
+    }
+
+For grammars written with Java annotations (annotation-processor input),
+the generated class uses ``@org.yuanheng.cookcc.Generated`` from the
+``cookcc-annot`` jar, which is already on the compile class path.
+Because the annotation has ``CLASS`` retention, it is not needed at run
+time.
+
+To turn off the ``Generated`` annotation and keep generated code in
+coverage reports, pass ``-nogenerated`` on the command line (or
+``<option name="-nogenerated"/>`` in the Ant task), or ``-Anogenerated``
+for the annotation processor.
 
 Lexer
 -----

@@ -1,0 +1,17 @@
+#!/bin/bash
+
+source ../../../bin/settings.sh
+
+nogenerated=""
+
+v=../calc/calc.xcc
+echo testing $v
+
+cookcc $v
+compile $v Lexer.java
+run Lexer $v ../calc/test.input ../calc/calc.output
+checkgenerated $v 'Lexer$Generated' Lexer.class 'Lexer$cc_lexer.class' 'Lexer$cc_parser.class' 'Lexer$cc_parser_symbol.class' 'Lexer$YYParserState.class'
+
+rm -f Lexer.java
+rm -f Lexer*.class
+rm -f output

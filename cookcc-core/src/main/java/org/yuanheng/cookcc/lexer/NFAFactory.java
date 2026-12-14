@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,6 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import java.util.LinkedList;
-
 /**
  * @author Heng Yuan
  */
@@ -25,8 +23,6 @@ class NFAFactory
 	private final CCL m_ccl;
 	/* for computing equivalent classes */
 	private final ECS m_ecs;
-	/* for recycling NFAs */
-	private final LinkedList<NFA> m_spareNFAs = new LinkedList<NFA> ();
 
 	private int m_nfaCounter = 0;
 
@@ -48,31 +44,18 @@ class NFAFactory
 
 	public int getTotalNFACount ()
 	{
-		return m_nfaCounter - m_spareNFAs.size ();
+		return m_nfaCounter;
 	}
 
 	public NFA createNFA ()
 	{
-		NFA nfa;
-		if (m_spareNFAs.isEmpty ())
-			nfa = new NFA (this);
-		else
-			nfa = m_spareNFAs.removeFirst ();
-		return nfa;
+		return new NFA (this);
 	}
 
 	public NFA createNFA (NFA sample)
 	{
 		NFA nfa = createNFA ();
 		nfa.copyStates (sample);
-		return nfa;
-	}
-
-	public NFA createNFA (int ch, boolean[] ccl)
-	{
-		NFA nfa = createNFA ();
-		setNFA (nfa, ch, ccl);
-		nfa.next = createNFA ();
 		return nfa;
 	}
 
@@ -93,15 +76,9 @@ class NFAFactory
 		return m_ecs;
 	}
 
-	public void deleteNFA (NFA nfa)
-	{
-		nfa.init ();
-		m_spareNFAs.add (nfa);
-	}
-
 	@Override
 	public String toString ()
 	{
-		return "total NFAs: " + getTotalNFACount () + ", maximum NFAs: " + m_nfaCounter;
+		return "total NFAs: " + m_nfaCounter;
 	}
 }

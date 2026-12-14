@@ -278,6 +278,14 @@
 							 stub methods, so they never run.  Also listed in codecov.yml. -->
 						<exclude>org/yuanheng/cookcc/CookCCByte*</exclude>
 						<exclude>org/yuanheng/cookcc/CookCCChar*</exclude>
+						<!-- CookCC's own generated scanners: unused template helpers are tested
+							 via tests/ grammars.  Also listed in codecov.yml. -->
+						<exclude>org/yuanheng/cookcc/input/yacc/YaccLexer*</exclude>
+						<exclude>org/yuanheng/cookcc/parser/ast/ProductionScanner*</exclude>
+						<exclude>org/yuanheng/cookcc/lexer/PatternScanner*</exclude>
+						<exclude>org/yuanheng/cookcc/lexer/CCLScanner*</exclude>
+						<exclude>org/yuanheng/cookcc/util/TokenParser*</exclude>
+						<exclude>org/yuanheng/cookcc/util/FileHeaderLexer*</exclude>
 					</excludes>
 				</configuration>
 				<executions>

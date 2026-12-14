@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -167,11 +167,6 @@ public class Lexer
 	public CCL getCCL ()
 	{
 		return m_nfaFactory.getCCL ();
-	}
-
-	NFAFactory getNFAFactory ()
-	{
-		return m_nfaFactory;
 	}
 
 	/**

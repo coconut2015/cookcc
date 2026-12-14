@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,21 +27,30 @@ import org.yuanheng.cookcc.lexer.ECS;
 class TableCompressor
 {
 	private final static short SHORT_MIN = Short.MIN_VALUE;
+	/** Only the previous SEARCH_WINDOW states are considered as templates for a state. */
+	private final static int SEARCH_WINDOW = 256;
+	/** A state whose default chain is already this deep is not used as a template. */
+	final static int MAX_CHAIN_DEPTH = 3;
 
 	private static class ErrorVector implements Comparable<ErrorVector>
 	{
-		private final short m_defaultValue;
 		private short[] m_error;
 
 		public ErrorVector (DFARow row, short defaultValue)
 		{
 			m_error = row.getStates ().clone ();
-			m_defaultValue = defaultValue;
 
-			// We can't use SHORT_MIN as a flag since we could potentially
-			// have values that are
-			for (int i = 0; i < m_error.length; i++)
-				m_error[i] = (m_error[i] == 0) ? 0 : (m_error[i] == defaultValue) ? defaultValue : 0;
+			// Like flex's templates, the error vector holds the default value on every
+			// column that is not an error. Columns where the row differs from the default
+			// are stored in the row itself, which is probed first, so they never reach
+			// the error vector.
+			for (int i = 0; i < m_error.length; ++i)
+			{
+				if (m_error[i] != 0)
+				{
+					m_error[i] = defaultValue;
+				}
+			}
 		}
 
 		public short[] getError ()
@@ -54,23 +63,16 @@ class TableCompressor
 			m_error = error;
 		}
 
-		public short getDefaultValue ()
-		{
-			return m_defaultValue;
-		}
-
 		@Override
 		public int compareTo (ErrorVector other)
 		{
 			int size = m_error.length;
 			for (int i = 0; i < size; ++i)
 			{
-				if (m_error[i] == other.m_error[i] ||
-//					m_error[i] == SHORT_MIN ||
-					other.m_error[i] == SHORT_MIN)
-					continue;
-
-				return m_error[i] - other.m_error[i];
+				if (m_error[i] != other.m_error[i])
+				{
+					return m_error[i] - other.m_error[i];
+				}
 			}
 			return 0;
 		}
@@ -82,9 +84,6 @@ class TableCompressor
 	// the minimum repeat percentage a default value has to have, other
 	// wise, we won't use the error state
 	private final int MINREPEAT = 50;
-	// the number is used to tip the balance between choosing the
-	// state diff or using error state
-	private final int BALANCE;
 	private final int GOODREPEAT;
 	private final int m_rowSize;
 
@@ -96,13 +95,12 @@ class TableCompressor
 	private short[] m_check;
 	private short[] m_base;
 	private short[] m_default;
+	private int[] m_depth;
 
 	private final ECS m_ecsError;
 
 	private boolean m_useDefault = true;
 	private boolean m_useMeta = true;
-	private boolean m_useError = true;
-	private boolean m_useStateDiff;
 
 	public TableCompressor (DFATable dfa)
 	{
@@ -111,7 +109,6 @@ class TableCompressor
 
 		m_rowSize = dfa.getRow (0).getStates ().length;
 
-		BALANCE = m_rowSize / 10;
 		GOODREPEAT = m_rowSize * MINREPEAT / 100;
 
 		m_ecsError = new ECS (m_rowSize - 1);
@@ -250,21 +247,49 @@ class TableCompressor
 		return minMax[1] - minMax[0] + 1;
 	}
 
+	private static void checkLimit (int value, String what)
+	{
+		if (value > Short.MAX_VALUE)
+		{
+			throw new IllegalStateException (
+				"The DFA is too large for the compressed table format (" +
+				what + " " + value + " > " + Short.MAX_VALUE +
+				"). Use the ecs table instead.");
+		}
+	}
+
+	/** Returns the row to pack for a state: a DFA row, or an error vector for ids past the DFA. */
+	private short[] getPackedRow (int state)
+	{
+		if (state < m_dfaCopy.size ())
+		{
+			return m_dfaCopy.getRow (state).getStates ();
+		}
+		else
+		{
+			return m_errors.get (state - m_dfaCopy.size ()).getError ();
+		}
+	}
+
 	//
-	// obtain the min max of the processed DFA block
+	// obtain the min max of the processed block
 	// and return the block size
 	//
 	private int getBlockSize (int state, int[] minMax)
 	{
-		short[] cols = m_dfaCopy.getRow (state).getStates ();
+		short[] cols = getPackedRow (state);
 
 		int size = cols.length;
 		int i;
 
 		// scan from left
 		for (i = 0; i < size; ++i)
+		{
 			if (cols[i] != SHORT_MIN)
+			{
 				break;
+			}
+		}
 
 		if (i == size)
 		{
@@ -277,8 +302,12 @@ class TableCompressor
 
 		// scan from right
 		for (i = size - 1; i > 0; --i)
+		{
 			if (cols[i] != SHORT_MIN)
+			{
 				break;
+			}
+		}
 
 		minMax[1] = i;
 
@@ -288,54 +317,14 @@ class TableCompressor
 	private int getHoleSize (int state, int min, int max)
 	{
 		int holes = 0;
-		short[] cols = m_dfaCopy.getRow (state).getStates ();
+		short[] cols = getPackedRow (state);
 		for (int i = min; i <= max; ++i)
-			if (cols[i] == SHORT_MIN)
-				++holes;
-		return holes;
-	}
-
-	//
-	// obtain the min max of the processed error block
-	// and return the block size
-	//
-	private int getErrorBlockSize (int state, int[] minMax)
-	{
-		short[] cols = m_errors.get (state - m_dfaCopy.size ()).getError ();
-		int size = cols.length;
-		int i;
-		for (i = 0; i < size; ++i)
-			if (cols[i] != SHORT_MIN)
-				break;
-
-		if (i == size)
 		{
-			minMax[0] = 0;
-			minMax[1] = 0;
-			return 0;
-		}
-
-		minMax[0] = i;
-
-		for (i = size - 1; i > 0; --i)
-			if (cols[i] != SHORT_MIN)
-				break;
-
-		minMax[1] = i;
-
-		return minMax[1] - minMax[0] + 1;
-	}
-
-	//
-	// determine # of holes needs to be filled in thisState
-	//
-	private int getErrorHoleSize (int state, int min, int max)
-	{
-		int holes = 0;
-		short[] cols = m_errors.get (state - m_dfaCopy.size ()).getError ();
-		for (int i = min; i <= max; ++i)
 			if (cols[i] == SHORT_MIN)
+			{
 				++holes;
+			}
+		}
 		return holes;
 	}
 
@@ -430,18 +419,8 @@ class TableCompressor
 		//
 		// so the error is new
 		//
+		checkLimit (m_dfaCopy.size () + m_errors.size () + 1, "states");
 		m_errors.add (ev);
-
-		/*
-		//
-		// give the insignificant values some value
-		//
-		for (i = 0; i < cols.length; ++i)
-		{
-			if (cols[i] == SHORT_MIN)
-				cols[i] = defaultValue;
-		}
-		*/
 
 		//
 		// check if it creates new equivalent classes
@@ -510,8 +489,6 @@ class TableCompressor
 	//
 	private void processStateDiff (short thisState, short cmpState)
 	{
-		m_useStateDiff = true;
-
 		m_default[thisState] = cmpState;
 		cleanStateDiff (thisState, cmpState);
 
@@ -536,20 +513,23 @@ class TableCompressor
 			for (int j = 0; j < errorGroups; ++j)
 			{
 				if (cols[groups[j]] == 0)
+				{
 					newArray[j] = SHORT_MIN;
-//					newArray[j] = 0;
+				}
 				else
+				{
 					newArray[j] = cols[groups[j]];
+				}
 			}
 			ev.setError (newArray);
 
 			int stateNum = i + m_dfaCopy.size ();
 
-			int blockSize = getErrorBlockSize (stateNum, minMax);
+			int blockSize = getBlockSize (stateNum, minMax);
 			// don't have to do fill for block size of 0
 			if (blockSize > 0)
 			{
-				Integer holes = new Integer (getErrorHoleSize (stateNum, minMax[0], minMax[1]));
+				Integer holes = new Integer (getHoleSize (stateNum, minMax[0], minMax[1]));
 
 				ArrayList<Short> v = m_fillMap.get (holes);
 				if (v == null)
@@ -600,8 +580,12 @@ class TableCompressor
 				short stateCmp = 0;
 
 				// find the minimal difference state
-				for (short j = 0; j < i; ++j)
+				for (short j = (short)Math.max (0, i - SEARCH_WINDOW); j < i; ++j)
 				{
+					if (m_depth[j] >= MAX_CHAIN_DEPTH)
+					{
+						continue;
+					}
 					int d = getStateDiff (i, j);
 					if (d < stateDiff)
 					{
@@ -623,7 +607,7 @@ class TableCompressor
 					}
 				}
 
-				if (stateDiff < diff + BALANCE)
+				if (stateDiff < diff)
 				{
 					cmpState = stateCmp;
 					diff = stateDiff;
@@ -634,39 +618,31 @@ class TableCompressor
 			// applicable
 
 			if (i == cmpState)
+			{
+				m_depth[i] = 0;
 				processStateRepeat (i, repeatValue[0], repeatCount);
-//				processStateRepeat (i, (short)0, 0);
+			}
 			else
+			{
+				m_depth[i] = m_depth[cmpState] + 1;
 				processStateDiff (i, cmpState);
+			}
 		}
 	}
 
 	private boolean canFill (int state, int min, int max, int pos)
 	{
-		if (state < m_dfaCopy.size ())
+		int bound = m_next.length;
+		short[] column = getPackedRow (state);
+		for (pos = pos + min; pos < bound && min <= max; ++pos, ++min)
 		{
-			int bound = m_next.length;
-			short[] column = m_dfaCopy.getRow (state).getStates ();
-			for (pos = pos + min; pos < bound && min <= max; ++pos, ++min)
+			if (column[min] != SHORT_MIN &&
+				m_next[pos] != SHORT_MIN)
 			{
-				if (column[min] != SHORT_MIN &&
-					m_next[pos] != SHORT_MIN)
-					return false;
+				return false;
 			}
-			return true;
 		}
-		else
-		{
-			int bound = m_next.length;
-			short[] column = m_errors.get (state - m_dfaCopy.size ()).getError ();
-			for (pos = pos + min; pos < bound && min <= max; ++pos, ++min)
-			{
-				if (column[min] != SHORT_MIN &&
-					m_next[pos] != SHORT_MIN)
-					return false;
-			}
-			return true;
-		}
+		return true;
 	}
 
 	//
@@ -679,6 +655,7 @@ class TableCompressor
 		// allocate space if necessary
 		if (bound > m_next.length)
 		{
+			checkLimit (bound, "table entries");
 			m_next = resize (m_next, bound, SHORT_MIN);
 			m_check = resize (m_check, bound, SHORT_MIN);
 		}
@@ -686,28 +663,13 @@ class TableCompressor
 		m_base[state] = (short)pos;
 
 		// now do the fill
-		if (state < m_dfaCopy.size ())
+		short[] column = getPackedRow (state);
+		for (pos = pos + min; min <= max; ++pos, ++min)
 		{
-			short[] column = m_dfaCopy.getRow (state).getStates ();
-			for (pos = pos + min; min <= max; ++pos, ++min)
+			if (column[min] != SHORT_MIN)
 			{
-				if (column[min] != SHORT_MIN)
-				{
-					m_next[pos] = column[min];
-					m_check[pos] = state;
-				}
-			}
-		}
-		else
-		{
-			short[] column = m_errors.get (state - m_dfaCopy.size ()).getError ();
-			for (pos = pos + min; min <= max; ++pos, ++min)
-			{
-				if (column[min] != SHORT_MIN)
-				{
-					m_next[pos] = column[min];
-					m_check[pos] = state;
-				}
+				m_next[pos] = column[min];
+				m_check[pos] = state;
 			}
 		}
 	}
@@ -721,10 +683,7 @@ class TableCompressor
 
 		int[] minMax = new int[2];
 
-		if (state < m_dfaCopy.size ())
-			getBlockSize (state, minMax);
-		else
-			getErrorBlockSize (state, minMax);
+		getBlockSize (state, minMax);
 
 		int size = m_next.length;
 
@@ -757,10 +716,13 @@ class TableCompressor
 
 	void compute ()
 	{
+		checkLimit (m_dfaCopy.size (), "states");
+
 		m_next = new short[0];
 		m_check = new short[0];
 		m_default = resize (m_default, m_dfaCopy.size (), SHORT_MIN);
 		m_base = resize (m_base, m_dfaCopy.size (), (short)0);
+		m_depth = new int[m_dfaCopy.size ()];
 
 		processDFAStates ();
 
@@ -779,18 +741,9 @@ class TableCompressor
 			m_useMeta = true;
 
 		//
-		// determine if we really needs error states
-		//
-		if (!m_useMeta && !m_useStateDiff)
-			m_useError = false;
-		else
-			m_useError = true;
-
-		//
 		// process the error states
 		//
-		if (m_useError)
-			processErrorStates ();
+		processErrorStates ();
 
 		//
 		// fill the table
@@ -798,7 +751,7 @@ class TableCompressor
 		doFillStates ();
 
 		//
-		// check if we really needs m_default
+		// check if we really need m_default
 		//
 		m_useDefault = false;
 		for (int i = 0; i < m_default.length; ++i)
@@ -811,37 +764,31 @@ class TableCompressor
 			m_default = new short[0];
 
 		//
-		// check if the indices at the end are all valid
+		// Make sure every lookup stays inside m_next and m_check. A DFA state
+		// reads base + [0, m_rowSize), an error vector reads base + [0, number
+		// of error groups), and the default error state, placed at
+		// m_next.length below, reads [0, number of error groups).
 		//
-		int expand;
-		if (m_useDefault)
-			expand = m_ecsError.getGroupCount ();    // reserve space for default error state
-		else
-			expand = 0;
-
-		for (int i = m_next.length - m_rowSize; i < m_next.length; ++i)
+		int errorGroups = m_ecsError.getGroupCount ();
+		int needed = 0;
+		for (int i = 0; i < m_base.length; ++i)
 		{
-			if (i < 0)
-				i = 0;
-			if (m_check[i] == SHORT_MIN)
-				continue;
-
-			if (m_check[i] < m_dfaCopy.size ())
+			int width;
+			if (i < m_dfaCopy.size ())
 			{
-				if (m_base[m_check[i]] + m_rowSize > m_next.length + expand)
-				{
-					expand = m_base[m_check[i]] + m_rowSize - m_next.length;
-				}
+				width = m_rowSize;
 			}
 			else
 			{
-				if (m_base[m_check[i]] + m_ecsError.getGroupCount () >
-					m_next.length + expand)
-				{
-					expand = m_base[m_check[i]] + m_ecsError.getGroupCount () - m_next.length;
-				}
+				width = errorGroups;
 			}
+			needed = Math.max (needed, m_base[i] + width);
 		}
+		if (m_useDefault)
+		{
+			needed = Math.max (needed, m_next.length + errorGroups);
+		}
+		int expand = Math.max (0, needed - m_next.length);
 
 		short defaultError = (short)m_base.length;
 
@@ -854,27 +801,22 @@ class TableCompressor
 		m_check = resize (m_check, m_next.length, defaultError);
 
 		//
-		// now processm_default
+		// now process m_default
 		//
 		if (m_useDefault)
 		{
-			if (m_useError)
-				for (int i = 0; i < m_default.length; ++i)
+			for (int i = 0; i < m_default.length; ++i)
+			{
+				if (m_default[i] == SHORT_MIN)
 				{
-					if (m_default[i] == SHORT_MIN)
-						m_default[i] = defaultError;
+					m_default[i] = defaultError;
 				}
-			else
-				for (int i = 0; i < m_default.length; ++i)
-				{
-					if (m_default[i] == SHORT_MIN)
-						m_default[i] = 0;
-					else
-						m_default[i] = m_errors.get (m_default[i] - m_dfaCopy.size ()).getDefaultValue ();
-				}
+			}
 		}
 		else
+		{
 			m_default = null;
+		}
 
 		//
 		// process all SHRT_MIN in m_check and m_next to 0
@@ -886,6 +828,9 @@ class TableCompressor
 			if (m_next[i] == SHORT_MIN)
 				m_next[i] = 0;
 		}
+
+		checkLimit (m_base.length, "states");
+		checkLimit (m_next.length, "table entries");
 	}
 
 	short[] getNext ()
@@ -923,6 +868,6 @@ class TableCompressor
 
 	boolean getError ()
 	{
-		return m_useError;
+		return m_default != null;
 	}
 }

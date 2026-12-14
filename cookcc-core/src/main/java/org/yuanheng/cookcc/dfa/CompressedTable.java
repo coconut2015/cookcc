@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -116,7 +116,6 @@ public class CompressedTable
 		short[] base = getBase ();
 		short[] defaults = getDefault ();
 		short[] meta = getMeta ();
-		boolean error = getError ();
 
 		DFATable dfa = m_lexer.getDFA ();
 		int numStates = dfa.size ();
@@ -127,7 +126,6 @@ public class CompressedTable
 			short[] row = dfa.getRow (state).getStates ();
 			for (int symbol = 0; symbol < numGroups; ++symbol)
 			{
-//				System.out.println ("state: " + state + ", sym: " + symbol);
 				int currentState;
 				if (defaults == null)
 				{
@@ -135,13 +133,6 @@ public class CompressedTable
 						currentState = next[symbol + base[state]];
 					else
 						currentState = 0;
-				}
-				else if (!error)
-				{
-					if (check[symbol + base[state]] == state)
-						currentState = next[symbol + base[state]];
-					else
-						currentState = defaults[state];
 				}
 				else if (meta == null)
 				{
@@ -168,8 +159,9 @@ public class CompressedTable
 					currentState = next[e + base[currentState]];
 				}
 				if (row[symbol] != currentState)
-//					throw new RuntimeException ("Compressed table and ecs table do not match");
+				{
 					return false;
+				}
 			}
 		}
 		return true;

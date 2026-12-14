@@ -53,12 +53,12 @@ import org.w3c.dom.NodeList;
  * generated code).</li>
  * </ul>
  * <p>
- * Usage: TemplateCoverageReport tcovDir generatedDir siteDir textOut
+ * Usage: TemplateCoverageJaCoCoReport tcovDir generatedDir siteDir textOut
  * markdownOut templateRoot...
  *
  * @author Heng Yuan
  */
-public class TemplateCoverageReport
+public class TemplateCoverageJaCoCoReport
 {
 	/** one marker hit: the marker's template line and the output line */
 	private static class Hit
@@ -106,11 +106,11 @@ public class TemplateCoverageReport
 	{
 		if (args.length < 5)
 		{
-			System.err.println ("usage: TemplateCoverageReport tcovDir generatedDir siteDir textOut markdownOut"
+			System.err.println ("usage: TemplateCoverageJaCoCoReport tcovDir generatedDir siteDir textOut markdownOut"
 				+ " templateRoot...");
 			System.exit (1);
 		}
-		TemplateCoverageReport report = new TemplateCoverageReport ();
+		TemplateCoverageJaCoCoReport report = new TemplateCoverageJaCoCoReport ();
 		report.readRuns (new File (args[0]));
 		report.readJaCoCo (new File (args[1]), new File (args[2]));
 		List<File> roots = new ArrayList<File> ();

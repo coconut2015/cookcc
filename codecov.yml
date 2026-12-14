@@ -1,31 +1,37 @@
 # Codecov settings: pull request comments and status checks.
 # The coverage reports are uploaded by .github/workflows/ci.yml.
 codecov:
-  # Wait for both uploads (unit and integration) before reporting.
+  # Wait for the three uploads (unit, integration and template) before reporting.
   notify:
-    after_n_builds: 2
+    after_n_builds: 3
 
 coverage:
   precision: 1
   status:
-    # Fails the check if the total coverage drops by more than 1%.
+    # Fails the check if the Java coverage drops by more than 1%.
     project:
       default:
         target: auto
         threshold: 1%
+        flags: [unit, integration]
+      templates:
+        target: auto
+        informational: true
+        flags: [template]
     # Coverage of the lines changed in the pull request.  Informational: it
     # shows in the pull request, but does not fail the check.
     patch:
       default:
         target: auto
         informational: true
+        flags: [unit, integration]
 
 # One comment per pull request, updated on each push.
 comment:
   layout: "condensed_header, diff, flags, files"
   behavior: default
   require_changes: false
-  after_n_builds: 2
+  after_n_builds: 3
 
 # Files left out of coverage.  Keep in sync with the JaCoCo excludes in pom.xml.
 ignore:
@@ -38,4 +44,6 @@ flags:
   unit:
     carryforward: true
   integration:
+    carryforward: true
+  template:
     carryforward: true

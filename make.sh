@@ -35,7 +35,8 @@ Options for test:
                 methods that no test grammar executes.  Template coverage
                 (which parts of the code generation templates the tests
                 generate and execute) goes to
-                target/site/jacoco-generated/template.txt and template.md.
+                target/site/jacoco-generated/template.txt, template.md and
+                template.lcov.
 
 Any other arguments to package and full are passed to Maven, for example -o
 for an offline build.
@@ -414,9 +415,10 @@ report_template_coverage ()
 	"$JAVA_HOME/bin/java" -cp "$classes" TemplateCoverageJaCoCoReport target/template-coverage \
 		target/jacoco-generated target/site/jacoco-generated \
 		target/site/jacoco-generated/template.txt target/site/jacoco-generated/template.md \
+		target/site/jacoco-generated/template.lcov \
 		cookcc-core/src/main/resources cookcc-ap/src/main/resources
 
-	echo "Template coverage: target/site/jacoco-generated/template.txt"
+	echo "Template coverage: target/site/jacoco-generated/template.txt (LCOV: target/site/jacoco-generated/template.lcov)"
 }
 
 build_docs ()

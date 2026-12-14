@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: UnknownNameException: Error on line 6: unknown name: nosuch. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[{nosuch}]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

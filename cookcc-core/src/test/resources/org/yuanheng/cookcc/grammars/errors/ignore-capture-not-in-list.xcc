@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 12: Ignore list does not container the capture list terminal A. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>return A;</action>
+		</rule>
+	</lexer>
+	<parser>
+		<ignore list="B" capture="A"/>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

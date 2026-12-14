@@ -259,7 +259,11 @@ public class TableCompressorTest
 		{
 			if (entry.isDirectory ())
 			{
-				collectParserFiles (entry, files);
+				// tests/yacc/errors holds invalid grammars, and YaccParser exits the VM on them
+				if (!"errors".equals (entry.getName ()))
+				{
+					collectParserFiles (entry, files);
+				}
 			}
 			else if (entry.getName ().endsWith (".xcc") || entry.getName ().endsWith (".y"))
 			{

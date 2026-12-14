@@ -52,6 +52,18 @@ public class PatternParserTest
 		Assertions.assertEquals ("(((a*b*)|(c*d+))|(e?f{2,3}))", pattern.toString ());
 	}
 
+	/**
+	 * Documents current behaviour: a repeat range whose minimum is above its
+	 * maximum is accepted instead of being reported as an error.
+	 */
+	@Test
+	public void testReversedRepeatRange () throws Exception
+	{
+		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+		LexerPattern pattern = parser.parse (0, 1, "a{3,1}");
+		Assertions.assertEquals ("a{3,1}", pattern.toString ());
+	}
+
 	@Test
 	public void testMergePattern () throws Exception
 	{

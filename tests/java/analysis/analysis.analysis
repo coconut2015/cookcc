@@ -1,0 +1,184 @@
+
+----------- used symbols ----------
+0	:	0	:	$
+1	:	1	:	error
+2	:	2	:	@unhandled
+3	:	40	:	'('
+4	:	41	:	')'
+5	:	59	:	';'
+6	:	256	:	IDENTIFIER
+7	:	257	:	@start
+8	:	258	:	program
+9	:	259	:	stmt_list
+10	:	260	:	stmt
+11	:	261	:	function
+12	:	262	:	expr
+
+----------- statistics ----------
+max terminal = 256
+non terminal count = 6
+terminal count = 13
+used terminal count = 7
+used symbol count = 13
+
+----------- productions ----------
+1	@start	:	 program
+2	program	:	 stmt_list
+3	stmt_list	:	 stmt_list stmt
+4	stmt_list	:	
+5	stmt	:	 function ';'
+6	stmt	:	 function error
+7	stmt	:	 ';'
+8	function	:	 IDENTIFIER '(' ')'
+9	function	:	 IDENTIFIER '(' expr ')'
+10	expr	:	 IDENTIFIER
+11	expr	:	 function
+
+----------- First Sets ----------
+FIRST(@start) = [';' IDENTIFIER]
+FIRST(program) = [';' IDENTIFIER]
+FIRST(stmt_list) = [';' IDENTIFIER], epsilon
+FIRST(stmt) = [';' IDENTIFIER]
+FIRST(function) = [IDENTIFIER]
+FIRST(expr) = [IDENTIFIER]
+
+----------- DFA states: 15 ----------
+default reduce = false
+
+State 0:
+ *	@start	: . program , [$]
+ -	program	: . stmt_list , [$]
+ -	stmt_list	: . stmt_list stmt , [$ ';' IDENTIFIER]
+ -	stmt_list	: . , [$ ';' IDENTIFIER]
+
+	$	reduce to rule 4
+	';'	reduce to rule 4
+	IDENTIFIER	reduce to rule 4
+	program	shift, goto to state 1
+	stmt_list	shift, goto to state 2
+
+
+State 1:
+ *	@start	: program . , [$]
+
+	$	Accept
+
+
+State 2:
+ *	program	: stmt_list . , [$]
+ *	stmt_list	: stmt_list . stmt , [$ ';' IDENTIFIER]
+ -	stmt	: . function ';' , [$ ';' IDENTIFIER]
+ -	stmt	: . function error , [$ ';' IDENTIFIER]
+ -	stmt	: . ';' , [$ ';' IDENTIFIER]
+ -	function	: . IDENTIFIER '(' ')' , [error ';']
+ -	function	: . IDENTIFIER '(' expr ')' , [error ';']
+
+	$	reduce to rule 2
+	';'	shift, goto to state 3
+	IDENTIFIER	shift, goto to state 4
+	stmt	shift, goto to state 5
+	function	shift, goto to state 6
+
+
+State 3:
+ *	stmt	: ';' . , [$ ';' IDENTIFIER]
+
+	$	reduce to rule 7
+	';'	reduce to rule 7
+	IDENTIFIER	reduce to rule 7
+
+
+State 4:
+ *	function	: IDENTIFIER . '(' ')' , [error ';']
+ *	function	: IDENTIFIER . '(' expr ')' , [error ';']
+
+	'('	shift, goto to state 7
+
+
+State 5:
+ *	stmt_list	: stmt_list stmt . , [$ ';' IDENTIFIER]
+
+	$	reduce to rule 3
+	';'	reduce to rule 3
+	IDENTIFIER	reduce to rule 3
+
+
+State 6:
+ *	stmt	: function . ';' , [$ ';' IDENTIFIER]
+ *	stmt	: function . error , [$ ';' IDENTIFIER]
+
+	error	shift, goto to state 8
+	';'	shift, goto to state 9
+
+
+State 7:
+ *	function	: IDENTIFIER '(' . ')' , [error ')' ';']
+ *	function	: IDENTIFIER '(' . expr ')' , [error ')' ';']
+ -	expr	: . IDENTIFIER , [')']
+ -	expr	: . function , [')']
+ -	function	: . IDENTIFIER '(' ')' , [')']
+ -	function	: . IDENTIFIER '(' expr ')' , [')']
+
+	')'	shift, goto to state 10
+	IDENTIFIER	shift, goto to state 11
+	function	shift, goto to state 12
+	expr	shift, goto to state 13
+
+
+State 8:
+ *	stmt	: function error . , [$ ';' IDENTIFIER]
+
+	$	reduce to rule 6
+	error	reduce to rule 6
+	@unhandled	reduce to rule 6
+	'('	reduce to rule 6
+	')'	reduce to rule 6
+	';'	reduce to rule 6
+	IDENTIFIER	reduce to rule 6
+
+
+State 9:
+ *	stmt	: function ';' . , [$ ';' IDENTIFIER]
+
+	$	reduce to rule 5
+	';'	reduce to rule 5
+	IDENTIFIER	reduce to rule 5
+
+
+State 10:
+ *	function	: IDENTIFIER '(' ')' . , [error ')' ';']
+
+	error	reduce to rule 8
+	')'	reduce to rule 8
+	';'	reduce to rule 8
+
+
+State 11:
+ *	expr	: IDENTIFIER . , [')']
+ *	function	: IDENTIFIER . '(' ')' , [')']
+ *	function	: IDENTIFIER . '(' expr ')' , [')']
+
+	'('	shift, goto to state 7
+	')'	reduce to rule 10
+
+
+State 12:
+ *	expr	: function . , [')']
+
+	')'	reduce to rule 11
+
+
+State 13:
+ *	function	: IDENTIFIER '(' expr . ')' , [error ')' ';']
+
+	')'	shift, goto to state 14
+
+
+State 14:
+ *	function	: IDENTIFIER '(' expr ')' . , [error ')' ';']
+
+	error	reduce to rule 9
+	')'	reduce to rule 9
+	';'	reduce to rule 9
+
+shift/reduce conflicts: 0, reduce/reduce conflicts: 0

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: [ab, Unexpected end of input.. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[[ab]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

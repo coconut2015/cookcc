@@ -124,6 +124,7 @@ the code that CookCC generates belongs to you.
    reference/encoding-detection
    reference/troubleshooting
    reference/legacy
+   reference/building
 
 .. toctree::
    :maxdepth: 1

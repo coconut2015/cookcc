@@ -50,8 +50,8 @@ Building from source
 To build the latest development version, clone the `GitHub repository
 <https://github.com/coconut2015/cookcc>`__ and run ``./make.sh package``
 (Linux / macOS) or ``make.cmd package`` (Windows). The build needs JDK 8 or
-later and Maven 3.6.3 or later; the jars are placed in ``dist/``. The
-repository's README describes the other build commands.
+later and Maven 3.6.3 or later; the jars are placed in ``dist/``. See
+:doc:`../reference/building` for the details.
 
 The cookcc-rt runtime library
 -----------------------------

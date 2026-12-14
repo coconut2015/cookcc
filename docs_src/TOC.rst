@@ -37,7 +37,8 @@ Table of Contents
 	JavaDoc <http://www.javadoc.io/doc/org.yuanheng.cookcc/cookcc/0.4.0>
 	Troubleshooting
 	Test cases <https://github.com/coconut2015/cookcc/tree/master/tests>
-	Discussion group <https://groups.google.com/forum/#!forum/cookcc>
+	GitHub repository <https://github.com/coconut2015/cookcc>
+	Discussions <https://github.com/coconut2015/cookcc/discussions>
 	LICENSE <https://www.apache.org/licenses/LICENSE-2.0>
 	Input-Encoding-Detection
 	ASCII map <http://www.manpagez.com/man/7/ascii/>

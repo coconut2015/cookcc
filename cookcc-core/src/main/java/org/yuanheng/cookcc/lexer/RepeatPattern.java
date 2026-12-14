@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,9 @@ class RepeatPattern implements Pattern
 			m_length = m_pattern.getLength () * m_repeat.getMax ();
 		}
 		else
+		{
 			m_length = -1;
+		}
 	}
 
 	public int getLength ()
@@ -51,6 +53,13 @@ class RepeatPattern implements Pattern
 		for (int i = 0; i < min; ++i)
 		{
 			start = m_pattern.constructNFA (factory, start);
+		}
+
+		if (max == Integer.MAX_VALUE)
+		{
+			// r{n,} has no upper bound: n copies of r followed by r*.
+			// Building one optional copy per count up to max would never end.
+			return new StarPattern (m_pattern).constructNFA (factory, start);
 		}
 
 		for (int i = min; i < max; ++i)

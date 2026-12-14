@@ -47,7 +47,9 @@ The attributes of ``<cookcc>`` are the following:
 +--------------------+-------------------------------------------------------+
 
 Additional language specific options can be specified using the nested
-``<option>`` tag.
+``<option>`` tag. For example, ``<option name="-nogenerated"/>`` turns
+off the ``Generated`` annotation to keep generated code in coverage
+reports.
 
 Annotation Processing Tool (APT)
 --------------------------------

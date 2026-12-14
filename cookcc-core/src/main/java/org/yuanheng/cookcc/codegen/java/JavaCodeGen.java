@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,6 +45,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 	public static String OPTION_PUBLIC = "-public";
 	public static String OPTION_GENERICS = "-generics";
 	public static String OPTION_EXTEND = "-extend";
+	public static String OPTION_NOGENERATED = "-nogenerated";
 
 	private static class Resources
 	{
@@ -147,9 +148,37 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 		}
 	};
 
+	private final OptionHandler m_noGeneratedOption = new OptionHandler ()
+	{
+		@Override
+		public String getOption ()
+		{
+			return OPTION_NOGENERATED;
+		}
+
+		@Override
+		public boolean requireArguments ()
+		{
+			return false;
+		}
+
+		@Override
+		public void handleOption (String value) throws Exception
+		{
+		}
+
+		@Override
+		public String toString ()
+		{
+			return OPTION_NOGENERATED + "\t\t\tDo not mark generated classes with a Generated annotation.";
+		}
+	};
+
 	private final OptionHandler m_abstractOption = new AbstractOption ();
 
 	private final OptionMap m_options = new OptionMap ();
+
+	private String m_generatedAnnotation;
 
 	{
 		m_options.registerOptionHandler (m_outputDirectoryOption);
@@ -158,6 +187,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 		m_options.registerOptionHandler (m_genericsOption);
 		m_options.registerOptionHandler (m_abstractOption);
 		m_options.registerOptionHandler (m_extendOption);
+		m_options.registerOptionHandler (m_noGeneratedOption);
 	}
 
 	private void generateTemplateOutput (Document doc, File file) throws Exception
@@ -197,6 +227,18 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 			String parentClass = m_options.getArgument (OPTION_EXTEND);
 			if (parentClass != null && (parentClass = parentClass.trim ()).length () > 0)
 				map.put ("extend", parentClass);
+		}
+		if (!m_options.hasOption (OPTION_NOGENERATED))
+		{
+			if (m_generatedAnnotation != null)
+			{
+				map.put ("generated", "@" + m_generatedAnnotation);
+			}
+			else
+			{
+				map.put ("generated", "@" + map.get ("ccclass") + ".Generated");
+				map.put ("generateddecl", Boolean.TRUE);
+			}
 		}
 		setup (map, doc);
 		StringWriter sw = new StringWriter ();
@@ -242,6 +284,36 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 	public OptionMap getOptions ()
 	{
 		return m_options;
+	}
+
+	/**
+	 * Sets the fully qualified name of the annotation type used to mark the
+	 * generated classes.  {@code null} (the default) means the generated class
+	 * declares its own nested annotation type named {@code Generated}, so the
+	 * output needs no extra library.  The annotation processor sets this to
+	 * {@code org.yuanheng.cookcc.Generated}.
+	 *
+	 * @param	annotationClass
+	 *			the fully qualified name of the annotation type, or {@code null}
+	 *			to declare a nested {@code Generated} annotation.
+	 */
+	public void setGeneratedAnnotation (String annotationClass)
+	{
+		m_generatedAnnotation = annotationClass;
+	}
+
+	/**
+	 * Gets the fully qualified name of the annotation type used to mark the
+	 * generated classes.  {@code null} (the default) means the generated class
+	 * declares its own nested annotation type named {@code Generated}, so the
+	 * output needs no extra library.  The annotation processor sets this to
+	 * {@code org.yuanheng.cookcc.Generated}.
+	 *
+	 * @return	the fully qualified name of the annotation type, or {@code null}.
+	 */
+	public String getGeneratedAnnotation ()
+	{
+		return m_generatedAnnotation;
 	}
 
 	private static String getClassName (String className)

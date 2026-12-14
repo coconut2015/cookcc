@@ -66,7 +66,11 @@ advance. Since we are not dealing with Unicode, so we extend
 
 Note that all the CookCC annotations and ``CookCCByte`` are merely
 required for compile time, they are not required for runtime. The
-generated class no longer extends ``CookCCByte``.
+generated class no longer extends ``CookCCByte``. Starting in version
+0.4.4, the generated class and its nested classes are marked with
+``org.yuanheng.cookcc.Generated`` so code coverage tools skip them; this
+annotation is also only needed at compile time. Pass ``-Anogenerated``
+to turn it off; see `Code Coverage <Output-Java.html#code-coverage>`__.
 
 Second Step: Mark a Token Enum
 ++++++++++++++++++++++++++++++

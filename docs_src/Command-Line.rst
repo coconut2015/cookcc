@@ -119,3 +119,5 @@ Examples of specifying CookCC options using APT or Java Compiler:
 +----------------------+------------------------------+
 | ``-lang xml``        | -Alang=xml                   |
 +----------------------+------------------------------+
+| ``-nogenerated``     | -Anogenerated                |
++----------------------+------------------------------+

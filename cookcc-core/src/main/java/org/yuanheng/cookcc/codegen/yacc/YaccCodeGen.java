@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.yuanheng.cookcc.OptionMap;
+import org.yuanheng.cookcc.codegen.TemplateCoverage;
 import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.options.OutputOption;
 import org.yuanheng.cookcc.doc.Document;
@@ -74,7 +75,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
 		map.put ("tokens", doc.getTokens ());
 		map.put ("parser", doc.getParser ());
 		map.put ("code", doc.getCode ());
-		Resources.template.process (map, writer);
+		TemplateCoverage.process (Resources.template, map, writer);
 		writer.close ();
 		if (bufferFirst)
 		{

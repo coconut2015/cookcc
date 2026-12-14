@@ -70,3 +70,24 @@ jobs:
           disable_search: true
           flags: integration
           fail_ci_if_error: false
+
+      # Shows which parts of the code generation templates the integration
+      # tests generate and execute (written by "make.sh test --coverage") on
+      # the run's summary page.
+      - name: Template coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f target/site/jacoco-generated/template.md ]; then
+            cat target/site/jacoco-generated/template.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The HTML and text reports: target/site/jacoco-it (CookCC),
+      # jacoco-generated/<test> (generated code), jacoco-generated/summary.txt
+      # and jacoco-generated/template.txt.
+      - name: Upload coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-reports
+          path: target/site/
+          if-no-files-found: ignore

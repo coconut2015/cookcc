@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.yuanheng.cookcc.OptionMap;
+import org.yuanheng.cookcc.codegen.TemplateCoverage;
 import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
@@ -244,7 +245,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 		StringWriter sw = new StringWriter ();
 		// String resource field names (s_s1, s_s2, ...) are numbered per class.
 		JavaStringResourceBI.reset ();
-		Resources.template.process (map, sw);
+		TemplateCoverage.process (Resources.template, map, sw);
 		FileWriter fw = new FileWriter (file);
 		fw.write (sw.toString ());
 		fw.close ();

@@ -70,7 +70,8 @@ echo Usage: make.cmd ^<command^> [options] [extra Maven arguments]
 echo.
 echo Commands:
 echo   package     Build all modules, run the unit tests, generate the javadoc,
-echo               and collect the jars in dist\.
+echo               and collect the jars in dist\.  The combined unit test coverage
+echo               report is in cookcc-build\target\site\jacoco-aggregate.
 echo   docs        Build the HTML documentation in docs_src\_build\html.
 echo   full        Build everything: package, then docs.
 echo   help        Show this help.

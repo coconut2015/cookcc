@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<groupId>org.yuanheng.cookcc</groupId>
@@ -10,12 +10,12 @@
 
 	<name>CookCC</name>
 	<description>CookCC - a Lexer / Parser (LALR(1)) Project</description>
-	<url>http://coconut2015.github.io/cookcc/</url>
+	<url>https://coconut2015.github.io/cookcc/</url>
 
 	<licenses>
 		<license>
 			<name>Apache 2.0 License</name>
-			<url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
+			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
 			<distribution>repo</distribution>
 		</license>
 	</licenses>
@@ -30,13 +30,33 @@
 	</developers>
 
 	<scm>
-		<connection>https://github.com/coconut2015/cookcc</connection>
+		<connection>scm:git:https://github.com/coconut2015/cookcc.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/coconut2015/cookcc.git</developerConnection>
+		<url>https://github.com/coconut2015/cookcc</url>
+		<tag>HEAD</tag>
 	</scm>
+
+	<issueManagement>
+		<system>GitHub Issues</system>
+		<url>https://github.com/coconut2015/cookcc/issues</url>
+	</issueManagement>
+
+	<ciManagement>
+		<system>GitHub Actions</system>
+		<url>https://github.com/coconut2015/cookcc/actions</url>
+	</ciManagement>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<!-- Fixed timestamp in the jars, so that the same sources give the same
+			 jars (reproducible builds).  The release plugin updates it. -->
+		<project.build.outputTimestamp>2026-12-14T00:00:00Z</project.build.outputTimestamp>
+		<!-- CookCC runs on Java 8.  On JDK 9 and later the jdk9+ profile below
+			 also sets maven.compiler.release, which checks the Java 8 API too. -->
 		<maven.compiler.source>1.8</maven.compiler.source>
 		<maven.compiler.target>1.8</maven.compiler.target>
+		<minimum.maven.version>3.6.3</minimum.maven.version>
 		<!-- Also used by make.sh for the integration test coverage. -->
 		<jacoco.version>0.8.16</jacoco.version>
 	</properties>
@@ -61,9 +81,53 @@
 		</repository>
 	</distributionManagement>
 
+	<!-- Versions of the third party libraries, in one place.  All of them are
+		 the latest releases that still run on Java 8. -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.freemarker</groupId>
+				<artifactId>freemarker</artifactId>
+				<version>2.3.35</version>
+			</dependency>
+			<dependency>
+				<groupId>org.yuanheng.cookxml</groupId>
+				<artifactId>cookxml</artifactId>
+				<version>3.0.2</version>
+			</dependency>
+			<dependency>
+				<groupId>xerces</groupId>
+				<artifactId>xercesImpl</artifactId>
+				<version>2.12.2</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.ant</groupId>
+				<artifactId>ant</artifactId>
+				<version>1.10.18</version>
+			</dependency>
+			<dependency>
+				<groupId>org.jvnet.sorcerer</groupId>
+				<artifactId>sorcerer-javac</artifactId>
+				<version>0.8</version>
+			</dependency>
+			<dependency>
+				<groupId>junit</groupId>
+				<artifactId>junit</artifactId>
+				<version>4.13.2</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<build>
 		<pluginManagement>
+			<!-- Every plugin is pinned, including the ones Maven adds by default,
+				 so that the build does not change with the Maven version. -->
 			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-clean-plugin</artifactId>
+					<version>3.5.0</version>
+				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-compiler-plugin</artifactId>
@@ -81,8 +145,18 @@
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-enforcer-plugin</artifactId>
+					<version>3.7.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-gpg-plugin</artifactId>
 					<version>3.2.8</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-install-plugin</artifactId>
+					<version>3.2.0</version>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
@@ -96,13 +170,33 @@
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-project-info-reports-plugin</artifactId>
+					<version>3.9.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-resources-plugin</artifactId>
+					<version>3.5.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-shade-plugin</artifactId>
 					<version>3.6.2</version>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-site-plugin</artifactId>
+					<version>3.22.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-source-plugin</artifactId>
 					<version>3.4.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>3.7.0</version>
 				</plugin>
 				<plugin>
 					<groupId>org.jacoco</groupId>
@@ -112,6 +206,32 @@
 			</plugins>
 		</pluginManagement>
 		<plugins>
+			<!-- Fails early with a clear message on an old Maven or JDK, or when a
+				 plugin version is missing. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>enforce-build-environment</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireMavenVersion>
+									<version>${minimum.maven.version}</version>
+								</requireMavenVersion>
+								<requireJavaVersion>
+									<version>1.8</version>
+								</requireJavaVersion>
+								<requirePluginVersions/>
+								<dependencyConvergence/>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>
@@ -142,19 +262,6 @@
 					</execution>
 				</executions>
 			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-gpg-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>sign-artifacts</id>
-						<phase>verify</phase>
-						<goals>
-							<goal>sign</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
 			<!-- code coverage: instrument the unit tests and write target/site/jacoco/jacoco.xml -->
 			<plugin>
 				<groupId>org.jacoco</groupId>
@@ -175,7 +282,7 @@
 						</goals>
 					</execution>
 					<execution>
-						<!-- before package, so that it runs without the gpg signing in verify -->
+						<!-- before package, so that make.sh package writes the report -->
 						<id>report</id>
 						<phase>prepare-package</phase>
 						<goals>
@@ -186,4 +293,41 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- On JDK 9 and later, compile against the Java 8 API (javac release
+			 flag), not only to Java 8 class files.  JDK 8 itself has no such flag. -->
+		<profile>
+			<id>jdk9+</id>
+			<activation>
+				<jdk>[9,)</jdk>
+			</activation>
+			<properties>
+				<maven.compiler.release>8</maven.compiler.release>
+			</properties>
+		</profile>
+		<!-- Signs the artifacts for a release to Maven Central: mvn deploy -Prelease.
+			 Kept out of the default build so that mvn verify and mvn install work
+			 without a GPG key. -->
+		<profile>
+			<id>release</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>sign-artifacts</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>sign</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

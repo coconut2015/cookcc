@@ -1,0 +1,5 @@
+a (* outer (* inner *) outer *) b
+less end
+#mid # \#bol
+STOP ignored tail
+ignored line

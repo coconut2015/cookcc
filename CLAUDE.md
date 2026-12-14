@@ -37,6 +37,8 @@ commands and the jars it produces.
 
 ## Build and test
 
+The MSI machine (`C:\workspace\cookcc`) has JDK 8 and Maven 3.10.1 for these commands.
+
 - `make.cmd package` (Windows) / `./make.sh package`: compile, unit tests, javadoc, jars in `dist/`.
 - `./make.sh test`: integration tests in `tests/` against `dist/`; run `package` first. Bash only,
   so on Windows run it from Git Bash or WSL, or rely on CI.

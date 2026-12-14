@@ -1,0 +1,14 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<tokens>NUM ID</tokens>
+	<parser start="expr">
+		<type format="((Integer){0})">NUM expr</type>
+		<type format="((String){0})">ID</type>
+		<type format="((Integer){0}).intValue ()">NUM</type>
+		<grammar rule="expr">
+			<rhs>NUM</rhs>
+			<rhs>ID</rhs>
+		</grammar>
+	</parser>
+</cookcc>

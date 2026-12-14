@@ -1,0 +1,25 @@
+%token A B C
+%start program
+%%
+program
+	:	stmt_list
+	;
+
+stmt_list
+	:	stmt C
+	|	stmt_list stmt C
+	;
+
+stmt
+	:	A cc_ebnf_1
+		{System.out.println ("statement: " + $2);}
+	;
+
+cc_ebnf_1
+	:
+		{$$ = new org.yuanheng.cookcc.ASTListNode (263, "@1", 6);}
+	|	cc_ebnf_1 B
+		{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1; ast.add ($2); $$ = ast;}
+	;
+
+%%

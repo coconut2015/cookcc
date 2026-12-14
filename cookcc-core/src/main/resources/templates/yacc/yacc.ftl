@@ -3,20 +3,26 @@
 ${code.fileheader}
 %}
 </#if>
-
-<#if tokens?has_content>
-<#list tokens as i><#if i.tokens?has_content>
-<#if i.type?has_content>%${i.type}<#else>%nonassoc</#if><#list i.tokens as j> ${j}</#list>
-</#if></#list>
+<#list tokenLines as line>
+${line}
+</#list>
+<#list typeLines as line>
+${line}
+</#list>
+<#if ignoreLine?has_content>
+${ignoreLine}
 </#if>
-<#if parser.start?has_content>
-%start ${parser.start}
+<#if captureLine?has_content>
+${captureLine}
+</#if>
+<#if start?has_content>
+%start ${start}
 </#if>
 %%
-<#list parser.grammars as grammar>
+<#list grammars as grammar>
 ${grammar.rule}
 <#list grammar.rhs as rhs>
-	<#if rhs_index == 0>:<#else>|</#if>	${rhs.terms}<#if rhs.precedence?has_content> %prec ${rhs.precedence}</#if>
+	<#if rhs_index == 0>:<#else>|</#if><#if rhs.terms?has_content>	${rhs.terms}</#if><#if rhs.precedence?has_content> %prec ${rhs.precedence}</#if>
 <#if rhs.action?has_content>
 		{${rhs.action}}
 </#if>

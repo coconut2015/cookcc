@@ -1,0 +1,14 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<tokens>A B cc_ebnf_1_</tokens>
+	<parser start="start">
+		<grammar rule="start">
+			<rhs>cc_ebnf_1 B?</rhs>
+		</grammar>
+		<grammar rule="cc_ebnf_1">
+			<rhs>A</rhs>
+			<rhs>cc_ebnf_1_</rhs>
+		</grammar>
+	</parser>
+</cookcc>

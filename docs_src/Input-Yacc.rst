@@ -58,3 +58,30 @@ The code surrounded by ``%{`` and ``%}`` pairs in section 1 of yacc
 input are treated as ``"fileheader"`` code.
 
 The section 3 code of yacc input are treated as ``"default"`` code.
+
+CookCC Extensions
+-----------------
+
+Ignore and capture directives
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+CookCC accepts two additional directives in section 1 for parser ignore
+and capture lists (these are CookCC extensions and are not recognized by
+yacc or Bison):
+
+::
+
+    %ignore SPACE COMMENT
+    %capture COMMENT
+
+Each directive must appear at the start of a line (with optional leading
+spaces or tabs) followed by one or more token names, like ``%token``.
+
+- ``%ignore`` lists terminals to ignore during parsing (equivalent to
+  ``<ignore list="..."/>`` in XML input).
+- ``%capture`` lists ignored terminals to capture and attach to the next
+  non-ignored token (equivalent to the ``capture`` attribute on
+  ``<ignore>``).
+
+At most one ``%ignore`` line and at most one ``%capture`` line may appear
+in section 1, and ``%capture`` requires an ``%ignore`` directive.

@@ -127,8 +127,15 @@ package org.yuanheng.cookcc.example;
 - Groups in this order, separated by one blank line: `import static ...`, `java.*`, `javax.*`,
   third-party (`freemarker.*`, `org.apache.*`, `org.junit.*`, ...), then `org.yuanheng.*`.
 - Alphabetical within a group.
-- Wildcards are acceptable for packages that need many imports (`javax.lang.model.element.*`,
-  `org.yuanheng.cookcc.doc.*`); otherwise import single classes.
+- **More than 4 classes from one package: use a wildcard.** When a file imports 5 or more classes
+  from the same package, replace them with one `package.*` import; with 4 or fewer, import each
+  class. Count each package separately (`java.util` and `java.util.regex` are different packages)
+  and count `import static` members of a class separately from normal imports. This is a
+  readability rule: imports are resolved at compile time, so either form produces the same
+  bytecode. If a wildcard makes a simple name ambiguous (for example `java.util.*` and
+  `java.awt.*` both have `List`), add a single-class import for that name. Apply the rule to the
+  import block of every file you change; do not touch import blocks of files you otherwise leave
+  alone.
 
 ## Comments and javadoc
 

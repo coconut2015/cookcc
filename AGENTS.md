@@ -24,7 +24,10 @@ repeat them. A task prompt can add rules but does not relax these.
    them. Never claim you verified, built or tested anything.
 7. Change only the files the task needs. Do not reformat untouched code, and keep each file's
    existing line endings.
-8. When done, list the files you changed.
+8. **Wildcard imports above 4 classes.** When a file you change imports more than 4 classes from
+   the same package, use one `package.*` import instead; with 4 or fewer, import single classes.
+   See the Imports section of CODE_STYLE.md for the details.
+9. When done, list the files you changed.
 
 ## More detail
 

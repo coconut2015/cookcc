@@ -1,0 +1,142 @@
+Lexer Overview
+==============
+
+The lexer (scanner) splits its input into tokens. It is described by a list
+of rules, each a :doc:`pattern <patterns>` with an action, and CookCC turns
+the rules into a minimized DFA. The lexer works the way flex does, so flex
+experience carries over.
+
+How matching works
+------------------
+
+- The lexer always takes the **longest** match.
+- When several rules match the same longest text, the rule that comes
+  **first** wins. List keywords such as ``while`` before a general identifier
+  pattern such as ``[a-z]+``.
+- When a rule's action returns a value, ``yyLex ()`` returns it (usually a
+  token for the parser). When the action does not return, the lexer goes on
+  to the next match.
+- Input that no rule matches is copied to standard output. To handle it
+  yourself, add a catch-all rule such as ``.|\n`` at the end; CookCC
+  :doc:`warns <warnings>` about states that do not cover every character.
+
+.. _lexer-states:
+
+States
+------
+
+Each rule belongs to one or more lexer *states* (flex calls them start
+conditions), and only the rules of the current state are active. The lexer
+starts in ``INITIAL``. States are useful for parts of the input with their
+own syntax, such as comments and string literals.
+
+In an action, switch states with:
+
+``begin (STATE)``
+   Make ``STATE`` the current state. The generated class has a constant
+   for each state; ``begin ("STATE")`` takes the name instead.
+``yyPushLexerState (STATE)``
+   Save the current state on a stack and switch to ``STATE``.
+``yyPopLexerState ()``
+   Return to the state saved by the last ``yyPushLexerState``.
+
+Every state should handle ``<<EOF>>``, in case the input ends in the middle
+of, say, a comment. If a state does not, the lexer exits with the value
+``0`` at the end of the input.
+
+Actions
+-------
+
+These methods of the generated class are available in lexer actions:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Method
+     - Description
+   * - ``yyText ()``
+     - The matched text. ``null`` for a match of ``<<EOF>>`` alone.
+   * - ``yyLength ()``
+     - The length of the matched text.
+   * - ``yyLess (n)``
+     - Keep the first ``n`` characters of the match and put the rest back
+       into the input. With ``yyLess (0)``, change the state too, or the lexer
+       loops forever.
+   * - ``begin (state)``, ``yyPushLexerState (state)``, ``yyPopLexerState ()``
+     - Change the lexer state; see `States`_.
+   * - ``yyPushInput (stream)``, ``yyPopInput ()``, ``yyInputStackSize ()``
+     - Switch to another input and back; see :ref:`java-input-stack`.
+   * - ``yyWrap ()``
+     - Called at the end of each input when ``yywrap`` is on; see
+       :ref:`java-yywrap`.
+
+Beginning and end of line
+-------------------------
+
+``^r`` matches ``r`` only at the beginning of a line (or the start of the
+input), and ``r$`` matches ``r`` only just before a ``\n``. ``^`` makes the
+DFA slightly larger and the lexer slightly slower. ``$`` does not treat
+``\r`` as part of the line ending, so on files with DOS (CRLF) line endings,
+match an optional ``\r`` yourself, for example ``r\r?$``.
+
+.. _lexer-line-mode:
+
+Line mode
+---------
+
+.. versionadded:: 0.4
+
+In line mode, a ``\n`` ends the current match right away, as if the input
+ended there. The lexer never reads beyond the end of the current line before
+it has matched everything on that line, so it does not block waiting for the
+next line. This makes line mode suitable for interactive input.
+
+Patterns that span lines cannot match in line mode, and CookCC warns about
+them. Line mode costs one extra comparison per character, which rarely
+matters for interactive input. Turn it on with ``linemode="true"`` on
+``<lexer>`` (XML) or ``@CookCCOption (lineMode = true)`` (annotations).
+
+.. _lexer-trailing-context:
+
+Trailing context
+----------------
+
+``r/s`` matches ``r`` only when it is followed by ``s``, without consuming
+``s``. CookCC supports trailing context when either ``r`` or ``s`` has a fixed
+length, for example ``abc/x*z`` or ``a.*b/xyz``. Trailing context where both
+parts have variable length is not supported.
+
+Because ``/`` is the trailing context operator, match a literal slash with
+``[/]``, ``\/`` or ``"/"``.
+
+Unicode
+-------
+
+By default the lexer reads bytes. Set ``unicode="true"`` on ``<cookcc>``
+(XML), ``@CookCCOption (unicode = true)`` (annotations) or the ``-unicode``
+option to generate tables for 16-bit characters. See also
+:doc:`../reference/encoding-detection`.
+
+Not supported
+-------------
+
+These flex features are not implemented:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Feature
+     - Description
+   * - ``yymore``
+     - Keep the current text and append the next match to it.
+   * - ``REJECT``
+     - Reject the current match and go on to the next best rule.
+   * - Variable trailing context
+     - Trailing context where both parts have variable length.
+   * - Capture groups
+     - Extracting parts of a match, as in Perl-style regular expressions.
+
+Some of these can be worked around by matching the text again with
+``java.util.regex.Pattern`` inside the action.

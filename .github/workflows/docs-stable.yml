@@ -1,0 +1,54 @@
+# The documentation site is built and deployed by the "Documentation" workflow
+# (gh-pages.yml) on master, which builds the released documentation from this
+# branch.  This workflow starts it when this branch's documentation changes.
+#
+# Pull requests only check that the documentation builds without warnings.
+name: Documentation (0.4.x)
+
+on:
+  push:
+    branches: ['0.4.x']
+    paths:
+      - 'docs_src/**'
+  pull_request:
+    branches: ['0.4.x']
+    paths:
+      - 'docs_src/**'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build documentation
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: docs_src/requirements.txt
+
+      - name: Install Sphinx
+        run: pip install -r docs_src/requirements.txt
+
+      # -W turns warnings into errors, so that broken references are caught.
+      - name: Build HTML
+        run: sphinx-build -W --keep-going -b html docs_src docs_src/_build/html
+
+  publish:
+    name: Rebuild the documentation site
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Run the Documentation workflow on master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run gh-pages.yml --repo "$GITHUB_REPOSITORY" --ref master

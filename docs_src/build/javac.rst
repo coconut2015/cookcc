@@ -1,0 +1,60 @@
+javac Annotation Processing
+===========================
+
+Grammars written as :doc:`Java annotations <../grammars/java-annotations>`
+are read by CookCC's annotation processor, which runs inside ``javac``. The
+:doc:`Maven plugin <maven>` and the :doc:`Ant task <ant>` set this up for
+you; this page is for running it directly or from other build tools.
+
+Running the processor
+---------------------
+
+.. code-block:: bash
+
+   javac -proc:only -implicit:none \
+         -processor org.yuanheng.cookcc.input.ap.CookCCProcessor \
+         -cp cookcc-0.4.3.jar:src -s src src/org/example/Calculator.java
+
+- ``-proc:only`` runs the annotation processors without compiling. Compile
+  your code in a separate, normal ``javac`` run afterwards.
+- ``-implicit:none`` stops ``javac`` from compiling other sources that it
+  finds on the way, such as the placeholder for the generated class.
+- The CookCC jar must be on the class path, because it contains the
+  annotations as well as the processor.
+- The source directory must be on the class path too, and is also given as
+  ``-s``, the directory where generated sources are written.
+- Several grammar files can be processed in one run.
+
+On Windows, separate class path entries with ``;`` instead of ``:``.
+
+Passing CookCC options
+----------------------
+
+CookCC options are passed as ``-A`` options, without the leading ``-`` of the
+option name:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - CookCC option
+     - Annotation processor option
+   * - ``-d src``
+     - ``-Ad=src``
+   * - ``-lang xml``
+     - ``-Alang=xml``
+   * - ``-defaultreduce``
+     - ``-Adefaultreduce``
+   * - ``-lexertable compressed``
+     - ``-Alexertable=compressed``
+   * - ``-nogenerated``
+     - ``-Anogenerated``
+
+Gradle and other build tools
+----------------------------
+
+Any build tool that can run ``javac`` with an annotation processor can run
+CookCC: put the CookCC jar on the annotation processor path and the compile
+class path, and run the processor in a step before compiling. Keep the
+generated sources in, or added to, a source directory so that they are
+compiled together with your code.

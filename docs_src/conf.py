@@ -25,9 +25,12 @@ project = 'CookCC'
 copyright = '2008-2026, Heng Yuan'
 author = 'Heng Yuan'
 
-# The released version that the examples refer to.
+# The released version that the examples refer to.  The documentation workflow
+# sets COOKCC_DOCS_RELEASE to label the development build (for example
+# "1.0-SNAPSHOT"), and COOKCC_DOCS_GIT_REF to the branch or tag it was built
+# from, for the "Edit on GitHub" links.
 version = '0.4.3'
-release = '0.4.3'
+release = os.environ.get('COOKCC_DOCS_RELEASE') or version
 
 # -- General configuration ---------------------------------------------------
 
@@ -55,7 +58,7 @@ html_context = {
     'display_github': True,
     'github_user': 'coconut2015',
     'github_repo': 'cookcc',
-    'github_version': 'master',
+    'github_version': os.environ.get('COOKCC_DOCS_GIT_REF') or 'master',
     'conf_py_path': '/docs_src/',
 }
 html_show_sourcelink = False

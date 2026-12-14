@@ -47,7 +47,7 @@ Requirements
   An :doc:`Ant task <build/ant>` and a :doc:`command line <build/command-line>`
   interface are available as well.
 
-The current release is |release|.
+The current release is |version|.
 
 License
 -------

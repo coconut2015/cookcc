@@ -32,7 +32,10 @@ Options for test:
                 this) and write one report per test run under
                 target/site/jacoco-generated/<test>/ plus
                 target/site/jacoco-generated/summary.txt listing generated
-                methods that no test grammar executes.
+                methods that no test grammar executes.  Template coverage
+                (which parts of the code generation templates the tests
+                generate and execute) goes to
+                target/site/jacoco-generated/template.txt and template.md.
 
 Any other arguments to package and full are passed to Maven, for example -o
 for an offline build.
@@ -124,9 +127,11 @@ run_tests ()
 		rm -f "$exec"
 		# The test scripts pass this to each JVM that runs CookCC.  Coverage
 		# from all of them is appended to the same file.
-		export COOKCC_JVM_OPTS="-javaagent:$(native_path "$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar")=destfile=$(native_path "$exec"),includes=org.yuanheng.*:freemarker.core.*"
-		rm -rf target/jacoco-generated target/site/jacoco-generated
-		mkdir -p target/jacoco-generated
+		# CookCC also records which template parts each run uses (see
+		# TemplateCoverage in cookcc-core) in target/template-coverage.
+		export COOKCC_JVM_OPTS="-javaagent:$(native_path "$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar")=destfile=$(native_path "$exec"),includes=org.yuanheng.*:freemarker.core.* -Dcookcc.templatecoverage=$(native_path "$(pwd)/target/template-coverage")"
+		rm -rf target/jacoco-generated target/site/jacoco-generated target/template-coverage
+		mkdir -p target/jacoco-generated target/template-coverage
 		export COOKCC_GEN_AGENT="$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar"
 		export COOKCC_GEN_COVERAGE_DIR="$(pwd)/target/jacoco-generated"
 		export COOKCC_GEN_TESTS_DIR="$(pwd)/tests"
@@ -138,6 +143,7 @@ run_tests ()
 	if [ "$coverage" = 1 ]; then
 		report_coverage "$exec"
 		report_generated_coverage
+		report_template_coverage
 	fi
 }
 
@@ -395,6 +401,22 @@ report_generated_coverage ()
 	' > target/site/jacoco-generated/summary.txt
 
 	echo "Generated code coverage: target/site/jacoco-generated/summary.txt (reports per test in target/site/jacoco-generated/<test>/index.html)"
+}
+
+# Writes the template coverage report from the runs recorded in
+# target/template-coverage and the per-test reports of the generated code.
+report_template_coverage ()
+{
+	local classes=target/template-coverage-tool
+	rm -rf "$classes"
+	mkdir -p "$classes"
+	"$JAVA_HOME/bin/javac" -nowarn -d "$classes" tests/bin/TemplateCoverageReport.java
+	"$JAVA_HOME/bin/java" -cp "$classes" TemplateCoverageReport target/template-coverage \
+		target/jacoco-generated target/site/jacoco-generated \
+		target/site/jacoco-generated/template.txt target/site/jacoco-generated/template.md \
+		cookcc-core/src/main/resources cookcc-ap/src/main/resources
+
+	echo "Template coverage: target/site/jacoco-generated/template.txt"
 }
 
 build_docs ()

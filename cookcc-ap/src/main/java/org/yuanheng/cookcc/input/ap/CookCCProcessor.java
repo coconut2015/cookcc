@@ -28,6 +28,7 @@ import javax.lang.model.util.Types;
 import javax.tools.*;
 
 import org.yuanheng.cookcc.*;
+import org.yuanheng.cookcc.codegen.TemplateCoverage;
 import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
@@ -219,7 +220,7 @@ public class CookCCProcessor implements Processor
 				map.put ("child", inputClass);
 				if (doc.getLexer () != null)
 					map.put ("states", doc.getLexer ().getLexerStates ());
-				Resources.template.process (map, sw);
+				TemplateCoverage.process (Resources.template, map, sw);
 				doc.addCode ("default", sw.toString ());
 			}
 			catch (Exception ex)

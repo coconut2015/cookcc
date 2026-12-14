@@ -31,7 +31,7 @@ Build with the script for your platform, run from any directory: `make.cmd` on W
 |---|---|
 | `package` | Compiles all modules, runs the unit tests, generates the javadoc, and collects the jars in `dist/`.  The combined unit test coverage report is in `cookcc-build/target/site/jacoco-aggregate/index.html`. |
 | `package --skip-tests` | The same, without running the unit tests. |
-| `test` | Runs the integration tests in `tests/` against the jars in `dist/`, so run `package` first.  Add `--coverage` for a JaCoCo report in `target/site/jacoco-it`; it also writes coverage of the generated lexers and parsers the tests run, one report per test under `target/site/jacoco-generated/`, with `target/site/jacoco-generated/summary.txt` listing generated methods no test grammar executes.  `make.sh` only: the tests are bash scripts for Linux / macOS. |
+| `test` | Runs the integration tests in `tests/` against the jars in `dist/`, so run `package` first.  Add `--coverage` for a JaCoCo report in `target/site/jacoco-it`; it also writes coverage of the generated lexers and parsers the tests run, one report per test under `target/site/jacoco-generated/`, with `target/site/jacoco-generated/summary.txt` listing generated methods no test grammar executes, and `target/site/jacoco-generated/template.txt` showing which parts of the code generation templates the tests generate and execute (CI shows it on the run's summary page).  `make.sh` only: the tests are bash scripts for Linux / macOS. |
 | `docs` | Builds the HTML documentation in `docs_src/_build/html`.  Open `TOC.html` there. |
 | `full` | Builds everything: `package`, then `docs`.  Also accepts `--skip-tests`. |
 

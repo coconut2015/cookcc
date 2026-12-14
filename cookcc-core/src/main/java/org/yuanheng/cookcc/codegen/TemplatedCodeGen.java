@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ package org.yuanheng.cookcc.codegen;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.io.StringReader;
 import java.net.URL;
 import java.util.Map;
 
@@ -68,7 +69,14 @@ public abstract class TemplatedCodeGen implements CodeGen
 
 			public Reader getReader (Object templateSource, String encoding) throws IOException
 			{
-				return new InputStreamReader (((URL)templateSource).openStream ());
+				URL url = (URL)templateSource;
+				Reader reader = new InputStreamReader (url.openStream ());
+				if (TemplateCoverage.getDirectory () == null)
+				{
+					return reader;
+				}
+				// template coverage runs load the templates with markers
+				return new StringReader (TemplateCoverage.readMarked (getTemplateName (url), reader));
 			}
 
 			public void closeTemplateSource (Object templateSource) throws IOException
@@ -76,7 +84,22 @@ public abstract class TemplatedCodeGen implements CodeGen
 			}
 		});
 		cfg.setObjectWrapper (ObjectWrapper.BEANS_WRAPPER);
+		if (TemplateCoverage.getDirectory () != null)
+		{
+			cfg.setSharedVariable (TemplateCoverage.MARK_FUNCTION, TemplateCoverage.getMarkFunction ());
+		}
 		s_configuration = cfg;
+	}
+
+	/**
+	 * Gets the template name of a template URL, which is the path after
+	 * <code>templates/</code>, prefixed with it.
+	 */
+	private static String getTemplateName (URL url)
+	{
+		String path = url.toString ();
+		int index = path.lastIndexOf ("templates/");
+		return index < 0 ? path : path.substring (index);
 	}
 
 	public static Template getTemplate (String source)

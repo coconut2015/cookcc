@@ -76,6 +76,61 @@ public class ParserConstructionTest
 		return build ("", rules);
 	}
 
+	/**
+	 * Checks if any state of the parse table reduces the given rule on the
+	 * given terminal.
+	 *
+	 * @param	parser	the parser.
+	 * @param	rule	the right hand side of the rule, as terminal values.
+	 * @param	terminal	the terminal value.
+	 * @return	true if some state reduces the rule on the terminal.
+	 */
+	private boolean reducesOn (Parser parser, int[] rule, int terminal)
+	{
+		int column = -1;
+		int[] usedSymbols = parser.getUsedSymbols ();
+		for (int j = 0; j < parser.getUsedTerminalCount (); ++j)
+		{
+			if (usedSymbols[j] == terminal)
+			{
+				column = j;
+			}
+		}
+		Assertions.assertTrue (column >= 0);
+
+		short id = 0;
+		for (Production production : parser.getRules ())
+		{
+			int[] rhs = production.getProduction ();
+			if (rhs.length == rule.length)
+			{
+				boolean same = true;
+				for (int i = 0; i < rhs.length; ++i)
+				{
+					// a value of 0 matches any non-terminal
+					if (rule[i] != 0 && rule[i] != rhs[i])
+					{
+						same = false;
+					}
+				}
+				if (same)
+				{
+					id = production.getId ();
+				}
+			}
+		}
+		Assertions.assertTrue (id > 0);
+
+		for (int i = 0; i < parser.getDFA ().size (); ++i)
+		{
+			if (parser.getDFA ().getRow (i).getStates ()[column] == -id)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Test
 	public void testUnambiguousGrammarHasNoConflicts () throws Exception
 	{
@@ -114,6 +169,26 @@ public class ParserConstructionTest
 	{
 		Parser parser = build ("S : 'i' S | 'i' S 'e' S | 'x' ;");
 		Assertions.assertEquals (1, parser.getShiftConflict ());
+	}
+
+	@Test
+	public void testUnresolvedConflictShifts () throws Exception
+	{
+		// As in yacc, an unresolved shift/reduce conflict is counted and
+		// resolved as a shift, so 'e' binds to the nearest 'i'.
+		Parser parser = build ("S : 'i' S | 'i' S 'e' S | 'x' ;");
+		Assertions.assertEquals (1, parser.getShiftConflict ());
+		Assertions.assertFalse (reducesOn (parser, new int[] { 'i', 0 }, 'e'));
+	}
+
+	@Test
+	public void testNonAssocIsSyntaxError () throws Exception
+	{
+		// "a < a < a": the second '<' neither shifts nor reduces.
+		Parser parser = build ("%nonassoc '<'", "E : E '<' E | 'a' ;");
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertFalse (reducesOn (parser, new int[] { 0, '<', 0 }, '<'));
+		Assertions.assertTrue (reducesOn (parser, new int[] { 0, '<', 0 }, Parser.FINISH));
 	}
 
 	@Test

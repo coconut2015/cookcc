@@ -1,0 +1,98 @@
+---
+name: multiagent-workflow
+description: Architect/reviewer (Claude) + implementer (Gemini 4 Neon via Google Antigravity `agy`) + escalation model (Claude Opus 5.5 Medium via `agy`) for CookCC. Use when planning, delegating, reviewing, or escalating coding work in this repo through the agy CLI.
+---
+
+# Multi-agent workflow for CookCC: architect, implementer, escalation
+
+Three roles, one repo. The aim is to spend the expensive reviewer's (Claude Code's) tokens on design
+and verification, and let Antigravity do the typing.
+
+| Role | Who | Runs as | Does |
+|---|---|---|---|
+| Architect + reviewer | Claude (Claude Code) | this session | Designs, breaks work into tasks, writes the handoff prompt, reviews diffs, runs the build and tests, commits and pushes. |
+| Implementer ("Neo") | Gemini 4 Neon in Google Antigravity | `agy --model gemini-4-neon-high` | Edits files to satisfy one task spec. Does not run commands. |
+| Spec writer + bug escalation | Claude Opus 5.5, Medium, through Antigravity | `agy --model claude-opus-5-5-medium` | Writes in-repo specs for larger features; takes over bugs the implementer failed twice. |
+
+Model ids come from `agy models` (checked Dec 13 2026). Effort is part of the model id
+(`-low/-medium/-high/-xhigh`); `agy --effort` also exists but the model id is the reliable switch.
+Use `gemini-4-neon-medium` for small mechanical edits to save quota, `-high` by default.
+
+agy is installed on the MSI machine, so run it there (from a cloud session, through Remote Control in
+`C:\workspace\cookcc`).
+
+## One-time setup and known limits
+
+- **Sign in once:** run `agy` interactively (or `agy login`) and complete the Google sign-in. Headless
+  `agy -p` fails until this is done. `agy usage` shows remaining quota.
+- **agy can't run shell commands headless.** Tool calls that run commands are auto-denied in print
+  mode, and `--dangerously-skip-permissions` is blocked; `--mode auto` isn't available on this
+  account. So every prompt says "edit files only, do not run commands", and **the reviewer runs every
+  build, test and generator run.**
+- Always use `--mode accept-edits` so edits land without prompts, and run from the repo root.
+
+## Specs live in the repo
+
+- Small task (one area, under ~1 hour): the spec is the agy prompt itself; no file.
+- Larger feature: a spec file at `specs/<yyyy-mm-dd>-<slug>.md`, committed with the work. Sections:
+  **Goal**, **Rules** (exact behaviour, option names, grammar syntax, error messages),
+  **Files to touch**, **Out of scope**, **Acceptance** (unit tests, `tests/` integration cases,
+  generated output to compare), **Doc updates** (`docs_src/*.rst`, README.md).
+- The architect decides scope and rules; Opus 5.5 Medium may draft the spec file from those notes:
+  ```
+  agy -p "Read CLAUDE.md and README.md. Draft specs/<file>.md for: <architect notes>. Use these sections: Goal, Rules, Files to touch, Out of scope, Acceptance, Doc updates. Edit only that file. Do not run commands." --model claude-opus-5-5-medium --mode accept-edits
+  ```
+  The architect reviews and edits the draft before any code is written. The spec, not the chat, is
+  the source of truth; update it when a decision changes.
+
+## The loop
+
+1. **Plan (architect).** Read the request, CLAUDE.md and the relevant code. Split into tasks that
+   each touch a coherent set of files and can be verified alone (for example: grammar change and
+   regeneration, then codegen/template change, then tests, then docs). Write or commission the spec.
+2. **Hand off (architect to Neo).** One task per run:
+   ```
+   agy -p "<task prompt>" --model gemini-4-neon-high --mode accept-edits
+   ```
+   The prompt contains: the spec path (or the full rules), the exact files to change, the CLAUDE.md
+   conventions that apply (Java 8 level, tabs, license header, never hand-edit generated parser
+   tables), the tests to add (JUnit under `<module>/src/test/java`, integration cases under
+   `tests/`), "update the docs_src page if user-visible behaviour changes", and
+   "Edit files only. Do not run any commands. When done, list the files you changed."
+   If a grammar changes, Neo edits the grammar only; the architect regenerates the parser.
+3. **Verify (architect).** Checklist below. If it fails, send Neo a fix prompt with the exact failure
+   (test output, file:line, what's wrong) using `agy -c` to continue the same conversation.
+4. **Escalate** when the same bug survives two fix rounds, or the fix needs cross-cutting reasoning
+   (DFA/LALR table construction, table compression, state/ordering bugs, performance of generated
+   code):
+   ```
+   agy -p "Bug: <symptom>. Repro: <test or grammar>. Failing output: <paste>. Already tried: <what Neo changed and why it failed>. Find the root cause and fix it. Edit files only, do not run commands. Explain the cause in 3 lines." --model claude-opus-5-5-medium --mode accept-edits
+   ```
+   If Opus 5.5 Medium also fails twice, the architect fixes it directly.
+5. **Ship (architect).** When verification passes, commit with a clear message on a branch, push, and
+   open a pull request to master; CI must pass before merge. Report the result in one short reply.
+
+## Verification checklist (reviewer)
+
+- [ ] `git diff` read in full; only expected files changed; no stray debug output, temp files, or
+      build output (`dist/`, `target/`, `docs_src/_build/`).
+- [ ] Matches the spec and CLAUDE.md conventions: Java 8 language level, tabs, license header on new
+      files, no runtime dependency added to generated code.
+- [ ] Generated lexers/parsers regenerated from their grammar with the `cookcc-core/build.xml`
+      target, not hand-edited.
+- [ ] Unit tests added for new behaviour; build and unit tests pass: `make.cmd package` on Windows
+      (`./make.sh package` elsewhere).
+- [ ] Integration tests pass: `./make.sh test` (Git Bash or WSL on Windows; otherwise confirm on CI).
+- [ ] For template or codegen changes: generate a sample lexer/parser and compile it with JDK 8 to
+      confirm the output still builds.
+- [ ] Docs updated for user-visible changes; `./make.sh docs` passes when `.rst` files changed.
+
+## Lessons learned
+
+- agy needs the one-time Google sign-in before headless runs work.
+- agy cannot run builds, tests or the CookCC generator headless; never ask it to, and never trust a
+  claim that it "verified" anything. The reviewer runs everything.
+- Give agy exact file paths, option names and expected output; vague prompts produce broad,
+  off-spec diffs.
+- One task per run keeps diffs reviewable; continue with `agy -c` for fixes instead of starting over.
+- Check `agy models` rather than guessing model flags; ids change.

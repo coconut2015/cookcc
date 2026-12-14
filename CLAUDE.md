@@ -3,6 +3,11 @@
 CookCC is a lexer and LALR(1) parser generator written in Java. See README.md for features, build
 commands and the jars it produces.
 
+## Standing rule
+
+Editing files is fine, but ask the user before every commit and every push to this repository,
+showing what will be committed, and wait for their OK.
+
 ## Layout
 
 | Module | What it is |

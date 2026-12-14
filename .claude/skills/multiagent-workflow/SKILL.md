@@ -69,8 +69,10 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
    agy -p "Bug: <symptom>. Repro: <test or grammar>. Failing output: <paste>. Already tried: <what Neo changed and why it failed>. Find the root cause and fix it. Edit files only, do not run commands. Explain the cause in 3 lines." --model claude-opus-5-5-medium --mode accept-edits
    ```
    If Opus 5.5 Medium also fails twice, the architect fixes it directly.
-5. **Ship (architect).** When verification passes, commit with a clear message on a branch, push, and
-   open a pull request to master; CI must pass before merge. Report the result in one short reply.
+5. **Ship (architect).** When verification passes, show the user the changed files and a short diff
+   summary, and **ask before each commit and each push to CookCC, and wait for their OK** (standing rule).
+   After approval, commit on a branch, push, and open a pull request to master; CI must pass before
+   merge. Report the result in one short reply.
 
 ## Verification checklist (reviewer)
 

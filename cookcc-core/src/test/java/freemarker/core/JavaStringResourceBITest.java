@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,9 +19,9 @@ import static freemarker.core.TemplateTestHelper.*;
 
 import java.util.Arrays;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests ?stringresource and how ?javastring uses the string resources it
@@ -54,7 +54,7 @@ public class JavaStringResourceBITest
 		return array;
 	}
 
-	@Before
+	@BeforeEach
 	public void setUp ()
 	{
 		// JavaCodeGen resets before each generated class; do the same per test.
@@ -65,18 +65,18 @@ public class JavaStringResourceBITest
 	public void testShortArrayNeedsNoResource () throws Exception
 	{
 		int[] array = { 1, 2, 3 };
-		Assert.assertEquals ("", stringResource (array));
-		Assert.assertNull (JavaStringResourceBI.getStringResource (array));
+		Assertions.assertEquals ("", stringResource (array));
+		Assertions.assertNull (JavaStringResourceBI.getStringResource (array));
 		// ?javastring then falls back to an inline string.
-		Assert.assertEquals ("(\"\\001\\002\\003\").toCharArray ()", render ("${a?javastring()}", model ("a", array)));
+		Assertions.assertEquals ("(\"\\001\\002\\003\").toCharArray ()", render ("${a?javastring()}", model ("a", array)));
 	}
 
 	@Test
 	public void testArrayAtLimitNeedsNoResource () throws Exception
 	{
 		int[] array = filled (MAX_LEN, 'a');
-		Assert.assertEquals ("", stringResource (array));
-		Assert.assertNull (JavaStringResourceBI.getStringResource (array));
+		Assertions.assertEquals ("", stringResource (array));
+		Assertions.assertNull (JavaStringResourceBI.getStringResource (array));
 	}
 
 	@Test
@@ -85,8 +85,8 @@ public class JavaStringResourceBITest
 		int[] array = filled (MAX_LEN + 1, 'a');
 		String expected = HEADER + "1 = \"" + repeat ("\\141", MAX_LEN) + "\";\n"
 						+ HEADER + "2 = \"\\141\";\n";
-		Assert.assertEquals (expected, stringResource (array));
-		Assert.assertEquals ("s_s1.toString () + s_s2.toString ()", JavaStringResourceBI.getStringResource (array));
+		Assertions.assertEquals (expected, stringResource (array));
+		Assertions.assertEquals ("s_s1.toString () + s_s2.toString ()", JavaStringResourceBI.getStringResource (array));
 	}
 
 	@Test
@@ -94,8 +94,8 @@ public class JavaStringResourceBITest
 	{
 		int[] array = filled (MAX_LEN * 2 + 1, 'a');
 		String output = stringResource (array);
-		Assert.assertTrue (output.contains (HEADER + "3 = \"\\141\";\n"));
-		Assert.assertEquals ("s_s1.toString () + s_s2.toString () + s_s3.toString ()",
+		Assertions.assertTrue (output.contains (HEADER + "3 = \"\\141\";\n"));
+		Assertions.assertEquals ("s_s1.toString () + s_s2.toString () + s_s3.toString ()",
 							 JavaStringResourceBI.getStringResource (array));
 	}
 
@@ -103,7 +103,7 @@ public class JavaStringResourceBITest
 	public void testSplitCountsUtf8Length () throws Exception
 	{
 		int[] array = filled (MAX_LEN / 2 + 1, 0x80);
-		Assert.assertTrue (stringResource (array).endsWith (HEADER + "2 = \"\\u0080\";\n"));
+		Assertions.assertTrue (stringResource (array).endsWith (HEADER + "2 = \"\\u0080\";\n"));
 	}
 
 	@Test
@@ -111,7 +111,7 @@ public class JavaStringResourceBITest
 	{
 		int[] array = filled (MAX_LEN + 1, 'a');
 		String output = render ("${a?stringresource()}|${a?javastring()}", model ("a", array));
-		Assert.assertTrue (output.endsWith ("|(s_s1.toString () + s_s2.toString ()).toCharArray ()"));
+		Assertions.assertTrue (output.endsWith ("|(s_s1.toString () + s_s2.toString ()).toCharArray ()"));
 	}
 
 	@Test
@@ -123,9 +123,11 @@ public class JavaStringResourceBITest
 		int[] second = filled (MAX_LEN + 1, 'b');
 		String output = render ("${a?stringresource()}${b?stringresource()}", model ("a", first, "b", second));
 		for (int i = 1; i <= 4; ++i)
-			Assert.assertEquals ("s_s" + i + " declarations", 1, output.split (HEADER + i + " = ", -1).length - 1);
-		Assert.assertEquals ("s_s1.toString () + s_s2.toString ()", JavaStringResourceBI.getStringResource (first));
-		Assert.assertEquals ("s_s3.toString () + s_s4.toString ()", JavaStringResourceBI.getStringResource (second));
+		{
+			Assertions.assertEquals (1, output.split (HEADER + i + " = ", -1).length - 1, "s_s" + i + " declarations");
+		}
+		Assertions.assertEquals ("s_s1.toString () + s_s2.toString ()", JavaStringResourceBI.getStringResource (first));
+		Assertions.assertEquals ("s_s3.toString () + s_s4.toString ()", JavaStringResourceBI.getStringResource (second));
 	}
 
 	@Test
@@ -134,7 +136,7 @@ public class JavaStringResourceBITest
 		int[] small = { 1, 2, 3 };
 		int[] large = filled (MAX_LEN + 1, 'a');
 		render ("${s?stringresource()}${l?stringresource()}", model ("s", small, "l", large));
-		Assert.assertEquals ("s_s1.toString () + s_s2.toString ()", JavaStringResourceBI.getStringResource (large));
+		Assertions.assertEquals ("s_s1.toString () + s_s2.toString ()", JavaStringResourceBI.getStringResource (large));
 	}
 
 	@Test
@@ -143,10 +145,10 @@ public class JavaStringResourceBITest
 		int[] first = filled (MAX_LEN + 1, 'a');
 		stringResource (first);
 		JavaStringResourceBI.reset ();
-		Assert.assertNull (JavaStringResourceBI.getStringResource (first));
+		Assertions.assertNull (JavaStringResourceBI.getStringResource (first));
 
 		int[] second = filled (MAX_LEN + 1, 'b');
-		Assert.assertTrue (stringResource (second).startsWith (HEADER + "1 = "));
+		Assertions.assertTrue (stringResource (second).startsWith (HEADER + "1 = "));
 	}
 
 	@Test
@@ -154,7 +156,7 @@ public class JavaStringResourceBITest
 	{
 		int[] array = filled (MAX_LEN + 1, 'a');
 		stringResource (array);
-		Assert.assertNull (JavaStringResourceBI.getStringResource (array.clone ()));
+		Assertions.assertNull (JavaStringResourceBI.getStringResource (array.clone ()));
 	}
 
 	@Test

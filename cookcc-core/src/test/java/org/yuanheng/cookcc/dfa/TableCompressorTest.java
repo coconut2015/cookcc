@@ -17,6 +17,7 @@ package org.yuanheng.cookcc.dfa;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.ArrayList;
@@ -26,11 +27,10 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
@@ -47,8 +47,13 @@ import org.yuanheng.cookcc.parser.Parser;
  */
 public class TableCompressorTest
 {
-	@Rule
-	public final TemporaryFolder m_folder = new TemporaryFolder ();
+	@TempDir
+	public File m_folder;
+
+	private File newFile () throws IOException
+	{
+		return File.createTempFile ("test", null, m_folder);
+	}
 
 	/**
 	 * Builds a lexer with one rule per pattern, all in the INITIAL state.
@@ -64,7 +69,7 @@ public class TableCompressorTest
 		}
 		xml.append ("</lexer>\n</cookcc>\n");
 
-		File file = m_folder.newFile ();
+		File file = newFile ();
 		Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
 		try
 		{
@@ -76,7 +81,7 @@ public class TableCompressorTest
 		}
 
 		Document doc = XmlParser.parse (file);
-		Assert.assertNotNull (doc);
+		Assertions.assertNotNull (doc);
 		return Lexer.getLexer (doc, new OptionMap ());
 	}
 
@@ -133,14 +138,14 @@ public class TableCompressorTest
 					}
 					result = next[e + base[cur]];
 				}
-				Assert.assertEquals ("state=" + state + ", symbol=" + symbol, row[symbol], result);
-				Assert.assertTrue ("state=" + state + ", symbol=" + symbol + ", probes=" + probes,
-					probes <= maxProbes);
+				Assertions.assertEquals (row[symbol], result, "state=" + state + ", symbol=" + symbol);
+				Assertions.assertTrue (probes <= maxProbes,
+					"state=" + state + ", symbol=" + symbol + ", probes=" + probes);
 			}
 		}
 
-		Assert.assertTrue (table.getCorrect ());
-		Assert.assertEquals (defaults != null, table.getError ());
+		Assertions.assertTrue (table.getCorrect ());
+		Assertions.assertEquals (defaults != null, table.getError ());
 
 		return base.length + next.length + check.length +
 			(defaults == null ? 0 : defaults.length) +
@@ -212,13 +217,13 @@ public class TableCompressorTest
 					}
 					result = next[e + base[cur]];
 				}
-				Assert.assertEquals ("state=" + state + ", symbol=" + symbol, row[symbol], result);
-				Assert.assertTrue ("state=" + state + ", symbol=" + symbol + ", probes=" + probes,
-					probes <= maxProbes);
+				Assertions.assertEquals (row[symbol], result, "state=" + state + ", symbol=" + symbol);
+				Assertions.assertTrue (probes <= maxProbes,
+					"state=" + state + ", symbol=" + symbol + ", probes=" + probes);
 			}
 		}
 
-		Assert.assertEquals (defaults != null, compressor.getError ());
+		Assertions.assertEquals (defaults != null, compressor.getError ());
 	}
 
 	private static void collectXccFiles (File dir, List<File> files)
@@ -317,15 +322,15 @@ public class TableCompressorTest
 		Lexer lexer = build (patterns.toArray (new String[patterns.size ()]));
 		int compressedSize = verifyCompressedTable (lexer);
 		int fullSize = lexer.getDFA ().size () * lexer.getECS ().getGroupCount ();
-		Assert.assertTrue ("compressedSize=" + compressedSize + ", fullSize=" + fullSize,
-			compressedSize * 100L < fullSize * 15L);
+		Assertions.assertTrue (compressedSize * 100L < fullSize * 15L,
+			"compressedSize=" + compressedSize + ", fullSize=" + fullSize);
 	}
 
 	@Test
 	public void testTestSuiteGrammars ()
 	{
 		File testsDir = new File ("../tests");
-		Assume.assumeTrue (testsDir.isDirectory ());
+		Assumptions.assumeTrue (testsDir.isDirectory ());
 
 		List<File> files = new ArrayList<File> ();
 		collectXccFiles (testsDir, files);
@@ -355,7 +360,7 @@ public class TableCompressorTest
 			verifyCompressedTable (lexer);
 			++checked;
 		}
-		Assert.assertTrue ("Expected at least 20 lexers, checked " + checked, checked >= 20);
+		Assertions.assertTrue (checked >= 20, "Expected at least 20 lexers, checked " + checked);
 	}
 
 	@Test
@@ -420,7 +425,7 @@ public class TableCompressorTest
 	public void testParserTables ()
 	{
 		File testsDir = new File ("../tests");
-		Assume.assumeTrue (testsDir.isDirectory ());
+		Assumptions.assumeTrue (testsDir.isDirectory ());
 
 		List<File> files = new ArrayList<File> ();
 		collectParserFiles (testsDir, files);
@@ -455,7 +460,7 @@ public class TableCompressorTest
 			{
 				continue;
 			}
-			Assert.assertTrue (file.getPath (), new CompressedParserTable (parser).getCorrect ());
+			Assertions.assertTrue (new CompressedParserTable (parser).getCorrect (), file.getPath ());
 			++checked;
 
 			if (!sawNegative)
@@ -475,9 +480,9 @@ public class TableCompressorTest
 				}
 			}
 		}
-		Assert.assertTrue ("Expected at least 20 parsers, checked " + checked, checked >= 20);
-		Assert.assertTrue ("Expected at least one parser DFA with negative reduce entries",
-			sawNegative);
+		Assertions.assertTrue (checked >= 20, "Expected at least 20 parsers, checked " + checked);
+		Assertions.assertTrue (sawNegative,
+			"Expected at least one parser DFA with negative reduce entries");
 	}
 
 	@Test
@@ -495,12 +500,12 @@ public class TableCompressorTest
 		try
 		{
 			new TableCompressor (table).compute ();
-			Assert.fail ("Expected IllegalStateException");
+			Assertions.fail ("Expected IllegalStateException");
 		}
 		catch (IllegalStateException ex)
 		{
-			Assert.assertTrue (ex.getMessage (),
-				ex.getMessage () != null && ex.getMessage ().contains ("table entries"));
+			Assertions.assertTrue (ex.getMessage () != null && ex.getMessage ().contains ("table entries"),
+				ex.getMessage ());
 		}
 	}
 
@@ -519,12 +524,12 @@ public class TableCompressorTest
 		try
 		{
 			new TableCompressor (table).compute ();
-			Assert.fail ("Expected IllegalStateException");
+			Assertions.fail ("Expected IllegalStateException");
 		}
 		catch (IllegalStateException ex)
 		{
-			Assert.assertTrue (ex.getMessage (),
-				ex.getMessage () != null && ex.getMessage ().contains ("states"));
+			Assertions.assertTrue (ex.getMessage () != null && ex.getMessage ().contains ("states"),
+				ex.getMessage ());
 		}
 	}
 }

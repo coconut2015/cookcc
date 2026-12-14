@@ -17,21 +17,20 @@ package org.yuanheng.cookcc;
 
 import static org.yuanheng.cookcc.GeneratedCode.list;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.ClassRule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Tests the behavior of generated parsers: precedence and associativity
@@ -40,25 +39,35 @@ import org.junit.runners.Parameterized.Parameters;
  *
  * @author Heng Yuan
  */
-@RunWith (Parameterized.class)
+@ParameterizedClass (name = "{0} table, defaultreduce={1}")
+@MethodSource ("parameters")
 public class GeneratedParserTest
 {
-	@ClassRule
-	public static final TemporaryFolder s_folder = new TemporaryFolder ();
+	@TempDir
+	public static File s_folder;
 
 	/** The compiled parser for each grammar and parameter combination, generated once. */
 	private static final Map<String, GeneratedCode> s_parsers = new HashMap<String, GeneratedCode> ();
 
-	@Parameters (name = "{0} table, defaultreduce={1}")
-	public static Collection<Object[]> parameters ()
+	public static List<Arguments> parameters ()
 	{
-		List<Object[]> list = new ArrayList<Object[]> ();
+		List<Arguments> list = new ArrayList<Arguments> ();
 		for (String table : new String[] { "ecs", "compressed" })
 		{
-			list.add (new Object[] { table, Boolean.FALSE });
-			list.add (new Object[] { table, Boolean.TRUE });
+			list.add (Arguments.of (table, Boolean.FALSE));
+			list.add (Arguments.of (table, Boolean.TRUE));
 		}
 		return list;
+	}
+
+	private static File newFolder () throws IOException
+	{
+		File dir = File.createTempFile ("dir", "", s_folder);
+		if (!dir.delete () || !dir.mkdir ())
+		{
+			throw new IOException ("Unable to create folder " + dir);
+		}
+		return dir;
 	}
 
 	private final String m_table;
@@ -84,7 +93,7 @@ public class GeneratedParserTest
 											   : new String[] { "-parsertable", m_table };
 			String className = grammar.substring (0, 1).toUpperCase () + grammar.substring (1, grammar.indexOf ('.')) + "Parser";
 			parser = GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar (grammar)),
-											 s_folder.newFolder (), className, options);
+											 newFolder (), className, options);
 			s_parsers.put (key, parser);
 		}
 		return parser.newInstance ();
@@ -93,7 +102,7 @@ public class GeneratedParserTest
 	private int calc (String input) throws Exception
 	{
 		GeneratedCode parser = parser ("calc.xcc");
-		Assert.assertEquals ("yyParse (\"" + input + "\")", 0, parser.parse (input));
+		Assertions.assertEquals (0, parser.parse (input), "yyParse (\"" + input + "\")");
 		return ((Integer)parser.getField ("result")).intValue ();
 	}
 
@@ -105,46 +114,46 @@ public class GeneratedParserTest
 	@Test
 	public void testSingleNumber () throws Exception
 	{
-		Assert.assertEquals (42, calc ("42"));
+		Assertions.assertEquals (42, calc ("42"));
 	}
 
 	@Test
 	public void testPrecedence () throws Exception
 	{
-		Assert.assertEquals (7, calc ("1 + 2 * 3"));
-		Assert.assertEquals (5, calc ("1 * 2 + 3"));
-		Assert.assertEquals (19, calc ("1 + 2 ^ 3 * 2 + 2"));
+		Assertions.assertEquals (7, calc ("1 + 2 * 3"));
+		Assertions.assertEquals (5, calc ("1 * 2 + 3"));
+		Assertions.assertEquals (19, calc ("1 + 2 ^ 3 * 2 + 2"));
 	}
 
 	@Test
 	public void testParentheses () throws Exception
 	{
-		Assert.assertEquals (9, calc ("(1 + 2) * 3"));
-		Assert.assertEquals (2, calc ("((((2))))"));
+		Assertions.assertEquals (9, calc ("(1 + 2) * 3"));
+		Assertions.assertEquals (2, calc ("((((2))))"));
 	}
 
 	@Test
 	public void testLeftAssociativity () throws Exception
 	{
-		Assert.assertEquals (3, calc ("8 - 3 - 2"));
-		Assert.assertEquals (2, calc ("16 / 4 / 2"));
+		Assertions.assertEquals (3, calc ("8 - 3 - 2"));
+		Assertions.assertEquals (2, calc ("16 / 4 / 2"));
 	}
 
 	@Test
 	public void testRightAssociativity () throws Exception
 	{
 		// 2 ^ (3 ^ 2), not (2 ^ 3) ^ 2 = 64.
-		Assert.assertEquals (512, calc ("2 ^ 3 ^ 2"));
+		Assertions.assertEquals (512, calc ("2 ^ 3 ^ 2"));
 	}
 
 	@Test
 	public void testPrecOverride () throws Exception
 	{
 		// '-' expr uses the precedence of UMINUS, which is higher than '^'.
-		Assert.assertEquals (4, calc ("-2 ^ 2"));
-		Assert.assertEquals (-6, calc ("2 * -3"));
-		Assert.assertEquals (5, calc ("- -5"));
-		Assert.assertEquals (-1, calc ("-3 + 2"));
+		Assertions.assertEquals (4, calc ("-2 ^ 2"));
+		Assertions.assertEquals (-6, calc ("2 * -3"));
+		Assertions.assertEquals (5, calc ("- -5"));
+		Assertions.assertEquals (-1, calc ("-3 + 2"));
 	}
 
 	/**
@@ -156,18 +165,18 @@ public class GeneratedParserTest
 	 */
 	private void assumeInvalidInputDetected ()
 	{
-		Assume.assumeFalse ("-defaultreduce parsers can accept invalid input (known bug)", m_defaultReduce);
+		Assumptions.assumeFalse (m_defaultReduce, "-defaultreduce parsers can accept invalid input (known bug)");
 	}
 
 	@Test
 	public void testSyntaxErrors () throws Exception
 	{
 		assumeInvalidInputDetected ();
-		Assert.assertEquals (1, calcStatus ("1 +"));
-		Assert.assertEquals (1, calcStatus ("(1"));
-		Assert.assertEquals (1, calcStatus (")"));
-		Assert.assertEquals (1, calcStatus ("1 2"));
-		Assert.assertEquals (1, calcStatus (""));
+		Assertions.assertEquals (1, calcStatus ("1 +"));
+		Assertions.assertEquals (1, calcStatus ("(1"));
+		Assertions.assertEquals (1, calcStatus (")"));
+		Assertions.assertEquals (1, calcStatus ("1 2"));
+		Assertions.assertEquals (1, calcStatus (""));
 	}
 
 	@Test
@@ -176,11 +185,11 @@ public class GeneratedParserTest
 		try
 		{
 			calcStatus ("1 + x");
-			Assert.fail ("Expected an IOException from the lexer action.");
+			Assertions.fail ("Expected an IOException from the lexer action.");
 		}
 		catch (IOException ex)
 		{
-			Assert.assertEquals ("Illegal character: x", ex.getMessage ());
+			Assertions.assertEquals ("Illegal character: x", ex.getMessage ());
 		}
 	}
 
@@ -188,12 +197,12 @@ public class GeneratedParserTest
 	public void testParserCanBeReused () throws Exception
 	{
 		GeneratedCode parser = parser ("calc.xcc");
-		Assert.assertEquals (0, parser.parse ("1 + 1"));
-		Assert.assertEquals (2, ((Integer)parser.getField ("result")).intValue ());
+		Assertions.assertEquals (0, parser.parse ("1 + 1"));
+		Assertions.assertEquals (2, ((Integer)parser.getField ("result")).intValue ());
 		// The parser stays in its accepted state until reset () is called.
 		parser.call ("reset");
-		Assert.assertEquals (0, parser.parse ("3 * 3"));
-		Assert.assertEquals (9, ((Integer)parser.getField ("result")).intValue ());
+		Assertions.assertEquals (0, parser.parse ("3 * 3"));
+		Assertions.assertEquals (9, ((Integer)parser.getField ("result")).intValue ());
 	}
 
 	@Test
@@ -201,23 +210,23 @@ public class GeneratedParserTest
 	{
 		assumeInvalidInputDetected ();
 		GeneratedCode parser = parser ("lines.xcc");
-		Assert.assertEquals (0, parser.parse ("1 + 1\n2 +\n3\n+ 4\n5 + 5 + 5\n"));
-		Assert.assertEquals (list ("2", "error", "3", "error", "15"), parser.getOut ());
+		Assertions.assertEquals (0, parser.parse ("1 + 1\n2 +\n3\n+ 4\n5 + 5 + 5\n"));
+		Assertions.assertEquals (list ("2", "error", "3", "error", "15"), parser.getOut ());
 	}
 
 	@Test
 	public void testNoErrors () throws Exception
 	{
 		GeneratedCode parser = parser ("lines.xcc");
-		Assert.assertEquals (0, parser.parse ("1\n2 + 3\n"));
-		Assert.assertEquals (list ("1", "5"), parser.getOut ());
+		Assertions.assertEquals (0, parser.parse ("1\n2 + 3\n"));
+		Assertions.assertEquals (list ("1", "5"), parser.getOut ());
 	}
 
 	@Test
 	public void testEmptyInputIsValid () throws Exception
 	{
 		GeneratedCode parser = parser ("lines.xcc");
-		Assert.assertEquals (0, parser.parse (""));
-		Assert.assertEquals (list (), parser.getOut ());
+		Assertions.assertEquals (0, parser.parse (""));
+		Assertions.assertEquals (list (), parser.getOut ());
 	}
 }

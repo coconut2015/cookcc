@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
  */
 package org.yuanheng.cookcc.doc;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Heng Yuan
@@ -28,9 +28,9 @@ public class TokensDocTest
 	{
 		TokensDoc tokensDoc = new TokensDoc ();
 		tokensDoc.setTokens ("abc def '<' '>' 123 ");
-		Assert.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
+		Assertions.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
 		tokensDoc.setTokens ("abc \\x12 \\123 ");
-		Assert.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
+		Assertions.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
 	}
 
 	@Test
@@ -38,10 +38,10 @@ public class TokensDocTest
 	{
 		TokensDoc tokensDoc = new TokensDoc ();
 		tokensDoc.addTokens ("abc");
-		Assert.assertArrayEquals (new String[]{ "abc" }, tokensDoc.getTokens ());
+		Assertions.assertArrayEquals (new String[]{ "abc" }, tokensDoc.getTokens ());
 		tokensDoc.addTokens ("abc def '<' '>' 123 ");
-		Assert.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
+		Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
 		tokensDoc.addTokens ("abc \\x12 \\123 ");
-		Assert.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123", "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
+		Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123", "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
 	}
 }

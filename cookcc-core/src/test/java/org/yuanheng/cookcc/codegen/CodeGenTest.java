@@ -20,14 +20,15 @@ import static org.yuanheng.cookcc.GeneratedCode.parseXml;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Arrays;
 
-import org.junit.Assert;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import org.yuanheng.cookcc.GeneratedCode;
 import org.yuanheng.cookcc.Main;
 import org.yuanheng.cookcc.OptionMap;
@@ -46,8 +47,18 @@ import org.yuanheng.cookcc.parser.Parser;
  */
 public class CodeGenTest
 {
-	@Rule
-	public final TemporaryFolder m_folder = new TemporaryFolder ();
+	@TempDir
+	public File m_folder;
+
+	private File newFolder () throws IOException
+	{
+		File dir = File.createTempFile ("dir", "", m_folder);
+		if (!dir.delete () || !dir.mkdir ())
+		{
+			throw new IOException ("Unable to create folder " + dir);
+		}
+		return dir;
+	}
 
 	private static String read (File file) throws Exception
 	{
@@ -81,11 +92,11 @@ public class CodeGenTest
 	 */
 	private File generateFile (String lang, Document doc, String fileName) throws Exception
 	{
-		File output = new File (m_folder.getRoot (), fileName);
+		File output = new File (m_folder, fileName);
 		CodeGen codeGen = Main.getCodeGen (lang);
 		codeGen.getOptions ().addOption ("-o", output.getPath ());
 		codeGen.generateOutput (doc);
-		Assert.assertTrue ("No output for " + lang, output.isFile ());
+		Assertions.assertTrue (output.isFile (), "No output for " + lang);
 		return output;
 	}
 
@@ -100,7 +111,7 @@ public class CodeGenTest
 	private String generateJavaSource (JavaCodeGen codeGen, String grammarName, String className, String... options) throws Exception
 	{
 		OptionMap optionMap = codeGen.getOptions ();
-		optionMap.addOption ("-d", m_folder.getRoot ().getPath ());
+		optionMap.addOption ("-d", m_folder.getPath ());
 		optionMap.addOption ("-class", className);
 		for (int i = 0; i < options.length; ++i)
 		{
@@ -110,21 +121,21 @@ public class CodeGenTest
 				optionMap.addOption (options[i]);
 		}
 		codeGen.generateOutput (parseXml (grammar (grammarName)));
-		return read (new File (m_folder.getRoot (), className.replace ('.', File.separatorChar) + ".java"));
+		return read (new File (m_folder, className.replace ('.', File.separatorChar) + ".java"));
 	}
 
 	@Test
 	public void testLanguages () throws Exception
 	{
 		java.util.List<String> languages = java.util.Arrays.asList (Main.getLanguages ());
-		Assert.assertTrue (languages.containsAll (java.util.Arrays.asList ("java", "plain", "xml", "yacc")));
-		Assert.assertFalse (languages.contains ("default"));
+		Assertions.assertTrue (languages.containsAll (java.util.Arrays.asList ("java", "plain", "xml", "yacc")));
+		Assertions.assertFalse (languages.contains ("default"));
 	}
 
-	@Test (expected = IllegalArgumentException.class)
+	@Test
 	public void testUnknownLanguage () throws Exception
 	{
-		Main.getCodeGen ("nosuchlanguage");
+		Assertions.assertThrows (IllegalArgumentException.class, () -> Main.getCodeGen ("nosuchlanguage"));
 	}
 
 	@Test
@@ -134,11 +145,11 @@ public class CodeGenTest
 		// generated from it still computes the same results.
 		File xml = generateFile ("xml", parseXml (grammar ("calc.xcc")), "calc-copy.xcc");
 		Document copy = XmlParser.parse (xml);
-		Assert.assertNotNull ("Unable to read the XML output", copy);
+		Assertions.assertNotNull (copy, "Unable to read the XML output");
 
-		GeneratedCode parser = GeneratedCode.generate (copy, m_folder.newFolder (), "CalcCopy");
-		Assert.assertEquals (0, parser.parse ("2 ^ 3 ^ 2 - (1 + 2) * 3"));
-		Assert.assertEquals (503, ((Integer)parser.getField ("result")).intValue ());
+		GeneratedCode parser = GeneratedCode.generate (copy, newFolder (), "CalcCopy");
+		Assertions.assertEquals (0, parser.parse ("2 ^ 3 ^ 2 - (1 + 2) * 3"));
+		Assertions.assertEquals (503, ((Integer)parser.getField ("result")).intValue ());
 	}
 
 	@Test
@@ -153,77 +164,77 @@ public class CodeGenTest
 		Document copy = YaccParser.parse (y);
 		Parser copyParser = Parser.getParser (copy, new OptionMap ());
 
-		Assert.assertEquals (originalParser.getRules ().size (), copyParser.getRules ().size ());
-		Assert.assertEquals (originalParser.getDFA ().size (), copyParser.getDFA ().size ());
-		Assert.assertEquals (0, copyParser.getShiftConflict ());
-		Assert.assertEquals (0, copyParser.getReduceConflict ());
+		Assertions.assertEquals (originalParser.getRules ().size (), copyParser.getRules ().size ());
+		Assertions.assertEquals (originalParser.getDFA ().size (), copyParser.getDFA ().size ());
+		Assertions.assertEquals (0, copyParser.getShiftConflict ());
+		Assertions.assertEquals (0, copyParser.getReduceConflict ());
 	}
 
 	@Test
 	public void testYaccOutputContainsDeclarations () throws Exception
 	{
 		String y = read (generateFile ("yacc", parseXml (grammar ("calc.xcc")), "calc.y"));
-		Assert.assertTrue (y, y.contains ("%right"));
-		Assert.assertTrue (y, y.contains ("%prec UMINUS"));
-		Assert.assertTrue (y, y.contains ("%%"));
+		Assertions.assertTrue (y.contains ("%right"), y);
+		Assertions.assertTrue (y.contains ("%prec UMINUS"), y);
+		Assertions.assertTrue (y.contains ("%%"), y);
 	}
 
 	@Test
 	public void testPlainOutput () throws Exception
 	{
 		String text = read (generateFile ("plain", parseXml (grammar ("calc.xcc")), "calc.txt"));
-		Assert.assertTrue (text.length () > 0);
+		Assertions.assertTrue (text.length () > 0);
 	}
 
 	@Test
 	public void testJavaDefaultScopeIsPackage () throws Exception
 	{
 		String source = generateJavaSource ("tokens.xcc", "Scanner");
-		Assert.assertTrue (source.contains ("\nclass Scanner"));
+		Assertions.assertTrue (source.contains ("\nclass Scanner"));
 	}
 
 	@Test
 	public void testJavaPublic () throws Exception
 	{
-		Assert.assertTrue (generateJavaSource ("tokens.xcc", "Scanner", "-public").contains ("public class Scanner"));
+		Assertions.assertTrue (generateJavaSource ("tokens.xcc", "Scanner", "-public").contains ("public class Scanner"));
 	}
 
 	@Test
 	public void testJavaPackage () throws Exception
 	{
 		String source = generateJavaSource ("tokens.xcc", "a.b.Scanner");
-		Assert.assertTrue (source.contains ("package a.b;"));
-		Assert.assertTrue (new File (m_folder.getRoot (), "a/b/Scanner.java").isFile ());
+		Assertions.assertTrue (source.contains ("package a.b;"));
+		Assertions.assertTrue (new File (m_folder, "a/b/Scanner.java").isFile ());
 	}
 
 	@Test
 	public void testJavaAbstract () throws Exception
 	{
 		String source = generateJavaSource ("tokens.xcc", "Scanner", "-abstract");
-		Assert.assertTrue (source.contains ("abstract class Scanner"));
+		Assertions.assertTrue (source.contains ("abstract class Scanner"));
 		// An abstract class cannot be instantiated, so no main () is generated.
-		Assert.assertFalse (source.contains ("public static void main"));
+		Assertions.assertFalse (source.contains ("public static void main"));
 	}
 
 	@Test
 	public void testJavaExtend () throws Exception
 	{
-		Assert.assertTrue (generateJavaSource ("tokens.xcc", "Scanner", "-extend", "my.Base").contains ("extends my.Base"));
+		Assertions.assertTrue (generateJavaSource ("tokens.xcc", "Scanner", "-extend", "my.Base").contains ("extends my.Base"));
 	}
 
 	@Test
 	public void testJavaGeneratedDefault () throws Exception
 	{
 		String source = generateJavaSource ("calc.xcc", "a.b.GenParser").replace ("\r\n", "\n");
-		Assert.assertTrue (source.contains ("@interface Generated"));
-		Assert.assertTrue (source.contains ("@GenParser.Generated\nclass GenParser"));
-		Assert.assertEquals (5, count (source, "@GenParser.Generated"));
+		Assertions.assertTrue (source.contains ("@interface Generated"));
+		Assertions.assertTrue (source.contains ("@GenParser.Generated\nclass GenParser"));
+		Assertions.assertEquals (5, count (source, "@GenParser.Generated"));
 	}
 
 	@Test
 	public void testJavaGeneratedCompiles () throws Exception
 	{
-		File dir = m_folder.newFolder ();
+		File dir = newFolder ();
 		GeneratedCode parser = GeneratedCode.generate (parseXml (grammar ("calc.xcc")), dir, "GenCalc");
 		String[] classes =
 		{
@@ -236,20 +247,20 @@ public class CodeGenTest
 		for (String name : classes)
 		{
 			File classFile = new File (dir, name);
-			Assert.assertTrue ("Missing " + name, classFile.isFile ());
+			Assertions.assertTrue (classFile.isFile (), "Missing " + name);
 			String bytes = read (classFile, "ISO-8859-1");
-			Assert.assertTrue (name + " missing RuntimeInvisibleAnnotations", bytes.contains ("RuntimeInvisibleAnnotations"));
-			Assert.assertTrue (name + " missing LGenCalc$Generated;", bytes.contains ("LGenCalc$Generated;"));
+			Assertions.assertTrue (bytes.contains ("RuntimeInvisibleAnnotations"), name + " missing RuntimeInvisibleAnnotations");
+			Assertions.assertTrue (bytes.contains ("LGenCalc$Generated;"), name + " missing LGenCalc$Generated;");
 		}
-		Assert.assertEquals (0, parser.parse ("1 + 2"));
-		Assert.assertEquals (3, ((Integer)parser.getField ("result")).intValue ());
+		Assertions.assertEquals (0, parser.parse ("1 + 2"));
+		Assertions.assertEquals (3, ((Integer)parser.getField ("result")).intValue ());
 	}
 
 	@Test
 	public void testJavaNoGenerated () throws Exception
 	{
 		String source = generateJavaSource ("calc.xcc", "GenParser", "-nogenerated");
-		Assert.assertFalse (source.contains ("Generated"));
+		Assertions.assertFalse (source.contains ("Generated"));
 	}
 
 	@Test
@@ -258,13 +269,13 @@ public class CodeGenTest
 		JavaCodeGen codeGen = (JavaCodeGen)Main.getCodeGen ("java");
 		codeGen.setGeneratedAnnotation ("org.yuanheng.cookcc.Generated");
 		String source = generateJavaSource (codeGen, "calc.xcc", "GenParser");
-		Assert.assertEquals (5, count (source, "@org.yuanheng.cookcc.Generated"));
-		Assert.assertFalse (source.contains ("@interface Generated"));
+		Assertions.assertEquals (5, count (source, "@org.yuanheng.cookcc.Generated"));
+		Assertions.assertFalse (source.contains ("@interface Generated"));
 	}
 
 	@Test
 	public void testJavaOptionsListNoGenerated ()
 	{
-		Assert.assertTrue (Arrays.asList (new JavaCodeGen ().getOptions ().getAvailableOptions ()).contains ("-nogenerated"));
+		Assertions.assertTrue (Arrays.asList (new JavaCodeGen ().getOptions ().getAvailableOptions ()).contains ("-nogenerated"));
 	}
 }

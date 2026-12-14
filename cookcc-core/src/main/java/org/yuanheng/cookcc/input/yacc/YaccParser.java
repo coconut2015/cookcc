@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -516,10 +516,22 @@ public class YaccParser extends YaccLexer
 		YaccParser parser = new YaccParser ();
 		int fileSize = (int)file.length ();
 		if (fileSize > 4096)
+		{
 			parser.setBufferSize (fileSize);
-		parser.setInput (new FileInputStream (file));
-		if (parser.yyParse () > 0)
-			Main.error ("errors in input");
+		}
+		FileInputStream is = new FileInputStream (file);
+		try
+		{
+			parser.setInput (is);
+			if (parser.yyParse () > 0)
+			{
+				Main.error ("errors in input");
+			}
+		}
+		finally
+		{
+			is.close ();
+		}
 		return parser.m_doc;
 	}
 }

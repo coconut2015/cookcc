@@ -71,4 +71,5 @@ Conflicts in the grammar
 Run CookCC with ``-analysis`` and look at ``cookcc_parser_analysis.txt``,
 which lists the conflicts and the states they occur in. Most expression
 grammar conflicts are solved with :ref:`precedence and associativity
-<parser-precedence>`.
+<parser-precedence>`. An unresolved shift/reduce conflict is shifted, as in
+yacc; the lines marked ``due to shift/reduce conflict`` show where.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -1207,9 +1207,19 @@ public class Parser implements SymbolLibrary
 								++m_shiftConflict;
 							}
 						}
-						else // NONASSOC
+						else if (shiftPrecedence.level > 0)
 						{
-							reason = ", due to shift/reduce conflict on non-associative terminal";
+							// %nonassoc at the same level: neither shift nor
+							// reduce, the input is a syntax error (as in yacc).
+							reason = ", due to non-associativity";
+							reduceState = null;
+							column[j] = 0;
+						}
+						else
+						{
+							// unresolved conflict: shift by default, as yacc does.
+							reason = ", due to shift/reduce conflict";
+							reduceState = null;
 							++m_shiftConflict;
 						}
 					}
@@ -1228,6 +1238,10 @@ public class Parser implements SymbolLibrary
 							m_out.println ("\treduce to rule " + (-column[j]) + reason);
 						else if (column[j] == -1)
 							m_out.println ("\tAccept");
+					}
+					else if (reason.length () > 0)
+					{
+						m_out.println ('\t' + m_symbolMap.get (m_usedSymbols[j]) + "\terror" + reason);
 					}
 				}
 			}

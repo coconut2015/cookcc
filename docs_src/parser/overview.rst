@@ -71,6 +71,9 @@ associativity:
   parser shifts; when it is lower, the parser reduces. When the two are
   equal, ``left`` associativity reduces, ``right`` shifts, and ``nonassoc``
   makes it a syntax error.
+- When neither the token nor the production has a precedence, the conflict
+  is not resolved. As in yacc, the parser shifts, and CookCC counts the conflict
+  in its ``shift/reduce conflicts`` warning.
 
 The classic dangling ``else`` is handled this way, by giving the ``if``
 production without ``else`` a lower precedence than the ``ELSE`` token:

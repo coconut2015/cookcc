@@ -1,0 +1,62 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<!--
+		Dangling else with no precedence declared.  The shift/reduce conflict
+		on ELSE is not resolved by precedence, so it is counted and shifted
+		by default, as yacc does: ELSE binds to the nearest IF.
+	-->
+	<tokens>IF THEN ELSE X</tokens>
+	<lexer>
+		<rule>
+			<pattern>if</pattern>
+			<action>return IF;</action>
+		</rule>
+		<rule>
+			<pattern>then</pattern>
+			<action>return THEN;</action>
+		</rule>
+		<rule>
+			<pattern>else</pattern>
+			<action>return ELSE;</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>_yyValue = yyText (); return X;</action>
+		</rule>
+		<rule>
+			<pattern>[;]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\r\n]</pattern>
+			<action>/* ignore white spaces */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>stmt_list</rhs>
+		</grammar>
+		<grammar rule="stmt_list">
+			<rhs>stmt_list stmt ';'</rhs>
+			<action>System.out.println ($2);</action>
+			<rhs></rhs>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>IF X THEN stmt</rhs>
+			<action>$$ = "{if " + $2 + " then " + $4 + "}";</action>
+			<rhs>IF X THEN stmt ELSE stmt</rhs>
+			<action>$$ = "{if " + $2 + " then " + $4 + " else " + $6 + "}";</action>
+			<rhs>X</rhs>
+			<action>$$ = $1;</action>
+		</grammar>
+	</parser>
+</cookcc>

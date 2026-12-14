@@ -59,3 +59,7 @@ Larger coding work follows the architect / implementer / escalation loop in
 `.claude/skills/multiagent-workflow/SKILL.md`: Claude plans and reviews, Gemini 4 Neon implements
 through Antigravity (`agy`), and Claude Opus 5.5 Medium through `agy` writes specs and takes over
 stuck bugs.
+
+`agy` loads the root `AGENTS.md` (not this file) on every run. It carries the must-follow rules for
+other agents, so agy prompts do not repeat them. When a convention here changes and it is one of
+those rules, update AGENTS.md too.

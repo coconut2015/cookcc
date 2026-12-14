@@ -41,6 +41,9 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./**/target/site/jacoco/jacoco.xml
+          # Upload only the files above; the default search would also pick up
+          # the other jacoco.xml reports and mix them into this flag.
+          disable_search: true
           flags: unit
           fail_ci_if_error: false
 
@@ -62,5 +65,8 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./target/site/jacoco-it/jacoco.xml
+          # Upload only the files above; the default search would also pick up
+          # the other jacoco.xml reports and mix them into this flag.
+          disable_search: true
           flags: integration
           fail_ci_if_error: false

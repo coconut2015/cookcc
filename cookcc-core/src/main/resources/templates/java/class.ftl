@@ -754,11 +754,6 @@ ${generated}
 						cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
 					else
 						cc_toState = 0;
-	<#elseif !lexer.dfa.error?has_content>
-					if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
-						cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
-					else
-						cc_toState = cc_default[cc_matchedState];
 	<#elseif !lexer.dfa.meta?has_content>
 					while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
 					{
@@ -837,11 +832,6 @@ ${generated}
 							cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
 						else
 							cc_toState = 0;
-	<#elseif !lexer.dfa.error>
-						if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
-							cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
-						else
-							cc_toState = cc_default[cc_matchedState];
 	<#elseif !lexer.dfa.meta?has_content>
 						cc_toState = cc_matchedState;
 						while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
@@ -1140,11 +1130,6 @@ ${generated}
 				cc_toState = (short)cc_next[cc_ch + cc_base[cc_fromState]];
 			else
 				cc_toState = 0;
-	<#elseif !parser.dfa.error?has_content>
-			if (cc_check[cc_ch + cc_base[cc_fromState]] == cc_fromState)
-				cc_toState = (short)cc_next[cc_ch + cc_base[cc_fromState]];
-			else
-				cc_toState = (short)cc_default[cc_fromState];
 	<#elseif !parser.dfa.meta?has_content>
 			int cc_symbol = cc_ch;
 			cc_toState = cc_fromState;

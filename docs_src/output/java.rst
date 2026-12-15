@@ -7,6 +7,11 @@ generated code does not depend on any library at run time, except
 ``cookcc-rt`` for grammars that use the :doc:`extended grammar operators
 <../parser/extended-grammar>`.
 
+The generated file contains only ASCII characters: CookCC writes every other
+character, in the code from the grammar as well, as a Java unicode escape
+(``\u00e9`` for ``é``). The file therefore compiles the same whatever source
+encoding ``javac`` uses.
+
 Options
 -------
 

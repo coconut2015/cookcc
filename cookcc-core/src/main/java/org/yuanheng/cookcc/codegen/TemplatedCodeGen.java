@@ -70,7 +70,7 @@ public abstract class TemplatedCodeGen implements CodeGen
 			public Reader getReader (Object templateSource, String encoding) throws IOException
 			{
 				URL url = (URL)templateSource;
-				Reader reader = new InputStreamReader (url.openStream ());
+				Reader reader = new InputStreamReader (url.openStream (), "UTF-8");
 				if (TemplateCoverage.getDirectory () == null)
 				{
 					return reader;

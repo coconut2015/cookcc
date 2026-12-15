@@ -18,6 +18,7 @@ package org.yuanheng.cookcc.input.yacc;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 
 import org.yuanheng.cookcc.*;
@@ -27,7 +28,8 @@ import org.yuanheng.cookcc.exception.ParserException;
 /**
  * @author Heng Yuan
  */
-@CookCCOption (lexerTable = "ecs", parserTable = "ecs")
+// unicode: the lexer reads characters, decoded as UTF-8, not platform-encoded bytes
+@CookCCOption (lexerTable = "ecs", parserTable = "ecs", unicode = true)
 public class YaccParser extends YaccLexer
 {
 	@CookCCToken
@@ -574,7 +576,7 @@ public class YaccParser extends YaccLexer
 		FileInputStream is = new FileInputStream (file);
 		try
 		{
-			parser.setInput (is);
+			parser.setInput (new InputStreamReader (is, "UTF-8"));
 			if (parser.yyParse () > 0)
 			{
 				Main.error ("errors in input");

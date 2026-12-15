@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,14 +17,14 @@ package org.yuanheng.cookcc.util;
 
 import org.yuanheng.cookcc.*;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.StringReader;
 
 /**
  * @author Heng Yuan
  */
-@CookCCOption (lexerTable = "ecs")
+// unicode: the scanner reads the source's characters, not platform-encoded bytes
+@CookCCOption (lexerTable = "ecs", unicode = true)
 public class FileHeaderScanner extends FileHeaderLexer
 {
 	private StringBuffer m_buffer = new StringBuffer ();
@@ -84,13 +84,20 @@ public class FileHeaderScanner extends FileHeaderLexer
 		return 0;
 	}
 
-	public static String getFileHeader (File file) throws IOException
+	/**
+	 * Gets the comments at the start of a source file, before its first code.
+	 *
+	 * @param	source
+	 *			the source code.
+	 * @return	the comments at the start of the source.
+	 * @throws	IOException
+	 *			not thrown in practice, since the source is in memory.
+	 */
+	public static String getFileHeader (CharSequence source) throws IOException
 	{
 		FileHeaderScanner scanner = new FileHeaderScanner ();
-		FileInputStream is = new FileInputStream (file);
-		scanner.setInput (is);
+		scanner.setInput (new StringReader (source.toString ()));
 		scanner.yyLex ();
-		is.close ();
 		return scanner.m_buffer.toString ();
 	}
 }

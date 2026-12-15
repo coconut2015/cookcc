@@ -15,8 +15,8 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.StringReader;
 
 import org.yuanheng.cookcc.CookCCOption;
 import org.yuanheng.cookcc.Lex;
@@ -26,7 +26,8 @@ import org.yuanheng.cookcc.exception.EscapeSequenceException;
 import org.yuanheng.cookcc.exception.InvalidPOSIXCharacterClassException;
 import org.yuanheng.cookcc.exception.LexerException;
 
-@CookCCOption
+// unicode: the scanner reads the pattern's characters, not platform-encoded bytes
+@CookCCOption (unicode = true)
 class CCLParser extends CCLScanner
 {
 	private final CCL m_ccl;
@@ -50,7 +51,7 @@ class CCLParser extends CCLScanner
 		m_input = input;
 
 		m_cclSet = m_ccl.EMPTY.clone ();
-		setInput (new ByteArrayInputStream (input.getBytes ()));
+		setInput (new StringReader (input));
 		if (yyLex () != 0)
 		{
 			throw new CCLException (m_input, null);

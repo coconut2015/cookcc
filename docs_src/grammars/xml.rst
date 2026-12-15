@@ -19,6 +19,16 @@ or the :doc:`Ant task <../build/ant>`:
 The `test cases <https://github.com/coconut2015/cookcc/tree/master/tests/java>`__
 contain many examples.
 
+Character encoding
+------------------
+
+CookCC reads an ``.xcc`` file in the encoding that its XML declaration
+(``<?xml version="1.0" encoding="..."?>``) or its byte order mark names, and
+in UTF-8 if it has neither, as the XML standard says. The platform's default
+encoding plays no part, so a file gives the same result on every machine.
+Characters that the file's encoding cannot hold can be written as character
+references, such as ``&#x3b1;``.
+
 File structure
 --------------
 

@@ -13,6 +13,9 @@ Java annotations, or by hand.
 To move a grammar to CookCC's own XML format, read it and write it back out
 with ``-lang xml`` (see :doc:`../output/xml`).
 
+CookCC reads ``.y`` files as UTF-8, whatever the platform's default encoding
+is.
+
 Code sections
 -------------
 

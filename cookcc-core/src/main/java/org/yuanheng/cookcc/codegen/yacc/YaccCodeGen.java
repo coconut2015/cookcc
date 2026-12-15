@@ -15,7 +15,7 @@
  */
 package org.yuanheng.cookcc.codegen.yacc;
 
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.StringWriter;
 import java.io.Writer;
@@ -160,7 +160,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
 		writer.close ();
 		if (bufferFirst)
 		{
-			FileWriter fw = new FileWriter (m_outputOption.getOutput ());
+			Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
 			try
 			{
 				fw.write (writer.toString ());

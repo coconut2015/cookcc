@@ -4,7 +4,8 @@ Yacc
 ``-lang yacc`` writes the parser grammar in `yacc
 <https://en.wikipedia.org/wiki/Yacc>`__ format. Use it to share a grammar with
 other tools, or to check what CookCC made of a grammar. The output can be
-read back by CookCC's :doc:`yacc input <../grammars/yacc>`.
+read back by CookCC's :doc:`yacc input <../grammars/yacc>`. The output file is
+written in UTF-8.
 
 .. code-block:: bash
 

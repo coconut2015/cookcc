@@ -363,7 +363,7 @@ public class TemplateCoverage
 			return new int[0];
 		}
 		InputStream is = url.openStream ();
-		readMarked (name, new InputStreamReader (is));
+		readMarked (name, new InputStreamReader (is, "UTF-8"));
 		synchronized (s_markers)
 		{
 			return s_markers.get (name);

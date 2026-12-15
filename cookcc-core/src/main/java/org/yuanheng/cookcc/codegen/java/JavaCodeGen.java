@@ -16,8 +16,10 @@
 package org.yuanheng.cookcc.codegen.java;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -246,9 +248,15 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 		// String resource field names (s_s1, s_s2, ...) are numbered per class.
 		JavaStringResourceBI.reset ();
 		TemplateCoverage.process (Resources.template, map, sw);
-		FileWriter fw = new FileWriter (file);
-		fw.write (sw.toString ());
-		fw.close ();
+		Writer fw = new OutputStreamWriter (new FileOutputStream (file), "US-ASCII");
+		try
+		{
+			fw.write (toAscii (sw.toString ()));
+		}
+		finally
+		{
+			fw.close ();
+		}
 	}
 
 	@Override
@@ -315,6 +323,40 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 	public String getGeneratedAnnotation ()
 	{
 		return m_generatedAnnotation;
+	}
+
+	/**
+	 * Replaces every non-ASCII character with a Java unicode escape (a
+	 * backslash, the letter u and four hex digits), so that the generated
+	 * file compiles the same whatever source encoding javac uses.
+	 *
+	 * @param	code
+	 *			the generated Java code.
+	 * @return	the code with only ASCII characters.
+	 */
+	static String toAscii (String code)
+	{
+		StringBuilder builder = null;
+		int length = code.length ();
+		for (int i = 0; i < length; ++i)
+		{
+			char ch = code.charAt (i);
+			if (ch < 0x80)
+			{
+				if (builder != null)
+				{
+					builder.append (ch);
+				}
+				continue;
+			}
+			if (builder == null)
+			{
+				builder = new StringBuilder (length + 64);
+				builder.append (code, 0, i);
+			}
+			builder.append (String.format ("\\u%04x", (int)ch));
+		}
+		return builder == null ? code : builder.toString ();
 	}
 
 	private static String getClassName (String className)

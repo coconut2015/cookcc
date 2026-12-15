@@ -16,7 +16,6 @@
 
 package org.yuanheng.cookcc.input.ap;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -469,8 +468,8 @@ class ClassVisitor
 		// try to get the file header
 		try
 		{
-			File file = m_parent.getFile (superClass);
-			m_doc.addCode ("fileheader", generateFileHeader (FileHeaderScanner.getFileHeader (file)));
+			CharSequence source = m_parent.getSource (superClass);
+			m_doc.addCode ("fileheader", generateFileHeader (FileHeaderScanner.getFileHeader (source)));
 		}
 		catch (Exception ex)
 		{

@@ -3,7 +3,8 @@ XML
 
 ``-lang xml`` writes the grammar back out in CookCC's :doc:`XML input format
 <../grammars/xml>` (``.xcc``). It is useful for converting a yacc grammar to
-XML, and for checking how CookCC read a grammar.
+XML, and for checking how CookCC read a grammar. The output file is written in
+UTF-8, as its XML declaration says.
 
 .. code-block:: bash
 

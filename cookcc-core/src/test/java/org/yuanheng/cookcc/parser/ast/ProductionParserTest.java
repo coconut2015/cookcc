@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import org.yuanheng.cookcc.exception.ParserException;
+
 /**
  * @author	Heng Yuan
  */
@@ -66,6 +68,33 @@ public class ProductionParserTest
 		testCase (parser, "'\\\\' b", "'\\\\' b");
 		testCase (parser, "'-' b", "'-' b");
 		testCase (parser, "('-')+", "'-'+");
+	}
+
+	/**
+	 * The rule is read as characters, not as platform-encoded bytes, so a
+	 * non-ASCII character terminal is one character.  The escapes keep this
+	 * file ASCII.
+	 */
+	@Test
+	public void testNonAsciiChar () throws IOException
+	{
+		ProductionParser parser = new ProductionParser ();
+		testCase (parser, "'\u00e9' b", "'\u00e9' b");
+		testCase (parser, "'\u00ff'+", "'\u00ff'+");
+	}
+
+	/**
+	 * Character terminals above 255 would clash with the named tokens.
+	 */
+	@Test
+	public void testCharOutOfRange () throws IOException
+	{
+		ProductionParser parser = new ProductionParser ();
+		SymbolLibrary lib = new DummySymbolLib ();
+		ParserException ex = Assertions.assertThrows (ParserException.class, () -> parser.parse (lib, 3, "a '\u03b1'"));
+		Assertions.assertEquals ("Error on line 3: terminal '\u03b1' is out of range.", ex.toString ());
+		ex = Assertions.assertThrows (ParserException.class, () -> new ProductionParser ().parse (lib, 4, "'\\777'"));
+		Assertions.assertEquals ("Error on line 4: terminal '\\777' is out of range.", ex.toString ());
 	}
 
 	@Test

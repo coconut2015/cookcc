@@ -20,7 +20,12 @@ import static org.yuanheng.cookcc.GeneratedCode.list;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Reader;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -119,6 +124,120 @@ public class GeneratedIncludeTest
 			os.close ();
 		}
 		return file.getAbsolutePath ();
+	}
+
+	/**
+	 * Calls a public method of the lexer that takes one argument.
+	 */
+	private static Object invoke (GeneratedCode lexer, String name, Class<?> type, Object arg) throws Exception
+	{
+		Object instance = lexer.getInstance ();
+		Method method = instance.getClass ().getMethod (name, type);
+		try
+		{
+			return method.invoke (instance, arg);
+		}
+		catch (InvocationTargetException ex)
+		{
+			if (ex.getCause () instanceof Exception)
+			{
+				throw (Exception)ex.getCause ();
+			}
+			throw ex;
+		}
+	}
+
+	/**
+	 * Opens a file with the generated lexer's own open () and pushes it with yyPushInput ().
+	 */
+	private void pushInput (GeneratedCode lexer, String file) throws Exception
+	{
+		Method open = lexer.getInstance ().getClass ().getDeclaredMethod ("open", String.class);
+		open.setAccessible (true);
+		Object input = open.invoke (null, file);
+		invoke (lexer, "yyPushInput", m_unicode ? Reader.class : InputStream.class, input);
+	}
+
+	@Test
+	public void testPushInputBeforeLex () throws Exception
+	{
+		// yyPushInput () before the first yyLex () used to throw a NullPointerException,
+		// since the buffer did not exist yet
+		GeneratedCode lexer = lexer ();
+		lexer.setInput ("b\n");
+		pushInput (lexer, includeFile ("x\n"));
+		lexer.call ("yyLex");
+		Assertions.assertEquals (list ("WORD:x", "NL", "WORD:b", "NL", "EOF"), lexer.getOut ());
+	}
+
+	@Test
+	public void testPushAndPopInputBeforeLex () throws Exception
+	{
+		GeneratedCode lexer = lexer ();
+		lexer.setInput ("b\n");
+		pushInput (lexer, includeFile ("x\n"));
+		lexer.call ("yyPopInput");
+		lexer.call ("yyLex");
+		Assertions.assertEquals (list ("WORD:b", "NL", "EOF"), lexer.getOut ());
+	}
+
+	@Test
+	public void testOneCharBufferGrows () throws Exception
+	{
+		// the buffer used to grow by half its size, which is nothing for a buffer of one
+		GeneratedCode lexer = lexer ();
+		invoke (lexer, "setBufferSize", int.class, Integer.valueOf (1));
+		List<String> out = Assertions.assertTimeoutPreemptively (Duration.ofSeconds (30),
+			() -> lexer.lex ("abc de\n"));
+		Assertions.assertEquals (list ("WORD:abc", "WORD:de", "NL", "EOF"), out);
+	}
+
+	@Test
+	public void testOpenReadsUtf8 () throws Exception
+	{
+		// open () reads UTF-8 whatever the default charset is; the byte lexer reads raw bytes
+		File file = File.createTempFile ("utf8", ".txt", s_folder);
+		byte[] bytes = "\u00e9\u20ac".getBytes ("UTF-8");
+		OutputStream os = new FileOutputStream (file);
+		try
+		{
+			os.write (bytes);
+		}
+		finally
+		{
+			os.close ();
+		}
+		Method open = lexer ().getInstance ().getClass ().getDeclaredMethod ("open", String.class);
+		open.setAccessible (true);
+		Object input = open.invoke (null, file.getPath ());
+		if (m_unicode)
+		{
+			Reader reader = (Reader)input;
+			try
+			{
+				char[] chars = new char[10];
+				int n = reader.read (chars);
+				Assertions.assertEquals ("\u00e9\u20ac", new String (chars, 0, n));
+			}
+			finally
+			{
+				reader.close ();
+			}
+		}
+		else
+		{
+			InputStream is = (InputStream)input;
+			try
+			{
+				byte[] read = new byte[10];
+				int n = is.read (read);
+				Assertions.assertEquals (bytes.length, n);
+			}
+			finally
+			{
+				is.close ();
+			}
+		}
 	}
 
 	@Test

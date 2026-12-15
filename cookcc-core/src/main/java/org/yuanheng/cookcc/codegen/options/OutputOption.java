@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ public class OutputOption implements OptionHandler
 {
 	public static String OPTION_OUTPUT = "-o";
 
-	private static File m_output;
+	private File m_output;
 
 	public String getOption ()
 	{

@@ -51,13 +51,16 @@ Attributes
    * - Attribute
      - Description
    * - ``src``
-     - The grammar files, separated by spaces. Required.
+     - The grammar files, separated by white space (spaces, tabs or new
+       lines). Required.
    * - ``srcdir``
      - The source directory of Java annotation grammars. Required for
        ``.java`` files.
    * - ``destdir``
-     - The output directory for Java annotation grammars. The default is
-       ``srcdir``. For other grammars, use ``<option name="-d" .../>``.
+     - The output directory of the generated Java files. It is the same as
+       ``-d`` for other grammars, which then write to the current directory
+       when it is not set. For Java annotation grammars the default is
+       ``srcdir``. A nested ``<option name="-d" .../>`` takes precedence.
    * - ``lang``
      - Same as ``-lang``. The default is ``java``.
    * - ``debug``

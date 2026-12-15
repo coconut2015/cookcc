@@ -7,3 +7,5 @@ linemode.xcc	the same grammar in line mode, where an included file that
 popinput.xcc	yyPopInput () called from an action while the buffer is smaller
 		than the restored characters, so the buffer is replaced in the
 		middle of yyLex () (popinput.input).
+pushfirst.xcc	yyPushInput () before the first yyLex (), then yyPopInput ()
+		through yyWrap () (pushfirst.input, pushfirst.txt).

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,6 +62,19 @@ public class OptionMap
 	public void removeOption (String option)
 	{
 		m_options.remove (option);
+	}
+
+	/**
+	 * Removes all the options that were set.  The registered option handlers are kept.
+	 * <p>
+	 * Like {@link #removeOption(String)}, this does not change any state that the option
+	 * handlers keep themselves.
+	 *
+	 * @since 1.0
+	 */
+	public void clear ()
+	{
+		m_options.clear ();
 	}
 
 	public int handleOption (String[] args, int index) throws Exception

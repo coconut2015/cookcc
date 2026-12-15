@@ -6,11 +6,12 @@ export UNICODE=
 
 source ../../../bin/settings.sh
 
-# Like run, but the generated main () opens its input with the platform
-# charset, so make that UTF-8.
-function run_utf8 ()
+# Like run, but with a Latin-1 default charset.  The generated main () opens
+# its input as UTF-8 whatever the default charset is, so the output must not
+# change.
+function run_latin1 ()
 {
-	"$java" -Dfile.encoding=UTF-8 $(gen_coverage_opts "$2") -cp . $1 $3 > output || testerror $2
+	"$java" -Dfile.encoding=ISO-8859-1 $(gen_coverage_opts "$2") -cp . $1 $3 > output || testerror $2
 	diff output $4 > /dev/null || testerror $2
 }
 
@@ -45,12 +46,12 @@ v=include.xcc
 echo testing $v
 cookcc -unicode $v
 compile $v Lexer.java
-run_utf8 Lexer $v include.input include.output
+run_latin1 Lexer $v include.input include.output
 clean
 
 v=linemode.xcc
 echo testing $v
 cookcc $v
 compile $v Lexer.java
-run_utf8 Lexer $v linemode.input linemode.output
+run_latin1 Lexer $v linemode.input linemode.output
 clean

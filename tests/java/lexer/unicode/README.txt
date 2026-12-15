@@ -7,7 +7,9 @@ unicode-*.xcc	character mode (unicode="true") with Latin-1, Greek, CJK,
 		each row is longer than one class file string constant.
 bytes-*.xcc	byte mode with bytes 0x80 to 0xff, for all three tables.
 include.xcc	-unicode on the command line, yyPushInput / yyPopInput with
-		a Reader, and the generated main () and open ().
+		a Reader, and the generated main () and open ().  It and
+		linemode.xcc run with a Latin-1 default charset, since open ()
+		reads UTF-8 whatever the default charset is.
 linemode.xcc	character mode in line mode.
 
 The grammars use escapes and XML character references so that they stay

@@ -128,6 +128,14 @@ public class GeneratedCode
 	}
 
 	/**
+	 * @return	the instance of the generated class.
+	 */
+	public Object getInstance ()
+	{
+		return m_instance;
+	}
+
+	/**
 	 * @return	a new instance of the same generated class, with fresh state.
 	 */
 	public GeneratedCode newInstance () throws Exception

@@ -22,6 +22,8 @@ regenerated, never hand-edited. Edit their grammar instead.
      (keep the `CookCC` prefix where a file has it)
    - A range that already ends in the current year stays as is. A single year equal to the
      current year also stays as is (no `2027-2027`).
+   - Exception: a retroactive reformat that brings existing files in line with a style rule, and
+     changes nothing else, leaves the copyright years as they are.
    - A changed file with no header gets the standard header below, with the range starting at the
      year of its first commit (`git log --follow --format=%ad --date=format:%Y <file> | tail -1`)
      and ending in the current year.
@@ -91,7 +93,22 @@ package org.yuanheng.cookcc.example;
 - Prefer prefix increment in loops: `++i`.
 - `switch`: `case` labels one level inside the `switch` braces, statements one level further.
 - Keep lines readable, roughly under 100 columns (counting a tab as 4); wrap long argument lists
-  with continuation lines indented by one extra tab.
+  in calls with continuation lines indented by one extra tab (declarations: see below).
+- **Wrapped parameter lists: one parameter per line, aligned.** When a method or constructor
+  declaration does not fit on one line, put the first parameter on the declaration line and each
+  further parameter on its own line. Line the types up in one column and the names in another,
+  both on 4-column boundaries (columns counted from the start of the line, each indentation tab
+  counted as 4). If the first type would not start on a 4-column boundary, add spaces after the
+  `(` until it does. The names start at the first 4-column boundary that leaves at least one space
+  after the longest type. Continuation lines are indented with the declaration's tabs, then
+  spaces up to the type column.
+
+  ```java
+  	public static int parseTerminals (  Map<String, Token>  terminals,
+  	                                    Map<Integer, Token> terminalMap,
+  	                                    ArrayList<Token>    tokens)
+  ```
+
 - One blank line between members; no trailing whitespace on new lines.
 - Keep the line endings the file already has (most are LF; a few in `parser/ast` are CRLF).
 
@@ -153,6 +170,47 @@ package org.yuanheng.cookcc.example;
 
 - Public methods that are not trivial getters get a javadoc: a sentence describing what it does,
   a blank ` *` line, then `@param`, `@return`, `@throws` as needed.
+- **Align block tags and their text, using spaces.** Inside a javadoc comment, everything after
+  the leading ` * ` is aligned with spaces, never tabs. Columns are counted from the start of the
+  line, with each indentation tab counted as 4, and every aligned column is a multiple of 4:
+  - The text after each block tag (`@param`, `@return`, `@throws`, `@since`, `@author`, `@see`,
+    ...) starts at the same column for all tags in the comment: the first multiple of 4 that
+    leaves at least one space after the longest tag. For the usual tags this is 12 columns past
+    the `/**`.
+  - The tag text is a name column for `@param` (the parameter name), `@throws` (the exception
+    name) and an `@return` that lists its values by case (the value, such as `0` or `null`).
+    The description follows on the same line, in a description column shared by all of these
+    tags in the comment: the first multiple of 4 that leaves at least one space after the
+    longest name or value.
+  - An `@return` that lists cases puts each case on its own line, with the value in the name
+    column and its description in the description column. A plain `@return` with no cases
+    just has its text in the name column.
+  - A continuation line is ` *` followed by spaces up to the column of the text it continues.
+
+  This applies to new and changed javadoc. Do not reformat untouched comments; existing files
+  will be converted in one separate change.
+
+  ```java
+  /**
+   * Input buffer for the generated lexer.
+   *
+   * @author  Heng Yuan
+   * @since   1.0.0
+   */
+  public class InputBuffer
+  {
+  	/**
+  	 * Reads the next block of input.
+  	 *
+  	 * @param   input       the user action code.
+  	 * @param   bufferSize  the size of the buffer, which must be larger
+  	 *                      than the longest token.
+  	 * @return  0           if everything is okay, or
+  	 *          1           if an error occurred.
+  	 * @throws  IOException in case of error
+  	 */
+  ```
+
 - Short constant and enum descriptions can use one-line javadoc: `/** left associative */`.
 - Inline comments use `//`, start lowercase and describe why, not what:
   `// we use linked list to keep the state being used in order`.

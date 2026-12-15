@@ -10,7 +10,10 @@ repeat them. A task prompt can add rules but does not relax these.
    Generated output (templates, codegen) must stay free of runtime dependencies.
 2. **Follow [CODE_STYLE.md](CODE_STYLE.md)** for every line you write or change: tabs for
    indentation, braces on their own line, a space before every `(`, `m_`/`s_` field prefixes,
-   no diamond `<>`, import order, javadoc with `@author Heng Yuan` on new classes.
+   no diamond `<>`, import order, javadoc with `@author Heng Yuan` on new classes, and javadoc
+   block tags (`@param`, `@return`, `@since`, ...) and their text aligned with spaces on
+   4-column boundaries, and wrapped declaration parameters one per line with types and names
+   aligned on 4-column boundaries (see CODE_STYLE.md).
 3. **Always use braces** on `if`, `else`, `for`, `while` and `do` bodies, even a single statement.
 4. **Update the copyright year** in the header of every file you change: set the end of the year
    range to the current year. Check today's date; do not assume or copy a year. For example, in

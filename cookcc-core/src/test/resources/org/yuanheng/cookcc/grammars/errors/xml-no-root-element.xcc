@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-no-root-element.xcc: Premature end of file. -->

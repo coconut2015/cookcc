@@ -27,6 +27,7 @@ check 1 -lang nosuch cli.xcc
 check 1 -quiet -lexertable bad cli.xcc
 check 1 -d nosuchdir cli.xcc
 check 1 -d
+check 1 malformed.xcc
 
 diff output test.output > /dev/null || testerror cli.xcc
 

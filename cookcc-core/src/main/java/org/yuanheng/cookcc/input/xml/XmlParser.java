@@ -15,18 +15,12 @@
  */
 package org.yuanheng.cookcc.input.xml;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 
 import org.apache.xerces.parsers.DOMParser;
 import org.apache.xerces.xni.*;
 import org.w3c.dom.Node;
-import org.xml.sax.EntityResolver;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
-import org.yuanheng.cookcc.doc.*;
+import org.xml.sax.*;
 
 import cookxml.core.CookXml;
 import cookxml.core.adder.CallFunctionAdder;
@@ -36,6 +30,10 @@ import cookxml.core.creator.DefaultCreator;
 import cookxml.core.setter.CallFunctionSetter;
 import cookxml.core.setter.DefaultSetter;
 import cookxml.core.taglibrary.InheritableTagLibrary;
+
+import org.yuanheng.cookcc.Main;
+import org.yuanheng.cookcc.doc.*;
+import org.yuanheng.cookcc.exception.FatalErrorException;
 
 /**
  * @author Heng Yuan
@@ -84,6 +82,31 @@ public class XmlParser
 		tagLibrary.setCreator ("rhs", new RhsCreator ());
 		s_tagLibrary = tagLibrary;
 	}
+
+	/**
+	 * Throws on errors and fatal errors, so that a malformed file stops the
+	 * parse.  Warnings go through {@link Main#warn(String)}.
+	 */
+	private final static ErrorHandler s_errorHandler = new ErrorHandler ()
+	{
+		@Override
+		public void warning (SAXParseException ex)
+		{
+			Main.warn (ex.getMessage ());
+		}
+
+		@Override
+		public void error (SAXParseException ex) throws SAXException
+		{
+			throw ex;
+		}
+
+		@Override
+		public void fatalError (SAXParseException ex) throws SAXException
+		{
+			throw ex;
+		}
+	};
 
 	private static class Parser extends DOMParser
 	{
@@ -147,12 +170,26 @@ public class XmlParser
 		}
 	}
 
+	/**
+	 * Parses a .xcc file.
+	 *
+	 * @param	file
+	 *			the .xcc file.
+	 * @return	the document described by the file.
+	 * @throws	FatalErrorException
+	 *			if the file cannot be read or is not well-formed XML.  For a
+	 *			syntax error, the message starts with the file name, line and
+	 *			column.
+	 */
 	public static Document parse (File file)
 	{
 		try
 		{
 			CookXml cookXml = new CookXml (null, s_tagLibrary, (Object)null);
 			Parser parser = new Parser ();
+			// Report syntax errors only through the exception that parse throws,
+			// not also on System.err.
+			parser.setErrorHandler (s_errorHandler);
 			// Pass the bytes, not a Reader, so that the XML parser picks the
 			// encoding from the byte order mark or the encoding declaration
 			// (UTF-8 if neither is present), not from the platform default.
@@ -169,10 +206,46 @@ public class XmlParser
 			}
 			return (Document)cookXml.xmlDecode (parser.getDocument ());
 		}
+		catch (SAXParseException ex)
+		{
+			// The user's input is wrong, not CookCC, so the message is enough.
+			throw new FatalErrorException (getLocation (file, ex) + ex.getMessage ());
+		}
+		catch (FileNotFoundException ex)
+		{
+			// Also the user's input; the message names the file.
+			throw new FatalErrorException (ex.getMessage ());
+		}
+		catch (FatalErrorException ex)
+		{
+			throw ex;
+		}
 		catch (Exception ex)
 		{
-			ex.printStackTrace ();
+			String msg = ex.getMessage ();
+			if (msg == null)
+			{
+				msg = ex.toString ();
+			}
+			throw new FatalErrorException (msg, ex);
 		}
-		return null;
+	}
+
+	/**
+	 * Formats the location of a syntax error as {@code file:line:column: }, leaving
+	 * out the parts that the XML parser does not know.
+	 */
+	private static String getLocation (File file, SAXParseException ex)
+	{
+		StringBuilder builder = new StringBuilder (file.getPath ());
+		if (ex.getLineNumber () > 0)
+		{
+			builder.append (':').append (ex.getLineNumber ());
+			if (ex.getColumnNumber () > 0)
+			{
+				builder.append (':').append (ex.getColumnNumber ());
+			}
+		}
+		return builder.append (": ").toString ();
 	}
 }

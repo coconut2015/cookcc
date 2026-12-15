@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-undefined-entity.xcc:6:22: The entity "nosuch" was referenced, but not declared. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a&nosuch;</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

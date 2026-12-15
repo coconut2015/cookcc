@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Not well-formed XML: the rule element is never closed. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+	</lexer>
+</cookcc>

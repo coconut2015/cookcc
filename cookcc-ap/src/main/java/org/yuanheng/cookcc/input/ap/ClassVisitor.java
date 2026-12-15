@@ -255,27 +255,27 @@ class ClassVisitor
 
 	/**
 	 * Parses the {@code @Lex} annotations stacked on a method, which the compiler has
-	 * packed into a {@link Lex.List}.
+	 * packed into a {@link LexContainer}.
 	 *
-	 * @param	list
+	 * @param	container
 	 *			the container, or null if the method does not have stacked {@code @Lex}.
 	 * @param	method
 	 *			the method.
 	 */
-	private void parseLexList (Lex.List list, ExecutableElement method)
+	private void parseLexContainer (LexContainer container, ExecutableElement method)
 	{
-		if (list == null)
+		if (container == null)
 		{
 			return;
 		}
 		List<TreePath> paths = m_parent.getAnnotationPaths (method, Lex.class.getName ());
-		if (paths == null || paths.size () != list.value ().length)
+		if (paths == null || paths.size () != container.value ().length)
 		{
-			parseLexs (list.value (), method, Lex.List.class.getCanonicalName (), "value");
+			parseLexs (container.value (), method, LexContainer.class.getName (), "value");
 			return;
 		}
 		int i = 0;
-		for (Lex lex : list.value ())
+		for (Lex lex : container.value ())
 		{
 			parseLex (lex, method, getLineNumber (method, paths.get (i++)));
 		}
@@ -393,27 +393,27 @@ class ClassVisitor
 
 	/**
 	 * Parses the {@code @Rule} annotations stacked on a method, which the compiler has
-	 * packed into a {@link Rule.List}.
+	 * packed into a {@link RuleContainer}.
 	 *
-	 * @param	list
+	 * @param	container
 	 *			the container, or null if the method does not have stacked {@code @Rule}.
 	 * @param	method
 	 *			the method.
 	 */
-	private void parseRuleList (Rule.List list, ExecutableElement method)
+	private void parseRuleContainer (RuleContainer container, ExecutableElement method)
 	{
-		if (list == null)
+		if (container == null)
 		{
 			return;
 		}
 		List<TreePath> paths = m_parent.getAnnotationPaths (method, Rule.class.getName ());
-		if (paths == null || paths.size () != list.value ().length)
+		if (paths == null || paths.size () != container.value ().length)
 		{
-			parseRules (list.value (), method, Rule.List.class.getCanonicalName (), "value");
+			parseRules (container.value (), method, RuleContainer.class.getName (), "value");
 			return;
 		}
 		int i = 0;
-		for (Rule rule : list.value ())
+		for (Rule rule : container.value ())
 		{
 			parseRule (rule, method, getLineNumber (method, paths.get (i++)));
 		}
@@ -595,14 +595,14 @@ class ClassVisitor
 	{
 		m_currentLocation = new SourceLocation (method);
 		parseLexs (method.getAnnotation (Lexs.class), method);
-		parseLexList (method.getAnnotation (Lex.List.class), method);
+		parseLexContainer (method.getAnnotation (LexContainer.class), method);
 		parseLex (method.getAnnotation (Lex.class), method, -1);
 		parseShortcuts (method.getAnnotation (Shortcuts.class));
 		parseShortcut (method.getAnnotation (Shortcut.class));
 		parseTreeRule (method);
 		parseIgnore (method.getAnnotation (Ignore.class), method);
 		parseRules (method.getAnnotation (Rules.class), method);
-		parseRuleList (method.getAnnotation (Rule.List.class), method);
+		parseRuleContainer (method.getAnnotation (RuleContainer.class), method);
 		parseRule (method.getAnnotation (Rule.class), method, -1);
 	}
 

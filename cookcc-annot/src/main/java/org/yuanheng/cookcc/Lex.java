@@ -29,7 +29,7 @@ import java.lang.annotation.RetentionPolicy;
  * @author Heng Yuan
  * @since 0.3
  */
-@Repeatable (Lex.List.class)
+@Repeatable (LexContainer.class)
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Lex
 {
@@ -66,21 +66,4 @@ public @interface Lex
 	 */
 	String token () default "";
 
-	/**
-	 * The container that the compiler uses for stacked {@code @Lex} annotations.
-	 * Use {@link Lexs} to list them explicitly instead.
-	 *
-	 * @author Heng Yuan
-	 * @since 1.0.0
-	 */
-	@Retention (value = RetentionPolicy.SOURCE)
-	@interface List
-	{
-		/**
-		 * The stacked annotations, in source order.
-		 *
-		 * @return	an array of {@link Lex}.
-		 */
-		Lex[] value ();
-	}
 }

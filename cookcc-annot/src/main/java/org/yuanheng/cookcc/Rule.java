@@ -29,7 +29,7 @@ import java.lang.annotation.RetentionPolicy;
  * @author Heng Yuan
  * @since 0.3
  */
-@Repeatable (Rule.List.class)
+@Repeatable (RuleContainer.class)
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Rule
 {
@@ -61,21 +61,4 @@ public @interface Rule
 	 */
 	String precedence () default "";
 
-	/**
-	 * The container that the compiler uses for stacked {@code @Rule} annotations.
-	 * Use {@link Rules} to list them explicitly instead.
-	 *
-	 * @author Heng Yuan
-	 * @since 1.0.0
-	 */
-	@Retention (value = RetentionPolicy.SOURCE)
-	@interface List
-	{
-		/**
-		 * The stacked annotations, in source order.
-		 *
-		 * @return	an array of {@link Rule}.
-		 */
-		Rule[] value ();
-	}
 }

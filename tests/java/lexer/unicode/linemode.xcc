@@ -1,0 +1,44 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<!--
+	A character mode lexer in line mode, where the DFA loop keeps the current
+	character in a char variable to check for the end of line.
+-->
+<cookcc unicode="true">
+	<lexer linemode="true">
+		<rule>
+			<pattern>^\u00a7[^\n]*</pattern>
+			<action>print ("SECTION", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\u0400-\u04ff]+</pattern>
+			<action>print ("CYRILLIC", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>print ("OTHER", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private static void print (String name, String text)
+	{
+		StringBuilder builder = new StringBuilder (name);
+		builder.append (':');
+		for (int i = 0; i < text.length (); ++i)
+		{
+			builder.append (' ').append (Integer.toHexString (text.charAt (i)));
+		}
+		System.out.println (builder);
+	}
+
+	]]></code>
+</cookcc>

@@ -1,0 +1,60 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<!--
+	The byte mode counterpart of unicode-*.xcc: bytes 0x80 to 0xff, which the
+	generated lexer must read as unsigned (the "& 0xff" in the DFA lookup).
+	The actions print lengths, not text, because yyText () decodes the bytes
+	with the platform charset.
+-->
+<cookcc main="false">
+	<lexer table="full">
+		<rule>
+			<pattern nocase="true">\xe9t\xe9</pattern>
+			<action>print ("NOCASE");</action>
+		</rule>
+		<rule>
+			<pattern>\xff</pattern>
+			<action>print ("FF");</action>
+		</rule>
+		<rule>
+			<pattern>[\x80-\xfe]+</pattern>
+			<action>print ("HIGH");</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>print ("WORD");</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>print ("OTHER");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private void print (String name)
+	{
+		System.out.println (name + ": " + yyLength ());
+	}
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		InputStream is = new FileInputStream (args[0]);
+		lexer.setInput (is);
+		if (lexer.getInput () != is)
+		{
+			throw new IllegalStateException ("getInput");
+		}
+		lexer.yyLex ();
+		is.close ();
+	}
+	]]></code>
+</cookcc>

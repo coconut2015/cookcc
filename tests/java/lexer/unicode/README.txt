@@ -1,0 +1,14 @@
+Tests the lexer code paths that depend on the character set:
+
+unicode-*.xcc	character mode (unicode="true") with Latin-1, Greek, CJK,
+		U+FFFF, supplementary characters as surrogate pairs, nocase
+		above 255, and an XML character reference in a pattern, for
+		the ecs and compressed tables.
+bytes-*.xcc	byte mode with bytes 0x80 to 0xff, for all three tables.
+include.xcc	-unicode on the command line, yyPushInput / yyPopInput with
+		a Reader, and the generated main () and open ().
+linemode.xcc	character mode in line mode.
+
+The grammars use escapes and XML character references so that they stay
+ASCII.  The inputs are UTF-8 (test.input, include.input, include.txt,
+linemode.input) or raw bytes (bytes.input).

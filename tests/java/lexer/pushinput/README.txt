@@ -1,1 +1,9 @@
 This test checks the yyPushInput, yyPopInput and yyInputStackSize functions.
+
+pushinput.xcc	nested includes, with yyWrap () calling yyPopInput ().
+linemode.xcc	the same grammar in line mode, where an included file that
+		ends with a new line reaches EOF at the start of a token.  The
+		input after the include must not be lost (linemode.input).
+popinput.xcc	yyPopInput () called from an action while the buffer is smaller
+		than the restored characters, so the buffer is replaced in the
+		middle of yyLex () (popinput.input).

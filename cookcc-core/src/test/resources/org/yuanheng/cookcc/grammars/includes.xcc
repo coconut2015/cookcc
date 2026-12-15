@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer with include files for the yyPushInput / yyPopInput tests.  The
+	file names are absolute paths written by the tests.  "#include" pushes a
+	file and yyWrap () pops it at its end; "#tiny" also shrinks the buffer, so
+	that the input yyPopInput () restores does not fit; "#end" pops the file
+	from an action.  GeneratedIncludeTest turns line mode on and off.
+-->
+<cookcc>
+	<lexer yywrap="true">
+		<rule>
+			<pattern>^#include\ [^\n]+</pattern>
+			<action>yyPushInput (open (yyText ().substring (9)));</action>
+		</rule>
+		<rule>
+			<pattern>^#tiny\ [^\n]+</pattern>
+			<action>
+				yyPushInput (open (yyText ().substring (6)));
+				setBufferSize (2);
+			</action>
+		</rule>
+		<rule>
+			<pattern>^#end</pattern>
+			<action>yyPopInput ();</action>
+		</rule>
+		<rule>
+			<pattern>[a-z0-9]+</pattern>
+			<action>out.add ("WORD:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>\n</pattern>
+			<action>out.add ("NL");</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>out.add ("EOF"); return 0;</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+
+		protected boolean yyWrap () throws IOException
+		{
+			if (yyInputStackSize () > 0)
+			{
+				yyPopInput ();
+				return false;
+			}
+			return true;
+		}
+	</code>
+</cookcc>

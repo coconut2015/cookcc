@@ -566,7 +566,13 @@ ${generated}
 	protected boolean yyRefreshBuffer () throws IOException
 	{
 		if (_yyBuffer == null)
+		{
 			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize];
+		}
+	<#if lexer.yywrap>
+		// the number of characters not yet consumed
+		int pending = _yyBufferEnd - _yyMatchStart;
+	</#if>
 		if (_yyMatchStart > 0)
 		{
 			if (_yyBufferEnd > _yyMatchStart)
@@ -591,10 +597,18 @@ ${generated}
 
 		int readSize = _yyIs.read (_yyBuffer, _yyBufferEnd, _yyBuffer.length - _yyBufferEnd);
 		if (readSize > 0)
+		{
 			_yyBufferEnd += readSize;
+		}
 	<#if lexer.yywrap>
 		else if (readSize < 0 && !yyWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
-			return yyRefreshBuffer ();
+		{
+			// yyWrap () may have restored characters into the buffer, such as
+			// the ones yyPopInput () brings back after an include.  Then it is
+			// not EOF yet even if the restored input itself is at EOF.
+			boolean refresh = yyRefreshBuffer ();
+			return refresh || (_yyBufferEnd - _yyMatchStart) > pending;
+		}
 	</#if>
 		return readSize >= 0;
 	}
@@ -704,10 +718,12 @@ ${generated}
 </#if>
 		char[] cc_accept = cc_lexer.accept;
 
-		<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
-
 		while (true)
 		{
+			// read _yyBuffer on each token since an action may replace it,
+			// such as yyPopInput () when the restored characters do not fit
+			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
+
 			// initiate variables necessary for lookup
 <#if lexer.bol>
 			_yyBOL = _yyIsNextBOL;

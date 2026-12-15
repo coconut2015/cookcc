@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 7: pattern: aĀ, Character Ā is out of range.. -->
+<!-- A literal character above 255 in byte mode, written as a character reference. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a&#x100;</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

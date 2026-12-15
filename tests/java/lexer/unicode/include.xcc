@@ -1,0 +1,70 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<!--
+	No unicode attribute: test.sh passes -unicode on the command line.  Uses
+	the generated main (), whose open () reads the file with the platform
+	charset, so test.sh runs it with -Dfile.encoding=UTF-8.  Covers the
+	character mode yyPushInput / yyPopInput (including the case where the
+	saved characters do not fit in the current buffer) and BOL.
+-->
+<cookcc>
+	<lexer bol="true" yywrap="true">
+		<rule>
+			<pattern>^#include\ [^\n]+</pattern>
+			<action>
+				yyPushInput (open (yyText ().substring (9)));
+			</action>
+		</rule>
+		<rule>
+			<pattern>^#tiny\ [^\n]+</pattern>
+			<action>
+				yyPushInput (open (yyText ().substring (6)));
+				// a buffer smaller than the characters saved by yyPushInput
+				setBufferSize (2);
+			</action>
+		</rule>
+		<rule>
+			<pattern>^\u00a7[^\n]*</pattern>
+			<action>print ("SECTION", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\u0400-\u04ff]+</pattern>
+			<action>print ("CYRILLIC", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>print ("OTHER", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private static void print (String name, String text)
+	{
+		StringBuilder builder = new StringBuilder (name);
+		builder.append (':');
+		for (int i = 0; i < text.length (); ++i)
+		{
+			builder.append (' ').append (Integer.toHexString (text.charAt (i)));
+		}
+		System.out.println (builder);
+	}
+
+	protected boolean yyWrap () throws IOException
+	{
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+	]]></code>
+</cookcc>

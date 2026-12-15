@@ -35,6 +35,7 @@ import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.TokensDoc;
+import org.yuanheng.cookcc.exception.CookCCException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 
 import com.sun.source.tree.CompilationUnitTree;
@@ -95,6 +96,8 @@ public class CookCCProcessor implements Processor
 	private Trees m_trees;
 
 	private final Map<String, Document> m_docs = new HashMap<String, Document> ();
+	/** the class visitor of each document, to find the source of an error */
+	private final Map<Document, ClassVisitor> m_visitors = new IdentityHashMap<Document, ClassVisitor> ();
 	private final Map<String, Collection<TokensDoc>> m_tokens = new HashMap<String, Collection<TokensDoc>> ();
 
 	public CookCCProcessor ()
@@ -113,12 +116,63 @@ public class CookCCProcessor implements Processor
 
 	public void warn (String message)
 	{
-		System.err.println ("warning: " + message);
+		m_messager.printMessage (Diagnostic.Kind.WARNING, message);
 	}
 
+	/**
+	 * Reports an error through the compiler, which makes the compilation fail.
+	 *
+	 * @param	message
+	 *			the error message.
+	 */
 	public void error (String message)
 	{
-		System.err.println ("error: " + message);
+		m_messager.printMessage (Diagnostic.Kind.ERROR, message);
+	}
+
+	/**
+	 * Reports an error on a source element through the compiler, which makes the compilation fail.
+	 *
+	 * @param	message
+	 *			the error message.
+	 * @param	location
+	 *			where the error is.  The compiler shows the file and line of the element, and of
+	 *			the annotation when there is one.
+	 */
+	void error (String message, SourceLocation location)
+	{
+		if (location.m_mirror == null)
+		{
+			m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element);
+		}
+		else
+		{
+			m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element, location.m_mirror);
+		}
+	}
+
+	/**
+	 * Reports an exception thrown while processing a grammar as an error on the source it came
+	 * from.
+	 *
+	 * @param	ex
+	 *			the exception.
+	 * @param	visitor
+	 *			the visitor of the class being processed.
+	 */
+	private void error (Exception ex, ClassVisitor visitor)
+	{
+		if (ex instanceof CookCCException)
+		{
+			// a grammar error: point at the annotation on its line; its message is in toString ()
+			SourceLocation location = visitor.getLocation (((CookCCException)ex).getLineNumber ());
+			error (ex.toString (), location == null ? visitor.getLocation () : location);
+			return;
+		}
+		// not a grammar error: the stack trace helps to find the cause
+		String message = ex.getMessage ();
+		error (message == null ? ex.toString () : message, visitor.getLocation ());
+		ex.printStackTrace ();
 	}
 
 	public Element getElement (TypeMirror t)
@@ -131,21 +185,92 @@ public class CookCCProcessor implements Processor
 		return m_elementUtils.getDocComment (e);
 	}
 
-	public long getLineNumber (Element e)
+	/**
+	 * Gets the compiler's syntax tree API.
+	 *
+	 * @return	the trees, or null if the compiler is not javac (Eclipse's compiler, for example).
+	 */
+	private Trees getTrees ()
 	{
 		if (m_trees == null)
-			m_trees = Trees.instance (m_env);
-		TreePath tp = m_trees.getPath (e);
+		{
+			try
+			{
+				m_trees = Trees.instance (m_env);
+			}
+			catch (IllegalArgumentException ex)
+			{
+				// not javac
+				return null;
+			}
+		}
+		return m_trees;
+	}
+
+	/**
+	 * Gets the line number of an element in its source.
+	 *
+	 * @param	e
+	 *			the element.
+	 * @return	the line number, or 0 if it is unknown.
+	 */
+	public long getLineNumber (Element e)
+	{
+		return getLineNumber (e, null);
+	}
+
+	/**
+	 * Gets the line number of an annotation of an element in its source.
+	 *
+	 * @param	e
+	 *			the element.
+	 * @param	mirror
+	 *			the annotation, which can be nested in another annotation of the element.  If
+	 *			null, or not found, the line of the element itself.
+	 * @return	the line number, or 0 if it is unknown, such as for an element read from a class
+	 *			file.
+	 */
+	long getLineNumber (Element e, AnnotationMirror mirror)
+	{
+		Trees trees = getTrees ();
+		if (trees == null)
+		{
+			return 0;
+		}
+		TreePath tp = mirror == null ? trees.getPath (e) : trees.getPath (e, mirror);
+		if (tp == null)
+		{
+			return 0;
+		}
 		CompilationUnitTree cu = tp.getCompilationUnit ();
-		long startOffset = m_trees.getSourcePositions ().getStartPosition (cu, tp.getLeaf ());
+		long startOffset = trees.getSourcePositions ().getStartPosition (cu, tp.getLeaf ());
+		if (startOffset < 0)
+		{
+			return 0;
+		}
 		return cu.getLineMap ().getLineNumber (startOffset);
 	}
 
+	/**
+	 * Gets the source file of an element.
+	 *
+	 * @param	e
+	 *			the element.
+	 * @return	the source file, or null if it is unknown, such as for an element read from a
+	 *			class file.
+	 */
 	public File getFile (Element e)
 	{
-		if (m_trees == null)
-			m_trees = Trees.instance (m_env);
-		TreePath tp = m_trees.getPath (e);
+		Trees trees = getTrees ();
+		if (trees == null)
+		{
+			return null;
+		}
+		TreePath tp = trees.getPath (e);
+		if (tp == null)
+		{
+			return null;
+		}
 		CompilationUnitTree cu = tp.getCompilationUnit ();
 		JavaFileObject src = cu.getSourceFile ();
 		if (src.getKind () != JavaFileObject.Kind.SOURCE)
@@ -188,7 +313,10 @@ public class CookCCProcessor implements Processor
 			{
 				Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
 				if (tokensDocs == null)
-					throw new IllegalArgumentException ("Unable to find the token class " + cl);
+				{
+					error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
+					continue;
+				}
 				addTokens (doc, tokensDocs);
 				usedTokenClass.add (cl);
 
@@ -225,7 +353,7 @@ public class CookCCProcessor implements Processor
 			}
 			catch (Exception ex)
 			{
-				ex.printStackTrace ();
+				error (ex, m_visitors.get (doc));
 			}
 		}
 	}
@@ -299,7 +427,9 @@ public class CookCCProcessor implements Processor
 		}
 		catch (Exception ex)
 		{
-			ex.printStackTrace();
+			// such as an invalid -A option value
+			String message = ex.getMessage ();
+			error (message == null ? ex.toString () : message);
 		}
 	}
 
@@ -339,8 +469,19 @@ public class CookCCProcessor implements Processor
 			}
 
 			ClassVisitor classVisitor = new ClassVisitor (this);
-			classVisitor.visit (option, typeElem);
+			try
+			{
+				classVisitor.visit (option, typeElem);
+			}
+			catch (Exception ex)
+			{
+				// such as a @Rule whose args do not match the method; skip the class
+				String message = ex.getMessage ();
+				error (message == null ? ex.toString () : message, classVisitor.getCurrentLocation ());
+				return;
+			}
 			m_docs.put (className, classVisitor.getDoc ());
+			m_visitors.put (classVisitor.getDoc (), classVisitor);
 		}
 	}
 
@@ -394,15 +535,15 @@ public class CookCCProcessor implements Processor
 				}
 				catch (Exception ex)
 				{
-					error (ex.toString ());
-					ex.printStackTrace ();
+					error (ex, m_visitors.get (doc));
 				}
 			}
 			return m_docs.size () > 0;
 		}
 		catch (Exception ex)
 		{
-			error (ex.getMessage ());
+			String message = ex.getMessage ();
+			error (message == null ? ex.toString () : message);
 			ex.printStackTrace ();
 			return false;
 		}

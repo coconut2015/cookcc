@@ -1156,25 +1156,25 @@ public class Parser implements SymbolLibrary
 
 				if (reduceState != null && column[j] > 0)
 				{
-					// possible shift reduce error, try to resolve
+					// possible shift reduce error, try to resolve it as yacc does:
+					// compare the precedence of the lookahead token with the
+					// precedence of the production to be reduced.
 
-					Token shiftPrecedence = Token.DEFAULT;
-
-					// we need to check the precedence of the rules of the destination
-					// kernel (important!) set, not the how set.
-
-					ItemSet destSet = _DFAStates.get (column[j]);
-
-					for (Item item : destSet.getKernelItems ())
+					Token shiftPrecedence = m_terminalMap.get (m_usedSymbols[j]);
+					if (shiftPrecedence == null)
 					{
-						Token prec = item.getProduction ().getPrecedence ();
-						if (shiftPrecedence.level < prec.level)
-							shiftPrecedence = prec;
+						shiftPrecedence = Token.DEFAULT;
 					}
-
 					Token reducePrecedence = reduceState.getPrecedence ();
 
-					if (shiftPrecedence.level < reducePrecedence.level)
+					if (shiftPrecedence.level == 0 || reducePrecedence.level == 0)
+					{
+						// unresolved conflict: shift by default, as yacc does.
+						reason = ", due to shift/reduce conflict";
+						reduceState = null;
+						++m_shiftConflict;
+					}
+					else if (shiftPrecedence.level < reducePrecedence.level)
 					{
 						// we go for the reduce
 						reason = ", due to precedence";
@@ -1185,43 +1185,22 @@ public class Parser implements SymbolLibrary
 						reason = ", due to precedence";
 						reduceState = null;
 					}
+					else if (shiftPrecedence.type == Token.LEFT)
+					{
+						reason = ", due to left associativity";
+					}
+					else if (shiftPrecedence.type == Token.RIGHT)
+					{
+						reason = ", due to right associativity";
+						reduceState = null;
+					}
 					else
 					{
-						// now check associativity
-						if (shiftPrecedence.type == Token.LEFT)
-						{
-							reason = ", due to left associativity";
-						}
-						else if (shiftPrecedence.type == Token.RIGHT)
-						{
-							// right associativity
-							if (shiftPrecedence.level > 0)
-							{
-								reason = ", due to right associativity";
-								reduceState = null;
-							}
-							else
-							{
-								reason = ", due to shift/reduce conflict";
-								reduceState = null;
-								++m_shiftConflict;
-							}
-						}
-						else if (shiftPrecedence.level > 0)
-						{
-							// %nonassoc at the same level: neither shift nor
-							// reduce, the input is a syntax error (as in yacc).
-							reason = ", due to non-associativity";
-							reduceState = null;
-							column[j] = 0;
-						}
-						else
-						{
-							// unresolved conflict: shift by default, as yacc does.
-							reason = ", due to shift/reduce conflict";
-							reduceState = null;
-							++m_shiftConflict;
-						}
+						// %nonassoc at the same level: neither shift nor
+						// reduce, the input is a syntax error (as in yacc).
+						reason = ", due to non-associativity";
+						reduceState = null;
+						column[j] = 0;
 					}
 				}
 				if (reduceState != null)

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.exception.ParserException;
+import org.yuanheng.cookcc.input.xml.XmlParser;
 import org.yuanheng.cookcc.input.yacc.YaccParser;
 
 /**
@@ -74,6 +75,25 @@ public class ParserConstructionTest
 	private Parser build (String rules) throws Exception
 	{
 		return build ("", rules);
+	}
+
+	/**
+	 * Builds the parser for a grammar in XML format.
+	 *
+	 * @param	tokens	the &lt;tokens&gt; elements.
+	 * @param	grammars	the &lt;grammar&gt; elements.
+	 * @return	the parser.
+	 */
+	private Parser buildXml (String tokens, String grammars) throws Exception
+	{
+		File file = File.createTempFile ("grammar", ".xcc", m_folder);
+		Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
+		writer.write ("<?xml version=\"1.0\"?>\n<cookcc>\n" + tokens + "\n<parser start=\"E\">\n" + grammars + "\n</parser>\n</cookcc>\n");
+		writer.close ();
+
+		Document doc = XmlParser.parse (file);
+		Assertions.assertNotNull (doc);
+		return Parser.getParser (doc, new OptionMap ());
 	}
 
 	/**
@@ -189,6 +209,57 @@ public class ParserConstructionTest
 		Assertions.assertEquals (0, parser.getShiftConflict ());
 		Assertions.assertFalse (reducesOn (parser, new int[] { 0, '<', 0 }, '<'));
 		Assertions.assertTrue (reducesOn (parser, new int[] { 0, '<', 0 }, Parser.FINISH));
+	}
+
+	@Test
+	public void testPrecedenceComesFromLookahead () throws Exception
+	{
+		// '[' binds tighter than '+', so "a + a [a]" is "a + (a [a])".  The
+		// rule E '[' E ']' has no precedence (']' has none), which must not
+		// matter: the lookahead token '[' decides.
+		Parser parser = build ("%left '+'\n%left '['", "E : E '+' E | E '[' E ']' | 'a' ;");
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertFalse (reducesOn (parser, new int[] { 0, '+', 0 }, '['));
+		Assertions.assertTrue (reducesOn (parser, new int[] { 0, '+', 0 }, '+'));
+	}
+
+	@Test
+	public void testTokenWithoutPrecedenceIsUnresolved () throws Exception
+	{
+		// '*' has no precedence, so every conflict that involves it, either
+		// as the lookahead or as the rule's last token, is unresolved and
+		// shifts.  E '+' E on '+' is still resolved by left associativity.
+		Parser parser = build ("%left '+'", "E : E '+' E | E '*' E | 'a' ;");
+		Assertions.assertEquals (3, parser.getShiftConflict ());
+		Assertions.assertFalse (reducesOn (parser, new int[] { 0, '+', 0 }, '*'));
+		Assertions.assertFalse (reducesOn (parser, new int[] { 0, '*', 0 }, '+'));
+		Assertions.assertTrue (reducesOn (parser, new int[] { 0, '+', 0 }, '+'));
+	}
+
+	@Test
+	public void testTypedFirstTokenGroupHasPrecedence () throws Exception
+	{
+		// The first <tokens> group has a type, so it has a precedence even
+		// though it is first: '+' is left associative and below '*'.
+		Parser parser = buildXml ("<tokens type=\"left\">'+'</tokens>\n<tokens type=\"left\">'*'</tokens>",
+								  "<grammar rule=\"E\"><rhs>E '+' E</rhs><rhs>E '*' E</rhs><rhs>'a'</rhs></grammar>");
+		Assertions.assertEquals (0, parser.getShiftConflict ());
+		Assertions.assertTrue (reducesOn (parser, new int[] { 0, '+', 0 }, '+'));
+		Assertions.assertFalse (reducesOn (parser, new int[] { 0, '+', 0 }, '*'));
+		Assertions.assertTrue (reducesOn (parser, new int[] { 0, '*', 0 }, '+'));
+	}
+
+	@Test
+	public void testUntypedFirstTokenGroupHasNoPrecedence () throws Exception
+	{
+		// Like yacc's %token, an untyped or nonassoc first <tokens> group
+		// has no precedence, so the conflict on '+' is unresolved.
+		for (String tokens : new String[] { "<tokens>'+'</tokens>", "<tokens type=\"nonassoc\">'+'</tokens>" })
+		{
+			Parser parser = buildXml (tokens, "<grammar rule=\"E\"><rhs>E '+' E</rhs><rhs>'a'</rhs></grammar>");
+			Assertions.assertEquals (1, parser.getShiftConflict ());
+			Assertions.assertFalse (reducesOn (parser, new int[] { 0, '+', 0 }, '+'));
+		}
 	}
 
 	@Test

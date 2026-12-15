@@ -145,7 +145,9 @@ lexer, you can skip this section.
 sets the associativity: ``TokenType.LEFT``, ``TokenType.RIGHT`` or
 ``TokenType.NONASSOC`` (the default). Constants without ``@TokenGroup``
 belong to the group of the constant before them. Later groups have higher
-precedence.
+precedence. The first group has no precedence unless its type is
+``TokenType.LEFT`` or ``TokenType.RIGHT``, so it is the place for plain
+tokens.
 
 .. code-block:: java
 

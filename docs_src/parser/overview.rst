@@ -64,16 +64,18 @@ associativity:
 
 - Tokens are declared in groups (``<tokens>`` in XML, ``@TokenGroup`` in
   Java, ``%left``, ``%right`` and ``%nonassoc`` in yacc). Each later group
-  has a higher precedence.
+  has a higher precedence. The first group has no precedence unless it is
+  ``left`` or ``right``: like yacc's ``%token``, it holds plain tokens.
 - A production has the precedence of its last token, or that of the token
   named in ``precedence`` (``%prec`` in yacc).
-- When the next token has a higher precedence than the production, the
-  parser shifts; when it is lower, the parser reduces. When the two are
-  equal, ``left`` associativity reduces, ``right`` shifts, and ``nonassoc``
-  makes it a syntax error.
-- When neither the token nor the production has a precedence, the conflict
-  is not resolved. As in yacc, the parser shifts, and CookCC counts the conflict
-  in its ``shift/reduce conflicts`` warning.
+- The conflict is between reducing a production and shifting the next
+  (lookahead) token. When the token has a higher precedence than the
+  production, the parser shifts; when it is lower, the parser reduces. When
+  the two are equal, ``left`` associativity reduces, ``right`` shifts, and
+  ``nonassoc`` makes it a syntax error.
+- When the token or the production has no precedence, the conflict is not
+  resolved. As in yacc, the parser shifts, and CookCC counts the conflict in
+  its ``shift/reduce conflicts`` warning.
 
 The classic dangling ``else`` is handled this way, by giving the ``if``
 production without ``else`` a lower precedence than the ``ELSE`` token:

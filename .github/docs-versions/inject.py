@@ -32,7 +32,7 @@ Usage:
   inject.py <site> <label>=<path>[:dev] ...
 
 The first version is the default one, at the site root (path "").  Example:
-  inject.py site 0.4.3= 1.0-SNAPSHOT=dev:dev
+  inject.py site 0.4.3= 1.0.0-SNAPSHOT=dev:dev
 """
 
 import json

@@ -31,7 +31,7 @@ import java.lang.annotation.Target;
  * time.  Pass {@code -Anogenerated} to the annotation processor to turn it off.
  *
  * @author Heng Yuan
- * @since 0.4.4
+ * @since 1.0.0
  */
 @Documented
 @Retention (RetentionPolicy.CLASS)

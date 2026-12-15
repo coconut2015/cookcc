@@ -39,7 +39,7 @@ env:
   STABLE_REF: '0.4.x'
   STABLE_LABEL: '0.4.3'
   # The development version (master), shown under /dev/.
-  DEV_LABEL: '1.0-SNAPSHOT'
+  DEV_LABEL: '1.0.0-SNAPSHOT'
 
 permissions:
   contents: read

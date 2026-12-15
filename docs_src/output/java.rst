@@ -38,7 +38,7 @@ Options
      - Use generics in the generated code.
    * - ``-nogenerated``
      - Do not mark the generated classes with a ``Generated`` annotation;
-       see `Code coverage`_. (Since 0.4.4.)
+       see `Code coverage`_. (Since 1.0.0.)
 
 ``-debug`` adds tracing code to the generated lexer and parser. The options
 that apply to every language are listed in :doc:`../reference/options`.
@@ -94,7 +94,7 @@ shows the details.
 Code coverage
 -------------
 
-.. versionadded:: 0.4.4
+.. versionadded:: 1.0.0
 
 CookCC marks the generated class and each of its nested classes with a
 ``CLASS``-retention annotation named ``Generated``. Code coverage tools such

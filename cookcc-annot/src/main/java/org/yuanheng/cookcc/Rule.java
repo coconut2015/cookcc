@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,15 +15,21 @@
  */
 package org.yuanheng.cookcc;
 
+import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
- * Use this interface to mark a function which is called when
+ * Use this annotation to mark a function which is called when the rule is
+ * reduced.
+ * <p>
+ * A method can have more than one {@code @Rule} (Java 8 and later).  Stacking
+ * them is the same as listing them in {@link Rules}, which still works.
  *
  * @author Heng Yuan
  * @since 0.3
  */
+@Repeatable (Rule.List.class)
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Rule
 {
@@ -54,4 +60,22 @@ public @interface Rule
 	 * @return	the token
 	 */
 	String precedence () default "";
+
+	/**
+	 * The container that the compiler uses for stacked {@code @Rule} annotations.
+	 * Use {@link Rules} to list them explicitly instead.
+	 *
+	 * @author Heng Yuan
+	 * @since 1.0.0
+	 */
+	@Retention (value = RetentionPolicy.SOURCE)
+	@interface List
+	{
+		/**
+		 * The stacked annotations, in source order.
+		 *
+		 * @return	an array of {@link Rule}.
+		 */
+		Rule[] value ();
+	}
 }

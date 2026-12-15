@@ -17,6 +17,7 @@ package org.yuanheng.cookcc.input.ap;
 
 import java.io.IOException;
 import java.io.StringWriter;
+import java.lang.reflect.Method;
 import java.util.*;
 
 import javax.annotation.processing.*;
@@ -38,7 +39,10 @@ import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.exception.CookCCException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 
+import com.sun.source.tree.AnnotationTree;
 import com.sun.source.tree.CompilationUnitTree;
+import com.sun.source.tree.MethodTree;
+import com.sun.source.tree.Tree;
 import com.sun.source.util.TreePath;
 import com.sun.source.util.Trees;
 
@@ -143,6 +147,10 @@ public class CookCCProcessor implements Processor
 	 */
 	void error (String message, SourceLocation location)
 	{
+		if (location.m_path != null && printMessage (message, location.m_path))
+		{
+			return;
+		}
 		if (location.m_mirror == null)
 		{
 			m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element);
@@ -150,6 +158,37 @@ public class CookCCProcessor implements Processor
 		else
 		{
 			m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element, location.m_mirror);
+		}
+	}
+
+	/**
+	 * Reports an error on a node of the syntax tree through the compiler.
+	 * <p>
+	 * javac has had {@code Trees.printMessage} since Java 6, but the Trees API that CookCC is
+	 * compiled against predates it, so it is called by reflection.
+	 *
+	 * @param	message
+	 *			the error message.
+	 * @param	path
+	 *			the node.
+	 * @return	true if the error was reported, false if the compiler cannot do it.
+	 */
+	private boolean printMessage (String message, TreePath path)
+	{
+		Trees trees = getTrees ();
+		if (trees == null)
+		{
+			return false;
+		}
+		try
+		{
+			Method method = Trees.class.getMethod ("printMessage", Diagnostic.Kind.class, CharSequence.class, Tree.class, CompilationUnitTree.class);
+			method.invoke (trees, Diagnostic.Kind.ERROR, message, path.getLeaf (), path.getCompilationUnit ());
+			return true;
+		}
+		catch (Exception ex)
+		{
+			return false;
 		}
 	}
 
@@ -240,7 +279,20 @@ public class CookCCProcessor implements Processor
 			return 0;
 		}
 		TreePath tp = mirror == null ? trees.getPath (e) : trees.getPath (e, mirror);
-		if (tp == null)
+		return getLineNumber (tp);
+	}
+
+	/**
+	 * Gets the line number of a node in the syntax tree.
+	 *
+	 * @param	tp
+	 *			the path to the node, or null.
+	 * @return	the line number, or 0 if it is unknown.
+	 */
+	long getLineNumber (TreePath tp)
+	{
+		Trees trees = getTrees ();
+		if (trees == null || tp == null)
 		{
 			return 0;
 		}
@@ -251,6 +303,45 @@ public class CookCCProcessor implements Processor
 			return 0;
 		}
 		return cu.getLineMap ().getLineNumber (startOffset);
+	}
+
+	/**
+	 * Gets the annotations of a type that a method has in its source, in source order.
+	 * <p>
+	 * The compiler packs repeated annotations into a container that it makes up, and it cannot
+	 * point at each of them through the container.  This finds them in the syntax tree instead.
+	 *
+	 * @param	method
+	 *			the method.
+	 * @param	className
+	 *			the class name of the annotation.
+	 * @return	the paths to the annotations, or null if they are unknown, such as when the
+	 *			compiler is not javac.
+	 */
+	List<TreePath> getAnnotationPaths (ExecutableElement method, String className)
+	{
+		Trees trees = getTrees ();
+		if (trees == null)
+		{
+			return null;
+		}
+		TreePath methodPath = trees.getPath (method);
+		if (methodPath == null || !(methodPath.getLeaf () instanceof MethodTree))
+		{
+			return null;
+		}
+		TreePath modifiersPath = new TreePath (methodPath, ((MethodTree)methodPath.getLeaf ()).getModifiers ());
+		List<TreePath> paths = new ArrayList<TreePath> ();
+		for (AnnotationTree annotation : ((MethodTree)methodPath.getLeaf ()).getModifiers ().getAnnotations ())
+		{
+			TreePath path = new TreePath (modifiersPath, annotation);
+			Element type = trees.getElement (new TreePath (path, annotation.getAnnotationType ()));
+			if (type instanceof TypeElement && ((TypeElement)type).getQualifiedName ().contentEquals (className))
+			{
+				paths.add (path);
+			}
+		}
+		return paths;
 	}
 
 	/**

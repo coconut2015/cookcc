@@ -133,3 +133,16 @@ To run only the CookCC tasks:
    Include ``clean``. For annotation grammars, CookCC reads the file and class
    header comments of the generated class from its source, and the Java
    compiler skips that source when an up-to-date class file exists.
+
+Errors
+------
+
+When a grammar has an error, the plugin fails its build step with the error
+message, and Maven reports ``BUILD FAILURE`` as for any other failed plugin.
+In a multi-module build, ``--fail-at-end`` and the reactor summary work as
+usual, and an IDE that runs Maven inside its own process keeps running.
+
+.. note::
+
+   Versions of the plugin up to 1.0.2 let a grammar error end the whole Maven
+   process, with no ``BUILD FAILURE`` report.

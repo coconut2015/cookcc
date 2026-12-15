@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +17,13 @@ package org.yuanheng.cookcc;
 
 import java.io.File;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
 import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
@@ -455,30 +457,104 @@ public class Main
 		return s_codeGen;
 	}
 
-	public static void main (String[] args) throws Exception
+	/**
+	 * The command line entry point.  It runs CookCC and, on an error, prints the error and exits the
+	 * JVM with code 1.  Code that runs CookCC inside its own JVM, such as a build tool plugin, should
+	 * call {@link #run(String[])} instead.
+	 *
+	 * @param	args
+	 *			the command line arguments.
+	 */
+	public static void main (String[] args)
+	{
+		try
+		{
+			run (args);
+		}
+		catch (FatalErrorException ex)
+		{
+			if (!s_quiet)
+			{
+				System.err.println ("error: " + ex.getMessage ());
+				if (ex.getCause () != null)
+				{
+					ex.getCause ().printStackTrace (System.err);
+				}
+				System.err.flush ();
+			}
+			System.exit (1);
+		}
+	}
+
+	/**
+	 * Runs CookCC with command line arguments without exiting the JVM, so that it can be called
+	 * in-process.  Warnings still go to {@code System.err}; errors are thrown instead of printed.
+	 *
+	 * @param	args
+	 *			the command line arguments.
+	 * @throws	FatalErrorException
+	 *			if CookCC cannot generate its output.  The message describes the error.
+	 * @since 1.0
+	 */
+	public static void run (String[] args)
 	{
 		try
 		{
 			int fileIndex = parseOptions (args);
 
 			if (fileIndex < 0 || s_codeGen == null)
+			{
 				return;
+			}
 
 			if (fileIndex >= args.length)
+			{
 				error ("no input file specified.");
+			}
 
 			File file = new File (args[fileIndex]);
 			Class<?> parserClass = getParser (getExtension (file.getName ()));
 			if (parserClass == null)
+			{
 				error ("unknown file type: " + args[fileIndex]);
-			Document doc = (Document)parserClass.getMethod ("parse", File.class).invoke (null, file);
+			}
+			Document doc;
+			try
+			{
+				doc = (Document)parserClass.getMethod ("parse", File.class).invoke (null, file);
+			}
+			catch (InvocationTargetException ex)
+			{
+				// report what the input parser threw, not the reflection wrapper
+				throw toFatalError (ex.getCause ());
+			}
 
 			s_codeGen.generateOutput (doc);
 		}
 		catch (Exception ex)
 		{
-			error (ex);
+			throw toFatalError (ex);
 		}
+	}
+
+	private static FatalErrorException toFatalError (Throwable t)
+	{
+		if (t instanceof FatalErrorException)
+		{
+			return (FatalErrorException)t;
+		}
+		if (t instanceof Error)
+		{
+			// such as OutOfMemoryError; not a CookCC error
+			throw (Error)t;
+		}
+		String msg = t.getMessage ();
+		if (msg == null)
+		{
+			// some exceptions, such as CookCCException, only describe themselves in toString ()
+			msg = t.toString ();
+		}
+		return new FatalErrorException (msg, t);
 	}
 
 	private static String getExtension (String fileName)
@@ -504,25 +580,30 @@ public class Main
 		}
 	}
 
+	/**
+	 * Stops CookCC with an error caused by an exception.
+	 *
+	 * @param	ex
+	 *			the cause.
+	 * @throws	FatalErrorException
+	 *			always.  {@link #main(String[])} prints it and exits with code 1.
+	 */
 	public static void error (Exception ex)
 	{
-		if (!s_quiet)
-		{
-			System.err.println ("error: " + ex.getMessage ());
-			ex.printStackTrace (System.err);
-			System.err.flush ();
-		}
-		System.exit (1);
+		throw toFatalError (ex);
 	}
 
+	/**
+	 * Stops CookCC with an error message.
+	 *
+	 * @param	msg
+	 *			the error message.
+	 * @throws	FatalErrorException
+	 *			always.  {@link #main(String[])} prints it and exits with code 1.
+	 */
 	public static void error (String msg)
 	{
-		if (!s_quiet)
-		{
-			System.err.println ("error: " + msg);
-			System.err.flush ();
-		}
-		System.exit (1);
+		throw new FatalErrorException (msg);
 	}
 
 	public static void warn (String msg)

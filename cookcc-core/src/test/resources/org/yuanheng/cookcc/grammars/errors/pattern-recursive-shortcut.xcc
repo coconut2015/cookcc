@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 7: pattern: {a}, Shortcut a refers to itself.. -->
+<cookcc>
+	<lexer>
+		<shortcut name="a">x{a}</shortcut>
+		<rule>
+			<pattern><![CDATA[{a}]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

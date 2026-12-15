@@ -1,0 +1,28 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer>
+		<shortcut name="d">[0-9]</shortcut>
+		<shortcut name="dd">{d}{d}</shortcut>
+		<rule>
+			<pattern nocase="true">x\xff</pattern>
+			<action>System.out.println ("nocase: " + yyText ().length ());</action>
+		</rule>
+		<rule>
+			<pattern>y[\376\377]+</pattern>
+			<action>System.out.println ("octal: " + yyText ().length ());</action>
+		</rule>
+		<rule>
+			<pattern>{dd}-{dd}</pattern>
+			<action>System.out.println ("shortcut: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>System.out.println ("*" + (int)yyText ().charAt (0) + "*");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

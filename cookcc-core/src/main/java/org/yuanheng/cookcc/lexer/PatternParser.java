@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,22 +17,11 @@ package org.yuanheng.cookcc.lexer;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.ArrayList;
 
-import org.yuanheng.cookcc.CookCCOption;
-import org.yuanheng.cookcc.CookCCToken;
-import org.yuanheng.cookcc.Lex;
-import org.yuanheng.cookcc.Lexs;
-import org.yuanheng.cookcc.Rule;
-import org.yuanheng.cookcc.Shortcut;
-import org.yuanheng.cookcc.Shortcuts;
-import org.yuanheng.cookcc.TokenGroup;
-import org.yuanheng.cookcc.TokenType;
+import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.doc.ShortcutDoc;
-import org.yuanheng.cookcc.exception.EscapeSequenceException;
-import org.yuanheng.cookcc.exception.LexerException;
-import org.yuanheng.cookcc.exception.NestedSubExpressionException;
-import org.yuanheng.cookcc.exception.UnknownNameException;
-import org.yuanheng.cookcc.exception.VariableTrailContextException;
+import org.yuanheng.cookcc.exception.*;
 
 /**
  * @author Heng Yuan
@@ -84,11 +73,34 @@ class PatternParser extends PatternScanner
 	private boolean m_bol;
 	private LexerPattern m_pattern;
 
+	/** Names of the shortcuts being expanded, one per pushed input. */
+	private final ArrayList<String> m_shortcuts = new ArrayList<String> ();
+
 	public PatternParser (Lexer lexer, CCL ccl)
 	{
 		m_lexer = lexer;
 		m_ccl = ccl;
 		m_cclParser = new CCLParser (ccl);
+	}
+
+	/**
+	 * Checks that a character fits in the lexer's character set.
+	 *
+	 * @param	ch
+	 * 			the character
+	 * @param	text
+	 * 			the text the character came from, for the error message
+	 * @return	the character
+	 * @throws	LexerException
+	 * 			if the character is outside the character set
+	 */
+	private Character checkChar (int ch, String text)
+	{
+		if (ch >= m_ccl.EOF)
+		{
+			throw new LexerException (m_lineNumber, m_input, "Character " + text + " is out of range.");
+		}
+		return (char)ch;
 	}
 
 	private void validateLexerPattern (ChainPattern pattern, ChainPattern trailPattern)
@@ -125,8 +137,11 @@ class PatternParser extends PatternScanner
 		m_lineNumber = lineNumber;
 		m_input = text;
 		setInput (new StringReader (text));
+		m_shortcuts.clear ();
 		if (yyParse () != 0)
+		{
 			throw new LexerException (lineNumber, text, "parse error");
+		}
 		LexerPattern p = m_pattern;
 		p.setPrecedence (precedence);
 		reset ();
@@ -189,7 +204,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\'([0-9]{1,3})", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Character scanOct ()
 	{
-		return (char)Integer.parseInt (yyText ().substring (1), 8);
+		return checkChar (CCL.parseOct (yyText (), m_lineNumber, m_input), yyText ());
 	}
 
 	@Lex (pattern = "'\\\\x'[a-fA-F0-9]{1,2}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
@@ -201,7 +216,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\u'[a-fA-F0-9]{4}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Character scanUnicode ()
 	{
-		return (char)Integer.parseInt (yyText ().substring (2), 16);
+		return checkChar (Integer.parseInt (yyText ().substring (2), 16), yyText ());
 	}
 
 	// Invalid cases for escape characters
@@ -234,7 +249,19 @@ class PatternParser extends PatternScanner
 		name = name.substring (1, name.length () - 1);
 		ShortcutDoc shortcut = m_lexer.getDocument ().getLexer ().getShortcut (name);
 		if (shortcut == null)
+		{
 			throw new UnknownNameException (m_lineNumber, name, m_input);
+		}
+		// Drop the shortcuts whose text has been fully read.
+		while (m_shortcuts.size () > yyInputStackSize ())
+		{
+			m_shortcuts.remove (m_shortcuts.size () - 1);
+		}
+		if (m_shortcuts.contains (name))
+		{
+			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself.");
+		}
+		m_shortcuts.add (name);
 		yyPushInput (new StringReader ("(" + shortcut.getPattern () + ")"));
 	}
 
@@ -296,7 +323,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = ".|\\n", token = "CHAR")
 	Character scanChar ()
 	{
-		return yyText ().charAt (0);
+		return checkChar (yyText ().charAt (0), yyText ());
 	}
 
 	@Lex (pattern = "<<EOF>>")
@@ -359,7 +386,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = ".|\\n", state = "SQUOTE, DQUOTE", token = "CHAR")
 	Character scanQuoteChar ()
 	{
-		return yyText ().charAt (0);
+		return checkChar (yyText ().charAt (0), yyText ());
 	}
 
 	@Lex (pattern = "<<EOF>>", state = "CCLSTATE, SQUOTE, DQUOTE", token = "error")

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ import java.util.HashMap;
 
 import org.yuanheng.cookcc.exception.CCLException;
 import org.yuanheng.cookcc.exception.EscapeSequenceException;
+import org.yuanheng.cookcc.exception.LexerException;
 
 /**
  * @author Heng Yuan
@@ -123,6 +124,34 @@ public class CCL
 	public boolean[] getPosixCCL (String name)
 	{
 		return m_posixCCL.get (name);
+	}
+
+	/**
+	 * Parses an octal escape sequence such as <code>\101</code>.
+	 *
+	 * @param	text
+	 * 			the escape sequence: a backslash followed by 1 to 3 digits
+	 * @param	lineNumber
+	 * 			the line number of the pattern, for the error message
+	 * @param	pattern
+	 * 			the pattern, for the error message
+	 * @return	the character value
+	 * @throws	LexerException
+	 * 			if a digit is 8 or 9
+	 */
+	static int parseOct (String text, long lineNumber, String pattern)
+	{
+		int value = 0;
+		for (int i = 1; i < text.length (); ++i)
+		{
+			char ch = text.charAt (i);
+			if (ch > '7')
+			{
+				throw new LexerException (lineNumber, pattern, "Invalid octal escape sequence " + text + ".");
+			}
+			value = value * 8 + (ch - '0');
+		}
+		return value;
 	}
 
 	/**

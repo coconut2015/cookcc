@@ -30,10 +30,13 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.exception.FatalErrorException;
+import org.yuanheng.cookcc.input.xml.XmlParser;
 import org.yuanheng.cookcc.lexer.Lexer;
 import org.yuanheng.cookcc.parser.Parser;
 
@@ -44,9 +47,10 @@ import org.yuanheng.cookcc.parser.Parser;
  * <pre>
  * &lt;!-- expect: ExceptionClassSimpleName: message --&gt;
  * </pre>
- * where the message is the exception's {@link Throwable#getMessage ()}, the
- * text the command line tool prints after "error: ".  To add a case, add a
- * file.
+ * where the message is the exception's {@link Throwable#toString ()}.  A
+ * file that is not well-formed XML expects a FatalErrorException, whose
+ * message is the text the command line tool prints after "error: ", with
+ * the file's name in place of its path.  To add a case, add a file.
  *
  * @author Heng Yuan
  */
@@ -106,14 +110,38 @@ public class GrammarErrorTest
 		String expectedClass = matcher.group (1);
 		String expectedMessage = matcher.group (2);
 
-		Document doc = GeneratedCode.parseXml (file);
 		Exception ex = Assertions.assertThrows (Exception.class, () ->
 		{
+			Document doc = GeneratedCode.parseXml (file);
 			Lexer.getLexer (doc, new OptionMap ());
 			Parser.getParser (doc, new OptionMap ());
 		}, file.getName () + " was accepted");
 		Assertions.assertEquals (expectedClass, ex.getClass ().getSimpleName (), file.getName ());
-		// CookCC's exceptions put their text in toString (), not getMessage ()
-		Assertions.assertEquals (expectedMessage, ex.toString (), file.getName ());
+		String message;
+		if (ex instanceof FatalErrorException)
+		{
+			// XML syntax errors start with the file's path, which depends on
+			// where the tests run
+			message = ex.getMessage ().replace (file.getPath (), file.getName ());
+		}
+		else
+		{
+			// CookCC's exceptions put their text in toString (), not getMessage ()
+			message = ex.toString ();
+		}
+		Assertions.assertEquals (expectedMessage, message, file.getName ());
+	}
+
+	/**
+	 * A missing input file is reported as an error that names the file, with no
+	 * stack trace.
+	 */
+	@Test
+	public void testMissingFile () throws Exception
+	{
+		File file = new File ("nosuchdir", "nosuch.xcc");
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> XmlParser.parse (file));
+		Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
+		Assertions.assertNull (ex.getCause ());
 	}
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-mismatched-end-tag.xcc:8:4: The element type "rule" must be terminated by the matching end-tag "</rule>". -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+	</lexer>
+</cookcc>

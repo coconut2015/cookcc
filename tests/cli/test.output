@@ -24,3 +24,6 @@ error: nosuchdir does not exist.
 ### cookcc -d
 exit=1
 error: Missing argument for option -d
+### cookcc malformed.xcc
+exit=1
+error: malformed.xcc:8:4: The element type "rule" must be terminated by the matching end-tag "</rule>".

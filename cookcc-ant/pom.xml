@@ -19,6 +19,13 @@
 			<artifactId>ant</artifactId>
 			<scope>provided</scope>
 		</dependency>
+		<!-- The CookCC annotation processor, for the tests that run javac. -->
+		<dependency>
+			<groupId>org.yuanheng.cookcc</groupId>
+			<artifactId>cookcc-ap</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>

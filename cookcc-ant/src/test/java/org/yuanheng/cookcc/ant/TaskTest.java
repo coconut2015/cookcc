@@ -17,13 +17,20 @@ package org.yuanheng.cookcc.ant;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
+
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.types.Commandline;
+import org.apache.tools.ant.types.Path;
+import org.apache.tools.ant.types.Reference;
 import org.apache.tools.ant.util.JavaEnvUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -395,6 +402,189 @@ public class TaskTest
 		{
 			Assertions.assertEquals ("Error executing CookCC using APT", ex.getMessage ());
 		}
+	}
+
+	@Test
+	public void testJavaClasspath () throws Exception
+	{
+		File srcDir = newFolder ("src");
+		File libDir = newFolder ("lib");
+		File libJar = newFile ("lib.jar");
+		RecordingTask task = new RecordingTask ();
+		task.setProject (new Project ());
+		task.setSrcDir (srcDir);
+		// the nested <classpath> element
+		task.createClasspath ().setLocation (libDir);
+		// the classpath attribute
+		task.setClasspath (new Path (task.getProject (), libJar.getPath ()));
+		task.setSrc ("A.java");
+		task.execute ();
+
+		// the grammar's class path comes after CookCC and the source directory
+		String src = srcDir.getPath ();
+		Assertions.assertEquals (list ("-proc:only",
+								   "-processor", PROCESSOR,
+								   "-cp", COOKCC_PATH + File.pathSeparatorChar + src +
+										  File.pathSeparatorChar + libDir.getPath () +
+										  File.pathSeparatorChar + libJar.getPath (),
+								   "-s", src,
+								   "-Ad=" + src,
+								   new File (srcDir, "A.java").getPath ()),
+							 task.commands.get (0));
+	}
+
+	@Test
+	public void testJavaClasspathRef () throws Exception
+	{
+		File srcDir = newFolder ("src");
+		File libDir = newFolder ("lib");
+		Project project = new Project ();
+		project.addReference ("lib.path", new Path (project, libDir.getPath ()));
+		RecordingTask task = new RecordingTask ();
+		task.setProject (project);
+		task.setSrcDir (srcDir);
+		task.setClasspathRef (new Reference (project, "lib.path"));
+		task.setSrc ("A.java");
+		task.execute ();
+
+		List<String> args = task.commands.get (0);
+		Assertions.assertEquals (COOKCC_PATH + File.pathSeparatorChar + srcDir.getPath () +
+								 File.pathSeparatorChar + libDir.getPath (),
+								 args.get (args.indexOf ("-cp") + 1));
+	}
+
+	@Test
+	public void testJavaEmptyClasspath () throws Exception
+	{
+		File srcDir = newFolder ("src");
+		RecordingTask task = new RecordingTask ();
+		task.setProject (new Project ());
+		task.setSrcDir (srcDir);
+		// an empty <classpath/> adds nothing, not even a separator
+		task.createClasspath ();
+		task.setSrc ("A.java");
+		task.execute ();
+
+		List<String> args = task.commands.get (0);
+		Assertions.assertEquals (COOKCC_PATH + File.pathSeparatorChar + srcDir.getPath (),
+								 args.get (args.indexOf ("-cp") + 1));
+	}
+
+	private static void write (File file, String text) throws IOException
+	{
+		Assertions.assertTrue (file.getParentFile ().isDirectory () || file.getParentFile ().mkdirs ());
+		Files.write (file.toPath (), text.getBytes (StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * A task that runs javac with the real CookCC annotation processor, which
+	 * Maven puts on the class path of the tests.
+	 */
+	private static class JavacTask extends Task
+	{
+		@Override
+		protected String getCookCCPath ()
+		{
+			// Surefire starts the tests with a manifest-only jar, so
+			// java.class.path does not have the test class path.
+			return System.getProperty ("surefire.test.class.path", System.getProperty ("java.class.path"));
+		}
+	}
+
+	/**
+	 * Sets up an annotation grammar that imports a class from a library
+	 * outside the source directory, and compiles that library.
+	 *
+	 * @param	srcDir
+	 *			the source directory of the grammar.
+	 * @param	libDir
+	 *			the class output directory of the library.
+	 */
+	private static void createGrammarWithLibrary (File srcDir, File libDir) throws IOException
+	{
+		File libSrcDir = new File (libDir.getParentFile (), "libsrc");
+		File counter = new File (libSrcDir, "lib/Counter.java");
+		write (counter,
+			   "package lib;\n" +
+			   "public class Counter\n" +
+			   "{\n" +
+			   "\tpublic int count;\n" +
+			   "}\n");
+		JavaCompiler javac = ToolProvider.getSystemJavaCompiler ();
+		Assertions.assertNotNull (javac, "the tests need a JDK");
+		Assertions.assertTrue (libDir.isDirectory () || libDir.mkdirs ());
+		Assertions.assertEquals (0, javac.run (null, null, null, "-d", libDir.getPath (), counter.getPath ()));
+
+		write (new File (srcDir, "pkg/WordLexer.java"),
+			   "package pkg;\n" +
+			   "public abstract class WordLexer\n" +
+			   "{\n" +
+			   "}\n");
+		write (new File (srcDir, "pkg/WordScanner.java"),
+			   "package pkg;\n" +
+			   "import lib.Counter;\n" +
+			   "import org.yuanheng.cookcc.CookCCOption;\n" +
+			   "import org.yuanheng.cookcc.Lex;\n" +
+			   "@CookCCOption\n" +
+			   "public class WordScanner extends WordLexer\n" +
+			   "{\n" +
+			   "\tfinal Counter words = new Counter ();\n" +
+			   "\t@Lex (pattern = \"[a-z]+\")\n" +
+			   "\tprotected void word ()\n" +
+			   "\t{\n" +
+			   "\t\t++words.count;\n" +
+			   "\t}\n" +
+			   "\t@Lex (pattern = \"[^a-z]\")\n" +
+			   "\tprotected void ignore ()\n" +
+			   "\t{\n" +
+			   "\t}\n" +
+			   "\t@Lex (pattern = \"<<EOF>>\")\n" +
+			   "\tprotected int eof ()\n" +
+			   "\t{\n" +
+			   "\t\treturn 0;\n" +
+			   "\t}\n" +
+			   "}\n");
+	}
+
+	/**
+	 * Runs javac and CookCC on a grammar that imports a class from a library.
+	 * With the library on the task's class path, the lexer is generated.
+	 */
+	@Test
+	public void testJavaImportFromClasspath () throws Exception
+	{
+		File srcDir = newFolder ("src");
+		File libDir = new File (tmp, "lib");
+		createGrammarWithLibrary (srcDir, libDir);
+
+		JavacTask task = new JavacTask ();
+		task.setProject (new Project ());
+		task.setSrcDir (srcDir);
+		task.createClasspath ().setLocation (libDir);
+		task.setSrc ("pkg/WordScanner.java");
+		task.execute ();
+
+		String lexer = new String (Files.readAllBytes (new File (srcDir, "pkg/WordLexer.java").toPath ()), StandardCharsets.UTF_8);
+		Assertions.assertTrue (lexer.contains ("yyLex"), "WordLexer.java was not generated");
+	}
+
+	/**
+	 * Without the library on the class path, javac cannot resolve the import
+	 * and the task fails.
+	 */
+	@Test
+	public void testJavaImportWithoutClasspath () throws Exception
+	{
+		File srcDir = newFolder ("src");
+		File libDir = new File (tmp, "lib");
+		createGrammarWithLibrary (srcDir, libDir);
+
+		JavacTask task = new JavacTask ();
+		task.setProject (new Project ());
+		task.setSrcDir (srcDir);
+		task.setSrc ("pkg/WordScanner.java");
+		RuntimeException ex = Assertions.assertThrows (RuntimeException.class, () -> task.execute ());
+		Assertions.assertEquals ("Error executing CookCC using APT", ex.getMessage ());
 	}
 
 	@Test

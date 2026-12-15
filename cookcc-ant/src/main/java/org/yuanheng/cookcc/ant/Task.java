@@ -23,6 +23,8 @@ import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.taskdefs.Execute;
 import org.apache.tools.ant.types.Commandline;
+import org.apache.tools.ant.types.Path;
+import org.apache.tools.ant.types.Reference;
 import org.apache.tools.ant.util.JavaEnvUtils;
 
 /**
@@ -52,6 +54,7 @@ public class Task extends org.apache.tools.ant.Task
 	private String m_lang;
 	private File m_destDir = null;
 	private File m_srcDir = null;
+	private Path m_classpath = null;
 
 	private final ArrayList<Option> m_options = new ArrayList<Option> ();
 
@@ -72,6 +75,46 @@ public class Task extends org.apache.tools.ant.Task
 		if (!destDir.exists () || !destDir.isDirectory ())
 			throw new IllegalArgumentException ("Invalid destination directory.");
 		m_destDir = destDir;
+	}
+
+	/**
+	 * Sets the class path that javac uses to resolve the classes that Java
+	 * annotation grammars import, such as the classes of the project's
+	 * libraries.
+	 *
+	 * @param	classpath
+	 *			the class path.
+	 */
+	public void setClasspath (Path classpath)
+	{
+		createClasspath ().append (classpath);
+	}
+
+	/**
+	 * Sets the class path of Java annotation grammars to a path defined
+	 * elsewhere in the build file.
+	 *
+	 * @param	ref
+	 *			the reference to the path.
+	 */
+	public void setClasspathRef (Reference ref)
+	{
+		createClasspath ().setRefid (ref);
+	}
+
+	/**
+	 * Creates the nested &lt;classpath&gt; element, the class path of Java
+	 * annotation grammars.
+	 *
+	 * @return	the class path, to which the nested element adds its entries.
+	 */
+	public Path createClasspath ()
+	{
+		if (m_classpath == null)
+		{
+			m_classpath = new Path (getProject ());
+		}
+		return m_classpath.createPath ();
 	}
 
 	public void setLexerTable (String table)
@@ -244,8 +287,16 @@ public class Task extends org.apache.tools.ant.Task
 		cmd.createArgument ().setValue ("-processor");
 		cmd.createArgument ().setValue ("org.yuanheng.cookcc.input.ap.CookCCProcessor");
 
+		// javac reports the imports that it cannot resolve as errors, even with
+		// -proc:only, so the class path also needs the classes that the
+		// grammars import.
+		String classpath = getCookCCPath () + File.pathSeparatorChar + m_srcDir.getPath ();
+		if (m_classpath != null && m_classpath.size () > 0)
+		{
+			classpath = classpath + File.pathSeparatorChar + m_classpath.toString ();
+		}
 		cmd.createArgument ().setValue ("-cp");
-		cmd.createArgument ().setValue (getCookCCPath () + File.pathSeparatorChar + m_srcDir.getPath ());
+		cmd.createArgument ().setValue (classpath);
 
 		cmd.createArgument ().setValue ("-s");
 		cmd.createArgument ().setValue (m_srcDir.getPath ());

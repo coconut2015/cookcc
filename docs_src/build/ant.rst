@@ -41,6 +41,25 @@ required and the ``src`` paths are relative to it.
                src="org/yuanheng/cookcc/input/ap/FileHeaderScanner.java"/>
    </target>
 
+``javac`` reports the imports that it cannot resolve as errors, even though it
+only runs the annotation processor. When a grammar imports classes from other
+libraries, give the task their class path with the ``classpath`` or
+``classpathref`` attribute, or a nested ``<classpath>`` element, which works
+as in Ant's own ``<javac>`` task:
+
+.. code-block:: xml
+
+   <target name="MyScanner.java" depends="initcookcc">
+       <cookcc srcdir="${basedir}/src" src="org/example/MyScanner.java">
+           <classpath>
+               <fileset dir="${basedir}/lib" includes="*.jar"/>
+           </classpath>
+       </cookcc>
+   </target>
+
+.. versionadded:: 1.0.0
+   ``classpath``, ``classpathref`` and ``<classpath>``.
+
 Attributes
 ----------
 
@@ -56,6 +75,11 @@ Attributes
    * - ``srcdir``
      - The source directory of Java annotation grammars. Required for
        ``.java`` files.
+   * - ``classpath``
+     - The class path of Java annotation grammars, for the classes that they
+       import. CookCC and ``srcdir`` are always on it.
+   * - ``classpathref``
+     - The same as ``classpath``, as a reference to a path defined elsewhere.
    * - ``destdir``
      - The output directory of the generated Java files. It is the same as
        ``-d`` for other grammars, which then write to the current directory

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import java.text.MessageFormat;
 /**
  * @author Heng Yuan
  */
-public class VariableTrailContextException extends InvalidRegExException
+public class VariableTrailContextException extends ParserException
 {
 	private static final long serialVersionUID = -6637599174606828619L;
 
@@ -28,6 +28,6 @@ public class VariableTrailContextException extends InvalidRegExException
 
 	public VariableTrailContextException (long lineNumber, String input)
 	{
-		super (lineNumber, ERROR_MSG.format (new Object[]{input}), input);
+		super (lineNumber, ERROR_MSG.format (new Object[]{input}));
 	}
 }

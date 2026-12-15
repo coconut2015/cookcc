@@ -47,7 +47,7 @@ Examples:
   ./make.sh package && ./make.sh test
   ./make.sh full -o
 
-Requirements: JDK 8+ and Maven 3.6.3+ for package; Python 3.13+ with the
+Requirements: JDK 8+ and Maven 3.9.0+ for package; Python 3.13+ with the
 packages in docs_src/requirements.txt for docs.
 EOF
 }
@@ -71,7 +71,7 @@ error ()
 
 build_package ()
 {
-	command -v mvn > /dev/null 2>&1 || error "mvn was not found on PATH.  Install Maven 3.6.3 or later."
+	command -v mvn > /dev/null 2>&1 || error "mvn was not found on PATH.  Install Maven 3.9.0 or later."
 
 	# Remove jars left over from earlier builds; mvn clean does not touch dist/.
 	mkdir -p dist

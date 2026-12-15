@@ -87,14 +87,14 @@ echo   make.cmd package
 echo   make.cmd package --skip-tests
 echo   make.cmd full -o
 echo.
-echo Requirements: JDK 8+ and Maven 3.6.3+ for package; Python 3.13+ with the
+echo Requirements: JDK 8+ and Maven 3.9.0+ for package; Python 3.13+ with the
 echo packages in docs_src\requirements.txt for docs.
 exit /b 0
 
 :build_package
 where mvn > nul 2> nul
 if errorlevel 1 (
-	echo error: mvn was not found on PATH.  Install Maven 3.6.3 or later. 1>&2
+	echo error: mvn was not found on PATH.  Install Maven 3.9.0 or later. 1>&2
 	exit /b 1
 )
 

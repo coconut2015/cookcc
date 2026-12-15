@@ -26,6 +26,27 @@ Code sections
 
 See :ref:`java-code-locations` for where each piece of code goes.
 
+Value types and actions
+-----------------------
+
+The type tag in ``%token <Type>``, ``%left <Type>`` (and the other precedence
+directives) and ``%type <Type>`` is a Java type, and it may be generic:
+
+.. code-block:: text
+
+   %token <String> WORD
+   %type <java.util.Map<String, java.util.List<Integer>>> table
+
+Values reach an action as ``$1``, ``$2`` and so on, cast to the declared type;
+``$$`` is an ``Object``.
+
+An action ends at the ``}`` that matches its opening ``{``. Braces inside
+Java comments, string literals and character literals are not counted, so an
+action such as ``{ s = "}"; c = '{'; }`` is read whole.
+
+A character that the yacc reader does not understand, outside of code and
+actions, is an error.
+
 .. _yacc-differences:
 
 Differences from yacc and bison

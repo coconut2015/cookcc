@@ -85,7 +85,7 @@ public class YaccParser extends YaccLexer
 			m_currentBuffer.append (yyText ());
 	}
 
-	@Lex (pattern = "{NL}", state = "INITIAL, SECTION2, BLOCKCOMMENT, CODEINCLUDE, ACTION")
+	@Lex (pattern = "{NL}", state = "INITIAL, SECTION2, BLOCKCOMMENT, CODEINCLUDE, ACTION, TYPETAG, TYPETAGNESTED")
 	void newLine ()
 	{
 		if (m_currentBuffer != null)
@@ -207,8 +207,16 @@ public class YaccParser extends YaccLexer
 		}
 	}
 
+	/**
+	 * String and character literals in an action are copied as they are,
+	 * so that a brace or a comment marker inside one does not end the
+	 * action or start a comment.  A literal that is not closed on the same
+	 * line is left to the patterns below, one character at a time.
+	 */
 	@Lexs (patterns = {
-		@Lex (pattern = "[^'/*{}\\n]+", state = "ACTION"),
+		@Lex (pattern = "[\"]([^\"\\\\\\n]|[\\\\].)*[\"]", state = "ACTION"),
+		@Lex (pattern = "[']([^'\\\\\\n]|[\\\\].)*[']", state = "ACTION"),
+		@Lex (pattern = "[^\"'/*{}\\n]+", state = "ACTION"),
 		@Lex (pattern = ".", state = "ACTION")
 	})
 	void actionContent ()
@@ -252,11 +260,54 @@ public class YaccParser extends YaccLexer
 	{
 	}
 
-	@Lex (pattern = "[<][^>]*[>]", token = "TYPEINFO", state = "INITIAL")
-	String scanTypeInfo ()
+	////////////// type info //////////////////////////////////////////////////
+
+	/**
+	 * Starts a type such as {@code <java.util.List<String>>}.  The type may
+	 * hold nested angle brackets: the TYPETAG state is the outermost level,
+	 * and each nested level pushes a TYPETAGNESTED state, so the type ends at
+	 * the {@code >} that matches the first {@code <}.
+	 */
+	@Lex (pattern = "[<]", state = "INITIAL")
+	void typeInfoStart ()
 	{
-		String type = yyText ();
-		return type.substring (1, type.length () - 1);
+		m_currentBuffer = new StringBuffer ();
+		begin ("TYPETAG");
+	}
+
+	@Lex (pattern = "[<]", state = "TYPETAG, TYPETAGNESTED")
+	void typeInfoNestedStart ()
+	{
+		m_currentBuffer.append (yyText ());
+		yyPushLexerState ("TYPETAGNESTED");
+	}
+
+	@Lex (pattern = "[>]", state = "TYPETAGNESTED")
+	void typeInfoNestedEnd ()
+	{
+		m_currentBuffer.append (yyText ());
+		yyPopLexerState ();
+	}
+
+	@Lex (pattern = "[>]", token = "TYPEINFO", state = "TYPETAG")
+	String typeInfoEnd ()
+	{
+		String type = m_currentBuffer.toString ();
+		m_currentBuffer = null;
+		begin ("INITIAL");
+		return type;
+	}
+
+	@Lex (pattern = "[^<>\\n]+", state = "TYPETAG, TYPETAGNESTED")
+	void typeInfoContent ()
+	{
+		m_currentBuffer.append (yyText ());
+	}
+
+	@Lex (pattern = "<<EOF>>", state = "TYPETAG, TYPETAGNESTED")
+	void typeInfoEof ()
+	{
+		error ("unclosed type.");
 	}
 
 	@Lex (pattern = "^{OPTWS}%{NAME}")
@@ -330,7 +381,7 @@ public class YaccParser extends YaccLexer
 	@Lex (pattern = ".", state = "INITIAL, SECTION2")
 	void invalidChar ()
 	{
-		warn ("invalid character: " + yyText ());
+		error ("invalid character: " + yyText ());
 	}
 
 	////////////////////////////////////////////////////////////////

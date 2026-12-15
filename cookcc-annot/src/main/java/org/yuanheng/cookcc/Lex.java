@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,16 +15,21 @@
  */
 package org.yuanheng.cookcc;
 
+import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
  * Use this annotation to mark a function which is called when the pattern
  * specified is matched.
+ * <p>
+ * A method can have more than one {@code @Lex} (Java 8 and later).  Stacking
+ * them is the same as listing them in {@link Lexs}, which still works.
  *
  * @author Heng Yuan
  * @since 0.3
  */
+@Repeatable (LexContainer.class)
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Lex
 {
@@ -60,4 +65,5 @@ public @interface Lex
 	 * @return	the name of the token.
 	 */
 	String token () default "";
+
 }

@@ -1,0 +1,13 @@
+print 2 * 3 + 5 * 7;
+x = 1;
+while (x < 10) {
+	if (x < 5)
+		print x * x;
+	else
+		prInt x + x;
+
+	x = x + 1;
+}
+print (2 + 3) * 4;
+{ }
+{ print -(1 - 8); }

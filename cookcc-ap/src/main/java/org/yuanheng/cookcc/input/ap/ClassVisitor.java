@@ -28,6 +28,8 @@ import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.util.FileHeaderScanner;
 
+import com.sun.source.util.TreePath;
+
 /**
  * @author Heng Yuan
  */
@@ -245,11 +247,45 @@ class ClassVisitor
 	private void parseLexs (Lexs lexs, ExecutableElement method)
 	{
 		if (lexs == null)
+		{
 			return;
+		}
+		parseLexs (lexs.patterns (), method, Lexs.class.getName (), "patterns");
+	}
 
-		List<AnnotationMirror> mirrors = getNestedAnnotations (method, Lexs.class.getName (), "patterns");
+	/**
+	 * Parses the {@code @Lex} annotations stacked on a method, which the compiler has
+	 * packed into a {@link LexContainer}.
+	 *
+	 * @param	container
+	 *			the container, or null if the method does not have stacked {@code @Lex}.
+	 * @param	method
+	 *			the method.
+	 */
+	private void parseLexContainer (LexContainer container, ExecutableElement method)
+	{
+		if (container == null)
+		{
+			return;
+		}
+		List<TreePath> paths = m_parent.getAnnotationPaths (method, Lex.class.getName ());
+		if (paths == null || paths.size () != container.value ().length)
+		{
+			parseLexs (container.value (), method, LexContainer.class.getName (), "value");
+			return;
+		}
 		int i = 0;
-		for (Lex lex : lexs.patterns ())
+		for (Lex lex : container.value ())
+		{
+			parseLex (lex, method, getLineNumber (method, paths.get (i++)));
+		}
+	}
+
+	private void parseLexs (Lex[] lexs, ExecutableElement method, String className, String attr)
+	{
+		List<AnnotationMirror> mirrors = getNestedAnnotations (method, className, attr);
+		int i = 0;
+		for (Lex lex : lexs)
 		{
 			AnnotationMirror mirror = (mirrors == null || i >= mirrors.size ()) ? null : mirrors.get (i);
 			++i;
@@ -273,6 +309,26 @@ class ClassVisitor
 		if (lineNumber > 0 && !m_locations.containsKey (lineNumber))
 		{
 			m_locations.put (lineNumber, new SourceLocation (method, mirror));
+		}
+		return lineNumber;
+	}
+
+	/**
+	 * Gets the line number of an annotation found in the syntax tree and remembers where it is,
+	 * so that an error on that line can be reported on the annotation.
+	 *
+	 * @param	method
+	 *			the method that has the annotation.
+	 * @param	path
+	 *			the annotation in the syntax tree.
+	 * @return	the line number, or 0 if it is unknown.
+	 */
+	private long getLineNumber (ExecutableElement method, TreePath path)
+	{
+		long lineNumber = m_parent.getLineNumber (path);
+		if (lineNumber > 0 && !m_locations.containsKey (lineNumber))
+		{
+			m_locations.put (lineNumber, new SourceLocation (method, path));
 		}
 		return lineNumber;
 	}
@@ -329,11 +385,45 @@ class ClassVisitor
 	private void parseRules (Rules rules, ExecutableElement method)
 	{
 		if (rules == null)
+		{
 			return;
+		}
+		parseRules (rules.rules (), method, Rules.class.getName (), "rules");
+	}
 
-		List<AnnotationMirror> mirrors = getNestedAnnotations (method, Rules.class.getName (), "rules");
+	/**
+	 * Parses the {@code @Rule} annotations stacked on a method, which the compiler has
+	 * packed into a {@link RuleContainer}.
+	 *
+	 * @param	container
+	 *			the container, or null if the method does not have stacked {@code @Rule}.
+	 * @param	method
+	 *			the method.
+	 */
+	private void parseRuleContainer (RuleContainer container, ExecutableElement method)
+	{
+		if (container == null)
+		{
+			return;
+		}
+		List<TreePath> paths = m_parent.getAnnotationPaths (method, Rule.class.getName ());
+		if (paths == null || paths.size () != container.value ().length)
+		{
+			parseRules (container.value (), method, RuleContainer.class.getName (), "value");
+			return;
+		}
 		int i = 0;
-		for (Rule rule : rules.rules ())
+		for (Rule rule : container.value ())
+		{
+			parseRule (rule, method, getLineNumber (method, paths.get (i++)));
+		}
+	}
+
+	private void parseRules (Rule[] rules, ExecutableElement method, String className, String attr)
+	{
+		List<AnnotationMirror> mirrors = getNestedAnnotations (method, className, attr);
+		int i = 0;
+		for (Rule rule : rules)
 		{
 			AnnotationMirror mirror = (mirrors == null || i >= mirrors.size ()) ? null : mirrors.get (i);
 			++i;
@@ -444,7 +534,7 @@ class ClassVisitor
 	public void visit (CookCCOption option, TypeElement typeElem)
 	{
 		m_option = option;
-		m_classLocation = new SourceLocation (typeElem, null);
+		m_classLocation = new SourceLocation (typeElem);
 		m_currentLocation = m_classLocation;
 		m_parent.log (m_option + "\n" + typeElem + " {");
 
@@ -503,14 +593,16 @@ class ClassVisitor
 
 	public void visitMethod (ExecutableElement method)
 	{
-		m_currentLocation = new SourceLocation (method, null);
+		m_currentLocation = new SourceLocation (method);
 		parseLexs (method.getAnnotation (Lexs.class), method);
+		parseLexContainer (method.getAnnotation (LexContainer.class), method);
 		parseLex (method.getAnnotation (Lex.class), method, -1);
 		parseShortcuts (method.getAnnotation (Shortcuts.class));
 		parseShortcut (method.getAnnotation (Shortcut.class));
 		parseTreeRule (method);
 		parseIgnore (method.getAnnotation (Ignore.class), method);
 		parseRules (method.getAnnotation (Rules.class), method);
+		parseRuleContainer (method.getAnnotation (RuleContainer.class), method);
 		parseRule (method.getAnnotation (Rule.class), method, -1);
 	}
 

@@ -210,6 +210,33 @@ Patterns
 that share the method as their action. The pattern syntax is described in
 :doc:`../lexer/patterns`.
 
+You can also stack several ``@Lex`` annotations on one method instead of
+listing them in ``@Lexs``. Both forms mean the same thing, the patterns keep
+their source order, and either can be used:
+
+.. code-block:: java
+
+   @Lexs (patterns = {
+       @Lex (pattern = "[+]", token = "ADD"),
+       @Lex (pattern = "\\-", token = "SUB")
+   })
+   protected Object parseOp ()
+   {
+       return null;
+   }
+
+   // is the same as
+
+   @Lex (pattern = "[+]", token = "ADD")
+   @Lex (pattern = "\\-", token = "SUB")
+   protected Object parseOp ()
+   {
+       return null;
+   }
+
+.. versionadded:: 1.0.0
+   ``@Lex`` can be repeated. Earlier versions need ``@Lexs``.
+
 .. list-table::
    :header-rows: 1
    :widths: 20 20 60
@@ -325,7 +352,32 @@ Rules
 ~~~~~
 
 ``@Rule`` attaches one grammar rule to a method; ``@Rules`` attaches several
-rules that share the method as their action.
+rules that share the method as their action. As with ``@Lex``, you can stack
+several ``@Rule`` annotations on one method instead of listing them in
+``@Rules``:
+
+.. code-block:: java
+
+   @Rules (rules = {
+       @Rule (lhs = "stmt", rhs = "expr SEMICOLON", args = "1"),
+       @Rule (lhs = "expr", rhs = "'(' expr ')'", args = "2")
+   })
+   protected Node passThrough (Node node)
+   {
+       return node;
+   }
+
+   // is the same as
+
+   @Rule (lhs = "stmt", rhs = "expr SEMICOLON", args = "1")
+   @Rule (lhs = "expr", rhs = "'(' expr ')'", args = "2")
+   protected Node passThrough (Node node)
+   {
+       return node;
+   }
+
+.. versionadded:: 1.0.0
+   ``@Rule`` can be repeated. Earlier versions need ``@Rules``.
 
 .. list-table::
    :header-rows: 1

@@ -1,0 +1,47 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer linemode="true" yywrap="true">
+		<shortcut name="optws">[ \t]*</shortcut>
+		<state name="INITIAL">
+			<rule>
+				<pattern>^{optws}#{optws}include{optws}</pattern>
+				<action>begin (INCLUDE);</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<action>echo ();</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>System.out.println ("[[EOF]]"); return 0;</action>
+			</rule>
+		</state>
+		<state name="INCLUDE">
+			<rule>
+				<pattern>[^\r\n]+</pattern>
+				<action>
+					yyPushInput (open (yyText ()));
+					begin (INITIAL);
+				</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>throw new IOException ("missing include file name");</action>
+			</rule>
+		</state>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	protected boolean yyWrap () throws IOException
+	{
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+	]]></code>
+</cookcc>

@@ -1,0 +1,218 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.yuanheng.cookcc.input.yacc;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import org.yuanheng.cookcc.OptionMap;
+import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
+import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.doc.GrammarDoc;
+import org.yuanheng.cookcc.doc.TypeDoc;
+import org.yuanheng.cookcc.exception.FatalErrorException;
+import org.yuanheng.cookcc.interfaces.CodeGen;
+
+/**
+ * Checks how {@link YaccParser} reads actions and type tags.
+ *
+ * @author Heng Yuan
+ */
+public class YaccParserTest
+{
+	@TempDir
+	public File m_folder;
+
+	private File write (String name, String text) throws IOException
+	{
+		File file = new File (m_folder, name);
+		OutputStream os = new FileOutputStream (file);
+		try
+		{
+			os.write (text.getBytes ("UTF-8"));
+		}
+		finally
+		{
+			os.close ();
+		}
+		return file;
+	}
+
+	private static String getAction (Document doc, String lhs)
+	{
+		for (GrammarDoc grammar : doc.getParser ().getGrammars ())
+		{
+			if (lhs.equals (grammar.getRule ()))
+			{
+				return grammar.getRhs ()[0].getAction ();
+			}
+		}
+		Assertions.fail ("no rule for " + lhs);
+		return null;
+	}
+
+	private static String getTypeFormat (Document doc, String symbol)
+	{
+		for (TypeDoc type : doc.getParser ().getTypes ())
+		{
+			for (String s : type.getSymbols ())
+			{
+				if (symbol.equals (s))
+				{
+					return type.getFormat ().toPattern ();
+				}
+			}
+		}
+		Assertions.fail ("no type for " + symbol);
+		return null;
+	}
+
+	/**
+	 * Braces and comment markers inside string and character literals do
+	 * not end the action or start a comment.
+	 */
+	@Test
+	public void testBracesInLiterals () throws Exception
+	{
+		String text = "%token NUM\n"
+			+ "%%\n"
+			+ "a : NUM { String s = \"}\"; x (s); } ;\n"
+			+ "b : NUM { char c = '}'; x (c); } ;\n"
+			+ "c : NUM { String s = \"{\"; } ;\n"
+			+ "d : NUM { char c = '{'; } ;\n"
+			+ "e : NUM { String s = \"\\\"}\\\\\"; char c = '\\''; } ;\n"
+			+ "f : NUM { String s = \"/* } */ // }\"; } ;\n"
+			+ "g : NUM { if (a) { y (\"}}\"); } /* } */ // }\n"
+			+ "    } ;\n"
+			+ "%%\n";
+		Document doc = YaccParser.parse (write ("literals.y", text));
+		Assertions.assertEquals (" String s = \"}\"; x (s); ", getAction (doc, "a"));
+		Assertions.assertEquals (" char c = '}'; x (c); ", getAction (doc, "b"));
+		Assertions.assertEquals (" String s = \"{\"; ", getAction (doc, "c"));
+		Assertions.assertEquals (" char c = '{'; ", getAction (doc, "d"));
+		Assertions.assertEquals (" String s = \"\\\"}\\\\\"; char c = '\\''; ", getAction (doc, "e"));
+		Assertions.assertEquals (" String s = \"/* } */ // }\"; ", getAction (doc, "f"));
+		Assertions.assertEquals (" if (a) { y (\"}}\"); } /* } */ // }\n    ", getAction (doc, "g"));
+	}
+
+	/**
+	 * A quote that is not closed on its line is copied one character at a
+	 * time, as before, so the braces after it still count.
+	 */
+	@Test
+	public void testUnclosedQuote () throws Exception
+	{
+		String text = "%token NUM\n"
+			+ "%%\n"
+			+ "a : NUM { x (\"); y ('); } ;\n"
+			+ "%%\n";
+		Document doc = YaccParser.parse (write ("unclosed.y", text));
+		Assertions.assertEquals (" x (\"); y ('); ", getAction (doc, "a"));
+	}
+
+	/**
+	 * A type tag may hold nested angle brackets.
+	 */
+	@Test
+	public void testGenericTypes () throws Exception
+	{
+		String text = "%token <Integer> NUM\n"
+			+ "%type <java.util.List<String>> list\n"
+			+ "%type <java.util.Map<String, java.util.List<Integer>>> map\n"
+			+ "%%\n"
+			+ "map : list { $$ = null; } ;\n"
+			+ "list : NUM { $$ = new java.util.ArrayList<String> (); } ;\n"
+			+ "%%\n";
+		Document doc = YaccParser.parse (write ("generic.y", text));
+		Assertions.assertEquals ("((Integer){0})", getTypeFormat (doc, "NUM"));
+		Assertions.assertEquals ("((java.util.List<String>){0})", getTypeFormat (doc, "list"));
+		Assertions.assertEquals ("((java.util.Map<String, java.util.List<Integer>>){0})", getTypeFormat (doc, "map"));
+	}
+
+	/**
+	 * A type tag that is not closed is an error.
+	 */
+	@Test
+	public void testUnclosedType () throws Exception
+	{
+		String text = "%token NUM\n"
+			+ "%type <java.util.List<String> list\n"
+			+ "%%\n"
+			+ "list : NUM ;\n";
+		File file = write ("unclosedtype.y", text);
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+		Assertions.assertEquals ("[5]: unclosed type.", ex.getMessage ());
+	}
+
+	/**
+	 * A character that the yacc reader does not know is an error, since the
+	 * grammar would otherwise be read wrong.
+	 */
+	@Test
+	public void testInvalidCharacter () throws Exception
+	{
+		String text = "%token NUM\n"
+			+ "%%\n"
+			+ "a : NUM # ;\n";
+		File file = write ("invalid.y", text);
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+		Assertions.assertEquals ("[3]: invalid character: #", ex.getMessage ());
+	}
+
+	/**
+	 * The Java parser generated from a grammar with generic types and braces
+	 * in string literals compiles.
+	 */
+	@Test
+	public void testGeneratedCodeCompiles () throws Exception
+	{
+		JavaCompiler compiler = ToolProvider.getSystemJavaCompiler ();
+		Assumptions.assumeTrue (compiler != null, "No system JavaCompiler available");
+
+		String text = "%token <String> WORD\n"
+			+ "%type <java.util.List<String>> list\n"
+			+ "%%\n"
+			+ "list : list WORD { $1.add (\"}\" + $2 + '{'); $$ = $1; }\n"
+			+ "     | WORD { java.util.List<String> l = new java.util.ArrayList<String> (); l.add ($1); $$ = l; }\n"
+			+ "     ;\n"
+			+ "%%\n";
+		Document doc = YaccParser.parse (write ("words.y", text));
+
+		CodeGen codeGen = new JavaCodeGen ();
+		OptionMap optionMap = codeGen.getOptions ();
+		optionMap.addOption ("-d", m_folder.getPath ());
+		optionMap.addOption ("-class", "WordParser");
+		codeGen.generateOutput (doc);
+
+		File source = new File (m_folder, "WordParser.java");
+		Assertions.assertTrue (source.isFile (), "Not generated: " + source);
+		ByteArrayOutputStream messages = new ByteArrayOutputStream ();
+		int status = compiler.run (null, messages, messages,
+								   "-nowarn", "-encoding", "UTF-8", "-d", m_folder.getPath (), source.getPath ());
+		Assertions.assertEquals (0, status, "Generated code did not compile:\n" + messages.toString ("UTF-8"));
+	}
+}

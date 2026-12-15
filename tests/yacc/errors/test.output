@@ -12,3 +12,7 @@ warning: Following terminals are specified but not used:
 warning: 	B
 E6.y :
 error: [7]: empty grammar.
+E7.y :
+error: [9]: unclosed type.
+E8.y :
+error: [7]: invalid character: #

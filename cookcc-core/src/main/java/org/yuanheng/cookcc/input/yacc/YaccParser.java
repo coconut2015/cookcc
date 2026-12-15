@@ -15,14 +15,12 @@
  */
 package org.yuanheng.cookcc.input.yacc;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.util.ArrayList;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.doc.*;
+import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.exception.ParserException;
 
 /**
@@ -573,7 +571,17 @@ public class YaccParser extends YaccLexer
 		{
 			parser.setBufferSize (fileSize);
 		}
-		FileInputStream is = new FileInputStream (file);
+		FileInputStream is;
+		try
+		{
+			is = new FileInputStream (file);
+		}
+		catch (FileNotFoundException ex)
+		{
+			// The user's input is wrong, not CookCC, so the message, which
+			// names the file, is enough.
+			throw new FatalErrorException (ex.getMessage ());
+		}
 		try
 		{
 			parser.setInput (new InputStreamReader (is, "UTF-8"));

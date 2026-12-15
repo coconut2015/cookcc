@@ -99,6 +99,8 @@ public class CookCCProcessor implements Processor
 	/** the class visitor of each document, to find the source of an error */
 	private final Map<Document, ClassVisitor> m_visitors = new IdentityHashMap<Document, ClassVisitor> ();
 	private final Map<String, Collection<TokensDoc>> m_tokens = new HashMap<String, Collection<TokensDoc>> ();
+	/** the documents whose output an earlier round already generated */
+	private final Set<Document> m_generated = Collections.newSetFromMap (new IdentityHashMap<Document, Boolean> ());
 
 	public CookCCProcessor ()
 	{
@@ -301,12 +303,14 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Assign tokens doc for parsers.
 	 */
-	private void assignTokensDoc ()
+	private void assignTokensDoc (Collection<Document> docs)
 	{
 		if (m_tokens.size () == 0)
+		{
 			return;
+		}
 		HashSet<String> usedTokenClass = new HashSet<String> ();
-		for (Document doc : m_docs.values ())
+		for (Document doc : docs)
 		{
 			if (doc.hasTokens ())
 				continue;
@@ -339,9 +343,9 @@ public class CookCCProcessor implements Processor
 		}
 	}
 
-	private void addDefaultCode ()
+	private void addDefaultCode (Collection<Document> docs)
 	{
-		for (Document doc : m_docs.values ())
+		for (Document doc : docs)
 		{
 			try
 			{
@@ -507,13 +511,29 @@ public class CookCCProcessor implements Processor
 				visit (elem);
 			}
 
-			assignTokensDoc ();
-			addDefaultCode ();
+			// Generate only the documents found in this round.  Those from
+			// earlier rounds are already generated, and generating them again
+			// would write the same files once more.
+			List<Document> docs = new ArrayList<Document> ();
+			for (Document doc : m_docs.values ())
+			{
+				if (m_generated.add (doc))
+				{
+					docs.add (doc);
+				}
+			}
+			if (docs.isEmpty ())
+			{
+				return false;
+			}
+
+			assignTokensDoc (docs);
+			addDefaultCode (docs);
 
 			// Scan TokenDoc classes
 			CodeGen codeGen = Main.getCodeGen ();
 			OptionMap options = codeGen.getOptions ();
-			for (Document doc : m_docs.values ())
+			for (Document doc : docs)
 			{
 				try
 				{
@@ -541,7 +561,7 @@ public class CookCCProcessor implements Processor
 					error (ex, m_visitors.get (doc));
 				}
 			}
-			return m_docs.size () > 0;
+			return true;
 		}
 		catch (Exception ex)
 		{

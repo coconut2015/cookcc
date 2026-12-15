@@ -15,12 +15,7 @@
  */
 package org.yuanheng.cookcc;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
+import java.io.*;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,6 +32,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.input.xml.XmlParser;
+import org.yuanheng.cookcc.input.yacc.YaccParser;
 import org.yuanheng.cookcc.lexer.Lexer;
 import org.yuanheng.cookcc.parser.Parser;
 
@@ -48,7 +44,8 @@ import org.yuanheng.cookcc.parser.Parser;
  * &lt;!-- expect: ExceptionClassSimpleName: message --&gt;
  * </pre>
  * where the message is the exception's {@link Throwable#toString ()}.  A
- * file that is not well-formed XML expects a FatalErrorException, whose
+ * file that is not well-formed XML, or that has a tag or attribute that
+ * CookCC does not know, expects a FatalErrorException, whose
  * message is the text the command line tool prints after "error: ", with
  * the file's name in place of its path.  To add a case, add a file.
  *
@@ -120,7 +117,7 @@ public class GrammarErrorTest
 		String message;
 		if (ex instanceof FatalErrorException)
 		{
-			// XML syntax errors start with the file's path, which depends on
+			// XML errors start with the file's path, which depends on
 			// where the tests run
 			message = ex.getMessage ().replace (file.getPath (), file.getName ());
 		}
@@ -141,6 +138,18 @@ public class GrammarErrorTest
 	{
 		File file = new File ("nosuchdir", "nosuch.xcc");
 		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> XmlParser.parse (file));
+		Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
+		Assertions.assertNull (ex.getCause ());
+	}
+
+	/**
+	 * A missing yacc input file is reported the same way as a missing .xcc file.
+	 */
+	@Test
+	public void testMissingYaccFile () throws Exception
+	{
+		File file = new File ("nosuchdir", "nosuch.y");
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
 		Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
 		Assertions.assertNull (ex.getCause ());
 	}

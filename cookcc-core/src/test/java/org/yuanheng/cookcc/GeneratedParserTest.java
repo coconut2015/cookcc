@@ -214,6 +214,27 @@ public class GeneratedParserTest
 		Assertions.assertEquals (list ("2", "error", "3", "error", "15"), parser.getOut ());
 	}
 
+	/**
+	 * A token value from yyLex that the grammar does not know, such as one
+	 * above the largest terminal or below zero, is a syntax error, not an
+	 * ArrayIndexOutOfBoundsException.  The default yyParseError treats it as
+	 * fatal, like any unhandled terminal.
+	 */
+	@Test
+	public void testUnknownTokenValue () throws Exception
+	{
+		for (String input : new String[] { "1\n#\n", "1\n~\n", "#", "1 + ~\n" })
+		{
+			int status = parser ("lines.xcc").parse (input);
+			// -defaultreduce parsers can accept invalid input (known bug), so
+			// for them it is enough that parsing does not throw.
+			if (!m_defaultReduce)
+			{
+				Assertions.assertEquals (1, status, input);
+			}
+		}
+	}
+
 	@Test
 	public void testNoErrors () throws Exception
 	{

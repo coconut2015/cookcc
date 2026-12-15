@@ -1,0 +1,64 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<!-- This example shows that a token value from yyLex that the grammar  -->
+	<!-- does not know, above the largest terminal or below zero, is a      -->
+	<!-- syntax error that error recovery handles.                          -->
+	<tokens>IDENTIFIER</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-zA-Z_][a-zA-Z_0-9]*</pattern>
+			<action>_yyValue = yyText (); return IDENTIFIER;</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\r\n]</pattern>
+			<action>/* ignore white spaces */</action>
+		</rule>
+		<rule>
+			<pattern>;</pattern>
+			<action>return ';';</action>
+		</rule>
+		<rule>
+			<pattern>#</pattern>
+			<action>return 100000;</action>
+		</rule>
+		<rule>
+			<pattern>~</pattern>
+			<action>return -1;</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program" parseerror="false">
+		<grammar rule="program">
+			<rhs>stmt_list</rhs>
+		</grammar>
+		<grammar rule="stmt_list">
+			<rhs>stmt_list stmt</rhs>
+			<rhs></rhs>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>IDENTIFIER ';'</rhs>
+			<action>
+				System.out.println ("statement " + $1);
+			</action>
+			<rhs>error ';'</rhs>
+			<action>
+				System.out.println ("skipped a bad statement");
+			</action>
+		</grammar>
+	</parser>
+	<code>
+		private boolean yyParseError (int terminal)
+		{
+			System.out.println ("unknown token " + terminal + ", unhandled = " + isUnhandledTerminal (terminal));
+			return false;
+		}
+	</code>
+</cookcc>

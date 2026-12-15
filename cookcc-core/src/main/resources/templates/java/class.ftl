@@ -1002,7 +1002,7 @@ ${generated}
 	 */
 	protected String getSymbolName (int symbol)
 	{
-		if (symbol < 0 || symbol > (255 + cc_parser_symbol.symbols.length))
+		if (symbol < 0 || symbol >= (256 + cc_parser_symbol.symbols.length))
 			return "Unknown symbol: " + symbol;
 		switch (symbol)
 		{
@@ -1125,7 +1125,8 @@ ${generated}
 				int val = yyLex ();
 				_yyValue = yyValue ();
 </#if>
-				cc_ch = cc_ecs[val];
+				// a token value that the grammar does not know is unhandled (2)
+				cc_ch = (val >= 0 && val <= ${parser.maxTerminal}) ? cc_ecs[val] : 2;
 <#if parser.ignoreList>
 				if (cc_ch == 3)	// Ignore List
 				{
@@ -1153,7 +1154,7 @@ ${generated}
 			else
 			{
 				cc_lookahead = cc_lookaheadStack.get (cc_lookaheadStack.size () - 1);
-				cc_ch = cc_ecs[cc_lookahead.token];
+				cc_ch = (cc_lookahead.token >= 0 && cc_lookahead.token <= ${parser.maxTerminal}) ? cc_ecs[cc_lookahead.token] : 2;
 			}
 
 			cc_fromState = cc_stateStack.get (cc_stateStack.size () - 1).state;
@@ -1464,7 +1465,7 @@ ${generated}
 	 */
 	protected boolean isUnhandledTerminal (int terminal)
 	{
-		return cc_parser.ecs[terminal] == 2;
+		return terminal < 0 || terminal > ${parser.maxTerminal} || cc_parser.ecs[terminal] == 2;
 	}
 
 <#if parser.parseError>

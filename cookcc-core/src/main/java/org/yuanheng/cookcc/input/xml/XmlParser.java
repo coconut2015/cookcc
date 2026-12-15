@@ -19,6 +19,7 @@ import java.io.*;
 
 import org.apache.xerces.parsers.DOMParser;
 import org.apache.xerces.xni.*;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.*;
 
@@ -27,6 +28,11 @@ import cookxml.core.adder.CallFunctionAdder;
 import cookxml.core.adder.DefaultAdder;
 import cookxml.core.converter.BooleanConverter;
 import cookxml.core.creator.DefaultCreator;
+import cookxml.core.exception.CookXmlException;
+import cookxml.core.exception.CreatorException;
+import cookxml.core.exception.NoCreatorException;
+import cookxml.core.exception.SetterException;
+import cookxml.core.interfaces.ExceptionHandler;
 import cookxml.core.setter.CallFunctionSetter;
 import cookxml.core.setter.DefaultSetter;
 import cookxml.core.taglibrary.InheritableTagLibrary;
@@ -186,6 +192,9 @@ public class XmlParser
 		try
 		{
 			CookXml cookXml = new CookXml (null, s_tagLibrary, (Object)null);
+			// Stop at the first tag or attribute that CookCC does not know,
+			// instead of silently skipping it.
+			cookXml.setExceptionHandler (new DecodeErrorHandler (file));
 			Parser parser = new Parser ();
 			// Report syntax errors only through the exception that parse throws,
 			// not also on System.err.
@@ -228,6 +237,77 @@ public class XmlParser
 				msg = ex.toString ();
 			}
 			throw new FatalErrorException (msg, ex);
+		}
+	}
+
+	/**
+	 * Turns an error in decoding the XML document, such as an unknown tag or
+	 * attribute, into a {@link FatalErrorException} whose message starts with
+	 * the file name and line.
+	 */
+	private static class DecodeErrorHandler implements ExceptionHandler
+	{
+		private final File m_file;
+
+		DecodeErrorHandler (File file)
+		{
+			m_file = file;
+		}
+
+		@Override
+		public void handleException (String msg, Exception ex)
+		{
+			// An error in a child tag reaches here again, wrapped in the
+			// exception of each tag around it.  Report it only once.
+			for (Throwable t = ex; t != null; t = t.getCause ())
+			{
+				if (t instanceof FatalErrorException)
+				{
+					throw (FatalErrorException)t;
+				}
+			}
+			Element element = null;
+			if (ex instanceof CreatorException)
+			{
+				element = ((CreatorException)ex).element;
+			}
+			if (element == null && ex instanceof CookXmlException && ((CookXmlException)ex).decodeEngine != null)
+			{
+				element = ((CookXmlException)ex).decodeEngine.getCurrentElement ();
+			}
+
+			String error;
+			if (ex instanceof NoCreatorException)
+			{
+				error = "unknown tag <" + ((NoCreatorException)ex).tag + ">";
+			}
+			else if (ex instanceof SetterException)
+			{
+				SetterException setterEx = (SetterException)ex;
+				error = "invalid attribute " + setterEx.attribute + "=\"" + setterEx.value + "\" in <" + setterEx.tag + ">";
+			}
+			else if (ex.getCause () != null && ex.getCause ().getMessage () != null)
+			{
+				// such as an error that a creator threw
+				error = ex.getCause ().getMessage ();
+			}
+			else if (msg != null)
+			{
+				error = msg;
+			}
+			else
+			{
+				error = ex.toString ();
+			}
+
+			StringBuilder builder = new StringBuilder (m_file.getPath ());
+			Object line = element == null ? null : element.getUserData ("line");
+			if (line != null)
+			{
+				builder.append (':').append (line);
+			}
+			builder.append (": ").append (error);
+			throw new FatalErrorException (builder.toString ());
 		}
 	}
 

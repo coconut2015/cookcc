@@ -27,3 +27,12 @@ error: Missing argument for option -d
 ### cookcc malformed.xcc
 exit=1
 error: malformed.xcc:8:4: The element type "rule" must be terminated by the matching end-tag "</rule>".
+### cookcc unknowntag.xcc
+exit=1
+error: unknowntag.xcc:5: unknown tag <nosuch>
+### cookcc nosuch.xcc
+exit=1
+error: nosuch.xcc (No such file or directory)
+### cookcc nosuch.y
+exit=1
+error: nosuch.y (No such file or directory)

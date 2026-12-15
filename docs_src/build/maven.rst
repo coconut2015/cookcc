@@ -52,6 +52,16 @@ A ``.java`` source is processed as a :doc:`Java annotation grammar
 <../grammars/java-annotations>`; any other file is read as an ``.xcc`` or yacc
 grammar.
 
+An annotation grammar can import classes from the project's dependencies: the
+plugin runs ``javac`` with the project's compile class path, which also has
+the ``provided`` dependencies.
+
+.. note::
+
+   Versions of the plugin up to 1.0.2 give ``javac`` only the CookCC jar and
+   the project's class output directory, so an import from any other
+   dependency fails with ``package ... does not exist``.
+
 A complete example project is in `cookcc-maven-test
 <https://github.com/coconut2015/cookcc-maven-test>`__.
 

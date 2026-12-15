@@ -77,9 +77,15 @@ public class PlainCodeGen extends TemplatedCodeGen implements CodeGen
 		writer.close ();
 		if (bufferFirst)
 		{
-			FileWriter fw = new FileWriter (m_outputOption.getOutput ());
-			fw.write (writer.toString ());
-			fw.close ();
+			Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
+			try
+			{
+				fw.write (writer.toString ());
+			}
+			finally
+			{
+				fw.close ();
+			}
 		}
 	}
 

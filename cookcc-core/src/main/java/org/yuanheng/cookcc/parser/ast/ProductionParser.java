@@ -1,12 +1,28 @@
+/*
+ * Copyright (c) 2017-2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.yuanheng.cookcc.parser.ast;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.ArrayList;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.exception.ParserException;
 import org.yuanheng.cookcc.lexer.CCL;
+import org.yuanheng.cookcc.util.TerminalUtils;
 
 /**
  * This class scans a production and generates any internal generated
@@ -14,7 +30,8 @@ import org.yuanheng.cookcc.lexer.CCL;
  *
  * @author	Heng Yuan
  */
-@CookCCOption
+// unicode: the scanner reads the rule's characters, not platform-encoded bytes
+@CookCCOption (unicode = true)
 public class ProductionParser extends ProductionScanner
 {
 	@CookCCToken
@@ -43,7 +60,7 @@ public class ProductionParser extends ProductionScanner
 		m_lib = lib;
 		m_lineNumber = lineNumber;
 
-		setInput (new ByteArrayInputStream (rule.getBytes ()));
+		setInput (new StringReader (rule));
 		yyParse ();
 
 		return m_rule;
@@ -83,22 +100,34 @@ public class ProductionParser extends ProductionScanner
 	{
 		String terminal = yyText ();
 		String str = terminal.substring (1, terminal.length () - 1);
+		char ch;
 		// only a single character
 		if (str.length () == 1)
 		{
-			return m_lib.getSymbol (str.charAt (0));
+			ch = str.charAt (0);
 		}
-		if (str.charAt (0) != '\\')
-			throw new ParserException (m_lineNumber, "unknown terminal: " + terminal);
-		try
+		else
 		{
-			int[] pos = new int[1];
-			return m_lib.getSymbol (CCL.esc (str, pos));
+			if (str.charAt (0) != '\\')
+			{
+				throw new ParserException (m_lineNumber, "unknown terminal: " + terminal);
+			}
+			try
+			{
+				int[] pos = new int[1];
+				ch = CCL.esc (str, pos);
+			}
+			catch (Exception ex)
+			{
+				throw new ParserException (m_lineNumber, ex.getMessage ());
+			}
 		}
-		catch (Exception ex)
+		// values above 255 are the named tokens
+		if (ch > TerminalUtils.INIT_MAX_TERMINALS)
 		{
-			throw new ParserException (m_lineNumber, ex.getMessage ());
+			throw new ParserException (m_lineNumber, "terminal " + terminal + " is out of range");
 		}
+		return m_lib.getSymbol (ch);
 	}
 
 	@Lex (pattern = "[ \\t\\f]+")

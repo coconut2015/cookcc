@@ -15,7 +15,7 @@
  */
 package org.yuanheng.cookcc.input.ap;
 
-import java.io.File;
+import java.io.IOException;
 import java.io.StringWriter;
 import java.util.*;
 
@@ -252,14 +252,17 @@ public class CookCCProcessor implements Processor
 	}
 
 	/**
-	 * Gets the source file of an element.
+	 * Gets the source code of the file that declares an element, decoded with the compiler's
+	 * source encoding.
 	 *
 	 * @param	e
 	 *			the element.
-	 * @return	the source file, or null if it is unknown, such as for an element read from a
+	 * @return	the source code, or null if it is unknown, such as for an element read from a
 	 *			class file.
+	 * @throws	IOException
+	 *			if the source file cannot be read.
 	 */
-	public File getFile (Element e)
+	public CharSequence getSource (Element e) throws IOException
 	{
 		Trees trees = getTrees ();
 		if (trees == null)
@@ -277,7 +280,7 @@ public class CookCCProcessor implements Processor
 		{
 			return null;
 		}
-		return new File (src.getName ());
+		return src.getCharContent (true);
 	}
 
 	Document getDocument (String className)

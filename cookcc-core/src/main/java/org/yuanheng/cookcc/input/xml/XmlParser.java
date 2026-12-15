@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,8 +16,9 @@
 package org.yuanheng.cookcc.input.xml;
 
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 import org.apache.xerces.parsers.DOMParser;
 import org.apache.xerces.xni.*;
@@ -152,7 +153,20 @@ public class XmlParser
 		{
 			CookXml cookXml = new CookXml (null, s_tagLibrary, (Object)null);
 			Parser parser = new Parser ();
-			parser.parse (new InputSource (new FileReader (file)));
+			// Pass the bytes, not a Reader, so that the XML parser picks the
+			// encoding from the byte order mark or the encoding declaration
+			// (UTF-8 if neither is present), not from the platform default.
+			InputStream is = new FileInputStream (file);
+			try
+			{
+				InputSource source = new InputSource (is);
+				source.setSystemId (file.toURI ().toString ());
+				parser.parse (source);
+			}
+			finally
+			{
+				is.close ();
+			}
 			return (Document)cookXml.xmlDecode (parser.getDocument ());
 		}
 		catch (Exception ex)

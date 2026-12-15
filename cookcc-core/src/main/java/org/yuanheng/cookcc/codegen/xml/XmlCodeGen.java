@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,9 +15,11 @@
  */
 package org.yuanheng.cookcc.codegen.xml;
 
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.util.Map;
 
 import org.yuanheng.cookcc.OptionMap;
@@ -103,9 +105,16 @@ public class XmlCodeGen implements CodeGen
 		p.close ();
 		if (sw != null)
 		{
-			FileWriter fw = new FileWriter (m_outputOption.getOutput ());
-			fw.write (sw.toString ());
-			fw.close ();
+			// the document declares UTF-8
+			Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
+			try
+			{
+				fw.write (sw.toString ());
+			}
+			finally
+			{
+				fw.close ();
+			}
 		}
 	}
 

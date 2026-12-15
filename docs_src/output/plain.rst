@@ -3,7 +3,8 @@ Plain Text
 
 ``-lang plain`` writes the lexer and parser tables as plain text. It is meant
 for debugging, and for tools that want to read CookCC's DFA tables, for
-example to generate code in a language that CookCC does not support.
+example to generate code in a language that CookCC does not support. The
+output file is written in UTF-8.
 
 .. code-block:: bash
 

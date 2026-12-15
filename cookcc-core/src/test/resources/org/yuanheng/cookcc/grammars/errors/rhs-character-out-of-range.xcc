@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 14: terminal 'α' is out of range. -->
+<!-- A character terminal above 255 would clash with the named tokens. -->
+<cookcc>
+	<tokens>A</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>return A;</action>
+		</rule>
+	</lexer>
+	<parser>
+		<grammar rule="s">
+			<rhs>A 'α'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

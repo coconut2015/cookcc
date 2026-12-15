@@ -50,6 +50,24 @@ option name:
    * - ``-nogenerated``
      - ``-Anogenerated``
 
+Errors
+------
+
+A grammar error is reported as a ``javac`` error on the annotation that has
+it, so ``javac`` fails, and with it the Maven plugin or Ant task that runs it:
+
+.. code-block:: text
+
+   Calculator.java:13: error: Error on line 13: pattern: [a-, Unexpected end of input..
+           @Lex (pattern = "[a-")
+           ^
+   1 error
+
+.. note::
+
+   CookCC 0.4.3 and earlier print such errors without failing ``javac``, and
+   report errors in ``@Lexs`` and ``@Rules`` on line 0.
+
 Gradle and other build tools
 ----------------------------
 

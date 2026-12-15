@@ -1,0 +1,33 @@
+#!/bin/bash
+
+source ../../bin/settings.sh
+
+# Runs the annotation processor on a grammar with an error.  javac must exit
+# with 1, and its first line of output must be the expected error.
+function apt_error ()
+{
+	local v=$1
+	local expected=$2
+	echo testing $v
+	"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . $v > ccoutput 2>&1
+	local code=$?
+	if [ $code -ne 1 ]; then
+		cat ccoutput
+		testerror "$v (exit code $code)"
+	fi
+	if [ "$(head -1 ccoutput | tr -d '\r')" != "$expected" ]; then
+		cat ccoutput
+		testerror $v
+	fi
+	rm -f ccoutput
+}
+
+cp Lexer.java.orig Lexer.java
+cp Parser.java.orig Parser.java
+
+# the error is on the second @Lex inside @Lexs, so javac points at line 13
+apt_error BadLexer.java "BadLexer.java:13: error: Error on line 13: pattern: [a-, Unexpected end of input.."
+apt_error BadArgs.java "BadArgs.java:10: error: Method parseS(java.lang.Object) does not have the same number of arguments (2 vs 1) as specified."
+
+rm -f Lexer.java Parser.java
+rm -f *.class

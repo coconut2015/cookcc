@@ -1,5 +1,5 @@
 /*
- * CookCC Copyright (c) 2008-2009, Heng Yuan
+ * CookCC Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ package org.yuanheng.cookcc.input.ap;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -114,27 +115,65 @@ class ClassVisitor
 		return buffer.toString ();
 	}
 
-	private long[] getAnnotationArrayLineNumbers (ExecutableElement method, String className, String attr)
+	/**
+	 * Finds an annotation of a method.
+	 *
+	 * @param	method
+	 *			the method.
+	 * @param	className
+	 *			the annotation class name.
+	 * @return	the annotation, or null if the method does not have it.
+	 */
+	private static AnnotationMirror getAnnotationMirror (ExecutableElement method, String className)
 	{
 		for (AnnotationMirror mirror : method.getAnnotationMirrors ())
 		{
-			Map<? extends ExecutableElement, ? extends AnnotationValue> map = mirror.getElementValues ();
-			for (ExecutableElement key : map.keySet ())
+			TypeElement type = (TypeElement)mirror.getAnnotationType ().asElement ();
+			if (type.getQualifiedName ().contentEquals (className))
 			{
-				if (!attr.equals (key.getSimpleName ()))
-					continue;
-				@SuppressWarnings ("unchecked")
-				List<? extends AnnotationValue> c = (List<? extends AnnotationValue>)map.get (key).getValue ();
-				if (c == null)
-					return null;
-				long[] returnVal = new long[c.size ()];
-				int i = 0;
-				for (AnnotationValue v : c)
-				{
-					returnVal[i++] = m_parent.getLineNumber ((Element)v);
-				}
-				return returnVal;
+				return mirror;
 			}
+		}
+		return null;
+	}
+
+	/**
+	 * Gets the annotations nested in an array attribute of a method's annotation, such as the
+	 * {@code @Lex} annotations of {@code @Lexs (patterns = {...})}.
+	 *
+	 * @param	method
+	 *			the method.
+	 * @param	className
+	 *			the class name of the outer annotation.
+	 * @param	attr
+	 *			the array attribute.
+	 * @return	the nested annotations in order, or null if not found.
+	 */
+	private static List<AnnotationMirror> getNestedAnnotations (ExecutableElement method, String className, String attr)
+	{
+		AnnotationMirror mirror = getAnnotationMirror (method, className);
+		if (mirror == null)
+		{
+			return null;
+		}
+		Map<? extends ExecutableElement, ? extends AnnotationValue> map = mirror.getElementValues ();
+		for (ExecutableElement key : map.keySet ())
+		{
+			if (!key.getSimpleName ().contentEquals (attr))
+			{
+				continue;
+			}
+			Object value = map.get (key).getValue ();
+			if (!(value instanceof List))
+			{
+				return null;
+			}
+			List<AnnotationMirror> nested = new ArrayList<AnnotationMirror> ();
+			for (Object v : (List<?>)value)
+			{
+				nested.add ((AnnotationMirror)((AnnotationValue)v).getValue ());
+			}
+			return nested;
 		}
 		return null;
 	}
@@ -144,6 +183,12 @@ class ClassVisitor
 	private String m_start;
 	private final CookCCProcessor m_parent;
 	private CookCCOption m_option;
+	/** the class being visited */
+	private SourceLocation m_classLocation;
+	/** the method being visited, or the class */
+	private SourceLocation m_currentLocation;
+	/** the annotation that each grammar line number came from */
+	private final Map<Long, SourceLocation> m_locations = new HashMap<Long, SourceLocation> ();
 
 	ClassVisitor (CookCCProcessor parent)
 	{
@@ -203,10 +248,34 @@ class ClassVisitor
 		if (lexs == null)
 			return;
 
-		long[] pos = getAnnotationArrayLineNumbers (method, Lexs.class.getName (), "patterns");
+		List<AnnotationMirror> mirrors = getNestedAnnotations (method, Lexs.class.getName (), "patterns");
 		int i = 0;
 		for (Lex lex : lexs.patterns ())
-			parseLex (lex, method, pos == null ? 0 : pos[i++]);
+		{
+			AnnotationMirror mirror = (mirrors == null || i >= mirrors.size ()) ? null : mirrors.get (i);
+			++i;
+			parseLex (lex, method, getLineNumber (method, mirror));
+		}
+	}
+
+	/**
+	 * Gets the line number of an annotation and remembers where it is, so that an error on that
+	 * line can be reported on the annotation.
+	 *
+	 * @param	method
+	 *			the method that has the annotation.
+	 * @param	mirror
+	 *			the annotation, or null for the method itself.
+	 * @return	the line number, or 0 if it is unknown.
+	 */
+	private long getLineNumber (ExecutableElement method, AnnotationMirror mirror)
+	{
+		long lineNumber = m_parent.getLineNumber (method, mirror);
+		if (lineNumber > 0 && !m_locations.containsKey (lineNumber))
+		{
+			m_locations.put (lineNumber, new SourceLocation (method, mirror));
+		}
+		return lineNumber;
 	}
 
 	private void parseLex (Lex lex, ExecutableElement method, long lineNumber)
@@ -222,7 +291,9 @@ class ClassVisitor
 		pattern.setPattern (lex.pattern ());
 		pattern.setNocase (lex.nocase ());
 		if (lineNumber < 0)
-			pattern.setLineNumber (m_parent.getLineNumber (method));
+		{
+			pattern.setLineNumber (getLineNumber (method, getAnnotationMirror (method, Lex.class.getName ())));
+		}
 		else
 			pattern.setLineNumber (lineNumber);
 
@@ -246,7 +317,7 @@ class ClassVisitor
 
 		IgnoreDoc ignoreDoc = new IgnoreDoc ();
 		ignoreDoc.setList (ignore.list ());
-		ignoreDoc.setLineNumber (m_parent.getLineNumber (method));
+		ignoreDoc.setLineNumber (getLineNumber (method, getAnnotationMirror (method, Ignore.class.getName ())));
 		if (ignore.capture () != null)
 		{
 			String capture = ignore.capture ().trim ();
@@ -261,10 +332,14 @@ class ClassVisitor
 		if (rules == null)
 			return;
 
-		long[] pos = getAnnotationArrayLineNumbers (method, Rules.class.getName (), "rules");
+		List<AnnotationMirror> mirrors = getNestedAnnotations (method, Rules.class.getName (), "rules");
 		int i = 0;
 		for (Rule rule : rules.rules ())
-			parseRule (rule, method, pos == null ? 0 : pos[i++]);
+		{
+			AnnotationMirror mirror = (mirrors == null || i >= mirrors.size ()) ? null : mirrors.get (i);
+			++i;
+			parseRule (rule, method, getLineNumber (method, mirror));
+		}
 	}
 
 	private void parseRule (Rule rule, ExecutableElement method, long lineNumber)
@@ -276,7 +351,9 @@ class ClassVisitor
 		RhsDoc rhs = new RhsDoc ();
 		rhs.setTerms (rule.rhs ());
 		if (lineNumber < 0)
-			rhs.setLineNumber (m_parent.getLineNumber (method));
+		{
+			rhs.setLineNumber (getLineNumber (method, getAnnotationMirror (method, Rule.class.getName ())));
+		}
 		else
 			rhs.setLineNumber (lineNumber);
 		String precedence = rule.precedence ().trim ();
@@ -368,6 +445,8 @@ class ClassVisitor
 	public void visit (CookCCOption option, TypeElement typeElem)
 	{
 		m_option = option;
+		m_classLocation = new SourceLocation (typeElem, null);
+		m_currentLocation = m_classLocation;
 		m_parent.log (m_option + "\n" + typeElem + " {");
 
 		m_doc.setMain (false);
@@ -425,6 +504,7 @@ class ClassVisitor
 
 	public void visitMethod (ExecutableElement method)
 	{
+		m_currentLocation = new SourceLocation (method, null);
 		parseLexs (method.getAnnotation (Lexs.class), method);
 		parseLex (method.getAnnotation (Lex.class), method, -1);
 		parseShortcuts (method.getAnnotation (Shortcuts.class));
@@ -438,5 +518,37 @@ class ClassVisitor
 	public Document getDoc ()
 	{
 		return m_doc;
+	}
+
+	/**
+	 * Gets the location of the class being visited.
+	 *
+	 * @return	the class location.
+	 */
+	SourceLocation getLocation ()
+	{
+		return m_classLocation;
+	}
+
+	/**
+	 * Gets the location of the method being visited, or of the class outside of methods.
+	 *
+	 * @return	the current location.
+	 */
+	SourceLocation getCurrentLocation ()
+	{
+		return m_currentLocation;
+	}
+
+	/**
+	 * Gets the annotation that a grammar line number came from.
+	 *
+	 * @param	lineNumber
+	 *			the line number.
+	 * @return	the location, or null if no grammar item is on that line.
+	 */
+	SourceLocation getLocation (long lineNumber)
+	{
+		return m_locations.get (lineNumber);
 	}
 }

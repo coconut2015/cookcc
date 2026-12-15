@@ -70,7 +70,17 @@ public class TerminalUtils
 
 		for (TokensDoc tokensDoc : tokensDocs)
 		{
-			int level = precedenceLevel++;
+			// Level 0 means no precedence.  The first group has none unless it
+			// is left or right associative: an untyped or nonassoc first group
+			// holds plain tokens, like yacc's %token (a Java token enum starts
+			// with a nonassoc @TokenGroup by default).  Every other group gets
+			// a precedence, higher for each later group.
+			++precedenceLevel;
+			int level = precedenceLevel;
+			if (precedenceLevel == 1 && !"left".equals (tokensDoc.getType ()) && !"right".equals (tokensDoc.getType ()))
+			{
+				level = 0;
+			}
 			String[] names = tokensDoc.getTokens ();
 			if (names == null)
 				continue;

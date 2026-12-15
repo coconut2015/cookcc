@@ -86,7 +86,8 @@ written in quotes, such as ``'+'``.
 Tokens in one ``<tokens>`` element share a precedence level, and each later
 ``<tokens>`` element has a higher precedence than the ones before it. The
 ``type`` attribute sets the associativity: ``left``, ``right`` or
-``nonassoc`` (the default).
+``nonassoc`` (the default). The first ``<tokens>`` element has no precedence
+unless its type is ``left`` or ``right``, so it is the place for plain tokens.
 
 ``<code>``
 ~~~~~~~~~~

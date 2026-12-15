@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A tag that CookCC does not know. -->
+<cookcc>
+	<lexer>
+		<nosuch/>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

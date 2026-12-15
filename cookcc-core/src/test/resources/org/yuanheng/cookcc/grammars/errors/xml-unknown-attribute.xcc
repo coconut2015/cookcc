@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-unknown-attribute.xcc:5: invalid attribute nosuch="1" in <rule> -->
+<cookcc>
+	<lexer>
+		<rule nosuch="1">
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

@@ -1,0 +1,7 @@
+statement a
+unknown token 100000, unhandled = true
+skipped a bad statement
+statement d
+unknown token -1, unhandled = true
+skipped a bad statement
+statement e

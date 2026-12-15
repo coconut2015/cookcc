@@ -2,7 +2,8 @@
 <!--
 	A line-by-line adder for the error recovery tests.  A line with a syntax
 	error is matched by the "error" rule, and parsing continues with the
-	next line.
+	next line.  "#" and "~" return token values that the grammar does not
+	know: one above the largest terminal and one below zero.
 -->
 <cookcc>
 	<tokens>NUMBER</tokens>
@@ -18,6 +19,14 @@
 		<rule>
 			<pattern>[+\n]</pattern>
 			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>#</pattern>
+			<action>return 100000;</action>
+		</rule>
+		<rule>
+			<pattern>~</pattern>
+			<action>return -1;</action>
 		</rule>
 		<rule>
 			<pattern>[ \t]+</pattern>

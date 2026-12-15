@@ -15,6 +15,16 @@ function check ()
 	tail -n +$skip out | head -1 >> output
 }
 
+# Like check, but records all of the output, so that a stack trace after the
+# error message shows up as a difference.
+function check_all ()
+{
+	echo "### cookcc $*" >> output
+	"$java" $COOKCC_JVM_OPTS -jar "${COOKCC}" "$@" > out 2>&1
+	echo "exit=$?" >> output
+	cat out >> output
+}
+
 echo testing cli.xcc
 rm -f output
 
@@ -28,6 +38,9 @@ check 1 -quiet -lexertable bad cli.xcc
 check 1 -d nosuchdir cli.xcc
 check 1 -d
 check 1 malformed.xcc
+check_all unknowntag.xcc
+check_all nosuch.xcc
+check_all nosuch.y
 
 diff output test.output > /dev/null || testerror cli.xcc
 

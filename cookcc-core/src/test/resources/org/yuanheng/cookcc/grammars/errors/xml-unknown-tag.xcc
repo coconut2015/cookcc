@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-unknown-tag.xcc:5: unknown tag <nosuch> -->
+<cookcc>
+	<lexer>
+		<nosuch/>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

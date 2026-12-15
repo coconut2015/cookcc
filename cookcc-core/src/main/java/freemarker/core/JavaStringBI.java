@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,8 +31,12 @@ import freemarker.template.*;
  * a beans-wrapped array of numbers, and the result is a Java expression that
  * creates the equivalent <code>char[]</code>, such as
  * <code>("\001ሴ").toCharArray ()</code>.  Long arrays are split into
- * several string literals joined with <code>+</code>, so that each stays within
- * the class file limit on constant length.
+ * several string literals, so that each stays within the class file limit on
+ * constant length.  Each piece is then written as <code>"...".toString ()</code>
+ * and joined with <code>+</code>, because javac folds a plain
+ * <code>"..." + "..."</code> back into one constant, which fails with
+ * "constant string too long" once the total passes 65535 bytes (for example, a
+ * row of a full table for a Unicode lexer, which has 65537 entries).
  * <p>
  * If {@link JavaStringResourceBI} already declared string fields for the same
  * array, the expression uses those fields instead of repeating the data.
@@ -43,6 +47,11 @@ public class JavaStringBI extends BuiltIn
 {
 	/** The maximum UTF-8 length, in bytes, of each string literal generated. */
 	private final static int MAX_ARRAY_LEN = 16383;
+	/**
+	 * Follows each piece of a split string, so that javac does not fold the
+	 * pieces back into one constant that is too long.
+	 */
+	private final static String PIECE_END = ".toString ()";
 
 	@SuppressWarnings ("unchecked")
 	public static void init ()
@@ -94,7 +103,7 @@ public class JavaStringBI extends BuiltIn
 			}
 			StringBuffer buffer = new StringBuffer ();
 			buffer.append ("(\"");
-//			buffer.append ('\"');
+			boolean split = false;
 			int size = m_seq.size ();
 			int utf8Size = 0;
 			for (int i = 0; i < size; ++i)
@@ -104,8 +113,9 @@ public class JavaStringBI extends BuiltIn
 				utf8Size += getUTF8Length(value);
 				if (utf8Size > MAX_ARRAY_LEN)
 				{
-					buffer.append ("\" + \"");
+					buffer.append ("\"" + PIECE_END + " + \"");
 					utf8Size = getUTF8Length(value);
+					split = true;
 				}
 				if (value < 128)
 				{
@@ -125,8 +135,12 @@ public class JavaStringBI extends BuiltIn
 				}
 			}
 
-			buffer.append ("\").toCharArray ()");
-//			buffer.append ("\".toCharArray ()");
+			buffer.append ('\"');
+			if (split)
+			{
+				buffer.append (PIECE_END);
+			}
+			buffer.append (").toCharArray ()");
 
 			return new SimpleScalar (buffer.toString ());
 		}

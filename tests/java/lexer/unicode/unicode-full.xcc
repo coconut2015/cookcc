@@ -1,0 +1,87 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<!--
+	A character mode (unicode="true") lexer with characters above 255:
+	Latin-1, Greek, CJK, U+FFFF (the last BMP character), and supplementary
+	characters as UTF-16 surrogate pairs.  Patterns use escapes and XML
+	character references so that this file stays ASCII.
+-->
+<cookcc unicode="true" main="false">
+	<lexer table="full">
+		<rule>
+			<pattern nocase="true">\u00e9t\u00e9</pattern>
+			<pattern nocase="true">\u03c9\u03c3</pattern>
+			<action>print ("NOCASE", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\u03b1-\u03c9]+</pattern>
+			<action>print ("GREEK", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\u4e00-\u9fff]+</pattern>
+			<action>print ("CJK", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\u00c0-\u00ff]+</pattern>
+			<action>print ("LATIN1", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>&#x20AC;[0-9]+</pattern>
+			<action>print ("EURO", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>\uffff</pattern>
+			<action>print ("MAXBMP", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>\ud83d[\ude00-\ude4f]</pattern>
+			<action>print ("EMOJI", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\ud800-\udbff][\udc00-\udfff]</pattern>
+			<action>print ("SUPPLEMENTARY", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>print ("WORD", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>print ("OTHER", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private static void print (String name, String text)
+	{
+		StringBuilder builder = new StringBuilder (name);
+		builder.append (':');
+		for (int i = 0; i < text.length (); ++i)
+		{
+			builder.append (' ').append (Integer.toHexString (text.charAt (i)));
+		}
+		System.out.println (builder);
+	}
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		Reader reader = new InputStreamReader (new FileInputStream (args[0]), "UTF-8");
+		lexer.setInput (reader);
+		if (lexer.getInput () != reader)
+		{
+			throw new IllegalStateException ("getInput");
+		}
+		lexer.yyLex ();
+		reader.close ();
+	}
+	]]></code>
+</cookcc>

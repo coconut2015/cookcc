@@ -82,7 +82,7 @@ public class JavaStringBITest
 	{
 		int[] array = new int[MAX_LEN + 1];
 		Arrays.fill (array, 'a');
-		String expected = "(\"" + repeat ("\\141", MAX_LEN) + "\" + \"\\141\").toCharArray ()";
+		String expected = "(\"" + repeat ("\\141", MAX_LEN) + "\".toString () + \"\\141\".toString ()).toCharArray ()";
 		Assertions.assertEquals (expected, javaString (array));
 	}
 
@@ -91,7 +91,7 @@ public class JavaStringBITest
 	{
 		int[] array = new int[MAX_LEN];
 		Arrays.fill (array, 'a');
-		Assertions.assertFalse (javaString (array).contains ("\" + \""));
+		Assertions.assertFalse (javaString (array).contains (".toString ()"));
 	}
 
 	@Test
@@ -100,21 +100,35 @@ public class JavaStringBITest
 		// 0x80 takes 2 bytes in UTF-8: 8191 of them is 16382 bytes, which fits.
 		int[] array = new int[MAX_LEN / 2];
 		Arrays.fill (array, 0x80);
-		Assertions.assertFalse (javaString (array).contains ("\" + \""));
+		Assertions.assertFalse (javaString (array).contains (".toString ()"));
 
 		// One more makes 16384 bytes, so the last character starts a new piece.
 		array = new int[MAX_LEN / 2 + 1];
 		Arrays.fill (array, 0x80);
-		Assertions.assertTrue (javaString (array).endsWith ("\" + \"\\u0080\").toCharArray ()"));
+		Assertions.assertTrue (javaString (array).endsWith ("\".toString () + \"\\u0080\".toString ()).toCharArray ()"));
 
 		// 0x800 takes 3 bytes: 5461 of them is 16383 bytes, which fits.
 		array = new int[MAX_LEN / 3];
 		Arrays.fill (array, 0x800);
-		Assertions.assertFalse (javaString (array).contains ("\" + \""));
+		Assertions.assertFalse (javaString (array).contains (".toString ()"));
 
 		array = new int[MAX_LEN / 3 + 1];
 		Arrays.fill (array, 0x800);
-		Assertions.assertTrue (javaString (array).endsWith ("\" + \"\\u0800\").toCharArray ()"));
+		Assertions.assertTrue (javaString (array).endsWith ("\".toString () + \"\\u0800\".toString ()).toCharArray ()"));
+	}
+
+	@Test
+	public void testPiecesAreNotOneConstant () throws Exception
+	{
+		// A row of a full table for a Unicode lexer has 65537 entries, which is
+		// more than one class file constant can hold.  The pieces must not be
+		// plain literals, or javac folds them back into one constant.
+		int[] array = new int[65537];
+		Arrays.fill (array, 1);
+		String expr = javaString (array);
+		Assertions.assertTrue (expr.startsWith ("(\"\\001"));
+		Assertions.assertFalse (expr.contains ("\" + \""));
+		Assertions.assertEquals (5, expr.split ("\\.toString \\(\\)", -1).length - 1);
 	}
 
 	@Test

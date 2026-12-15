@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -83,8 +83,12 @@ public class ECS
 			int newGroup = ++m_groupCount;
 			m_groups[ch] += newGroup;
 			int upperCase = Character.toUpperCase (ch);
-			if (upperCase != ch)
+			// Like flex, skip a case partner outside the character set,
+			// such as U+0178 for \xff in byte mode.  The last slot is <<EOF>>.
+			if (upperCase != ch && upperCase < m_groups.length - 1)
+			{
 				m_groups[upperCase] += newGroup;
+			}
 		}
 		else
 		{

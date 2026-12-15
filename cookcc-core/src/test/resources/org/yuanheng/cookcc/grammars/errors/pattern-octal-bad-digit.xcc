@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: a\9, Invalid octal escape sequence \9.. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[a\9]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

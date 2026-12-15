@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: [\18], Invalid octal escape sequence \18.. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[[\18]]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

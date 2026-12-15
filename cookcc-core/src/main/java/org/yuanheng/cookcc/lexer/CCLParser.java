@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@ import org.yuanheng.cookcc.Lexs;
 import org.yuanheng.cookcc.exception.CCLException;
 import org.yuanheng.cookcc.exception.EscapeSequenceException;
 import org.yuanheng.cookcc.exception.InvalidPOSIXCharacterClassException;
+import org.yuanheng.cookcc.exception.LexerException;
 
 @CookCCOption
 class CCLParser extends CCLScanner
@@ -75,6 +76,10 @@ class CCLParser extends CCLScanner
 
 	private void updateToChar (int ch)
 	{
+		if (ch >= m_ccl.EOF)
+		{
+			throw new LexerException (m_lineNumber, m_input, "Character " + yyText () + " is out of range.");
+		}
 		if (m_hasRange)
 		{
 			for (int i = m_rangeStart; i <= ch; ++i)
@@ -111,7 +116,7 @@ class CCLParser extends CCLScanner
 	@Lex (pattern = "'\\\\'([0-9]{1,3})")
 	void scanOct ()
 	{
-		int ch = Integer.parseInt (yyText ().substring (1), 8);
+		int ch = CCL.parseOct (yyText (), m_lineNumber, m_input);
 		updateToChar (ch);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -61,7 +61,9 @@ public class Task extends org.apache.tools.ant.Task
 	public void setSrcDir (File srcDir)
 	{
 		if (!srcDir.exists () || !srcDir.isDirectory ())
-			throw new IllegalArgumentException ("Invalid destination directory.");
+		{
+			throw new IllegalArgumentException ("Invalid source directory.");
+		}
 		m_srcDir = srcDir;
 	}
 
@@ -111,15 +113,22 @@ public class Task extends org.apache.tools.ant.Task
 
 	public void setSrc (String files)
 	{
-		String[] fileNames = files.split (" ");
+		// file names are separated by any white space, such as several spaces or a new line
+		String[] fileNames = files.split ("\\s+");
 		for (String fileName : fileNames)
 		{
-			if (fileName == null || fileName.length () == 0)
+			if (fileName.length () == 0)
+			{
 				continue;
+			}
 			if (fileName.endsWith (".java"))
+			{
 				m_aptFiles.add (fileName);
+			}
 			else
+			{
 				m_xccFiles.add (fileName);
+			}
 		}
 	}
 
@@ -178,6 +187,12 @@ public class Task extends org.apache.tools.ant.Task
 		{
 			cmd.createArgument ().setValue ("-lang");
 			cmd.createArgument ().setValue (m_lang);
+		}
+		// -d is a Java code generator option, so it has to come after -lang
+		if (m_destDir != null && (m_lang == null || "java".equals (m_lang)))
+		{
+			cmd.createArgument ().setValue ("-d");
+			cmd.createArgument ().setValue (m_destDir.getPath ());
 		}
 		for (Option option : m_options)
 		{

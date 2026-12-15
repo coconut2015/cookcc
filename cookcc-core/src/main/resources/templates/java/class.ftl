@@ -14,6 +14,7 @@ import java.io.IOException;
 <#if unicode>
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.Charset;
 <#else>
 import java.io.InputStream;
 </#if>
@@ -205,7 +206,7 @@ ${generated}
 
 <#if lexer?has_content>
 <#if unicode>
-	private Reader _yyIs = new InputStreamReader (System.in);
+	private Reader _yyIs = new InputStreamReader (System.in, Charset.forName ("UTF-8"));
 	private char[] _yyBuffer;
 <#else>
 	private InputStream _yyIs = System.in;
@@ -279,7 +280,11 @@ ${generated}
 	{
 		int len = _yyBufferEnd - _yyMatchStart;
 		char[] leftOver = new char[len];
-		System.arraycopy (_yyBuffer, _yyMatchStart, leftOver, 0, len);
+		if (len > 0)
+		{
+			// nothing is buffered before the first yyLex ()
+			System.arraycopy (_yyBuffer, _yyMatchStart, leftOver, 0, len);
+		}
 
 		Object[] states = new Object[4];
 		states[0] = _yyIs;
@@ -304,6 +309,11 @@ ${generated}
 		_yyIs = (Reader)states[0];
 		char[] leftOver = (char[])states[1];
 
+		if (_yyBuffer == null)
+		{
+			// the input was pushed before the first yyLex ()
+			_yyBuffer = new char[_yyBufferSize];
+		}
 		int curLen = _yyBufferEnd - _yyMatchStart;
 
 		if ((leftOver.length + curLen) > _yyBuffer.length)
@@ -361,7 +371,11 @@ ${generated}
 	{
 		int len = _yyBufferEnd - _yyMatchStart;
 		byte[] leftOver = new byte[len];
-		System.arraycopy (_yyBuffer, _yyMatchStart, leftOver, 0, len);
+		if (len > 0)
+		{
+			// nothing is buffered before the first yyLex ()
+			System.arraycopy (_yyBuffer, _yyMatchStart, leftOver, 0, len);
+		}
 
 		Object[] states = new Object[4];
 		states[0] = _yyIs;
@@ -387,6 +401,11 @@ ${generated}
 		_yyIs = (InputStream)states[0];
 		byte[] leftOver = (byte[])states[1];
 
+		if (_yyBuffer == null)
+		{
+			// the input was pushed before the first yyLex ()
+			_yyBuffer = new byte[_yyBufferSize];
+		}
 		int curLen = _yyBufferEnd - _yyMatchStart;
 
 		if ((leftOver.length + curLen) > _yyBuffer.length)
@@ -589,7 +608,7 @@ ${generated}
 		}
 		else if (_yyBufferEnd == _yyBuffer.length)
 		{
-			<#if unicode>char<#else>byte</#if>[] newBuffer = new <#if unicode>char<#else>byte</#if>[_yyBuffer.length + _yyBuffer.length / 2];
+			<#if unicode>char<#else>byte</#if>[] newBuffer = new <#if unicode>char<#else>byte</#if>[_yyBuffer.length + Math.max (1, _yyBuffer.length / 2)];
 
 			System.arraycopy (_yyBuffer, 0, newBuffer, 0, _yyBufferEnd);
 			_yyBuffer = newBuffer;
@@ -1542,9 +1561,19 @@ ${code.default}
 </#if>
 
 <#if unicode>
+	/**
+	 * Open a file to read as UTF-8, whatever the platform's default charset is.
+	 * A child class can hide this function to read other charsets.
+	 *
+	 * @param	file
+	 *			the file name.
+	 * @return	the reader for the file.
+	 * @throws	IOException
+	 *			if the file cannot be opened.
+	 */
 	protected static Reader open (String file) throws IOException
 	{
-		return new InputStreamReader (new FileInputStream (file));
+		return new InputStreamReader (new FileInputStream (file), Charset.forName ("UTF-8"));
 	}
 <#else>
 	protected static InputStream open (String file) throws IOException

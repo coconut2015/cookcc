@@ -33,7 +33,6 @@ import org.yuanheng.cookcc.util.TerminalUtils;
  */
 public class Lexer
 {
-	public static MessageFormat WARN_MSG = new MessageFormat ("Warning: {0}");
 	public static MessageFormat WARN_NO_RULES = new MessageFormat ("no rules for state: {0}");
 	public static String WARN_INCOMPLETE_STATE = "Following states have do not have patterns that cover all character sets:";
 	public static String WARN_MULTILINE  = "Following patterns span multiple lines and the lexer is in line mode:";
@@ -206,9 +205,16 @@ public class Lexer
 		return m_beginLocations;
 	}
 
+	/**
+	 * Prints a warning the same way as {@link Main#warn(String)}: to {@code System.err},
+	 * unless the {@code -quiet} option is set.
+	 *
+	 * @param	msg
+	 *			the warning message.
+	 */
 	public void warn (String msg)
 	{
-		System.out.println (WARN_MSG.format (new Object[]{msg}));
+		Main.warn (msg);
 	}
 
 	public void parse () throws IOException

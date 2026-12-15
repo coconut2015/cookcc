@@ -1,0 +1,40 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<!--
+	Pushes an input before the first yyLex (), when the lexer has no buffer
+	yet.  The pushed file is read first, then yyWrap () pops back to the
+	input set with setInput ().
+-->
+<cookcc main="false">
+	<lexer yywrap="true">
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>echo ();</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>System.out.println ("[[EOF]]"); return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	protected boolean yyWrap () throws IOException
+	{
+		if (yyInputStackSize () > 0)
+		{
+			System.out.println ("[[POP]]");
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		lexer.setInput (open (args[0]));
+		lexer.yyPushInput (open ("pushfirst.txt"));
+		lexer.yyLex ();
+	}
+	]]></code>
+</cookcc>

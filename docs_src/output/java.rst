@@ -143,8 +143,8 @@ lexer reads bytes; for 16-bit characters, see :ref:`java-unicode`.
 Buffer size
 ~~~~~~~~~~~
 
-The input buffer starts at 4096 characters and grows by 50% whenever a single
-match does not fit. For inputs with very long matches, call
+The input buffer starts at 4096 characters and grows by 50% (at least one
+character) whenever a single match does not fit. For inputs with very long matches, call
 ``setBufferSize (n)`` with the size of the input to avoid repeated growth.
 
 .. _java-yywrap:
@@ -185,7 +185,10 @@ Unicode
 With the ``unicode`` option, CookCC generates tables for 16-bit characters
 and the lexer reads characters instead of bytes. Deciding how the input is
 encoded is left to you; :doc:`../reference/encoding-detection` lists some
-approaches.
+approaches. Pass a ``Reader`` for the right charset to ``setInput (Reader)``.
+When no input is set, the lexer reads ``System.in`` as UTF-8, and the
+generated ``main`` opens the file named on its command line as UTF-8,
+whatever the platform's default charset is.
 
 .. _java-performance:
 

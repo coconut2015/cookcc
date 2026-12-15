@@ -190,6 +190,69 @@ public class TaskTest
 	}
 
 	@Test
+	public void testXccSrcAnyWhiteSpace ()
+	{
+		RecordingTask task = new RecordingTask ();
+		// files can also be separated by tabs and new lines, as in a multi-line attribute
+		task.setSrc ("a.xcc\n\t c.xcc");
+		task.execute ();
+
+		Assertions.assertEquals (2, task.commands.size ());
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "a.xcc"),
+							 task.commands.get (0));
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main", "c.xcc"),
+							 task.commands.get (1));
+	}
+
+	@Test
+	public void testXccDestDir ()
+	{
+		File destDir = newFolder ("dest");
+		RecordingTask task = new RecordingTask ();
+		task.setDestDir (destDir);
+		task.setLang ("java");
+		task.addConfiguredOption (option ("-class", "MyLexer"));
+		task.setSrc ("grammar.xcc");
+		task.execute ();
+
+		// -d is a Java code generator option, so it comes after -lang
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+								   "-lang", "java", "-d", destDir.getPath (),
+								   "-class", "MyLexer", "grammar.xcc"),
+							 task.commands.get (0));
+	}
+
+	@Test
+	public void testXccDestDirDefaultLanguage ()
+	{
+		File destDir = newFolder ("dest");
+		RecordingTask task = new RecordingTask ();
+		task.setDestDir (destDir);
+		task.setSrc ("grammar.xcc");
+		task.execute ();
+
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+								   "-d", destDir.getPath (), "grammar.xcc"),
+							 task.commands.get (0));
+	}
+
+	@Test
+	public void testXccDestDirOtherLanguage ()
+	{
+		File destDir = newFolder ("dest");
+		RecordingTask task = new RecordingTask ();
+		task.setDestDir (destDir);
+		task.setLang ("yacc");
+		task.setSrc ("grammar.xcc");
+		task.execute ();
+
+		// only the Java code generator has the -d option
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+								   "-lang", "yacc", "grammar.xcc"),
+							 task.commands.get (0));
+	}
+
+	@Test
 	public void testXccFailureStopsAtFirstFile ()
 	{
 		RecordingTask task = new RecordingTask ();
@@ -392,7 +455,9 @@ public class TaskTest
 	{
 		Task task = new Task ();
 		File missing = new File (tmp, "missing");
-		Assertions.assertThrows (IllegalArgumentException.class, () -> task.setSrcDir (missing));
+		IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class,
+			() -> task.setSrcDir (missing));
+		Assertions.assertEquals ("Invalid source directory.", ex.getMessage ());
 	}
 
 	@Test

@@ -99,11 +99,13 @@ Plugin configuration
    * - ``defaultReduce``
      - ``true`` is the same as ``-defaultreduce``.
    * - ``public``
-     - ``true`` is the same as ``-public``.
+     - ``true`` is the same as ``-public``. Not passed for annotation
+       grammars: their generated class is public when the annotated class is.
    * - ``abstract``
-     - ``true`` is the same as ``-abstract``.
+     - ``true`` is the same as ``-abstract``. Not passed for annotation
+       grammars: their generated class is always abstract.
    * - ``extend``
-     - Same as ``-extend``.
+     - Same as ``-extend``. Not passed for annotation grammars.
 
 ``<option>``
 ~~~~~~~~~~~~

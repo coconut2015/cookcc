@@ -16,11 +16,12 @@
 package org.yuanheng.cookcc;
 
 import java.io.File;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeSet;
 
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.exception.FatalErrorException;
@@ -289,9 +290,7 @@ public class Main
 			buffer.append (OPTION_LANG).append ("\t\t\t\tSelect output language.  Default is ");
 			buffer.append (s_codeGenDrivers.getProperty ("default"));
 			buffer.append ("\t\tAvailable languages:\t\t");
-			Set<Object> keys = s_codeGenDrivers.keySet ();
-			keys.remove ("default");
-			buffer.append (keys);
+			buffer.append (Arrays.toString (getLanguages ()));
 			return buffer.toString ();
 		}
 	};
@@ -412,39 +411,57 @@ public class Main
 		return i;
 	}
 
+	/**
+	 * Starts a new run: clears the options, the output language and the code generator that an
+	 * earlier run in the same JVM left behind.
+	 */
+	private static void reset ()
+	{
+		s_options.clear ();
+		s_quiet = false;
+		s_lang = s_codeGenDrivers.getProperty ("default");
+		s_codeGen = null;
+	}
+
+	/**
+	 * Sets up a new run from a map of options, such as the ones the annotation processor gets.
+	 * Options from an earlier run in the same JVM are cleared first.  The map is not changed.
+	 *
+	 * @param	options
+	 *			the options, mapped to their values.  An option without a value maps to null.
+	 * @throws	Exception
+	 *			if the output language is unknown or an option value is invalid.
+	 */
 	public static void parseOptions (Map<String, String> options) throws Exception
 	{
+		reset ();
 		String lang = options.get (OPTION_LANG);
 		if (lang != null)
 		{
-			if (s_lang == null || !s_lang.equals (lang))
-			{
-				s_lang = lang;
-				s_codeGen = null;
-			}
+			s_lang = lang;
 		}
 
 		CodeGen codeGen = getCodeGen ();
-		Set<String> keySet = options.keySet ();
-		keySet.remove (OPTION_LANG);
 		OptionMap optionMap = codeGen.getOptions ();
-		for (String option : keySet)
+		for (Map.Entry<String, String> entry : options.entrySet ())
 		{
-			String value = options.get (option);
-			optionMap.addOption (option, value);
+			if (OPTION_LANG.equals (entry.getKey ()))
+			{
+				continue;
+			}
+			optionMap.addOption (entry.getKey (), entry.getValue ());
 		}
 	}
 
 	public static CodeGen getCodeGen (String lang) throws Exception
 	{
-		String codeGen = (String)s_codeGenDrivers.get (lang);
+		String codeGen = lang == null || "default".equals (lang) ? null : s_codeGenDrivers.getProperty (lang);
 		if (codeGen == null)
-			throw new IllegalArgumentException ("unknown output language: " + s_lang);
+		{
+			throw new IllegalArgumentException ("unknown output language: " + lang);
+		}
 		Class<? extends CodeGen> codeGenClass = Class.forName (codeGen).asSubclass (CodeGen.class);
-		Constructor<? extends CodeGen> ctor = codeGenClass.getConstructor (new Class[0]);
-		if (ctor == null)
-			throw new IllegalArgumentException ("default constructor not found in the doclet class.");
-		return ctor.newInstance (new Object[0]);
+		return codeGenClass.getConstructor ().newInstance ();
 	}
 
 	public static CodeGen getCodeGen () throws Exception
@@ -500,6 +517,7 @@ public class Main
 	{
 		try
 		{
+			reset ();
 			int fileIndex = parseOptions (args);
 
 			if (fileIndex < 0 || s_codeGen == null)
@@ -663,9 +681,14 @@ public class Main
 		return s_options;
 	}
 
+	/**
+	 * Gets the output languages CookCC supports.
+	 *
+	 * @return	the names of the output languages, sorted.
+	 */
 	public static String[] getLanguages ()
 	{
-		Set<Object> keys = s_codeGenDrivers.keySet ();
+		Set<String> keys = new TreeSet<String> (s_codeGenDrivers.stringPropertyNames ());
 		keys.remove ("default");
 		return keys.toArray (new String[keys.size ()]);
 	}

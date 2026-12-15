@@ -165,7 +165,7 @@ class CCLParser extends CCLScanner
 		boolean[] posixCCL = m_ccl.getPosixCCL (yyText ());
 		if (posixCCL == null)
 		{
-			throw new InvalidPOSIXCharacterClassException (m_lineNumber, yyText (), m_input);
+			throw new InvalidPOSIXCharacterClassException (m_lineNumber, yyText ());
 		}
 		CCL.merge (m_cclSet, posixCCL);
 	}

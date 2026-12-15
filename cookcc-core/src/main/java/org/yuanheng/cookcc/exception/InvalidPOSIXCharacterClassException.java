@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,14 +20,14 @@ import java.text.MessageFormat;
 /**
  * @author Heng Yuan
  */
-public class InvalidPOSIXCharacterClassException extends InvalidRegExException
+public class InvalidPOSIXCharacterClassException extends ParserException
 {
 	private static final long serialVersionUID = 6805630592560029311L;
 
 	public static MessageFormat ERROR_MSG = new MessageFormat ("Invalid POSIX Character Class: {0}");
 
-	public InvalidPOSIXCharacterClassException (long lineNumber, String name, String input)
+	public InvalidPOSIXCharacterClassException (long lineNumber, String name)
 	{
-		super (lineNumber, ERROR_MSG.format (new Object[]{name}), input);
+		super (lineNumber, ERROR_MSG.format (new Object[]{name}));
 	}
 }

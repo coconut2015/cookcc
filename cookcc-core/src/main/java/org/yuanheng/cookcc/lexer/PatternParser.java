@@ -250,7 +250,7 @@ class PatternParser extends PatternScanner
 		ShortcutDoc shortcut = m_lexer.getDocument ().getLexer ().getShortcut (name);
 		if (shortcut == null)
 		{
-			throw new UnknownNameException (m_lineNumber, name, m_input);
+			throw new UnknownNameException (m_lineNumber, name);
 		}
 		// Drop the shortcuts whose text has been fully read.
 		while (m_shortcuts.size () > yyInputStackSize ())

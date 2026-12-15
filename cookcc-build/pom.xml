@@ -75,23 +75,6 @@
 					</execution>
 				</executions>
 			</plugin>
-			<plugin>
-				<artifactId>maven-deploy-plugin</artifactId>
-				<executions>
-					<execution>
-					<id>deploy-executable</id>
-					<goals>
-						<goal>deploy-file</goal>
-					</goals>
-					<configuration>
-						<file>>target/cookcc-${project.version}.jar</file>
-						<generatePom>false</generatePom>
-						<pomFile>pom.xml</pomFile>
-						<version>4.5.1</version>
-					</configuration>
-					</execution>
-				</executions>
-			</plugin>
 			<!-- One unit test coverage report for all the modules, in
 				 cookcc-build/target/site/jacoco-aggregate/index.html.  This module
 				 depends on all the others, so it is built last. -->

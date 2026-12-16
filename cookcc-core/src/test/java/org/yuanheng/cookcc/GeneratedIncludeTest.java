@@ -17,12 +17,7 @@ package org.yuanheng.cookcc;
 
 import static org.yuanheng.cookcc.GeneratedCode.list;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.Reader;
+import java.io.*;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.time.Duration;
@@ -148,13 +143,17 @@ public class GeneratedIncludeTest
 
     /**
      * Opens a file with the generated lexer's own open () and pushes it with yyPushInput ().
+     *
+     * @return  the pushed input.  The yyWrap () of the grammar closes it at its end; a test that
+     *          pops it earlier has to close it.
      */
-    private void pushInput (GeneratedCode lexer, String file) throws Exception
+    private Closeable pushInput (GeneratedCode lexer, String file) throws Exception
     {
         Method open = lexer.getInstance ().getClass ().getDeclaredMethod ("open", String.class);
         open.setAccessible (true);
         Object input = open.invoke (null, file);
         invoke (lexer, "yyPushInput", m_unicode ? Reader.class : InputStream.class, input);
+        return (Closeable)input;
     }
 
     @Test
@@ -174,8 +173,9 @@ public class GeneratedIncludeTest
     {
         GeneratedCode lexer = lexer ();
         lexer.setInput ("b\n");
-        pushInput (lexer, includeFile ("x\n"));
+        Closeable input = pushInput (lexer, includeFile ("x\n"));
         lexer.call ("yyPopInput");
+        input.close ();
         lexer.call ("yyLex");
         Assertions.assertEquals (list ("WORD:b", "NL", "EOF"), lexer.getOut ());
     }

@@ -15,7 +15,17 @@
  */
 package org.yuanheng.cookcc.input.yacc;
 
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.StringReader;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CoderResult;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 
 import org.yuanheng.cookcc.*;
@@ -614,6 +624,61 @@ public class YaccParser extends YaccLexer
 		Main.error ("[" + m_lineNum + "]: " + msg);
 	}
 
+	/**
+	 * Reads a file as UTF-8 text.  A byte order mark at the start of the file
+	 * is dropped.
+	 *
+	 * @param   file                the file to read.
+	 * @return  the content of the file.
+	 * @throws  IOException         if the file cannot be read.
+	 * @throws  FatalErrorException if the file does not exist or is not
+	 *                              valid UTF-8.
+	 */
+	static String readUTF8 (File file) throws IOException
+	{
+		byte[] bytes;
+		try
+		{
+			bytes = Files.readAllBytes (file.toPath ());
+		}
+		catch (NoSuchFileException ex)
+		{
+			// The user's input is wrong, not CookCC, so naming the file is enough.
+			throw new FatalErrorException (file.getPath () + " (No such file or directory)");
+		}
+		CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder ()
+			.onMalformedInput (CodingErrorAction.REPORT)
+			.onUnmappableCharacter (CodingErrorAction.REPORT);
+		ByteBuffer in = ByteBuffer.wrap (bytes);
+		CharBuffer out = CharBuffer.allocate (bytes.length);
+		CoderResult result = decoder.decode (in, out, true);
+		if (result.isUnderflow ())
+		{
+			result = decoder.flush (out);
+		}
+		out.flip ();
+		if (result.isError ())
+		{
+			// report the line of the first bad byte
+			int lineNum = 1;
+			for (int i = 0; i < out.limit (); ++i)
+			{
+				if (out.get (i) == '\n')
+				{
+					++lineNum;
+				}
+			}
+			throw new FatalErrorException (file.getPath () + ":" + lineNum + ": the file is not valid UTF-8.  Save it as UTF-8.");
+		}
+		String text = out.toString ();
+		if (text.length () > 0 && text.charAt (0) == '\uFEFF')
+		{
+			// a byte order mark, which some Windows editors add
+			text = text.substring (1);
+		}
+		return text;
+	}
+
 	public static Document parse (File file) throws IOException
 	{
 		YaccParser parser = new YaccParser ();
@@ -622,28 +687,10 @@ public class YaccParser extends YaccLexer
 		{
 			parser.setBufferSize (fileSize);
 		}
-		FileInputStream is;
-		try
+		parser.setInput (new StringReader (readUTF8 (file)));
+		if (parser.yyParse () > 0)
 		{
-			is = new FileInputStream (file);
-		}
-		catch (FileNotFoundException ex)
-		{
-			// The user's input is wrong, not CookCC, so the message, which
-			// names the file, is enough.
-			throw new FatalErrorException (ex.getMessage ());
-		}
-		try
-		{
-			parser.setInput (new InputStreamReader (is, "UTF-8"));
-			if (parser.yyParse () > 0)
-			{
-				Main.error ("errors in input");
-			}
-		}
-		finally
-		{
-			is.close ();
+			Main.error ("errors in input");
 		}
 		return parser.m_doc;
 	}

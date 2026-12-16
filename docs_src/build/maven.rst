@@ -79,11 +79,13 @@ Plugin configuration
      - (required)
      - The list of ``<task>`` elements.
    * - ``<source>``
-     - ``1.8``
-     - Java source level used when compiling annotation grammars.
+     - the project's level
+     - Java source level used when compiling annotation grammars. Default:
+       ``maven.compiler.release``, else ``maven.compiler.source``, else ``1.8``.
    * - ``<target>``
-     - ``1.8``
-     - Java target level used when compiling annotation grammars.
+     - the project's level
+     - Java target level used when compiling annotation grammars. Default:
+       ``maven.compiler.release``, else ``maven.compiler.target``, else ``1.8``.
 
 ``<task>`` attributes
 ~~~~~~~~~~~~~~~~~~~~~
@@ -101,7 +103,8 @@ Plugin configuration
    * - ``analysis``
      - ``true`` is the same as ``-analysis``.
    * - ``lexerAnalysis``
-     - ``true`` is the same as ``-lexeranalysis``.
+     - ``true`` is the same as ``-lexeranalysis``. The analysis files are
+       written to the build directory (``target``).
    * - ``lexerTable``
      - Same as ``-lexertable``.
    * - ``parserTable``

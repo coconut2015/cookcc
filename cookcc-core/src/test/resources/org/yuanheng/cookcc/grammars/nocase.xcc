@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer-only grammar for the nocase tests: characters whose lower case
+	does not map back to them, and a character class with a non-ASCII letter.
+-->
+<cookcc>
+	<lexer>
+		<state name="INITIAL">
+			<!-- U+0130, LATIN CAPITAL LETTER I WITH DOT ABOVE -->
+			<rule>
+				<pattern nocase="true">İ</pattern>
+				<action>out.add ("I:" + yyText ());</action>
+			</rule>
+			<!-- U+212A, KELVIN SIGN -->
+			<rule>
+				<pattern nocase="true">K</pattern>
+				<action>out.add ("K:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">[é]</pattern>
+				<action>out.add ("E:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">"ab"</pattern>
+				<action>out.add ("AB:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<action>out.add ("CHAR:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>return 0;</action>
+			</rule>
+		</state>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

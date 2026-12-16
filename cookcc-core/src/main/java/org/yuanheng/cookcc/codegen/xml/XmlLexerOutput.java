@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ class XmlLexerOutput
 {
 	private void printShortcut (ShortcutDoc shortcut, PrintWriter p)
 	{
-		p.println ("\t\t<shortcut name=\"" + shortcut.getName () + "\">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
+		p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
 	}
 
 	private void printRule (RuleDoc rule, PrintWriter p)
@@ -47,7 +47,7 @@ class XmlLexerOutput
 
 	private void printLexerState (LexerStateDoc doc, PrintWriter p)
 	{
-		p.println ("\t\t<state name=\"" + doc.getName () + "\">");
+		p.println ("\t\t<state name=\"" + Utils.attr (doc.getName ()) + "\">");
 		RuleDoc[] patterns = doc.getRules ();
 		for (int i = 0; i < patterns.length; ++i)
 		{

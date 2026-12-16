@@ -212,6 +212,29 @@ public class TaskTest
 	}
 
 	@Test
+	public void testXccSrcRelativeToBaseDir ()
+	{
+		// a relative file name is relative to the project's base directory,
+		// not to the directory Ant was started from
+		File baseDir = newFolder ("proj");
+		Project project = new Project ();
+		project.setBaseDir (baseDir);
+		RecordingTask task = new RecordingTask ();
+		task.setProject (project);
+		File absolute = new File (tmp, "other.xcc");
+		task.setSrc ("api.xcc " + absolute.getPath ());
+		task.execute ();
+
+		Assertions.assertEquals (2, task.commands.size ());
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+								   new File (baseDir, "api.xcc").getPath ()),
+							 task.commands.get (0));
+		Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+								   absolute.getPath ()),
+							 task.commands.get (1));
+	}
+
+	@Test
 	public void testXccDestDir ()
 	{
 		File destDir = newFolder ("dest");
@@ -270,7 +293,7 @@ public class TaskTest
 			task.execute ();
 			Assertions.fail ("expected the task to fail");
 		}
-		catch (RuntimeException ex)
+		catch (BuildException ex)
 		{
 			Assertions.assertEquals ("Error executing CookCC", ex.getMessage ());
 		}

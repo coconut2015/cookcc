@@ -250,10 +250,30 @@ public class Task extends org.apache.tools.ant.Task
 		for (String file : files)
 		{
 			Commandline newCmd = (Commandline)cmd.clone ();
-			newCmd.createArgument ().setValue (file);
+			newCmd.createArgument ().setValue (resolveFile (file));
 			if (executeCmd (newCmd))
-				throw new RuntimeException ("Error executing CookCC");
+			{
+				throw new BuildException ("Error executing CookCC");
+			}
 		}
+	}
+
+	/**
+	 * Resolves a file name from the src attribute.  A relative name is
+	 * relative to the project's base directory, like other file attributes
+	 * in Ant, not to the directory Ant was started from.
+	 *
+	 * @param   fileName    the file name.
+	 * @return  the path of the file.
+	 */
+	protected String resolveFile (String fileName)
+	{
+		Project project = getProject ();
+		if (project == null)
+		{
+			return fileName;
+		}
+		return project.resolveFile (fileName).getPath ();
 	}
 
 	protected String getCookCCPath ()
@@ -263,7 +283,7 @@ public class Task extends org.apache.tools.ant.Task
 		{
 			return ((AntClassLoader)cl).getClasspath ();
 		}
-		throw new RuntimeException ("Unable to determine the runtime path of CookCC.");
+		throw new BuildException ("Unable to determine the runtime path of CookCC.");
 	}
 
 	/**
@@ -339,7 +359,9 @@ public class Task extends org.apache.tools.ant.Task
 		}
 
 		if (executeCmd (cmd))
-			throw new RuntimeException ("Error executing CookCC using APT");
+		{
+			throw new BuildException ("Error executing CookCC using APT");
+		}
 	}
 
 	/**
@@ -378,6 +400,11 @@ public class Task extends org.apache.tools.ant.Task
 		{
 			Execute exe = new Execute ();
 			exe.setCommandline (cmd.getCommandline ());
+			if (getProject () != null)
+			{
+				// run in the project's base directory, whatever directory Ant was started from
+				exe.setWorkingDirectory (getProject ().getBaseDir ());
+			}
 			exitValue = exe.execute ();
 		}
 		catch (Exception ex)

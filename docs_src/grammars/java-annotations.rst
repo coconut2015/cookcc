@@ -256,7 +256,10 @@ their source order, and either can be used:
      - The token to send to the parser when the pattern matches.
    * - ``nocase``
      - ``false``
-     - Match the pattern case-insensitively.
+     - Match the pattern case-insensitively. Case folding follows Unicode: a letter matches every
+       character with the same upper and lower case forms, as in Java's
+       ``Pattern.UNICODE_CASE``. For example, ``k`` also matches the Kelvin
+       sign U+212A, and ``[é]`` also matches ``É``.
 
 .. note::
 

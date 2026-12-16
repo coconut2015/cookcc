@@ -215,4 +215,59 @@ public class YaccParserTest
 								   "-nowarn", "-encoding", "UTF-8", "-d", m_folder.getPath (), source.getPath ());
 		Assertions.assertEquals (0, status, "Generated code did not compile:\n" + messages.toString ("UTF-8"));
 	}
+
+	private File writeBytes (String name, byte[] bytes) throws IOException
+	{
+		File file = new File (m_folder, name);
+		OutputStream os = new FileOutputStream (file);
+		try
+		{
+			os.write (bytes);
+		}
+		finally
+		{
+			os.close ();
+		}
+		return file;
+	}
+
+	/**
+	 * A UTF-8 byte order mark at the start of the file, which some Windows
+	 * editors add, is skipped.
+	 */
+	@Test
+	public void testByteOrderMark () throws Exception
+	{
+		String text = "\uFEFF%token NUM\n"
+			+ "%%\n"
+			+ "a : NUM { x (\"caf\u00e9\"); } ;\n"
+			+ "%%\n";
+		Document doc = YaccParser.parse (write ("bom.y", text));
+		Assertions.assertEquals (" x (\"caf\u00e9\"); ", getAction (doc, "a"));
+	}
+
+	/**
+	 * A file that is not valid UTF-8, such as one saved in Windows-1252, is
+	 * reported with the line of the first bad byte, instead of being read
+	 * with replacement characters.
+	 */
+	@Test
+	public void testNotUTF8 () throws Exception
+	{
+		String text = "%token NUM\n"
+			+ "%%\n"
+			+ "a : NUM { x (\"caf\u00e9\"); } ;\n"
+			+ "%%\n";
+		File file = writeBytes ("cp1252.y", text.getBytes ("windows-1252"));
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+		Assertions.assertEquals (file.getPath () + ":3: the file is not valid UTF-8.  Save it as UTF-8.", ex.getMessage ());
+	}
+
+	@Test
+	public void testMissingFile ()
+	{
+		File file = new File (m_folder, "missing.y");
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+		Assertions.assertEquals (file.getPath () + " (No such file or directory)", ex.getMessage ());
+	}
 }

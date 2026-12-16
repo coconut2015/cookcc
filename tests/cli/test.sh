@@ -34,13 +34,15 @@ check 1 cli.txt
 check 1 -lexertable bad cli.xcc
 check 1 -parsertable full cli.xcc
 check 1 -lang nosuch cli.xcc
-check 1 -quiet -lexertable bad cli.xcc
-check 1 -d nosuchdir cli.xcc
+check 1 -quiet -lexertable FULL -parsertable Compressed cli.xcc
+check_all -quiet -lexertable bad cli.xcc
+check_all -d nosuchdir cli.xcc
 check 1 -d
 check 1 malformed.xcc
 check_all unknowntag.xcc
 check_all nosuch.xcc
 check_all nosuch.y
+check_all missingprod.y
 
 diff output test.output > /dev/null || testerror cli.xcc
 

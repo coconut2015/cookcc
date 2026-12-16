@@ -27,7 +27,7 @@ General options
      -
      - ``lang``
    * - ``-quiet``
-     - No console messages.
+     - No warnings. Errors are still printed.
      -
      -
    * - ``-debug``
@@ -39,11 +39,11 @@ General options
      -
      -
    * - ``-lexertable <format>``
-     - ``ecs`` (default), ``full`` or ``compressed``.
+     - ``ecs`` (default), ``full`` or ``compressed``, in any letter case.
      - ``lexerTable``
      - ``lexertable``
    * - ``-parsertable <format>``
-     - ``ecs`` (default) or ``compressed``.
+     - ``ecs`` (default) or ``compressed``, in any letter case.
      - ``parserTable``
      - ``parsertable``
    * - ``-defaultreduce``
@@ -57,6 +57,10 @@ General options
    * - ``-lexeranalysis``
      - Write ``cookcc_lexer_analysis.txt``.
      - ``lexerAnalysis``
+     -
+   * - ``-analysisdir <directory>``
+     - Directory of the analysis files. Default: the working directory.
+     -
      -
 
 Java output options

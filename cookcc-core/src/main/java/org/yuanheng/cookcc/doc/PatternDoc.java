@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,16 +15,19 @@
  */
 package org.yuanheng.cookcc.doc;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * @author Heng Yuan
  */
 public class PatternDoc extends TreeDoc
 {
-	private static int s_idCounter;
+	// atomic, so that grammars read on different threads at the same time get unique ids
+	private final static AtomicInteger s_idCounter = new AtomicInteger ();
 
 	private static int newId ()
 	{
-		return ++s_idCounter;
+		return s_idCounter.incrementAndGet ();
 	}
 
 	private String m_pattern;

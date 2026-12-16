@@ -35,17 +35,19 @@ These options apply to every output language:
      - Output language: ``java`` (default), ``yacc``, ``xml`` or ``plain``.
        See the Generated Output pages.
    * - ``-quiet``
-     - Do not print messages to the console.
+     - Do not print warnings. Errors are still printed.
    * - ``-debug``
      - Generate debugging code. What it does depends on the output language.
    * - ``-unicode``
      - Generate a lexer for 16-bit characters.
    * - ``-lexertable <format>``
-     - Lexer table format: ``ecs`` (default), ``full`` or ``compressed``.
+     - Lexer table format: ``ecs`` (default), ``full`` or ``compressed``, in
+       any letter case.
        Overrides the format set in the grammar. See
        :doc:`../reference/table-formats`.
    * - ``-parsertable <format>``
-     - Parser table format: ``ecs`` (default) or ``compressed``. Overrides
+     - Parser table format: ``ecs`` (default) or ``compressed``, in any
+       letter case. Overrides
        the format set in the grammar.
    * - ``-defaultreduce``
      - Make the parser table smaller by reducing by default; see
@@ -54,6 +56,9 @@ These options apply to every output language:
      - Write ``cookcc_parser_analysis.txt``; see :ref:`parser-analysis`.
    * - ``-lexeranalysis``
      - Write ``cookcc_lexer_analysis.txt``.
+   * - ``-analysisdir <directory>``
+     - Write the analysis files to this directory instead of the working
+       directory.
 
 Each output language has options of its own, such as ``-class`` and ``-d``
 for Java; see :doc:`../output/java`, :doc:`../output/yacc`,

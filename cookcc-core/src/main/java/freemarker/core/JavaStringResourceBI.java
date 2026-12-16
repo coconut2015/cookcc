@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,10 +49,31 @@ import freemarker.template.*;
  */
 public class JavaStringResourceBI extends BuiltIn
 {
-	/** Maps each array, by identity, to the expression that joins its string fields. */
-	private final static IdentityHashMap<Object, String> s_stringResources = new IdentityHashMap<Object, String> ();
-	/** The number of the last string field declared in the current class. */
-	private static int s_stringCounter = 0;
+	/**
+	 * The string fields declared so far for the class being generated.  Each
+	 * thread has its own, so that classes generated at the same time on
+	 * different threads do not share field numbers.
+	 */
+	private static class State
+	{
+		/** Maps each array, by identity, to the expression that joins its string fields. */
+		final IdentityHashMap<Object, String> stringResources = new IdentityHashMap<Object, String> ();
+		/** The number of the last string field declared in the current class. */
+		int stringCounter = 0;
+	}
+
+	private final static ThreadLocal<State> s_state = new ThreadLocal<State> ();
+
+	private static State getState ()
+	{
+		State state = s_state.get ();
+		if (state == null)
+		{
+			state = new State ();
+			s_state.set (state);
+		}
+		return state;
+	}
 
 	/** The start of each field declaration; the field number follows. */
 	private final static String s_header = "\t\tprivate final static String s_s";
@@ -103,9 +124,10 @@ public class JavaStringResourceBI extends BuiltIn
 		@SuppressWarnings ("rawtypes")
 		public TemplateModel exec (List args) throws TemplateModelException
 		{
+			State state = getState ();
 			StringBuffer buffer = new StringBuffer ();
 			String combinedString = null;
-			int counter = s_stringCounter;
+			int counter = state.stringCounter;
 			buffer.append (s_header + (++counter) + " = \"");
 			int size = m_seq.size ();
 			int utf8Size = 0;
@@ -141,20 +163,20 @@ public class JavaStringResourceBI extends BuiltIn
 				}
 			}
 
-			if ((counter - s_stringCounter) == 1)
+			if ((counter - state.stringCounter) == 1)
 			{
 				// no need to generate the string resource;
 				return new SimpleScalar ("");
 			}
 			else
 			{
-				s_stringCounter = counter;
+				state.stringCounter = counter;
 			}
 
 			buffer.append ("\";\n");
 
 			// we put the "s_s1 + s_s2" as the key
-			s_stringResources.put (m_seq.getWrappedObject (), combinedString);
+			state.stringResources.put (m_seq.getWrappedObject (), combinedString);
 
 			return new SimpleScalar (buffer.toString ());
 		}
@@ -165,11 +187,12 @@ public class JavaStringResourceBI extends BuiltIn
 	 * numbering at s_s1.  Call this before generating each class, so that
 	 * the output does not depend on what was generated earlier in the same
 	 * JVM (for example, several classes in one annotation processing run).
+	 * Only the current thread's state is reset, and the thread no longer
+	 * keeps it.
 	 */
 	public static void reset ()
 	{
-		s_stringResources.clear ();
-		s_stringCounter = 0;
+		s_state.remove ();
 	}
 
 	/**
@@ -182,6 +205,6 @@ public class JavaStringResourceBI extends BuiltIn
 	 */
 	public static String getStringResource (Object key)
 	{
-		return s_stringResources.get (key);
+		return getState ().stringResources.get (key);
 	}
 }

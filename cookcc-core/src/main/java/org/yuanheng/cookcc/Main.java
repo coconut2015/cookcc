@@ -16,14 +16,16 @@
 package org.yuanheng.cookcc;
 
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Properties;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
+
+import org.xml.sax.SAXException;
 
 import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.exception.CCLException;
+import org.yuanheng.cookcc.exception.CookCCException;
+import org.yuanheng.cookcc.exception.EscapeSequenceException;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
@@ -44,6 +46,13 @@ public class Main
 
 	public static String OPTION_LEXERTABLE = "-lexertable";
 	public static String OPTION_PARSERTABLE = "-parsertable";
+	/** @since 1.0.0 */
+	public static String OPTION_ANALYSIS_DIR = "-analysisdir";
+
+	/** the lexer table choices */
+	public final static String[] LEXER_TABLES = { "ecs", "full", "compressed" };
+	/** the parser table choices */
+	public final static String[] PARSER_TABLES = { "ecs", "compressed" };
 
 	public static String LEXER_ANALYSIS_FILE = "cookcc_lexer_analysis.txt";
 	public static String PARSER_ANALYSIS_FILE = "cookcc_parser_analysis.txt";
@@ -64,11 +73,14 @@ public class Main
 		}
 	}
 
-	private static String s_lang = s_codeGenDrivers.getProperty ("default");
-	private static CodeGen s_codeGen;
-	private static boolean s_quiet;
+	/** the options, output language and code generator of the run on each thread */
+	private final static ThreadLocal<Main> s_current = new ThreadLocal<Main> ();
 
-	private static OptionHandler s_helpOption = new OptionHandler ()
+	private String m_lang = s_codeGenDrivers.getProperty ("default");
+	private CodeGen m_codeGen;
+	private boolean m_quiet;
+
+	private final OptionHandler m_helpOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -95,7 +107,7 @@ public class Main
 
 	};
 
-	private static OptionHandler s_quietOption = new OptionHandler ()
+	private final OptionHandler m_quietOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -112,17 +124,17 @@ public class Main
 		@Override
 		public void handleOption (String value) throws Exception
 		{
-			s_quiet = true;
+			m_quiet = true;
 		}
 
 		@Override
 		public String toString ()
 		{
-			return OPTION_QUIET + "\t\t\t\tSuppress console messages.";
+			return OPTION_QUIET + "\t\t\t\tSuppress warnings.  Errors are still reported.";
 		}
 	};
 
-	private static OptionHandler s_lexerAnalysisOption = new OptionHandler ()
+	private final OptionHandler m_lexerAnalysisOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -148,7 +160,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_analysisOption = new OptionHandler ()
+	private final OptionHandler m_analysisOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -174,7 +186,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_defaultReduceOption = new OptionHandler ()
+	private final OptionHandler m_defaultReduceOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -200,7 +212,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_lexerTableOption = new OptionHandler ()
+	private final OptionHandler m_lexerTableOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -217,11 +229,7 @@ public class Main
 		@Override
 		public void handleOption (String value) throws Exception
 		{
-			String table = value.toLowerCase ();
-			if (!"ecs".equals (table) &&
-				!"full".equals (table) &&
-				!"compressed".equals (table))
-				throw new IllegalArgumentException ("Invalid table choice: " + table);
+			checkTable ("lexer", value, LEXER_TABLES);
 		}
 
 		@Override
@@ -232,7 +240,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_parserTableOption = new OptionHandler ()
+	private final OptionHandler m_parserTableOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -249,10 +257,7 @@ public class Main
 		@Override
 		public void handleOption (String value) throws Exception
 		{
-			String table = value.toLowerCase ();
-			if (!"ecs".equals (table) &&
-				!"compressed".equals (table))
-				throw new IllegalArgumentException ("Invalid table choice: " + table);
+			checkTable ("parser", value, PARSER_TABLES);
 		}
 
 		@Override
@@ -263,7 +268,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_langOption = new OptionHandler ()
+	private final OptionHandler m_langOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -280,7 +285,7 @@ public class Main
 		@Override
 		public void handleOption (String value) throws Exception
 		{
-			s_lang = value;
+			m_lang = value;
 		}
 
 		@Override
@@ -295,7 +300,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_debugOption = new OptionHandler ()
+	private final OptionHandler m_debugOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -321,7 +326,7 @@ public class Main
 		}
 	};
 
-	private static OptionHandler s_unicodeOption = new OptionHandler ()
+	private final OptionHandler m_unicodeOption = new OptionHandler ()
 	{
 		@Override
 		public String getOption ()
@@ -347,37 +352,114 @@ public class Main
 		}
 	};
 
-	private static OptionMap s_options = new OptionMap ();
-
-	static
+	private final OptionHandler m_analysisDirOption = new OptionHandler ()
 	{
-		s_options.registerOptionHandler (s_helpOption);
-		s_options.registerOptionHandler (s_langOption);
-		s_options.registerOptionHandler (s_quietOption);
-		s_options.registerOptionHandler (s_lexerAnalysisOption);
-		s_options.registerOptionHandler (s_analysisOption);
-		s_options.registerOptionHandler (s_defaultReduceOption);
-		s_options.registerOptionHandler (s_lexerTableOption);
-		s_options.registerOptionHandler (s_parserTableOption);
-		s_options.registerOptionHandler (s_debugOption);
-		s_options.registerOptionHandler (s_unicodeOption);
+		@Override
+		public String getOption ()
+		{
+			return OPTION_ANALYSIS_DIR;
+		}
+
+		@Override
+		public boolean requireArguments ()
+		{
+			return true;
+		}
+
+		@Override
+		public void handleOption (String value) throws Exception
+		{
+		}
+
+		@Override
+		public String toString ()
+		{
+			return OPTION_ANALYSIS_DIR + "\t\t\tSelect the directory of the analysis files.\n" +
+				"\t\t\t\t\tDefault is the working directory.";
+		}
+	};
+
+	private final OptionMap m_options = new OptionMap ();
+
+	{
+		m_options.registerOptionHandler (m_helpOption);
+		m_options.registerOptionHandler (m_langOption);
+		m_options.registerOptionHandler (m_quietOption);
+		m_options.registerOptionHandler (m_lexerAnalysisOption);
+		m_options.registerOptionHandler (m_analysisOption);
+		m_options.registerOptionHandler (m_analysisDirOption);
+		m_options.registerOptionHandler (m_defaultReduceOption);
+		m_options.registerOptionHandler (m_lexerTableOption);
+		m_options.registerOptionHandler (m_parserTableOption);
+		m_options.registerOptionHandler (m_debugOption);
+		m_options.registerOptionHandler (m_unicodeOption);
 	}
 
-	private static int parseOptions (String[] args) throws Exception
+	private Main ()
 	{
-		OptionMap optionParsers = s_options;
+	}
+
+	/**
+	 * Gets the state of the run on the current thread.  Code that calls the
+	 * static methods without {@link #run(String[])} or {@link #parseOptions(Map)},
+	 * such as tests that use a code generator directly, gets the defaults.
+	 *
+	 * @return  the state of the current run.
+	 */
+	private static Main current ()
+	{
+		Main main = s_current.get ();
+		if (main == null)
+		{
+			main = new Main ();
+			s_current.set (main);
+		}
+		return main;
+	}
+
+	/**
+	 * Checks a lexer or parser table choice.
+	 *
+	 * @param   kind                        "lexer" or "parser", for the error message.
+	 * @param   table                       the table choice, in any letter case.
+	 * @param   choices                     the valid choices, in lower case.
+	 * @return  the table choice in lower case.
+	 * @throws  IllegalArgumentException    if the table choice is not valid.
+	 * @since   1.0.0
+	 */
+	public static String checkTable (String kind, String table, String[] choices)
+	{
+		String lower = table == null ? null : table.toLowerCase (Locale.ROOT);
+		for (String choice : choices)
+		{
+			if (choice.equals (lower))
+			{
+				return lower;
+			}
+		}
+		throw new IllegalArgumentException ("invalid " + kind + " table: " + table + ".  Valid choices are " +
+			String.join (", ", choices) + ".");
+	}
+
+	private int parseOptions (String[] args) throws Exception
+	{
+		OptionMap optionParsers = m_options;
 		int i;
 		for (i = 0; i < args.length; )
 		{
 			int count = optionParsers.handleOption (args, i);
 
 			if (count > 0)
+			{
 				i += count;
+			}
 			else
+			{
 				break;
+			}
 		}
 
-		CodeGen codeGen = getCodeGen ();
+		CodeGen codeGen = getCodeGenInstance ();
 		optionParsers = codeGen.getOptions ();
 		for (; i < args.length; )
 		{
@@ -388,22 +470,26 @@ public class Main
 				continue;
 			}
 
-			count = s_options.handleOption (args, i);
+			count = m_options.handleOption (args, i);
 			if (count > 0)
+			{
 				i += count;
+			}
 			else
+			{
 				break;
+			}
 		}
 
-		if (s_options.hasOption (OPTION_HELP) || args.length == 0)
+		if (m_options.hasOption (OPTION_HELP) || args.length == 0)
 		{
 			Package p = Package.getPackage ("org.yuanheng.cookcc");
 
 			System.out.println ("CookCC version " + p.getImplementationVersion ());
 			System.out.println ("Usage: cookcc [cookcc options] [language options] file");
-			System.out.println (s_options);
+			System.out.println (m_options);
 			System.out.println ();
-			System.out.println (s_lang + " options:");
+			System.out.println (m_lang + " options:");
 			System.out.println (optionParsers);
 			return -1;
 		}
@@ -412,45 +498,57 @@ public class Main
 	}
 
 	/**
-	 * Starts a new run: clears the options, the output language and the code generator that an
-	 * earlier run in the same JVM left behind.
-	 */
-	private static void reset ()
-	{
-		s_options.clear ();
-		s_quiet = false;
-		s_lang = s_codeGenDrivers.getProperty ("default");
-		s_codeGen = null;
-	}
-
-	/**
-	 * Sets up a new run from a map of options, such as the ones the annotation processor gets.
-	 * Options from an earlier run in the same JVM are cleared first.  The map is not changed.
+	 * Sets up a new run on the current thread from a map of options, such as
+	 * the ones the annotation processor gets.  Options from an earlier run on
+	 * the same thread are cleared first.  The map is not changed.  Runs on
+	 * other threads are not affected.
 	 *
-	 * @param	options
-	 *			the options, mapped to their values.  An option without a value maps to null.
-	 * @throws	Exception
-	 *			if the output language is unknown or an option value is invalid.
+	 * @param   options     the options, mapped to their values.  An option
+	 *                      without a value maps to null.
+	 * @throws  Exception   if the output language is unknown or an option
+	 *                      value is invalid.
 	 */
 	public static void parseOptions (Map<String, String> options) throws Exception
 	{
-		reset ();
+		Main main = new Main ();
+		s_current.set (main);
 		String lang = options.get (OPTION_LANG);
 		if (lang != null)
 		{
-			s_lang = lang;
+			main.m_lang = lang;
 		}
 
-		CodeGen codeGen = getCodeGen ();
+		CodeGen codeGen = main.getCodeGenInstance ();
 		OptionMap optionMap = codeGen.getOptions ();
+		Set<String> globalOptions = new HashSet<String> (Arrays.asList (main.m_options.getAvailableOptions ()));
 		for (Map.Entry<String, String> entry : options.entrySet ())
 		{
 			if (OPTION_LANG.equals (entry.getKey ()))
 			{
 				continue;
 			}
-			optionMap.addOption (entry.getKey (), entry.getValue ());
+			if (globalOptions.contains (entry.getKey ()))
+			{
+				main.m_options.addOption (entry.getKey (), entry.getValue ());
+			}
+			else
+			{
+				optionMap.addOption (entry.getKey (), entry.getValue ());
+			}
 		}
+	}
+
+	/**
+	 * Ends the run on the current thread that {@link #parseOptions(Map)}
+	 * started, and forgets its options and code generator.  The annotation
+	 * processor calls this when it is done, so that a long-running thread,
+	 * such as one in a build daemon, does not keep them.
+	 *
+	 * @since   1.0.0
+	 */
+	public static void endRun ()
+	{
+		s_current.remove ();
 	}
 
 	public static CodeGen getCodeGen (String lang) throws Exception
@@ -464,20 +562,39 @@ public class Main
 		return codeGenClass.getConstructor ().newInstance ();
 	}
 
+	/**
+	 * Gets the code generator of the run on the current thread, creating it
+	 * for the selected output language if needed.
+	 *
+	 * @return  the code generator.
+	 * @throws  Exception   if the output language is unknown.
+	 */
 	public static CodeGen getCodeGen () throws Exception
 	{
-		if (s_codeGen != null)
-			return s_codeGen;
-		if (s_lang == null)
+		return current ().getCodeGenInstance ();
+	}
+
+	private CodeGen getCodeGenInstance () throws Exception
+	{
+		if (m_codeGen != null)
+		{
+			return m_codeGen;
+		}
+		if (m_lang == null)
+		{
 			throw new IllegalArgumentException ("output language not specified.");
-		s_codeGen = getCodeGen (s_lang);
-		return s_codeGen;
+		}
+		m_codeGen = getCodeGen (m_lang);
+		return m_codeGen;
 	}
 
 	/**
 	 * The command line entry point.  It runs CookCC and, on an error, prints the error and exits the
 	 * JVM with code 1.  Code that runs CookCC inside its own JVM, such as a build tool plugin, should
 	 * call {@link #run(String[])} instead.
+	 * <p>
+	 * Errors are printed even with <code>-quiet</code>.  A stack trace is printed only for an
+	 * unexpected error, which is a bug in CookCC, not for a mistake in the input or the options.
 	 *
 	 * @param	args
 	 *			the command line arguments.
@@ -490,22 +607,39 @@ public class Main
 		}
 		catch (FatalErrorException ex)
 		{
-			if (!s_quiet)
+			System.err.println ("error: " + ex.getMessage ());
+			Throwable cause = ex.getCause ();
+			if (cause != null && !isUserError (cause))
 			{
-				System.err.println ("error: " + ex.getMessage ());
-				if (ex.getCause () != null)
-				{
-					ex.getCause ().printStackTrace (System.err);
-				}
-				System.err.flush ();
+				cause.printStackTrace (System.err);
 			}
+			System.err.flush ();
 			System.exit (1);
 		}
 	}
 
 	/**
+	 * Checks if an exception describes a mistake in the user's input or
+	 * options, whose message is enough, rather than a bug in CookCC.
+	 *
+	 * @param   t   the exception.
+	 * @return  true if the exception is a user error.
+	 */
+	static boolean isUserError (Throwable t)
+	{
+		return t instanceof CookCCException ||
+			t instanceof CCLException ||
+			t instanceof EscapeSequenceException ||
+			t instanceof IllegalArgumentException ||
+			t instanceof IOException ||
+			t instanceof SAXException;
+	}
+
+	/**
 	 * Runs CookCC with command line arguments without exiting the JVM, so that it can be called
 	 * in-process.  Warnings still go to {@code System.err}; errors are thrown instead of printed.
+	 * <p>
+	 * Each call has options of its own, so runs on different threads do not affect each other.
 	 *
 	 * @param	args
 	 *			the command line arguments.
@@ -515,44 +649,63 @@ public class Main
 	 */
 	public static void run (String[] args)
 	{
+		Main previous = s_current.get ();
+		Main main = new Main ();
+		s_current.set (main);
 		try
 		{
-			reset ();
-			int fileIndex = parseOptions (args);
-
-			if (fileIndex < 0 || s_codeGen == null)
-			{
-				return;
-			}
-
-			if (fileIndex >= args.length)
-			{
-				error ("no input file specified.");
-			}
-
-			File file = new File (args[fileIndex]);
-			Class<?> parserClass = getParser (getExtension (file.getName ()));
-			if (parserClass == null)
-			{
-				error ("unknown file type: " + args[fileIndex]);
-			}
-			Document doc;
-			try
-			{
-				doc = (Document)parserClass.getMethod ("parse", File.class).invoke (null, file);
-			}
-			catch (InvocationTargetException ex)
-			{
-				// report what the input parser threw, not the reflection wrapper
-				throw toFatalError (ex.getCause ());
-			}
-
-			s_codeGen.generateOutput (doc);
+			main.runArgs (args);
 		}
 		catch (Exception ex)
 		{
 			throw toFatalError (ex);
 		}
+		finally
+		{
+			// don't keep the run's state, and its class loader, alive on this thread
+			if (previous == null)
+			{
+				s_current.remove ();
+			}
+			else
+			{
+				s_current.set (previous);
+			}
+		}
+	}
+
+	private void runArgs (String[] args) throws Exception
+	{
+		int fileIndex = parseOptions (args);
+
+		if (fileIndex < 0 || m_codeGen == null)
+		{
+			return;
+		}
+
+		if (fileIndex >= args.length)
+		{
+			error ("no input file specified.");
+		}
+
+		File file = new File (args[fileIndex]);
+		Class<?> parserClass = getParser (getExtension (file.getName ()));
+		if (parserClass == null)
+		{
+			error ("unknown file type: " + args[fileIndex]);
+		}
+		Document doc;
+		try
+		{
+			doc = (Document)parserClass.getMethod ("parse", File.class).invoke (null, file);
+		}
+		catch (InvocationTargetException ex)
+		{
+			// report what the input parser threw, not the reflection wrapper
+			throw toFatalError (ex.getCause ());
+		}
+
+		m_codeGen.generateOutput (doc);
 	}
 
 	private static FatalErrorException toFatalError (Throwable t)
@@ -579,7 +732,9 @@ public class Main
 	{
 		int index = fileName.lastIndexOf ('.');
 		if (index < 0)
+		{
 			return "";
+		}
 		return fileName.substring (index);
 	}
 
@@ -587,7 +742,9 @@ public class Main
 	{
 		String className = s_inputParsers.getProperty (extension);
 		if (className == null)
+		{
 			return null;
+		}
 		try
 		{
 			return Class.forName (className);
@@ -624,61 +781,104 @@ public class Main
 		throw new FatalErrorException (msg);
 	}
 
+	/**
+	 * Prints a warning to {@code System.err}, unless <code>-quiet</code> is set.
+	 *
+	 * @param   msg the warning.
+	 */
 	public static void warn (String msg)
 	{
-		if (s_quiet)
+		if (current ().m_quiet)
+		{
 			return;
+		}
 		System.err.println ("warning: " + msg);
 	}
 
 	public static boolean isDebug (OptionMap options)
 	{
-		return s_options.hasOption (OPTION_DEBUG) || options.hasOption (OPTION_DEBUG);
+		return current ().m_options.hasOption (OPTION_DEBUG) || options.hasOption (OPTION_DEBUG);
 	}
 
 	public static boolean isUnicode (OptionMap options)
 	{
-		return s_options.hasOption (OPTION_UNICODE) || options.hasOption (OPTION_UNICODE);
+		return current ().m_options.hasOption (OPTION_UNICODE) || options.hasOption (OPTION_UNICODE);
 	}
 
 	public static File getLexerAnalysisFile (OptionMap options)
 	{
-		if (s_options.hasOption (OPTION_LEXER_ANALYSIS) || options.hasOption (OPTION_LEXER_ANALYSIS))
-			return new File (LEXER_ANALYSIS_FILE);
+		if (current ().m_options.hasOption (OPTION_LEXER_ANALYSIS) || options.hasOption (OPTION_LEXER_ANALYSIS))
+		{
+			return getAnalysisFile (options, LEXER_ANALYSIS_FILE);
+		}
 		return null;
 	}
 
 	public static File getParserAnalysisFile (OptionMap options)
 	{
-		if (s_options.hasOption (OPTION_ANALYSIS) || options.hasOption (OPTION_ANALYSIS))
-			return new File (PARSER_ANALYSIS_FILE);
+		if (current ().m_options.hasOption (OPTION_ANALYSIS) || options.hasOption (OPTION_ANALYSIS))
+		{
+			return getAnalysisFile (options, PARSER_ANALYSIS_FILE);
+		}
 		return null;
+	}
+
+	/**
+	 * Gets an analysis file in the directory that <code>-analysisdir</code>
+	 * selects, or in the working directory.
+	 *
+	 * @param   options     the code generator's options.
+	 * @param   fileName    the name of the analysis file.
+	 * @return  the analysis file.
+	 */
+	private static File getAnalysisFile (OptionMap options, String fileName)
+	{
+		String dir = options.getArgument (OPTION_ANALYSIS_DIR);
+		if (dir == null)
+		{
+			dir = current ().m_options.getArgument (OPTION_ANALYSIS_DIR);
+		}
+		if (dir == null)
+		{
+			return new File (fileName);
+		}
+		return new File (dir, fileName);
 	}
 
 	public static boolean getDefaultReduce (OptionMap options)
 	{
-		return s_options.hasOption (OPTION_DEFAULTREDUCE) || options.hasOption (OPTION_DEFAULTREDUCE);
+		return current ().m_options.hasOption (OPTION_DEFAULTREDUCE) || options.hasOption (OPTION_DEFAULTREDUCE);
 	}
 
 	public static String getLexerTable (OptionMap options)
 	{
 		String table = options.getArgument (OPTION_LEXERTABLE);
 		if (table != null)
+		{
 			return table;
-		return s_options.getArgument (OPTION_LEXERTABLE);
+		}
+		return current ().m_options.getArgument (OPTION_LEXERTABLE);
 	}
 
 	public static String getParserTable (OptionMap options)
 	{
 		String table = options.getArgument (OPTION_PARSERTABLE);
 		if (table != null)
+		{
 			return table;
-		return s_options.getArgument (OPTION_PARSERTABLE);
+		}
+		return current ().m_options.getArgument (OPTION_PARSERTABLE);
 	}
 
+	/**
+	 * Gets the CookCC options, the ones that do not depend on the output
+	 * language, of the run on the current thread.
+	 *
+	 * @return  the options.
+	 */
 	public static OptionMap getOptions ()
 	{
-		return s_options;
+		return current ().m_options;
 	}
 
 	/**

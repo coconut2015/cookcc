@@ -122,19 +122,30 @@ public abstract class TemplatedCodeGen implements CodeGen
 		LexerDoc lexer = doc.getLexer ();
 		ParserDoc parser = doc.getParser ();
 
+		// The table choice can come from the command line, a -A option of the
+		// annotation processor, @CookCCOption or the input file, so check it
+		// here, where they all meet.
 		if (lexer != null)
 		{
 			String table = Main.getLexerTable (options);
-			if (table != null)
-				lexer.setTable (table);
+			if (table == null)
+			{
+				table = lexer.getTable ();
+			}
+			lexer.setTable (Main.checkTable ("lexer", table, Main.LEXER_TABLES));
 		}
 		if (parser != null)
 		{
 			String table = Main.getParserTable (options);
-			if (table != null)
-				parser.setTable (table);
+			if (table == null)
+			{
+				table = parser.getTable ();
+			}
+			parser.setTable (Main.checkTable ("parser", table, Main.PARSER_TABLES));
 			if (Main.getDefaultReduce (options))
+			{
 				parser.setDefaultReduce (true);
+			}
 		}
 
 		map.put ("debug", Main.isDebug (options));

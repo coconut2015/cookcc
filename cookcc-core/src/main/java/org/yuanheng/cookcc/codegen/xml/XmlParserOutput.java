@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@ class XmlParserOutput
 
 	private void printGrammar (GrammarDoc grammar, PrintWriter p)
 	{
-		p.println ("\t\t<grammar rule=\"" + grammar.getRule () + "\">");
+		p.println ("\t\t<grammar rule=\"" + Utils.attr (grammar.getRule ()) + "\">");
 		for (RhsDoc rhs : grammar.getRhs ())
 			printRhs (rhs, p);
 		p.println ("\t\t</grammar>");
@@ -45,7 +45,7 @@ class XmlParserOutput
 
 	private void printType (TypeDoc type, PrintWriter p)
 	{
-		p.print ("\t\t<type format=\"" + type.getFormat ().toPattern () + "\"><![CDATA[");
+		p.print ("\t\t<type format=\"" + Utils.attr (type.getFormat ().toPattern ()) + "\"><![CDATA[");
 		for (String t : type.getSymbols ())
 			p.print (" " + t);
 		p.println (" ]]></type>");
@@ -56,7 +56,7 @@ class XmlParserOutput
 		if (doc == null)
 			return;
 		p.println ("\t<parser" +
-			(doc.getStart () == null ? "" : (" start=\"" + doc.getStart () + "\"")) +
+			(doc.getStart () == null ? "" : (" start=\"" + Utils.attr (doc.getStart ()) + "\"")) +
 			(doc.getParseError () == true ? "" : " parseerror=\"false\"") +
 			(doc.getRecovery () == true ? "" : " recovery=\"false\"") +
 			">");

@@ -53,3 +53,9 @@ How the tables are stored
 In the generated Java code, the tables are stored compactly in the class and
 unpacked when it is loaded, which keeps class loading and start-up fast even
 for large tables. See :ref:`java-performance`.
+
+For ``ecs`` tables, and for ``full`` tables of 8-bit lexers, the Java lexer
+keeps the transition table in one flat array and stores each state as the
+offset of its row, so that each character takes a single table lookup. A
+16-bit ``full`` table keeps one array per state instead, since its offsets
+would not fit in a ``char`` and the flat table would be twice as large.

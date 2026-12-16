@@ -3,9 +3,33 @@
 <#macro longintarray a>${a?stringresource()}</#macro>
 <#macro intarray a>${a?javastring()}</#macro>
 <#macro type a b c d>${a?type(b,c,d)}</#macro>
+<#--
+  premul: the lexer stores each DFA state as its row offset (state * premulWidth)
+  in one flat table, so that a transition is a single lookup.  Column 0 of each
+  row holds the accept value.  Used for ecs, and for full on byte input; a
+  Unicode full table (65537 columns) keeps char[][], since its offsets would
+  need int[] and double its size.
+-->
+<#if lexer?has_content>
+<#assign premul = lexer.table == "ecs" || (lexer.table == "full" && !unicode)>
+<#else>
+<#assign premul = false>
+</#if>
+<#if premul>
+<#assign premulWidth = lexer.premulWidth>
+<#assign premulType = (lexer.premulTable?size gt 65535)?then("int", "char")>
+</#if>
+<#-- state expression as stored in the lexer: the row offset for premul -->
+<#macro cc_state e><#if premul><#if e?contains(" ")>(${e})<#else>${e}</#if> * ${premulWidth}<#else>${e}</#if></#macro>
+<#-- state number of a stored state, for debug output -->
+<#macro cc_stateNum e><#if premul>${e} / ${premulWidth}<#else>${e}</#if></#macro>
 <#-- lexer DFA transition from state on ch into cc_toState; mask applies & 0xff for byte input -->
 <#macro cc_transition indent state ch mask>
-<#if lexer.table == "full">
+<#if premul && lexer.table == "full">
+${indent}cc_toState = cc_next[${state} + 1 + (${ch}<#if mask && !unicode> & 0xff</#if>)];
+<#elseif premul>
+${indent}cc_toState = cc_next[${state} + cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
+<#elseif lexer.table == "full">
 ${indent}cc_toState = cc_next[${state}][${ch}<#if mask && !unicode> & 0xff</#if>];
 <#elseif lexer.table == "ecs">
 ${indent}cc_toState = cc_next[${state}][cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
@@ -121,19 +145,47 @@ ${generated}
 </#if>
 	private final static class cc_lexer
 	{
+<#if !premul>
 <@longintarray lexer.accept/>
 		private final static char[] accept = <@intarray lexer.accept/>;
+</#if>
 <#if lexer.eob>
 <@longintarray lexer.nul/>
 		// transitions on a \0 in the input, since in the DFA tables \0 leads
 		// from every state to the end-of-buffer state
 		private final static char[] nul = <@intarray lexer.nul/>;
 </#if>
-<#if lexer.table == "ecs" || lexer.table == "compressed">
+<#if premul && lexer.table == "ecs">
+<@longintarray lexer.premulEcs/>
+		private final static char[] ecs = <@intarray lexer.premulEcs/>;
+<#elseif lexer.table == "ecs" || lexer.table == "compressed">
 <@longintarray lexer.ecs/>
 		private final static char[] ecs = <@intarray lexer.ecs/>;
 </#if>
-<#if lexer.table == "full" || lexer.table == "ecs">
+<#if premul>
+<@longintarray lexer.premulTable/>
+		// each row is ${premulWidth} wide: the accept value, then the transitions
+		private final static ${premulType}[] next = premul (<@intarray lexer.premulTable/>);
+
+		// multiply the states in the table by the row width, so that each state
+		// is stored as its row offset
+		private static ${premulType}[] premul (char[] table)
+		{
+			${premulType}[] next = new ${premulType}[table.length];
+			for (int i = 0; i < table.length; ++i)
+			{
+				if (i % ${premulWidth} == 0)
+				{
+					next[i] = table[i];
+				}
+				else
+				{
+					next[i] = (${premulType})(table[i] * ${premulWidth});
+				}
+			}
+			return next;
+		}
+<#elseif lexer.table == "full" || lexer.table == "ecs">
 		private final static char[][] next = {<#list lexer.dfa.table as i><#if i_index &gt; 0>,</#if><@intarray i/></#list>};
 </#if>
 <#if lexer.table == "compressed">
@@ -841,7 +893,9 @@ ${generated}
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] cc_ecs = cc_lexer.ecs;
 </#if>
-<#if lexer.table == "ecs" || lexer.table == "full">
+<#if premul>
+		${premulType}[] cc_next = cc_lexer.next;
+<#elseif lexer.table == "ecs" || lexer.table == "full">
 		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
@@ -857,7 +911,12 @@ ${generated}
 	</#if>
 		int symbol;
 </#if>
+<#if premul>
+		// column 0 of each row is the accept value
+		${premulType}[] cc_accept = cc_next;
+<#else>
 		char[] cc_accept = cc_lexer.accept;
+</#if>
 		char[] cc_nul = cc_lexer.nul;
 
 		int cc_matchedState = startState;
@@ -898,7 +957,7 @@ ${generated}
 			if (ch == 0)
 			{
 				// a \0 in the input
-				cc_toState = cc_nul[cc_matchedState];
+				cc_toState = <@cc_state "cc_nul[" + "cc_matchedState" + (premul?then(" / " + premulWidth, "")) + "]"/>;
 			}
 			else
 			{
@@ -950,7 +1009,9 @@ ${generated}
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] cc_ecs = cc_lexer.ecs;
 </#if>
-<#if lexer.table == "ecs" || lexer.table == "full">
+<#if premul>
+		${premulType}[] cc_next = cc_lexer.next;
+<#elseif lexer.table == "ecs" || lexer.table == "full">
 		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
@@ -965,7 +1026,12 @@ ${generated}
 		char[] cc_meta = cc_lexer.meta;
 	</#if>
 </#if>
+<#if premul>
+		// column 0 of each row is the accept value
+		${premulType}[] cc_accept = cc_next;
+<#else>
 		char[] cc_accept = cc_lexer.accept;
+</#if>
 
 		if (_yyBuffer == null)
 		{
@@ -988,12 +1054,12 @@ ${generated}
 			_yyBOL = _yyIsNextBOL;
 			_yyIsNextBOL = false;
 	<#if lexer.bolStates>
-			int cc_startState = _yyBaseState + (_yyBOL ? 1 : 0);
+			int cc_startState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
-			int cc_startState = _yyBaseState;
+			int cc_startState = <@cc_state "_yyBaseState"/>;
 	</#if>
 <#else>
-			int cc_startState = _yyBaseState;
+			int cc_startState = <@cc_state "_yyBaseState"/>;
 </#if>
 			int cc_matchedState = cc_startState;
 			int cc_toState;
@@ -1023,7 +1089,7 @@ ${generated}
 					// the end-of-buffer state is not a real backup
 					if (cc_accept[cc_matchedState] != ${lexer.eobCase})
 					{
-						debugLexerBackup (_yyBaseState, cc_matchedState, new String (_yyBuffer, _yyMatchStart, matchedLength));
+						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, matchedLength));
 					}
 </#if>
 					cc_matchedState = cc_backupMatchedState;
@@ -1068,7 +1134,7 @@ ${generated}
 <#if debug>
 				if (cc_accept[cc_matchedState] != ${lexer.eobCase})
 				{
-					debugLexer (_yyBaseState, cc_matchedState, cc_accept[cc_matchedState]);
+					debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
 				}
 </#if>
 
@@ -1140,7 +1206,9 @@ ${generated}
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] cc_ecs = cc_lexer.ecs;
 </#if>
-<#if lexer.table == "ecs" || lexer.table == "full">
+<#if premul>
+		${premulType}[] cc_next = cc_lexer.next;
+<#elseif lexer.table == "ecs" || lexer.table == "full">
 		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
@@ -1155,7 +1223,12 @@ ${generated}
 		char[] cc_meta = cc_lexer.meta;
 	</#if>
 </#if>
+<#if premul>
+		// column 0 of each row is the accept value
+		${premulType}[] cc_accept = cc_next;
+<#else>
 		char[] cc_accept = cc_lexer.accept;
+</#if>
 
 		while (true)
 		{
@@ -1168,12 +1241,12 @@ ${generated}
 			_yyBOL = _yyIsNextBOL;
 			_yyIsNextBOL = false;
 	<#if lexer.bolStates>
-			int cc_matchedState = _yyBaseState + (_yyBOL ? 1 : 0);
+			int cc_matchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
-			int cc_matchedState = _yyBaseState;
+			int cc_matchedState = <@cc_state "_yyBaseState"/>;
 	</#if>
 <#else>
-			int cc_matchedState = _yyBaseState;
+			int cc_matchedState = <@cc_state "_yyBaseState"/>;
 </#if>
 
 			int matchedLength = 0;
@@ -1197,7 +1270,11 @@ ${generated}
 <#if lexer.lineMode>
 					<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
 </#if>
-<#if lexer.table == "full">
+<#if premul && lexer.table == "full">
+					cc_toState = cc_next[cc_matchedState + 1 + (<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>)];
+<#elseif premul>
+					cc_toState = cc_next[cc_matchedState + cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
+<#elseif lexer.table == "full">
 					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
 <#elseif lexer.table == "ecs">
 					cc_toState = cc_next[cc_matchedState][cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
@@ -1232,7 +1309,7 @@ ${generated}
 					if (cc_toState == 0)
 					{
 	<#if debug>
-						debugLexerBackup (_yyBaseState, cc_matchedState, new String (_yyBuffer, _yyMatchStart, matchedLength));
+						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, matchedLength));
 	</#if>
 						cc_matchedState = cc_backupMatchedState;
 						matchedLength = cc_backupMatchedLength;
@@ -1276,7 +1353,11 @@ ${generated}
 					{
 						// <<EOF>>
 						int cc_toState;
-<#if lexer.table == "full">
+<#if premul && lexer.table == "full">
+						cc_toState = cc_next[cc_matchedState + ${lexer.eof + 1}];
+<#elseif premul>
+						cc_toState = cc_next[cc_matchedState + cc_ecs[${lexer.eof}]];
+<#elseif lexer.table == "full">
 						cc_toState = cc_next[cc_matchedState][${lexer.eof}];
 <#elseif lexer.table == "ecs">
 						cc_toState = cc_next[cc_matchedState][cc_ecs[${lexer.eof}]];
@@ -1327,7 +1408,7 @@ ${generated}
 			_yyLength = matchedLength;
 
 <#if debug>
-			debugLexer (_yyBaseState, cc_matchedState, cc_accept[cc_matchedState]);
+			debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
 </#if>
 
 			switch (cc_accept[cc_matchedState])

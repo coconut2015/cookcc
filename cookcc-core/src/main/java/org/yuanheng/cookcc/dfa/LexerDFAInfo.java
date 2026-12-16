@@ -48,6 +48,8 @@ public class LexerDFAInfo
     private final Lexer m_lexer;
     private Object m_dfa;
     private int[] m_ecs;
+    private int[] m_premulEcs;
+    private int[] m_premulTable;
 
     private LexerDFAInfo (LexerDoc lexerDoc, Lexer lexer)
     {
@@ -105,6 +107,73 @@ public class LexerDFAInfo
         if (m_ecs == null)
             m_ecs = m_lexer.getECS ().getGroups ().clone ();
         return m_ecs;
+    }
+
+    /**
+     * Gets the equivalent character classes for a table with pre-multiplied
+     * row offsets ({@link #getPremulTable}).  Each class is one more than in
+     * {@link #getEcs}, since column 0 of each row holds the accept value.
+     *
+     * @return  the character classes, each plus 1.
+     */
+    public int[] getPremulEcs ()
+    {
+        if (m_premulEcs == null)
+        {
+            int[] ecs = getEcs ();
+            int[] premulEcs = new int[ecs.length];
+            for (int i = 0; i < ecs.length; ++i)
+            {
+                premulEcs[i] = ecs[i] + 1;
+            }
+            m_premulEcs = premulEcs;
+        }
+        return m_premulEcs;
+    }
+
+    /**
+     * Gets the width of a row in {@link #getPremulTable}: the number of
+     * columns of the ecs or full table, plus 1 for the accept value.
+     *
+     * @return  the width of each row.
+     */
+    public int getPremulWidth ()
+    {
+        if ("ecs".equals (getTable ()))
+        {
+            return getEcsGroupCount () + 1;
+        }
+        return m_lexer.getCCL ().MAX_SYMBOL + 2;
+    }
+
+    /**
+     * Gets the ecs or full DFA table as one flat array, for lexers that store
+     * each state as its row offset (state * width) so that a transition is a
+     * single array lookup.  Row i starts at i * width.  Column 0 holds the
+     * accept value of state i, and column j + 1 the state reached on input
+     * column j.  The states are state numbers here; the generated lexer
+     * multiplies them by the width when it loads the table, which keeps the
+     * table data in the generated code as small as the char[][] form.
+     *
+     * @return  the flat table.
+     */
+    public int[] getPremulTable ()
+    {
+        if (m_premulTable == null)
+        {
+            int[][] rows = "ecs".equals (getTable ()) ? ((ECSTable)getDfa ()).getTable () : ((FullTable)getDfa ()).getTable ();
+            int[] accept = getAccept ();
+            int width = getPremulWidth ();
+            int[] table = new int[rows.length * width];
+            for (int i = 0; i < rows.length; ++i)
+            {
+                int offset = i * width;
+                table[offset] = accept[i];
+                System.arraycopy (rows[i], 0, table, offset + 1, width - 1);
+            }
+            m_premulTable = table;
+        }
+        return m_premulTable;
     }
 
     public int getEcsGroupCount ()

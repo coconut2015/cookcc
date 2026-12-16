@@ -25,70 +25,70 @@ import org.yuanheng.cookcc.*;
  * a Lexer that extends CookCCChar.  The patterns escape the backslash of
  * \\u so that CookCC, not javac, reads the escapes.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (unicode = true)
 public class Words extends Lexer
 {
-	@Lex (pattern = "[\\u03b1-\\u03c9]+")
-	void matchGreek ()
-	{
-		print ("GREEK");
-	}
+    @Lex (pattern = "[\\u03b1-\\u03c9]+")
+    void matchGreek ()
+    {
+        print ("GREEK");
+    }
 
-	@Lex (pattern = "[\\u4e00-\\u9fff]+")
-	void matchCJK ()
-	{
-		print ("CJK");
-	}
+    @Lex (pattern = "[\\u4e00-\\u9fff]+")
+    void matchCJK ()
+    {
+        print ("CJK");
+    }
 
-	@Lex (pattern = "[\\ud800-\\udbff][\\udc00-\\udfff]")
-	void matchSupplementary ()
-	{
-		print ("SUPPLEMENTARY");
-	}
+    @Lex (pattern = "[\\ud800-\\udbff][\\udc00-\\udfff]")
+    void matchSupplementary ()
+    {
+        print ("SUPPLEMENTARY");
+    }
 
-	@Lex (pattern = "[a-z]+")
-	void matchWord ()
-	{
-		print ("WORD");
-	}
+    @Lex (pattern = "[a-z]+")
+    void matchWord ()
+    {
+        print ("WORD");
+    }
 
-	@Lex (pattern = "[ \\n]")
-	void ignore ()
-	{
-	}
+    @Lex (pattern = "[ \\n]")
+    void ignore ()
+    {
+    }
 
-	@Lex (pattern = ".")
-	void matchOther ()
-	{
-		print ("OTHER");
-	}
+    @Lex (pattern = ".")
+    void matchOther ()
+    {
+        print ("OTHER");
+    }
 
-	@Lex (pattern = "<<EOF>>")
-	int matchEOF ()
-	{
-		return 0;
-	}
+    @Lex (pattern = "<<EOF>>")
+    int matchEOF ()
+    {
+        return 0;
+    }
 
-	private void print (String name)
-	{
-		String text = yyText ();
-		StringBuilder builder = new StringBuilder (name);
-		builder.append (':');
-		for (int i = 0; i < text.length (); ++i)
-		{
-			builder.append (' ').append (Integer.toHexString (text.charAt (i)));
-		}
-		System.out.println (builder);
-	}
+    private void print (String name)
+    {
+        String text = yyText ();
+        StringBuilder builder = new StringBuilder (name);
+        builder.append (':');
+        for (int i = 0; i < text.length (); ++i)
+        {
+            builder.append (' ').append (Integer.toHexString (text.charAt (i)));
+        }
+        System.out.println (builder);
+    }
 
-	public static void main (String[] args) throws IOException
-	{
-		Words words = new Words ();
-		Reader reader = new InputStreamReader (new FileInputStream (args[0]), "UTF-8");
-		words.setInput (reader);
-		words.yyLex ();
-		reader.close ();
-	}
+    public static void main (String[] args) throws IOException
+    {
+        Words words = new Words ();
+        Reader reader = new InputStreamReader (new FileInputStream (args[0]), "UTF-8");
+        words.setInput (reader);
+        words.yyLex ();
+        reader.close ();
+    }
 }

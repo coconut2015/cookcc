@@ -31,38 +31,38 @@ import org.junit.jupiter.api.io.TempDir;
  */
 public class NocaseTest
 {
-	@TempDir
-	public File m_folder;
+    @TempDir
+    public File m_folder;
 
-	private GeneratedCode lexer (String table) throws Exception
-	{
-		File dir = new File (m_folder, table);
-		if (!dir.mkdir ())
-		{
-			throw new IOException ("Unable to create folder " + dir);
-		}
-		// the grammar has characters beyond \xff, so it needs Unicode input
-		return GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar ("nocase.xcc")),
-									   dir, "NocaseLexer", "-lexertable", table, "-unicode");
-	}
+    private GeneratedCode lexer (String table) throws Exception
+    {
+        File dir = new File (m_folder, table);
+        if (!dir.mkdir ())
+        {
+            throw new IOException ("Unable to create folder " + dir);
+        }
+        // the grammar has characters beyond \xff, so it needs Unicode input
+        return GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar ("nocase.xcc")),
+                                       dir, "NocaseLexer", "-lexertable", table, "-unicode");
+    }
 
-	@Test
-	public void testUnicode () throws Exception
-	{
-		for (String table : new String[]{ "ecs", "compressed" })
-		{
-			GeneratedCode lexer = lexer (table);
-			// U+0130 matches itself, and I, i and the dotless i U+0131 share its case folding
-			Assertions.assertEquals (GeneratedCode.list ("I:\u0130", "I:i", "I:I", "I:\u0131"),
-									 lexer.newInstance ().lex ("\u0130iI\u0131"), table);
-			// the Kelvin sign U+212A matches itself, k and K
-			Assertions.assertEquals (GeneratedCode.list ("K:\u212a", "K:k", "K:K"),
-									 lexer.newInstance ().lex ("\u212akK"), table);
-			// a character class folds non-ASCII letters too
-			Assertions.assertEquals (GeneratedCode.list ("E:\u00e9", "E:\u00c9", "CHAR:e"),
-									 lexer.newInstance ().lex ("\u00e9\u00c9e"), table);
-			Assertions.assertEquals (GeneratedCode.list ("AB:ab", "AB:aB", "AB:AB", "CHAR:x"),
-									 lexer.newInstance ().lex ("abaBABx"), table);
-		}
-	}
+    @Test
+    public void testUnicode () throws Exception
+    {
+        for (String table : new String[]{ "ecs", "compressed" })
+        {
+            GeneratedCode lexer = lexer (table);
+            // U+0130 matches itself, and I, i and the dotless i U+0131 share its case folding
+            Assertions.assertEquals (GeneratedCode.list ("I:\u0130", "I:i", "I:I", "I:\u0131"),
+                                     lexer.newInstance ().lex ("\u0130iI\u0131"), table);
+            // the Kelvin sign U+212A matches itself, k and K
+            Assertions.assertEquals (GeneratedCode.list ("K:\u212a", "K:k", "K:K"),
+                                     lexer.newInstance ().lex ("\u212akK"), table);
+            // a character class folds non-ASCII letters too
+            Assertions.assertEquals (GeneratedCode.list ("E:\u00e9", "E:\u00c9", "CHAR:e"),
+                                     lexer.newInstance ().lex ("\u00e9\u00c9e"), table);
+            Assertions.assertEquals (GeneratedCode.list ("AB:ab", "AB:aB", "AB:AB", "CHAR:x"),
+                                     lexer.newInstance ().lex ("abaBABx"), table);
+        }
+    }
 }

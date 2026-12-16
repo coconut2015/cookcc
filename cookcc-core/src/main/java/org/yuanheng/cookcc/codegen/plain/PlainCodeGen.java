@@ -29,69 +29,69 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 import freemarker.template.Template;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class PlainCodeGen extends TemplatedCodeGen implements CodeGen
 {
-	public final static String TEMPLATE_URI = "templates/plain/plain.ftl";
+    public final static String TEMPLATE_URI = "templates/plain/plain.ftl";
 
-	private static class Resources
-	{
-		private static Template template;
+    private static class Resources
+    {
+        private static Template template;
 
-		static
-		{
-			template = getTemplate (TEMPLATE_URI);
-		}
-	}
+        static
+        {
+            template = getTemplate (TEMPLATE_URI);
+        }
+    }
 
-	private final OutputOption m_outputOption = new OutputOption ();
+    private final OutputOption m_outputOption = new OutputOption ();
 
-	private final OptionMap m_options = new OptionMap ();
+    private final OptionMap m_options = new OptionMap ();
 
-	{
-		m_options.registerOptionHandler (m_outputOption);
-	}
+    {
+        m_options.registerOptionHandler (m_outputOption);
+    }
 
-	@Override
-	public void generateOutput (Document doc) throws Exception
-	{
-		if (doc.getLexer () == null && doc.getParser () == null)
-			return;
+    @Override
+    public void generateOutput (Document doc) throws Exception
+    {
+        if (doc.getLexer () == null && doc.getParser () == null)
+            return;
 
-		Map<String, Object> map = new HashMap<String, Object> ();
-		Writer writer;
-		boolean bufferFirst;
-		if (m_outputOption.getOutput () == null)
-		{
-			writer = new OutputStreamWriter (System.out);
-			bufferFirst = false;
-		}
-		else
-		{
-			bufferFirst = true;
-			writer = new StringWriter ();
-		}
-		setup (map, doc);
-		TemplateCoverage.process (Resources.template, map, writer);
-		writer.close ();
-		if (bufferFirst)
-		{
-			Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
-			try
-			{
-				fw.write (writer.toString ());
-			}
-			finally
-			{
-				fw.close ();
-			}
-		}
-	}
+        Map<String, Object> map = new HashMap<String, Object> ();
+        Writer writer;
+        boolean bufferFirst;
+        if (m_outputOption.getOutput () == null)
+        {
+            writer = new OutputStreamWriter (System.out);
+            bufferFirst = false;
+        }
+        else
+        {
+            bufferFirst = true;
+            writer = new StringWriter ();
+        }
+        setup (map, doc);
+        TemplateCoverage.process (Resources.template, map, writer);
+        writer.close ();
+        if (bufferFirst)
+        {
+            Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
+            try
+            {
+                fw.write (writer.toString ());
+            }
+            finally
+            {
+                fw.close ();
+            }
+        }
+    }
 
-	@Override
-	public OptionMap getOptions ()
-	{
-		return m_options;
-	}
+    @Override
+    public OptionMap getOptions ()
+    {
+        return m_options;
+    }
 }

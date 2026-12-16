@@ -2,5 +2,5 @@
 root = true
 
 [*.java]
-indent_style = tab
-tab_width = 4
+indent_style = space
+indent_size = 4

@@ -24,24 +24,24 @@ import cookxml.core.interfaces.Creator;
 import cookxml.core.util.TextUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TokensCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.setDoAdd (false);
-		TokensDoc tokens = new TokensDoc ();
-		tokens.setTokens (TextUtils.getText (elm));
-		Integer lineNum = (Integer)elm.getUserData ("line");
-		if (lineNum != null)
-			tokens.setLineNumber (lineNum.intValue ());
-		return tokens;
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.setDoAdd (false);
+        TokensDoc tokens = new TokensDoc ();
+        tokens.setTokens (TextUtils.getText (elm));
+        Integer lineNum = (Integer)elm.getUserData ("line");
+        if (lineNum != null)
+            tokens.setLineNumber (lineNum.intValue ());
+        return tokens;
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		((Document)parentObj).addTokens ((TokensDoc)obj);
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        ((Document)parentObj).addTokens ((TokensDoc)obj);
+        return obj;
+    }
 }

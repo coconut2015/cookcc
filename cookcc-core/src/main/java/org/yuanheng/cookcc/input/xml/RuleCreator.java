@@ -23,22 +23,22 @@ import cookxml.core.DecodeEngine;
 import cookxml.core.interfaces.Creator;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class RuleCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		Object p = parentObj;
-		while (p != null && !(p instanceof LexerDoc))
-			p = decodeEngine.getParent (p);
-		if (p == null)
-			return null;
-		return new RuleDoc ((LexerDoc)p);
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        Object p = parentObj;
+        while (p != null && !(p instanceof LexerDoc))
+            p = decodeEngine.getParent (p);
+        if (p == null)
+            return null;
+        return new RuleDoc ((LexerDoc)p);
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        return obj;
+    }
 }

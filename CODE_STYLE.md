@@ -33,7 +33,7 @@ regenerated, never hand-edited. Edit their grammar instead.
    ```java
    if (m_table == null)
    {
-   	return null;
+       return null;
    }
    ```
 
@@ -63,8 +63,9 @@ package org.yuanheng.cookcc.example;
 
 ## Formatting
 
-- **Tabs** for indentation, never spaces (one tab per level). Spaces only for alignment inside a
-  line, such as the ` * ` of a comment block.
+- **Spaces only, never tabs.** Indent with 4 spaces per level, and use spaces for any alignment
+  inside a line or a comment. Source files contain no tab characters at all; write a tab inside
+  a string or char literal as `\t`.
 - **Braces on their own line** (Allman style) for classes, methods, control statements, `try`,
   `catch`, `finally`, `static` blocks and anonymous classes. The closing brace is also alone on its
   line, so `else` and `catch` start a new line after `}`.
@@ -72,15 +73,15 @@ package org.yuanheng.cookcc.example;
   ```java
   public int[][] getTable ()
   {
-  	if (m_table == null)
-  	{
-  		m_table = build ();
-  	}
-  	else
-  	{
-  		check ();
-  	}
-  	return m_table;
+      if (m_table == null)
+      {
+          m_table = build ();
+      }
+      else
+      {
+          check ();
+      }
+      return m_table;
   }
   ```
 
@@ -92,21 +93,20 @@ package org.yuanheng.cookcc.example;
 - Spaces around binary operators and after commas and `for` semicolons.
 - Prefer prefix increment in loops: `++i`.
 - `switch`: `case` labels one level inside the `switch` braces, statements one level further.
-- Keep lines readable, roughly under 100 columns (counting a tab as 4); wrap long argument lists
-  in calls with continuation lines indented by one extra tab (declarations: see below).
+- Keep lines readable, roughly under 100 columns; wrap long argument lists in calls with
+  continuation lines indented by one extra level (declarations: see below).
 - **Wrapped parameter lists: one parameter per line, aligned.** When a method or constructor
   declaration does not fit on one line, put the first parameter on the declaration line and each
   further parameter on its own line. Line the types up in one column and the names in another,
-  both on 4-column boundaries (columns counted from the start of the line, each indentation tab
-  counted as 4). If the first type would not start on a 4-column boundary, add spaces after the
-  `(` until it does. The names start at the first 4-column boundary that leaves at least one space
-  after the longest type. Continuation lines are indented with the declaration's tabs, then
-  spaces up to the type column.
+  both on 4-column boundaries (columns counted from the start of the line). If the first type
+  would not start on a 4-column boundary, add spaces after the `(` until it does. The names
+  start at the first 4-column boundary that leaves at least one space after the longest type.
+  Continuation lines are indented with spaces up to the type column.
 
   ```java
-  	public static int parseTerminals (  Map<String, Token>  terminals,
-  	                                    Map<Integer, Token> terminalMap,
-  	                                    ArrayList<Token>    tokens)
+      public static int parseTerminals (  Map<String, Token>  terminals,
+                                          Map<Integer, Token> terminalMap,
+                                          ArrayList<Token>    tokens)
   ```
 
 - One blank line between members; no trailing whitespace on new lines.
@@ -170,9 +170,9 @@ package org.yuanheng.cookcc.example;
 
 - Public methods that are not trivial getters get a javadoc: a sentence describing what it does,
   a blank ` *` line, then `@param`, `@return`, `@throws` as needed.
-- **Align block tags and their text, using spaces.** Inside a javadoc comment, everything after
-  the leading ` * ` is aligned with spaces, never tabs. Columns are counted from the start of the
-  line, with each indentation tab counted as 4, and every aligned column is a multiple of 4:
+- **Align block tags and their text, using spaces.** Inside a javadoc comment, everything is
+  aligned with spaces. Columns are counted from the start of the line, and every aligned column
+  is a multiple of 4:
   - The text after each block tag (`@param`, `@return`, `@throws`, `@since`, `@author`, `@see`,
     ...) starts at the same column for all tags in the comment: the first multiple of 4 that
     leaves at least one space after the longest tag. For the usual tags this is 12 columns past
@@ -187,9 +187,6 @@ package org.yuanheng.cookcc.example;
     just has its text in the name column.
   - A continuation line is ` *` followed by spaces up to the column of the text it continues.
 
-  This applies to new and changed javadoc. Do not reformat untouched comments; existing files
-  will be converted in one separate change.
-
   ```java
   /**
    * Input buffer for the generated lexer.
@@ -199,16 +196,16 @@ package org.yuanheng.cookcc.example;
    */
   public class InputBuffer
   {
-  	/**
-  	 * Reads the next block of input.
-  	 *
-  	 * @param   input       the user action code.
-  	 * @param   bufferSize  the size of the buffer, which must be larger
-  	 *                      than the longest token.
-  	 * @return  0           if everything is okay, or
-  	 *          1           if an error occurred.
-  	 * @throws  IOException in case of error
-  	 */
+      /**
+       * Reads the next block of input.
+       *
+       * @param   input       the user action code.
+       * @param   bufferSize  the size of the buffer, which must be larger
+       *                      than the longest token.
+       * @return  0           if everything is okay, or
+       *          1           if an error occurred.
+       * @throws  IOException in case of error
+       */
   ```
 
 - Short constant and enum descriptions can use one-line javadoc: `/** left associative */`.

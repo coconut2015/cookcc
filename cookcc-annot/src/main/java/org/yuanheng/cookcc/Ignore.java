@@ -31,44 +31,44 @@ import java.lang.annotation.RetentionPolicy;
  * and applying a filter predicate can be used equivalently
  * to ignore terminals, but it still lacks the capability of dealing
  *
- * @author Heng Yuan
- * @since 0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Ignore
 {
-	/**
-	 * Ignore a set of terminals for grammar processing.
-	 * <p>
-	 * This ignore list allows the lexer to generate terminals such as spaces, comment,
-	 * indentation etc that are not syntactically important to the parser.  Depending
-	 * on the parser (such as code formatter), it may choose to process it as it sees
-	 * fit.
-	 * <p>
-	 * Without this ignore list, one would have to write different lexers for the
-	 * same language for different purposes, since typically these tokens would have
-	 * to be ignore at the lexer level.
-	 *
-	 * @return	a list of terminals to be ignored by the parser.
-	 */
-	String list () default "";
+    /**
+     * Ignore a set of terminals for grammar processing.
+     * <p>
+     * This ignore list allows the lexer to generate terminals such as spaces, comment,
+     * indentation etc that are not syntactically important to the parser.  Depending
+     * on the parser (such as code formatter), it may choose to process it as it sees
+     * fit.
+     * <p>
+     * Without this ignore list, one would have to write different lexers for the
+     * same language for different purposes, since typically these tokens would have
+     * to be ignore at the lexer level.
+     *
+     * @return  a list of terminals to be ignored by the parser.
+     */
+    String list () default "";
 
-	/**
-	 * A set of terminals that should be ignored, but should be captured by
-	 * the parser.  For the generated AST codes, a default handling is provided.
-	 * Non-AST related code can call {@link CookCCChar#getCapturedTerminals}
-	 * function manually to retrieve these captured terminals and call
-	 * clearCapturedTerminals function to clear the list.
-	 * <p>
-	 * The main point of this list is to allow certain things to be revisited later.
-	 * For example, we may not need to deal with comments for a function in code
-	 * generation, but we would value such comments for documentation generation.
-	 * <p>
-	 * Since there many cases, some of which ambiguous, of how comments should be
-	 * handled, we basically group these ignored terminals with the next non-ignored
-	 * terminal to be processed.
-	 *
-	 * @return	a list of terminals to be ignored by the parser, but captured for later processing.
-	 */
-	String capture () default "";
+    /**
+     * A set of terminals that should be ignored, but should be captured by
+     * the parser.  For the generated AST codes, a default handling is provided.
+     * Non-AST related code can call {@link CookCCChar#getCapturedTerminals}
+     * function manually to retrieve these captured terminals and call
+     * clearCapturedTerminals function to clear the list.
+     * <p>
+     * The main point of this list is to allow certain things to be revisited later.
+     * For example, we may not need to deal with comments for a function in code
+     * generation, but we would value such comments for documentation generation.
+     * <p>
+     * Since there many cases, some of which ambiguous, of how comments should be
+     * handled, we basically group these ignored terminals with the next non-ignored
+     * terminal to be processed.
+     *
+     * @return  a list of terminals to be ignored by the parser, but captured for later processing.
+     */
+    String capture () default "";
 }

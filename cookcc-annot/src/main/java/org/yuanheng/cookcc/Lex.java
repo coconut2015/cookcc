@@ -26,44 +26,44 @@ import java.lang.annotation.RetentionPolicy;
  * A method can have more than one {@code @Lex} (Java 8 and later).  Stacking
  * them is the same as listing them in {@link Lexs}, which still works.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Repeatable (LexContainer.class)
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Lex
 {
-	/**
-	 * The lexical pattern to be matched.
-	 *
-	 * @return	the lexicial pattern
-	 */
-	String pattern ();
-	/**
-	 * A list of states where the pattern applies.  Multiple states
-	 * can be separated by spaces.
-	 * <p>
-	 * Default is "INITIAL" which is the starting state for the lexer.
-	 *
-	 * @return	the state where the pattern applies.
-	 */
-	String state ()	default "INITIAL";
+    /**
+     * The lexical pattern to be matched.
+     *
+     * @return  the lexicial pattern
+     */
+    String pattern ();
+    /**
+     * A list of states where the pattern applies.  Multiple states
+     * can be separated by spaces.
+     * <p>
+     * Default is "INITIAL" which is the starting state for the lexer.
+     *
+     * @return  the state where the pattern applies.
+     */
+    String state () default "INITIAL";
 
-	/**
-	 * Indicate that the pattern is case-insensitive.
-	 * <p>
-	 * Default is false
-	 *
-	 * @return	where or not the pattern is case-insensitive.
-	 */
-	boolean nocase () default false;
+    /**
+     * Indicate that the pattern is case-insensitive.
+     * <p>
+     * Default is false
+     *
+     * @return  where or not the pattern is case-insensitive.
+     */
+    boolean nocase () default false;
 
-	/**
-	 * Specify the token to be passed to the parser.  The string
-	 * value should correspond to the Enum type marked with {@link CookCCToken}.
-	 *
-	 * @return	the name of the token.
-	 */
-	String token () default "";
+    /**
+     * Specify the token to be passed to the parser.  The string
+     * value should correspond to the Enum type marked with {@link CookCCToken}.
+     *
+     * @return  the name of the token.
+     */
+    String token () default "";
 
 }

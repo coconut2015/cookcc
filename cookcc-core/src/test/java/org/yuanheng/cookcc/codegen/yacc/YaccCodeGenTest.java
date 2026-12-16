@@ -37,285 +37,285 @@ import org.yuanheng.cookcc.input.yacc.YaccParser;
 /**
  * Unit tests for {@link YaccCodeGen} and {@link YaccParser} ignore/capture support.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class YaccCodeGenTest
 {
-	private final static String RESOURCE_PREFIX = "org/yuanheng/cookcc/grammars/yacc/";
+    private final static String RESOURCE_PREFIX = "org/yuanheng/cookcc/grammars/yacc/";
 
-	@TempDir
-	File m_tempDir;
+    @TempDir
+    File m_tempDir;
 
-	@AfterEach
-	public void resetOutputOption ()
-	{
-		new OutputOption ().setOutput (null);
-	}
+    @AfterEach
+    public void resetOutputOption ()
+    {
+        new OutputOption ().setOutput (null);
+    }
 
-	private File copyResource (String name) throws IOException
-	{
-		String path = RESOURCE_PREFIX + name;
-		InputStream is = YaccCodeGenTest.class.getClassLoader ().getResourceAsStream (path);
-		Assertions.assertNotNull (is, "missing test resource: " + path);
-		File target = new File (m_tempDir, name);
-		try
-		{
-			FileOutputStream os = new FileOutputStream (target);
-			try
-			{
-				byte[] buffer = new byte[4096];
-				int length;
-				while ((length = is.read (buffer)) > 0)
-				{
-					os.write (buffer, 0, length);
-				}
-			}
-			finally
-			{
-				os.close ();
-			}
-		}
-		finally
-		{
-			is.close ();
-		}
-		return target;
-	}
+    private File copyResource (String name) throws IOException
+    {
+        String path = RESOURCE_PREFIX + name;
+        InputStream is = YaccCodeGenTest.class.getClassLoader ().getResourceAsStream (path);
+        Assertions.assertNotNull (is, "missing test resource: " + path);
+        File target = new File (m_tempDir, name);
+        try
+        {
+            FileOutputStream os = new FileOutputStream (target);
+            try
+            {
+                byte[] buffer = new byte[4096];
+                int length;
+                while ((length = is.read (buffer)) > 0)
+                {
+                    os.write (buffer, 0, length);
+                }
+            }
+            finally
+            {
+                os.close ();
+            }
+        }
+        finally
+        {
+            is.close ();
+        }
+        return target;
+    }
 
-	private File exportYaccFile (String resourceName) throws Exception
-	{
-		File xccFile = copyResource (resourceName);
-		Document doc = XmlParser.parse (xccFile);
-		Assertions.assertNotNull (doc, "failed to parse " + resourceName);
-		File outFile = new File (m_tempDir, resourceName + ".y");
-		YaccCodeGen codeGen = new YaccCodeGen ();
-		codeGen.getOptions ().addOption (OutputOption.OPTION_OUTPUT, outFile.getPath ());
-		codeGen.generateOutput (doc);
-		return outFile;
-	}
+    private File exportYaccFile (String resourceName) throws Exception
+    {
+        File xccFile = copyResource (resourceName);
+        Document doc = XmlParser.parse (xccFile);
+        Assertions.assertNotNull (doc, "failed to parse " + resourceName);
+        File outFile = new File (m_tempDir, resourceName + ".y");
+        YaccCodeGen codeGen = new YaccCodeGen ();
+        codeGen.getOptions ().addOption (OutputOption.OPTION_OUTPUT, outFile.getPath ());
+        codeGen.generateOutput (doc);
+        return outFile;
+    }
 
-	private String exportYacc (String resourceName) throws Exception
-	{
-		File outFile = exportYaccFile (resourceName);
-		return new String (Files.readAllBytes (outFile.toPath ()), "UTF-8").replace ("\r\n", "\n");
-	}
+    private String exportYacc (String resourceName) throws Exception
+    {
+        File outFile = exportYaccFile (resourceName);
+        return new String (Files.readAllBytes (outFile.toPath ()), "UTF-8").replace ("\r\n", "\n");
+    }
 
-	private File writeYacc (String name, String content) throws IOException
-	{
-		File file = new File (m_tempDir, name);
-		Files.write (file.toPath (), content.getBytes ("UTF-8"));
-		return file;
-	}
+    private File writeYacc (String name, String content) throws IOException
+    {
+        File file = new File (m_tempDir, name);
+        Files.write (file.toPath (), content.getBytes ("UTF-8"));
+        return file;
+    }
 
-	@Test
-	public void testEbnfGroup () throws Exception
-	{
-		String yacc = exportYacc ("ebnf_group.xcc");
-		Assertions.assertTrue (yacc.contains ("%token A B C\n"), yacc);
-		Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t\t{$$ = $2;}\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_1\n\t:\tB C\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (261, \"@1\", 3);"
-			+ " ast.add ($1); ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
-	}
+    @Test
+    public void testEbnfGroup () throws Exception
+    {
+        String yacc = exportYacc ("ebnf_group.xcc");
+        Assertions.assertTrue (yacc.contains ("%token A B C\n"), yacc);
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t\t{$$ = $2;}\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1\n\t:\tB C\n"
+            + "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (261, \"@1\", 3);"
+            + " ast.add ($1); ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
+    }
 
-	@Test
-	public void testEbnfOptional () throws Exception
-	{
-		String yacc = exportYacc ("ebnf_opt.xcc");
-		Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tD cc_ebnf_2\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_1\n\t:\n\t\t{$$ = null;}\n\t|\tB\n\t\t{$$ = $1;}\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_2\n\t:\n\t\t{$$ = null;}\n\t|\tB C\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (263, \"@2\", 7);"
-			+ " ast.add ($1); ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
-	}
+    @Test
+    public void testEbnfOptional () throws Exception
+    {
+        String yacc = exportYacc ("ebnf_opt.xcc");
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tD cc_ebnf_2\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1\n\t:\n\t\t{$$ = null;}\n\t|\tB\n\t\t{$$ = $1;}\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_2\n\t:\n\t\t{$$ = null;}\n\t|\tB C\n"
+            + "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (263, \"@2\", 7);"
+            + " ast.add ($1); ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
+    }
 
-	@Test
-	public void testEbnfStar () throws Exception
-	{
-		String yacc = exportYacc ("ebnf_star.xcc");
-		Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tD cc_ebnf_2\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_1\n\t:\n"
-			+ "\t\t{$$ = new org.yuanheng.cookcc.ASTListNode (262, \"@1\", 3);}\n"
-			+ "\t|\tcc_ebnf_1 B\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
-			+ " ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_2\n\t:\n"
-			+ "\t\t{$$ = new org.yuanheng.cookcc.ASTListNode (263, \"@2\", 6);}\n"
-			+ "\t|\tcc_ebnf_2 B C\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
-			+ " ast.add ($2); ast.add ($3); $$ = ast;}\n\t;\n"), yacc);
-	}
+    @Test
+    public void testEbnfStar () throws Exception
+    {
+        String yacc = exportYacc ("ebnf_star.xcc");
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tD cc_ebnf_2\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1\n\t:\n"
+            + "\t\t{$$ = new org.yuanheng.cookcc.ASTListNode (262, \"@1\", 3);}\n"
+            + "\t|\tcc_ebnf_1 B\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
+            + " ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_2\n\t:\n"
+            + "\t\t{$$ = new org.yuanheng.cookcc.ASTListNode (263, \"@2\", 6);}\n"
+            + "\t|\tcc_ebnf_2 B C\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
+            + " ast.add ($2); ast.add ($3); $$ = ast;}\n\t;\n"), yacc);
+    }
 
-	@Test
-	public void testEbnfPlus () throws Exception
-	{
-		String yacc = exportYacc ("ebnf_plus.xcc");
-		Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tD cc_ebnf_2\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_1\n\t:\tB\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (262, \"@1\", 3);"
-			+ " ast.add ($1); $$ = ast;}\n"
-			+ "\t|\tcc_ebnf_1 B\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
-			+ " ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_2\n\t:\tB C\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (263, \"@2\", 6);"
-			+ " ast.add ($1); ast.add ($2); $$ = ast;}\n"
-			+ "\t|\tcc_ebnf_2 B C\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
-			+ " ast.add ($2); ast.add ($3); $$ = ast;}\n\t;\n"), yacc);
-	}
+    @Test
+    public void testEbnfPlus () throws Exception
+    {
+        String yacc = exportYacc ("ebnf_plus.xcc");
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tD cc_ebnf_2\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1\n\t:\tB\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (262, \"@1\", 3);"
+            + " ast.add ($1); $$ = ast;}\n"
+            + "\t|\tcc_ebnf_1 B\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
+            + " ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_2\n\t:\tB C\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (263, \"@2\", 6);"
+            + " ast.add ($1); ast.add ($2); $$ = ast;}\n"
+            + "\t|\tcc_ebnf_2 B C\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)$1;"
+            + " ast.add ($2); ast.add ($3); $$ = ast;}\n\t;\n"), yacc);
+    }
 
-	@Test
-	public void testEbnfOr () throws Exception
-	{
-		String yacc = exportYacc ("ebnf_or.xcc");
-		Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_1\n\t:\tB C\n"
-			+ "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (261, \"@1\", 3);"
-			+ " ast.add ($1); ast.add ($2); $$ = ast;}\n"
-			+ "\t|\tC\n\t\t{$$ = $1;}\n\t;\n"), yacc);
-	}
+    @Test
+    public void testEbnfOr () throws Exception
+    {
+        String yacc = exportYacc ("ebnf_or.xcc");
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1\n\t:\tB C\n"
+            + "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (261, \"@1\", 3);"
+            + " ast.add ($1); ast.add ($2); $$ = ast;}\n"
+            + "\t|\tC\n\t\t{$$ = $1;}\n\t;\n"), yacc);
+    }
 
-	@Test
-	public void testEbnfNameCollision () throws Exception
-	{
-		String yacc = exportYacc ("ebnf_collision.xcc");
-		Assertions.assertTrue (yacc.contains ("start\n\t:\tcc_ebnf_1 cc_ebnf_1__\n\t;\n"), yacc);
-		Assertions.assertTrue (yacc.contains (
-			"cc_ebnf_1__\n\t:\n\t\t{$$ = null;}\n\t|\tB\n\t\t{$$ = $1;}\n\t;\n"), yacc);
-	}
+    @Test
+    public void testEbnfNameCollision () throws Exception
+    {
+        String yacc = exportYacc ("ebnf_collision.xcc");
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tcc_ebnf_1 cc_ebnf_1__\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1__\n\t:\n\t\t{$$ = null;}\n\t|\tB\n\t\t{$$ = $1;}\n\t;\n"), yacc);
+    }
 
-	@Test
-	public void testTokenGroups () throws Exception
-	{
-		String yacc = exportYacc ("tokens_groups.xcc");
-		Assertions.assertTrue (yacc.startsWith (
-			"%token NUM ID\n"
-			+ "%left '+' '-'\n"
-			+ "%nonassoc MID\n"
-			+ "%right POW\n"
-			+ "%nonassoc EQ\n"
-			+ "%start expr\n"
-			+ "%%\n"), yacc);
-	}
+    @Test
+    public void testTokenGroups () throws Exception
+    {
+        String yacc = exportYacc ("tokens_groups.xcc");
+        Assertions.assertTrue (yacc.startsWith (
+            "%token NUM ID\n"
+            + "%left '+' '-'\n"
+            + "%nonassoc MID\n"
+            + "%right POW\n"
+            + "%nonassoc EQ\n"
+            + "%start expr\n"
+            + "%%\n"), yacc);
+    }
 
-	@Test
-	public void testTypes () throws Exception
-	{
-		String yacc = exportYacc ("types.xcc");
-		Assertions.assertTrue (yacc.startsWith (
-			"%token NUM ID\n"
-			+ "%type <Integer> NUM expr\n"
-			+ "%type <String> ID\n"
-			+ "/* type format \"((Integer){0}).intValue ()\": NUM */\n"
-			+ "%start expr\n"
-			+ "%%\n"), yacc);
-	}
+    @Test
+    public void testTypes () throws Exception
+    {
+        String yacc = exportYacc ("types.xcc");
+        Assertions.assertTrue (yacc.startsWith (
+            "%token NUM ID\n"
+            + "%type <Integer> NUM expr\n"
+            + "%type <String> ID\n"
+            + "/* type format \"((Integer){0}).intValue ()\": NUM */\n"
+            + "%start expr\n"
+            + "%%\n"), yacc);
+    }
 
-	@Test
-	public void testIgnoreAndCaptureExport () throws Exception
-	{
-		String yacc = exportYacc ("ignore_capture.xcc");
-		Assertions.assertTrue (yacc.startsWith (
-			"%token SPACE COMMENT NUM\n"
-			+ "%type <Integer> NUM expr\n"
-			+ "%ignore COMMENT SPACE\n"
-			+ "%capture COMMENT\n"
-			+ "%start expr\n"
-			+ "%%\n"), yacc);
-	}
+    @Test
+    public void testIgnoreAndCaptureExport () throws Exception
+    {
+        String yacc = exportYacc ("ignore_capture.xcc");
+        Assertions.assertTrue (yacc.startsWith (
+            "%token SPACE COMMENT NUM\n"
+            + "%type <Integer> NUM expr\n"
+            + "%ignore COMMENT SPACE\n"
+            + "%capture COMMENT\n"
+            + "%start expr\n"
+            + "%%\n"), yacc);
+    }
 
-	@Test
-	public void testYaccParserReadsIgnoreAndCapture () throws Exception
-	{
-		File exported = exportYaccFile ("ignore_capture.xcc");
-		Document doc = YaccParser.parse (exported);
-		IgnoreDoc ignore = doc.getParser ().getIgnore ();
-		Assertions.assertNotNull (ignore);
-		Assertions.assertArrayEquals (new String[]{ "COMMENT", "SPACE" }, ignore.getList ());
-		Assertions.assertArrayEquals (new String[]{ "COMMENT" }, ignore.getCapture ());
+    @Test
+    public void testYaccParserReadsIgnoreAndCapture () throws Exception
+    {
+        File exported = exportYaccFile ("ignore_capture.xcc");
+        Document doc = YaccParser.parse (exported);
+        IgnoreDoc ignore = doc.getParser ().getIgnore ();
+        Assertions.assertNotNull (ignore);
+        Assertions.assertArrayEquals (new String[]{ "COMMENT", "SPACE" }, ignore.getList ());
+        Assertions.assertArrayEquals (new String[]{ "COMMENT" }, ignore.getCapture ());
 
-		File ignoreOnly = writeYacc ("ignore_only.y",
-			"%token SPACE NUM\n"
-			+ "%ignore SPACE\n"
-			+ "%%\n"
-			+ "expr : NUM ;\n"
-			+ "%%\n");
-		Document doc2 = YaccParser.parse (ignoreOnly);
-		IgnoreDoc ignore2 = doc2.getParser ().getIgnore ();
-		Assertions.assertNotNull (ignore2);
-		Assertions.assertArrayEquals (new String[]{ "SPACE" }, ignore2.getList ());
-		Assertions.assertNull (ignore2.getCapture ());
-	}
+        File ignoreOnly = writeYacc ("ignore_only.y",
+            "%token SPACE NUM\n"
+            + "%ignore SPACE\n"
+            + "%%\n"
+            + "expr : NUM ;\n"
+            + "%%\n");
+        Document doc2 = YaccParser.parse (ignoreOnly);
+        IgnoreDoc ignore2 = doc2.getParser ().getIgnore ();
+        Assertions.assertNotNull (ignore2);
+        Assertions.assertArrayEquals (new String[]{ "SPACE" }, ignore2.getList ());
+        Assertions.assertNull (ignore2.getCapture ());
+    }
 
-	@Test
-	public void testYaccParserCaptureWithoutIgnoreErrors () throws Exception
-	{
-		final File file = writeYacc ("capture_no_ignore.y",
-			"%token COMMENT NUM\n"
-			+ "%capture COMMENT\n"
-			+ "%%\n"
-			+ "expr : NUM ;\n"
-			+ "%%\n");
-		ParserException ex = Assertions.assertThrows (ParserException.class, new Executable ()
-		{
-			@Override
-			public void execute () throws Throwable
-			{
-				YaccParser.parse (file);
-			}
-		});
-		Assertions.assertTrue (ex.toString ().contains ("%capture needs an %ignore list"), ex.toString ());
-	}
+    @Test
+    public void testYaccParserCaptureWithoutIgnoreErrors () throws Exception
+    {
+        final File file = writeYacc ("capture_no_ignore.y",
+            "%token COMMENT NUM\n"
+            + "%capture COMMENT\n"
+            + "%%\n"
+            + "expr : NUM ;\n"
+            + "%%\n");
+        ParserException ex = Assertions.assertThrows (ParserException.class, new Executable ()
+        {
+            @Override
+            public void execute () throws Throwable
+            {
+                YaccParser.parse (file);
+            }
+        });
+        Assertions.assertTrue (ex.toString ().contains ("%capture needs an %ignore list"), ex.toString ());
+    }
 
-	@Test
-	public void testYaccParserMultipleIgnoreErrors () throws Exception
-	{
-		final File file = writeYacc ("multi_ignore.y",
-			"%token SPACE COMMENT NUM\n"
-			+ "%ignore SPACE\n"
-			+ "%ignore COMMENT\n"
-			+ "%%\n"
-			+ "expr : NUM ;\n"
-			+ "%%\n");
-		ParserException ex = Assertions.assertThrows (ParserException.class, new Executable ()
-		{
-			@Override
-			public void execute () throws Throwable
-			{
-				YaccParser.parse (file);
-			}
-		});
-		Assertions.assertTrue (ex.toString ().contains ("multiple %ignore lines"), ex.toString ());
-	}
+    @Test
+    public void testYaccParserMultipleIgnoreErrors () throws Exception
+    {
+        final File file = writeYacc ("multi_ignore.y",
+            "%token SPACE COMMENT NUM\n"
+            + "%ignore SPACE\n"
+            + "%ignore COMMENT\n"
+            + "%%\n"
+            + "expr : NUM ;\n"
+            + "%%\n");
+        ParserException ex = Assertions.assertThrows (ParserException.class, new Executable ()
+        {
+            @Override
+            public void execute () throws Throwable
+            {
+                YaccParser.parse (file);
+            }
+        });
+        Assertions.assertTrue (ex.toString ().contains ("multiple %ignore lines"), ex.toString ());
+    }
 
-	@Test
-	public void testYaccParserMultipleCaptureErrors () throws Exception
-	{
-		final File file = writeYacc ("multi_capture.y",
-			"%token SPACE COMMENT NUM\n"
-			+ "%ignore SPACE COMMENT\n"
-			+ "%capture SPACE\n"
-			+ "%capture COMMENT\n"
-			+ "%%\n"
-			+ "expr : NUM ;\n"
-			+ "%%\n");
-		ParserException ex = Assertions.assertThrows (ParserException.class, new Executable ()
-		{
-			@Override
-			public void execute () throws Throwable
-			{
-				YaccParser.parse (file);
-			}
-		});
-		Assertions.assertTrue (ex.toString ().contains ("multiple %capture lines"), ex.toString ());
-	}
+    @Test
+    public void testYaccParserMultipleCaptureErrors () throws Exception
+    {
+        final File file = writeYacc ("multi_capture.y",
+            "%token SPACE COMMENT NUM\n"
+            + "%ignore SPACE COMMENT\n"
+            + "%capture SPACE\n"
+            + "%capture COMMENT\n"
+            + "%%\n"
+            + "expr : NUM ;\n"
+            + "%%\n");
+        ParserException ex = Assertions.assertThrows (ParserException.class, new Executable ()
+        {
+            @Override
+            public void execute () throws Throwable
+            {
+                YaccParser.parse (file);
+            }
+        });
+        Assertions.assertTrue (ex.toString ().contains ("multiple %capture lines"), ex.toString ());
+    }
 }

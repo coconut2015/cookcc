@@ -18,28 +18,28 @@ package org.yuanheng.cookcc.codegen.options;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class AbstractOption implements OptionHandler
 {
-	public static String OPTION_ABSTRACT = "-abstract";
+    public static String OPTION_ABSTRACT = "-abstract";
 
-	public String getOption ()
-	{
-		return OPTION_ABSTRACT;
-	}
+    public String getOption ()
+    {
+        return OPTION_ABSTRACT;
+    }
 
-	public boolean requireArguments ()
-	{
-		return false;
-	}
+    public boolean requireArguments ()
+    {
+        return false;
+    }
 
-	public void handleOption (String value) throws Exception
-	{
-	}
+    public void handleOption (String value) throws Exception
+    {
+    }
 
-	public String toString ()
-	{
-		return OPTION_ABSTRACT + "\t\t\tMake the output class abstract.";
-	}
+    public String toString ()
+    {
+        return OPTION_ABSTRACT + "\t\t\tMake the output class abstract.";
+    }
 }

@@ -16,51 +16,51 @@
 package org.yuanheng.cookcc.parser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class LR0Closure implements Closure
 {
-	private final Parser m_parser;
+    private final Parser m_parser;
 
-	public LR0Closure (Parser parser)
-	{
-		m_parser = parser;
-	}
+    public LR0Closure (Parser parser)
+    {
+        m_parser = parser;
+    }
 
-	/**
-	 * Does epsilon closure for LR(0) items.
-	 * Only consider spontaneously generated tokens
-	 *
-	 * @param    itemSet the ItemSet to perform closure operation on
-	 */
-	public void closure (ItemSet itemSet)
-	{
-		for (int i = 0; i < itemSet.size (); ++i)
-		{
-			Item item = itemSet.getItem (i);
-			int[] production = item.getProduction ().getProduction ();
-			int pos = item.getPosition ();
+    /**
+     * Does epsilon closure for LR(0) items.
+     * Only consider spontaneously generated tokens
+     *
+     * @param   itemSet the ItemSet to perform closure operation on
+     */
+    public void closure (ItemSet itemSet)
+    {
+        for (int i = 0; i < itemSet.size (); ++i)
+        {
+            Item item = itemSet.getItem (i);
+            int[] production = item.getProduction ().getProduction ();
+            int pos = item.getPosition ();
 
-			if (pos >= production.length ||
-				production[pos] <= m_parser.m_maxTerminal)
-				continue;
+            if (pos >= production.length ||
+                production[pos] <= m_parser.m_maxTerminal)
+                continue;
 
-			//
-			// pre-compute the FIRST for the non-terminal to optimize things a little
-			//
-			TokenSet first = m_parser.createTokenSet ();
-			m_parser.computeFirst (production, pos + 1, production.length, first);
-			first.setEpsilon (false);    // important, since the above computeFirst () does not
-			// have the lookahead tokens appeneded.
+            //
+            // pre-compute the FIRST for the non-terminal to optimize things a little
+            //
+            TokenSet first = m_parser.createTokenSet ();
+            m_parser.computeFirst (production, pos + 1, production.length, first);
+            first.setEpsilon (false);    // important, since the above computeFirst () does not
+            // have the lookahead tokens appeneded.
 
-			// okay a non-terminal is found,
-			// insert that terminal's production to this item set
+            // okay a non-terminal is found,
+            // insert that terminal's production to this item set
 
-			int nonTerminal = production[pos];
+            int nonTerminal = production[pos];
 
-			Production[] table = m_parser.getProductionMap ().get (nonTerminal);
-			for (Production k : table)
-				itemSet.insertClosureItem (m_parser.createItem (k, 0, first));
-		}
-	}
+            Production[] table = m_parser.getProductionMap ().get (nonTerminal);
+            for (Production k : table)
+                itemSet.insertClosureItem (m_parser.createItem (k, 0, first));
+        }
+    }
 }

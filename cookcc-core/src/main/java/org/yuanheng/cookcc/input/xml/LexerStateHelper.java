@@ -21,23 +21,23 @@ import org.yuanheng.cookcc.doc.RuleDoc;
 import cookxml.core.interfaces.NoAdd;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerStateHelper implements NoAdd
 {
-	private String m_name;
+    private String m_name;
 
-	public LexerStateHelper (LexerDoc lexer)
-	{
-	}
+    public LexerStateHelper (LexerDoc lexer)
+    {
+    }
 
-	public void setName (String name)
-	{
-		m_name = name;
-	}
+    public void setName (String name)
+    {
+        m_name = name;
+    }
 
-	public void add (RuleDoc ruleDoc)
-	{
-		ruleDoc.addStates (m_name);
-	}
+    public void add (RuleDoc ruleDoc)
+    {
+        ruleDoc.addStates (m_name);
+    }
 }

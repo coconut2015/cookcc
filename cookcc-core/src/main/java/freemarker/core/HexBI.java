@@ -29,61 +29,61 @@ import freemarker.template.*;
  * This piece of code is from http://osdir.com/ml/web.freemarker.devel/2004-04/msg00010.html
  * by Mark van de Veerdonk.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class HexBI extends BuiltIn
 {
-	@SuppressWarnings ("unchecked")
-	public static void init ()
-	{
-		BuiltIn.BUILT_INS_BY_NAME.put ("hex", new HexBI ());
-	}
+    @SuppressWarnings ("unchecked")
+    public static void init ()
+    {
+        BuiltIn.BUILT_INS_BY_NAME.put ("hex", new HexBI ());
+    }
 
-	@Override
-	TemplateModel _eval (Environment env) throws TemplateException
-	{
-		TemplateModel model = target.eval (env);
-		if (!(model instanceof TemplateNumberModel))
-			throw new UnexpectedTypeException (target, model, "number", new Class[] { TemplateNumberModel.class }, env);
-		TemplateNumberModel nModel = (TemplateNumberModel)model;
-		return new Hexanizer (nModel.getAsNumber ().intValue ());
-	}
+    @Override
+    TemplateModel _eval (Environment env) throws TemplateException
+    {
+        TemplateModel model = target.eval (env);
+        if (!(model instanceof TemplateNumberModel))
+            throw new UnexpectedTypeException (target, model, "number", new Class[] { TemplateNumberModel.class }, env);
+        TemplateNumberModel nModel = (TemplateNumberModel)model;
+        return new Hexanizer (nModel.getAsNumber ().intValue ());
+    }
 
-	/**
-	 * The method returned by <code>?hex</code>.  It takes one argument, the
-	 * minimum number of digits, and returns the formatted string.
-	 */
-	@SuppressWarnings ("rawtypes")
-	private class Hexanizer implements TemplateMethodModelEx
-	{
-		/** The number to format. */
-		int value;
+    /**
+     * The method returned by <code>?hex</code>.  It takes one argument, the
+     * minimum number of digits, and returns the formatted string.
+     */
+    @SuppressWarnings ("rawtypes")
+    private class Hexanizer implements TemplateMethodModelEx
+    {
+        /** The number to format. */
+        int value;
 
-		Hexanizer (int value)
-		{
-			super ();
-			this.value = value;
-		}
+        Hexanizer (int value)
+        {
+            super ();
+            this.value = value;
+        }
 
-		public TemplateModel exec (List args) throws TemplateModelException
-		{
-			if (args.size () != 1)
-				throw new TemplateModelException ("number?hex(...) requires exactly 1 argument");
+        public TemplateModel exec (List args) throws TemplateModelException
+        {
+            if (args.size () != 1)
+                throw new TemplateModelException ("number?hex(...) requires exactly 1 argument");
 
-			Object obj = args.get (0);
-			if (!(obj instanceof TemplateNumberModel))
-				throw new TemplateModelException ("Parameter to ?hex(...) must be a number.");
+            Object obj = args.get (0);
+            if (!(obj instanceof TemplateNumberModel))
+                throw new TemplateModelException ("Parameter to ?hex(...) must be a number.");
 
-			String strValue = Integer.toHexString (value);
-			int minLength = ((TemplateNumberModel)obj).getAsNumber ().intValue ();
-			int numLeadingZeros = minLength - strValue.length ();
-			String prependStr = "";
-			while (numLeadingZeros > 0)
-			{
-				prependStr += "0";
-				numLeadingZeros--;
-			}
-			return new SimpleScalar (prependStr + strValue);
-		}
-	}
+            String strValue = Integer.toHexString (value);
+            int minLength = ((TemplateNumberModel)obj).getAsNumber ().intValue ();
+            int numLeadingZeros = minLength - strValue.length ();
+            String prependStr = "";
+            while (numLeadingZeros > 0)
+            {
+                prependStr += "0";
+                numLeadingZeros--;
+            }
+            return new SimpleScalar (prependStr + strValue);
+        }
+    }
 }

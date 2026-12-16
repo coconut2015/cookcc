@@ -18,139 +18,139 @@ package org.yuanheng.cookcc.doc;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class PatternDoc extends TreeDoc
 {
-	// atomic, so that grammars read on different threads at the same time get unique ids
-	private final static AtomicInteger s_idCounter = new AtomicInteger ();
+    // atomic, so that grammars read on different threads at the same time get unique ids
+    private final static AtomicInteger s_idCounter = new AtomicInteger ();
 
-	private static int newId ()
-	{
-		return s_idCounter.incrementAndGet ();
-	}
+    private static int newId ()
+    {
+        return s_idCounter.incrementAndGet ();
+    }
 
-	private String m_pattern;
-	private boolean m_nocase;
-	private boolean m_bol;
-	private int m_caseValue = -1;            // special value indicating no case value set, since we do get case 0.
-	private boolean m_internal;
-	private int m_trailContext;
-	private long m_lineNumber;
-	private int m_precedence;
+    private String m_pattern;
+    private boolean m_nocase;
+    private boolean m_bol;
+    private int m_caseValue = -1;            // special value indicating no case value set, since we do get case 0.
+    private boolean m_internal;
+    private int m_trailContext;
+    private long m_lineNumber;
+    private int m_precedence;
 
-	public PatternDoc (boolean internal)
-	{
-		if (internal)
-			m_precedence = Integer.MAX_VALUE;
-		else
-			m_precedence = newId ();
-	}
+    public PatternDoc (boolean internal)
+    {
+        if (internal)
+            m_precedence = Integer.MAX_VALUE;
+        else
+            m_precedence = newId ();
+    }
 
-	public int getPrecedence ()
-	{
-		return m_precedence;
-	}
+    public int getPrecedence ()
+    {
+        return m_precedence;
+    }
 
-	public void setPattern (String pattern)
-	{
-		m_pattern = pattern;
-	}
+    public void setPattern (String pattern)
+    {
+        m_pattern = pattern;
+    }
 
-	public String getPattern ()
-	{
-		return m_pattern;
-	}
+    public String getPattern ()
+    {
+        return m_pattern;
+    }
 
-	public boolean isNocase ()
-	{
-		return m_nocase;
-	}
+    public boolean isNocase ()
+    {
+        return m_nocase;
+    }
 
-	public void setNocase (boolean nocase)
-	{
-		m_nocase = nocase;
-	}
+    public void setNocase (boolean nocase)
+    {
+        m_nocase = nocase;
+    }
 
-	public boolean isBOL ()
-	{
-		return m_bol;
-	}
+    public boolean isBOL ()
+    {
+        return m_bol;
+    }
 
-	public void setBOL (boolean bol)
-	{
-		m_bol = bol;
-	}
+    public void setBOL (boolean bol)
+    {
+        m_bol = bol;
+    }
 
-	/**
-	 * Obtain the case value in the lexer.
-	 *
-	 * @return the case value in the lexer.
-	 */
-	public int getCaseValue ()
-	{
-		return m_caseValue;
-	}
+    /**
+     * Obtain the case value in the lexer.
+     *
+     * @return  the case value in the lexer.
+     */
+    public int getCaseValue ()
+    {
+        return m_caseValue;
+    }
 
-	/**
-	 * Set the case value in the lexer.  This function is for internal use.
-	 *
-	 * @param    caseValue Computed caes value in DFA.
-	 */
-	public void setCaseValue (int caseValue)
-	{
-		m_caseValue = caseValue;
-	}
+    /**
+     * Set the case value in the lexer.  This function is for internal use.
+     *
+     * @param   caseValue   Computed caes value in DFA.
+     */
+    public void setCaseValue (int caseValue)
+    {
+        m_caseValue = caseValue;
+    }
 
-	/**
-	 * Check if this pattern is internally generaeted.
-	 *
-	 * @return if the rule is internally generated.
-	 */
-	public boolean isInternal ()
-	{
-		return m_internal;
-	}
+    /**
+     * Check if this pattern is internally generaeted.
+     *
+     * @return  if the rule is internally generated.
+     */
+    public boolean isInternal ()
+    {
+        return m_internal;
+    }
 
-	void setInternal ()
-	{
-		m_lineNumber = Integer.MAX_VALUE;
-		m_internal = true;
-	}
+    void setInternal ()
+    {
+        m_lineNumber = Integer.MAX_VALUE;
+        m_internal = true;
+    }
 
-	/**
-	 * This is an internal function which is called after processing the pattern
-	 * to determine the trail context.
-	 *
-	 * @param    trailContext the trail context of the pattern.
-	 */
-	public void setTrailContext (int trailContext)
-	{
-		m_trailContext = trailContext;
-	}
+    /**
+     * This is an internal function which is called after processing the pattern
+     * to determine the trail context.
+     *
+     * @param   trailContext    the trail context of the pattern.
+     */
+    public void setTrailContext (int trailContext)
+    {
+        m_trailContext = trailContext;
+    }
 
-	/**
-	 * Get the trail context of the pattern.
-	 *
-	 * @return the trail context of the pattern.
-	 */
-	public int getTrailContext ()
-	{
-		return m_trailContext;
-	}
+    /**
+     * Get the trail context of the pattern.
+     *
+     * @return  the trail context of the pattern.
+     */
+    public int getTrailContext ()
+    {
+        return m_trailContext;
+    }
 
-	public int getTrailLength ()
-	{
-		return m_trailContext >> 2;
-	}
+    public int getTrailLength ()
+    {
+        return m_trailContext >> 2;
+    }
 
-	public long getLineNumber ()
-	{
-		return m_lineNumber;
-	}
+    public long getLineNumber ()
+    {
+        return m_lineNumber;
+    }
 
-	public void setLineNumber (long lineNumber)
-	{
-		m_lineNumber = lineNumber;
-	}
+    public void setLineNumber (long lineNumber)
+    {
+        m_lineNumber = lineNumber;
+    }
 }

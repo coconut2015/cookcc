@@ -18,31 +18,31 @@ package org.yuanheng.cookcc.doc;
 import java.util.LinkedList;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerStateDoc extends TreeDoc
 {
-	private final String m_name;
-	private final LinkedList<RuleDoc> m_rules = new LinkedList<RuleDoc> ();
+    private final String m_name;
+    private final LinkedList<RuleDoc> m_rules = new LinkedList<RuleDoc> ();
 
-	public LexerStateDoc (String name)
-	{
-		m_name = name;
-	}
+    public LexerStateDoc (String name)
+    {
+        m_name = name;
+    }
 
-	public String getName ()
-	{
-		return m_name;
-	}
+    public String getName ()
+    {
+        return m_name;
+    }
 
-	public void addRule (RuleDoc rule)
-	{
-		if (!m_rules.contains (rule))
-			m_rules.add (rule);
-	}
+    public void addRule (RuleDoc rule)
+    {
+        if (!m_rules.contains (rule))
+            m_rules.add (rule);
+    }
 
-	public RuleDoc[] getRules ()
-	{
-		return m_rules.toArray (new RuleDoc[m_rules.size ()]);
-	}
+    public RuleDoc[] getRules ()
+    {
+        return m_rules.toArray (new RuleDoc[m_rules.size ()]);
+    }
 }

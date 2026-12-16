@@ -21,55 +21,55 @@ import java.io.FileInputStream;
 import org.yuanheng.cookcc.*;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (start = "B")
 public class Foo extends Parser
 {
-	@CookCCToken
-	static enum Token
-	{
-		C;
-	}
+    @CookCCToken
+    static enum Token
+    {
+        C;
+    }
 
-	@Lex (pattern="C", token="C")
-	void scanC ()
-	{
-	}
+    @Lex (pattern="C", token="C")
+    void scanC ()
+    {
+    }
 
-	@Lex (pattern=".|\\n")
-	void scanIgnore ()
-	{
-	}
+    @Lex (pattern=".|\\n")
+    void scanIgnore ()
+    {
+    }
 
-	@Lex (pattern="<<EOF>>")
-	int scanEof ()
-	{
-		return 0;
-	}
+    @Lex (pattern="<<EOF>>")
+    int scanEof ()
+    {
+        return 0;
+    }
 
-	@Rule (lhs = "A", rhs = "B C")
-	void parseA ()
-	{
-		System.out.println ("A");
-	}
+    @Rule (lhs = "A", rhs = "B C")
+    void parseA ()
+    {
+        System.out.println ("A");
+    }
 
-	@Rule (lhs = "B", rhs = "C")
-	void parseB ()
-	{
-		System.out.println ("B");
-	}
+    @Rule (lhs = "B", rhs = "C")
+    void parseB ()
+    {
+        System.out.println ("B");
+    }
 
-	public static void main (String[] args) throws IOException
-	{
-		Foo foo = new Foo ();
-		if (args.length > 0)
-			foo.setInput (new FileInputStream (args[0]));
+    public static void main (String[] args) throws IOException
+    {
+        Foo foo = new Foo ();
+        if (args.length > 0)
+            foo.setInput (new FileInputStream (args[0]));
 
-		if (foo.yyParse () > 0)
-		{
-			System.err.println ("Calculator: errors in input.");
-			System.exit (1);
-		}
-	}
+        if (foo.yyParse () > 0)
+        {
+            System.err.println ("Calculator: errors in input.");
+            System.exit (1);
+        }
+    }
 }

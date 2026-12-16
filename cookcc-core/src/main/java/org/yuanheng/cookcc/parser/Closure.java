@@ -16,9 +16,9 @@
 package org.yuanheng.cookcc.parser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 interface Closure
 {
-	void closure (ItemSet itemSet);
+    void closure (ItemSet itemSet);
 }

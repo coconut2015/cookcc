@@ -22,24 +22,24 @@ import cookxml.core.DecodeEngine;
 import cookxml.core.interfaces.Creator;
 
 /**
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 class IgnoreCreator implements Creator
 {
-	@Override
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		IgnoreDoc ignoreDoc = new IgnoreDoc ();
-		Integer lineNum = (Integer)elm.getUserData ("line");
-		if (lineNum != null)
-			ignoreDoc.setLineNumber (lineNum.intValue ());
-		return ignoreDoc;
-	}
+    @Override
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        IgnoreDoc ignoreDoc = new IgnoreDoc ();
+        Integer lineNum = (Integer)elm.getUserData ("line");
+        if (lineNum != null)
+            ignoreDoc.setLineNumber (lineNum.intValue ());
+        return ignoreDoc;
+    }
 
-	@Override
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		return obj;
-	}
+    @Override
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        return obj;
+    }
 }

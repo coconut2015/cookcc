@@ -21,16 +21,16 @@ import java.lang.annotation.RetentionPolicy;
 /**
  * Use this annotation to create a list of shortcuts.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Shortcuts
 {
-	/**
-	 * a list of shortcuts
-	 *
-	 * @return	an array of shortcuts
-	 */
-	Shortcut[]  shortcuts ();
+    /**
+     * a list of shortcuts
+     *
+     * @return  an array of shortcuts
+     */
+    Shortcut[]  shortcuts ();
 }

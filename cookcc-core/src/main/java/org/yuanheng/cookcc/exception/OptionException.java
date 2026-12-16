@@ -18,26 +18,26 @@ package org.yuanheng.cookcc.exception;
 import java.text.MessageFormat;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class OptionException extends Exception
 {
-	private static final long serialVersionUID = -1342603236616454226L;
+    private static final long serialVersionUID = -1342603236616454226L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("Error in handling option: {0} = {1}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("Error in handling option: {0} = {1}");
 
-	private final String m_option;
-	private final Object m_value;
+    private final String m_option;
+    private final Object m_value;
 
-	public OptionException (String option, Object value)
-	{
-		m_option = option;
-		m_value = value;
-	}
+    public OptionException (String option, Object value)
+    {
+        m_option = option;
+        m_value = value;
+    }
 
-	@Override
-	public String toString ()
-	{
-		return ERROR_MSG.format (new Object[]{m_option, m_value});
-	}
+    @Override
+    public String toString ()
+    {
+        return ERROR_MSG.format (new Object[]{m_option, m_value});
+    }
 }

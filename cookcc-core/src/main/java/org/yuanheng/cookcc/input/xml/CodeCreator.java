@@ -23,29 +23,29 @@ import cookxml.core.interfaces.Creator;
 import cookxml.core.util.TextUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class CodeCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.setDoAdd (false);
-		CodeHelper helper = new CodeHelper ();
-		helper.addCode (TextUtils.getText (elm));
-		return helper;
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.setDoAdd (false);
+        CodeHelper helper = new CodeHelper ();
+        helper.addCode (TextUtils.getText (elm));
+        return helper;
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		CodeHelper helper = (CodeHelper)obj;
-		if (helper.getCode () == null)        // don't do anything
-			return obj;
-		Document doc = ((Document)parentObj);
-		String oldCode = doc.getCode ().get (helper.name);
-		if (oldCode == null)
-			((Document)parentObj).addCode (helper.name, helper.getCode ());
-		else
-			((Document)parentObj).addCode (helper.name, oldCode + helper.getCode ());
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        CodeHelper helper = (CodeHelper)obj;
+        if (helper.getCode () == null)        // don't do anything
+            return obj;
+        Document doc = ((Document)parentObj);
+        String oldCode = doc.getCode ().get (helper.name);
+        if (oldCode == null)
+            ((Document)parentObj).addCode (helper.name, helper.getCode ());
+        else
+            ((Document)parentObj).addCode (helper.name, oldCode + helper.getCode ());
+        return obj;
+    }
 }

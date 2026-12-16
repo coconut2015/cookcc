@@ -20,46 +20,46 @@ import java.io.File;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class OutputOption implements OptionHandler
 {
-	public static String OPTION_OUTPUT = "-o";
+    public static String OPTION_OUTPUT = "-o";
 
-	private File m_output;
+    private File m_output;
 
-	public String getOption ()
-	{
-		return OPTION_OUTPUT;
-	}
+    public String getOption ()
+    {
+        return OPTION_OUTPUT;
+    }
 
-	public boolean requireArguments ()
-	{
-		return true;
-	}
+    public boolean requireArguments ()
+    {
+        return true;
+    }
 
-	public void handleOption (String value) throws Exception
-	{
-		if (value == null)
-			throw new IllegalArgumentException ("Output file was not specified.");
-		File file = new File (value);
-		if (file.exists () && file.isDirectory ())
-			throw new IllegalArgumentException (value + " is a directory.");
-		m_output = file;
-	}
+    public void handleOption (String value) throws Exception
+    {
+        if (value == null)
+            throw new IllegalArgumentException ("Output file was not specified.");
+        File file = new File (value);
+        if (file.exists () && file.isDirectory ())
+            throw new IllegalArgumentException (value + " is a directory.");
+        m_output = file;
+    }
 
-	public String toString ()
-	{
-		return OPTION_OUTPUT + "\t\t\t\tSelect output file.";
-	}
+    public String toString ()
+    {
+        return OPTION_OUTPUT + "\t\t\t\tSelect output file.";
+    }
 
-	public File getOutput ()
-	{
-		return m_output;
-	}
+    public File getOutput ()
+    {
+        return m_output;
+    }
 
-	public void setOutput (File output)
-	{
-		m_output = output;
-	}
+    public void setOutput (File output)
+    {
+        m_output = output;
+    }
 }

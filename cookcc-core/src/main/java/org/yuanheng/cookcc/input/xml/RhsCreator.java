@@ -23,22 +23,22 @@ import cookxml.core.interfaces.Creator;
 import cookxml.core.util.TextUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class RhsCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		RhsDoc rhs = new RhsDoc ();
-		Integer lineNum = (Integer)elm.getUserData ("line");
-		if (lineNum != null)
-			rhs.setLineNumber (lineNum.intValue ());
-		rhs.setTerms (TextUtils.getText (elm));
-		return rhs;
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        RhsDoc rhs = new RhsDoc ();
+        Integer lineNum = (Integer)elm.getUserData ("line");
+        if (lineNum != null)
+            rhs.setLineNumber (lineNum.intValue ());
+        rhs.setTerms (TextUtils.getText (elm));
+        return rhs;
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        return obj;
+    }
 }

@@ -21,34 +21,34 @@ import java.text.MessageFormat;
 import org.yuanheng.cookcc.util.TokenParser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TypeDoc extends TreeDoc
 {
-	private MessageFormat m_format;
-	private String[] m_symbols;
+    private MessageFormat m_format;
+    private String[] m_symbols;
 
-	public TypeDoc ()
-	{
-	}
+    public TypeDoc ()
+    {
+    }
 
-	public void setFormat (String format)
-	{
-		m_format = new MessageFormat (format);
-	}
+    public void setFormat (String format)
+    {
+        m_format = new MessageFormat (format);
+    }
 
-	public MessageFormat getFormat ()
-	{
-		return m_format;
-	}
+    public MessageFormat getFormat ()
+    {
+        return m_format;
+    }
 
-	public void setSymbols (String symbols) throws IOException
-	{
-		m_symbols = TokenParser.parseString (symbols);
-	}
+    public void setSymbols (String symbols) throws IOException
+    {
+        m_symbols = TokenParser.parseString (symbols);
+    }
 
-	public String[] getSymbols ()
-	{
-		return m_symbols;
-	}
+    public String[] getSymbols ()
+    {
+        return m_symbols;
+    }
 }

@@ -22,74 +22,74 @@ package org.yuanheng.cookcc.codegen.xml;
  */
 class Utils
 {
-	/**
-	 * Converts text to XML element content.  Text that has characters with
-	 * special meaning in XML is wrapped in a CDATA section, and any
-	 * <code>]]&gt;</code> inside it is split across two sections.
-	 *
-	 * @param   inputStr    the text.  It can be null.
-	 * @return  the text, ready to be put in an XML element.
-	 */
-	public static String translate (String inputStr)
-	{
-		if (inputStr == null)
-		{
-			return "";
-		}
-		if (inputStr.indexOf ('<') >= 0 ||
-			inputStr.indexOf ("--") >= 0 ||
-			inputStr.indexOf ('&') >= 0 ||
-			inputStr.indexOf ("]]>") >= 0)
-		{
-			return "<![CDATA[" + inputStr.replace ("]]>", "]]]]><![CDATA[>") + "]]>";
-		}
-		return inputStr;
-	}
+    /**
+     * Converts text to XML element content.  Text that has characters with
+     * special meaning in XML is wrapped in a CDATA section, and any
+     * <code>]]&gt;</code> inside it is split across two sections.
+     *
+     * @param   inputStr    the text.  It can be null.
+     * @return  the text, ready to be put in an XML element.
+     */
+    public static String translate (String inputStr)
+    {
+        if (inputStr == null)
+        {
+            return "";
+        }
+        if (inputStr.indexOf ('<') >= 0 ||
+            inputStr.indexOf ("--") >= 0 ||
+            inputStr.indexOf ('&') >= 0 ||
+            inputStr.indexOf ("]]>") >= 0)
+        {
+            return "<![CDATA[" + inputStr.replace ("]]>", "]]]]><![CDATA[>") + "]]>";
+        }
+        return inputStr;
+    }
 
-	/**
-	 * Escapes text for use as an XML attribute value in double quotes.
-	 *
-	 * @param   inputStr    the text.  It can be null.
-	 * @return  the escaped text.
-	 */
-	public static String attr (String inputStr)
-	{
-		if (inputStr == null)
-		{
-			return "";
-		}
-		StringBuilder builder = new StringBuilder (inputStr.length ());
-		for (int i = 0; i < inputStr.length (); ++i)
-		{
-			char ch = inputStr.charAt (i);
-			switch (ch)
-			{
-				case '&':
-					builder.append ("&amp;");
-					break;
-				case '<':
-					builder.append ("&lt;");
-					break;
-				case '>':
-					builder.append ("&gt;");
-					break;
-				case '"':
-					builder.append ("&quot;");
-					break;
-				case '\n':
-					builder.append ("&#10;");
-					break;
-				case '\r':
-					builder.append ("&#13;");
-					break;
-				case '\t':
-					builder.append ("&#9;");
-					break;
-				default:
-					builder.append (ch);
-					break;
-			}
-		}
-		return builder.toString ();
-	}
+    /**
+     * Escapes text for use as an XML attribute value in double quotes.
+     *
+     * @param   inputStr    the text.  It can be null.
+     * @return  the escaped text.
+     */
+    public static String attr (String inputStr)
+    {
+        if (inputStr == null)
+        {
+            return "";
+        }
+        StringBuilder builder = new StringBuilder (inputStr.length ());
+        for (int i = 0; i < inputStr.length (); ++i)
+        {
+            char ch = inputStr.charAt (i);
+            switch (ch)
+            {
+                case '&':
+                    builder.append ("&amp;");
+                    break;
+                case '<':
+                    builder.append ("&lt;");
+                    break;
+                case '>':
+                    builder.append ("&gt;");
+                    break;
+                case '"':
+                    builder.append ("&quot;");
+                    break;
+                case '\n':
+                    builder.append ("&#10;");
+                    break;
+                case '\r':
+                    builder.append ("&#13;");
+                    break;
+                case '\t':
+                    builder.append ("&#9;");
+                    break;
+                default:
+                    builder.append (ch);
+                    break;
+            }
+        }
+        return builder.toString ();
+    }
 }

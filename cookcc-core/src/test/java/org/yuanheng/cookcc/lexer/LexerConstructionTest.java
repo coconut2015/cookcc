@@ -43,154 +43,154 @@ import org.yuanheng.cookcc.input.xml.XmlParser;
  * patterns that can never match, states that do not cover all characters,
  * backup, and errors in patterns.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerConstructionTest
 {
-	@TempDir
-	public File m_folder;
+    @TempDir
+    public File m_folder;
 
-	private File newFile () throws IOException
-	{
-		return File.createTempFile ("test", null, m_folder);
-	}
+    private File newFile () throws IOException
+    {
+        return File.createTempFile ("test", null, m_folder);
+    }
 
-	/**
-	 * Builds a lexer with one rule per pattern, all in the INITIAL state.
-	 */
-	private Lexer build (String... patterns) throws Exception
-	{
-		StringBuilder xml = new StringBuilder ("<?xml version=\"1.0\"?>\n<cookcc>\n<lexer>\n");
-		xml.append ("<shortcut name=\"digit\">[0-9]</shortcut>\n");
-		for (String pattern : patterns)
-			xml.append ("<rule><pattern><![CDATA[").append (pattern).append ("]]></pattern><action>return 1;</action></rule>\n");
-		xml.append ("</lexer>\n</cookcc>\n");
+    /**
+     * Builds a lexer with one rule per pattern, all in the INITIAL state.
+     */
+    private Lexer build (String... patterns) throws Exception
+    {
+        StringBuilder xml = new StringBuilder ("<?xml version=\"1.0\"?>\n<cookcc>\n<lexer>\n");
+        xml.append ("<shortcut name=\"digit\">[0-9]</shortcut>\n");
+        for (String pattern : patterns)
+            xml.append ("<rule><pattern><![CDATA[").append (pattern).append ("]]></pattern><action>return 1;</action></rule>\n");
+        xml.append ("</lexer>\n</cookcc>\n");
 
-		File file = newFile ();
-		Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
-		writer.write (xml.toString ());
-		writer.close ();
+        File file = newFile ();
+        Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
+        writer.write (xml.toString ());
+        writer.close ();
 
-		Document doc = XmlParser.parse (file);
-		Assertions.assertNotNull (doc);
-		return Lexer.getLexer (doc, new OptionMap ());
-	}
+        Document doc = XmlParser.parse (file);
+        Assertions.assertNotNull (doc);
+        return Lexer.getLexer (doc, new OptionMap ());
+    }
 
-	private static List<String> patterns (Map<LexerStateDoc, Collection<PatternDoc>> map)
-	{
-		List<String> list = new ArrayList<String> ();
-		if (map != null)
-		{
-			for (Collection<PatternDoc> patternDocs : map.values ())
-				for (PatternDoc patternDoc : patternDocs)
-					list.add (patternDoc.getPattern ());
-		}
-		return list;
-	}
+    private static List<String> patterns (Map<LexerStateDoc, Collection<PatternDoc>> map)
+    {
+        List<String> list = new ArrayList<String> ();
+        if (map != null)
+        {
+            for (Collection<PatternDoc> patternDocs : map.values ())
+                for (PatternDoc patternDoc : patternDocs)
+                    list.add (patternDoc.getPattern ());
+        }
+        return list;
+    }
 
-	@Test
-	public void testEquivalentPatternsGiveSameMinimalDfa () throws Exception
-	{
-		// The same language written three ways.  Without minimization, each
-		// would give a different number of DFA states.
-		int size = build ("(a|b)*abb").getDFA ().size ();
-		Assertions.assertEquals (size, build ("[ab]*abb").getDFA ().size ());
-		Assertions.assertEquals (size, build ("(a*b*)*abb").getDFA ().size ());
-		Assertions.assertEquals (size, build ("(a|b)*a(b|b)b").getDFA ().size ());
-	}
+    @Test
+    public void testEquivalentPatternsGiveSameMinimalDfa () throws Exception
+    {
+        // The same language written three ways.  Without minimization, each
+        // would give a different number of DFA states.
+        int size = build ("(a|b)*abb").getDFA ().size ();
+        Assertions.assertEquals (size, build ("[ab]*abb").getDFA ().size ());
+        Assertions.assertEquals (size, build ("(a*b*)*abb").getDFA ().size ());
+        Assertions.assertEquals (size, build ("(a|b)*a(b|b)b").getDFA ().size ());
+    }
 
-	@Test
-	public void testRedundantAlternativesAddNoStates () throws Exception
-	{
-		Assertions.assertEquals (build ("abc").getDFA ().size (), build ("abc|abc|(abc)").getDFA ().size ());
-	}
+    @Test
+    public void testRedundantAlternativesAddNoStates () throws Exception
+    {
+        Assertions.assertEquals (build ("abc").getDFA ().size (), build ("abc|abc|(abc)").getDFA ().size ());
+    }
 
-	@Test
-	public void testShadowedPatternCannotMatch () throws Exception
-	{
-		Lexer lexer = build ("[a-z]+", "abc", "[0-9]+");
-		Assertions.assertEquals (java.util.Arrays.asList ("abc"), patterns (lexer.getUnusedPatterns ()));
-	}
+    @Test
+    public void testShadowedPatternCannotMatch () throws Exception
+    {
+        Lexer lexer = build ("[a-z]+", "abc", "[0-9]+");
+        Assertions.assertEquals (java.util.Arrays.asList ("abc"), patterns (lexer.getUnusedPatterns ()));
+    }
 
-	@Test
-	public void testNoUnusedPatterns () throws Exception
-	{
-		Lexer lexer = build ("abc", "[a-z]+");
-		Assertions.assertTrue (patterns (lexer.getUnusedPatterns ()).isEmpty ());
-	}
+    @Test
+    public void testNoUnusedPatterns () throws Exception
+    {
+        Lexer lexer = build ("abc", "[a-z]+");
+        Assertions.assertTrue (patterns (lexer.getUnusedPatterns ()).isEmpty ());
+    }
 
-	@Test
-	public void testIncompleteState () throws Exception
-	{
-		Lexer lexer = build ("[a-z]+");
-		Assertions.assertNotNull (lexer.getIncompleteStates ());
-		Assertions.assertEquals ("INITIAL", lexer.getIncompleteStates ().iterator ().next ().getName ());
-	}
+    @Test
+    public void testIncompleteState () throws Exception
+    {
+        Lexer lexer = build ("[a-z]+");
+        Assertions.assertNotNull (lexer.getIncompleteStates ());
+        Assertions.assertEquals ("INITIAL", lexer.getIncompleteStates ().iterator ().next ().getName ());
+    }
 
-	@Test
-	public void testMissingEofRuleIsIncomplete () throws Exception
-	{
-		// Every character is covered, but end of file is not.
-		Lexer lexer = build ("[a-z]+", ".|\\n");
-		Assertions.assertNotNull (lexer.getIncompleteStates ());
-	}
+    @Test
+    public void testMissingEofRuleIsIncomplete () throws Exception
+    {
+        // Every character is covered, but end of file is not.
+        Lexer lexer = build ("[a-z]+", ".|\\n");
+        Assertions.assertNotNull (lexer.getIncompleteStates ());
+    }
 
-	@Test
-	public void testCompleteState () throws Exception
-	{
-		Lexer lexer = build ("[a-z]+", ".|\\n", "<<EOF>>");
-		Assertions.assertNull (lexer.getIncompleteStates ());
-	}
+    @Test
+    public void testCompleteState () throws Exception
+    {
+        Lexer lexer = build ("[a-z]+", ".|\\n", "<<EOF>>");
+        Assertions.assertNull (lexer.getIncompleteStates ());
+    }
 
-	@Test
-	public void testBackup () throws Exception
-	{
-		// After reading "ab", the lexer must back up to "a" if no "c" follows.
-		Lexer lexer = build ("abc", "a", ".|\\n");
-		Assertions.assertTrue (lexer.hasBackup ());
-	}
+    @Test
+    public void testBackup () throws Exception
+    {
+        // After reading "ab", the lexer must back up to "a" if no "c" follows.
+        Lexer lexer = build ("abc", "a", ".|\\n");
+        Assertions.assertTrue (lexer.hasBackup ());
+    }
 
-	@Test
-	public void testNoBackup () throws Exception
-	{
-		Lexer lexer = build ("[a-z]+", "[0-9]+", ".|\\n");
-		Assertions.assertFalse (lexer.hasBackup ());
-	}
+    @Test
+    public void testNoBackup () throws Exception
+    {
+        Lexer lexer = build ("[a-z]+", "[0-9]+", ".|\\n");
+        Assertions.assertFalse (lexer.hasBackup ());
+    }
 
-	@Test
-	public void testShortcut () throws Exception
-	{
-		Assertions.assertEquals (build ("[0-9]+").getDFA ().size (), build ("{digit}+").getDFA ().size ());
-	}
+    @Test
+    public void testShortcut () throws Exception
+    {
+        Assertions.assertEquals (build ("[0-9]+").getDFA ().size (), build ("{digit}+").getDFA ().size ());
+    }
 
-	@Test
-	public void testUnknownShortcut () throws Exception
-	{
-		Assertions.assertThrows (UnknownNameException.class, () -> build ("{nosuchshortcut}"));
-	}
+    @Test
+    public void testUnknownShortcut () throws Exception
+    {
+        Assertions.assertThrows (UnknownNameException.class, () -> build ("{nosuchshortcut}"));
+    }
 
-	@Test
-	public void testVariableLengthTrailingContext () throws Exception
-	{
-		// Either the pattern or its trailing context must have a fixed length.
-		Assertions.assertThrows (VariableTrailContextException.class, () -> build ("a*/b*"));
-	}
+    @Test
+    public void testVariableLengthTrailingContext () throws Exception
+    {
+        // Either the pattern or its trailing context must have a fixed length.
+        Assertions.assertThrows (VariableTrailContextException.class, () -> build ("a*/b*"));
+    }
 
-	@Test
-	public void testFixedLengthTrailingContext () throws Exception
-	{
-		Assertions.assertNotNull (build ("a*/b", "a/b*", ".|\\n"));
-	}
+    @Test
+    public void testFixedLengthTrailingContext () throws Exception
+    {
+        Assertions.assertNotNull (build ("a*/b", "a/b*", ".|\\n"));
+    }
 
-	@Test
-	public void testUnbalancedParenthesis () throws Exception
-	{
-		Assertions.assertThrows (LexerException.class, () -> build ("(ab"));
-	}
+    @Test
+    public void testUnbalancedParenthesis () throws Exception
+    {
+        Assertions.assertThrows (LexerException.class, () -> build ("(ab"));
+    }
 
-	@Test
-	public void testUnterminatedCharacterClass () throws Exception
-	{
-		Assertions.assertThrows (LexerException.class, () -> build ("[ab"));
-	}
+    @Test
+    public void testUnterminatedCharacterClass () throws Exception
+    {
+        Assertions.assertThrows (LexerException.class, () -> build ("[ab"));
+    }
 }

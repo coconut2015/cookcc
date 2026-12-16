@@ -16,82 +16,82 @@
 package org.yuanheng.cookcc.parser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class Production implements Comparable<Production>
 {
-	private final short m_id;
-	private final int m_symbol;
-	private int[] m_production;
-	private Token m_precedence;
-	private int m_lineNumber;
+    private final short m_id;
+    private final int m_symbol;
+    private int[] m_production;
+    private Token m_precedence;
+    private int m_lineNumber;
 
-	public Production (int symbol, short id)
-	{
-		m_symbol = symbol;
-		m_id = id;
-		m_precedence = Token.DEFAULT;
-	}
+    public Production (int symbol, short id)
+    {
+        m_symbol = symbol;
+        m_id = id;
+        m_precedence = Token.DEFAULT;
+    }
 
-	public short getId ()
-	{
-		return m_id;
-	}
+    public short getId ()
+    {
+        return m_id;
+    }
 
-	public int size ()
-	{
-		return m_production.length;
-	}
+    public int size ()
+    {
+        return m_production.length;
+    }
 
-	public int[] getProduction ()
-	{
-		return m_production;
-	}
+    public int[] getProduction ()
+    {
+        return m_production;
+    }
 
-	void setProduction (int[] production)
-	{
-		m_production = production;
-	}
+    void setProduction (int[] production)
+    {
+        m_production = production;
+    }
 
-	public int getSymbol ()
-	{
-		return m_symbol;
-	}
+    public int getSymbol ()
+    {
+        return m_symbol;
+    }
 
-	public Token getPrecedence ()
-	{
-		return m_precedence;
-	}
+    public Token getPrecedence ()
+    {
+        return m_precedence;
+    }
 
-	void setPrecedence (Token precedence)
-	{
-		if (precedence == null)
-			precedence = Token.DEFAULT;
-		m_precedence = precedence;
-	}
+    void setPrecedence (Token precedence)
+    {
+        if (precedence == null)
+            precedence = Token.DEFAULT;
+        m_precedence = precedence;
+    }
 
-	public int getLineNumber ()
-	{
-		return m_lineNumber;
-	}
+    public int getLineNumber ()
+    {
+        return m_lineNumber;
+    }
 
-	void setLineNumber (int lineNumber)
-	{
-		m_lineNumber = lineNumber;
-	}
+    void setLineNumber (int lineNumber)
+    {
+        m_lineNumber = lineNumber;
+    }
 
-	public int compareTo (Production o)
-	{
-		if (this == o)
-			return 0;
-		return m_id - o.m_id;
-	}
+    public int compareTo (Production o)
+    {
+        if (this == o)
+            return 0;
+        return m_id - o.m_id;
+    }
 
-	public boolean isErrorCorrecting ()
-	{
-		for (int i = 0; i < m_production.length; ++i)
-			if (m_production[i] == 1)
-				return true;
-		return false;
-	}
+    public boolean isErrorCorrecting ()
+    {
+        for (int i = 0; i < m_production.length; ++i)
+            if (m_production[i] == 1)
+                return true;
+        return false;
+    }
 }

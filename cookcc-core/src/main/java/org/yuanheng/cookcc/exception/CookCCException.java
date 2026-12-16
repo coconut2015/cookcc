@@ -18,37 +18,37 @@ package org.yuanheng.cookcc.exception;
 import java.text.MessageFormat;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CookCCException extends RuntimeException
 {
-	private static final long serialVersionUID = -1202462319594574689L;
+    private static final long serialVersionUID = -1202462319594574689L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("Error on line {0}: {1}.");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("Error on line {0}: {1}.");
 
-	private final long m_lineNumber;
-	private final String m_msg;
+    private final long m_lineNumber;
+    private final String m_msg;
 
-	public CookCCException (long lineNumber, String msg)
-	{
-		m_lineNumber = lineNumber;
-		m_msg = msg;
-	}
+    public CookCCException (long lineNumber, String msg)
+    {
+        m_lineNumber = lineNumber;
+        m_msg = msg;
+    }
 
-	public long getLineNumber ()
-	{
-		return m_lineNumber;
-	}
+    public long getLineNumber ()
+    {
+        return m_lineNumber;
+    }
 
-	@Override
-	public String toString ()
-	{
-		if (m_lineNumber <= 0)
-		{
-			// the error is not on a particular line, such as a missing production
-			return "Error: " + m_msg + ".";
-		}
-		Object[] objs = new Object[]{new Long (m_lineNumber), m_msg};
-		return ERROR_MSG.format (objs);
-	}
+    @Override
+    public String toString ()
+    {
+        if (m_lineNumber <= 0)
+        {
+            // the error is not on a particular line, such as a missing production
+            return "Error: " + m_msg + ".";
+        }
+        Object[] objs = new Object[]{new Long (m_lineNumber), m_msg};
+        return ERROR_MSG.format (objs);
+    }
 }

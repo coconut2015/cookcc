@@ -40,122 +40,122 @@ import freemarker.template.Template;
 /**
  * A utility class for code generators.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public abstract class TemplatedCodeGen implements CodeGen
 {
-	private static Configuration s_configuration;
+    private static Configuration s_configuration;
 
-	static
-	{
-		HexBI.init ();
-		JavaStringResourceBI.init ();
-		JavaStringBI.init ();
-		ActionCodeBI.init ();
-		TypeBI.init ();
+    static
+    {
+        HexBI.init ();
+        JavaStringResourceBI.init ();
+        JavaStringBI.init ();
+        ActionCodeBI.init ();
+        TypeBI.init ();
 
-		Configuration cfg = new Configuration ();
-		cfg.setTemplateLoader (new TemplateLoader ()
-		{
-			public Object findTemplateSource (String name) throws IOException
-			{
-				return getClass ().getClassLoader ().getResource (name);
-			}
+        Configuration cfg = new Configuration ();
+        cfg.setTemplateLoader (new TemplateLoader ()
+        {
+            public Object findTemplateSource (String name) throws IOException
+            {
+                return getClass ().getClassLoader ().getResource (name);
+            }
 
-			public long getLastModified (Object templateSource)
-			{
-				return 0;
-			}
+            public long getLastModified (Object templateSource)
+            {
+                return 0;
+            }
 
-			public Reader getReader (Object templateSource, String encoding) throws IOException
-			{
-				URL url = (URL)templateSource;
-				Reader reader = new InputStreamReader (url.openStream (), "UTF-8");
-				if (TemplateCoverage.getDirectory () == null)
-				{
-					return reader;
-				}
-				// template coverage runs load the templates with markers
-				return new StringReader (TemplateCoverage.readMarked (getTemplateName (url), reader));
-			}
+            public Reader getReader (Object templateSource, String encoding) throws IOException
+            {
+                URL url = (URL)templateSource;
+                Reader reader = new InputStreamReader (url.openStream (), "UTF-8");
+                if (TemplateCoverage.getDirectory () == null)
+                {
+                    return reader;
+                }
+                // template coverage runs load the templates with markers
+                return new StringReader (TemplateCoverage.readMarked (getTemplateName (url), reader));
+            }
 
-			public void closeTemplateSource (Object templateSource) throws IOException
-			{
-			}
-		});
-		cfg.setObjectWrapper (ObjectWrapper.BEANS_WRAPPER);
-		if (TemplateCoverage.getDirectory () != null)
-		{
-			cfg.setSharedVariable (TemplateCoverage.MARK_FUNCTION, TemplateCoverage.getMarkFunction ());
-		}
-		s_configuration = cfg;
-	}
+            public void closeTemplateSource (Object templateSource) throws IOException
+            {
+            }
+        });
+        cfg.setObjectWrapper (ObjectWrapper.BEANS_WRAPPER);
+        if (TemplateCoverage.getDirectory () != null)
+        {
+            cfg.setSharedVariable (TemplateCoverage.MARK_FUNCTION, TemplateCoverage.getMarkFunction ());
+        }
+        s_configuration = cfg;
+    }
 
-	/**
-	 * Gets the template name of a template URL, which is the path after
-	 * <code>templates/</code>, prefixed with it.
-	 */
-	private static String getTemplateName (URL url)
-	{
-		String path = url.toString ();
-		int index = path.lastIndexOf ("templates/");
-		return index < 0 ? path : path.substring (index);
-	}
+    /**
+     * Gets the template name of a template URL, which is the path after
+     * <code>templates/</code>, prefixed with it.
+     */
+    private static String getTemplateName (URL url)
+    {
+        String path = url.toString ();
+        int index = path.lastIndexOf ("templates/");
+        return index < 0 ? path : path.substring (index);
+    }
 
-	public static Template getTemplate (String source)
-	{
-		try
-		{
-			return s_configuration.getTemplate (source);
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace ();
-			return null;
-		}
-	}
+    public static Template getTemplate (String source)
+    {
+        try
+        {
+            return s_configuration.getTemplate (source);
+        }
+        catch (IOException ex)
+        {
+            ex.printStackTrace ();
+            return null;
+        }
+    }
 
-	public void setup (Map<String, Object> map, Document doc) throws IOException
-	{
-		OptionMap options = getOptions ();
+    public void setup (Map<String, Object> map, Document doc) throws IOException
+    {
+        OptionMap options = getOptions ();
 
-		LexerDoc lexer = doc.getLexer ();
-		ParserDoc parser = doc.getParser ();
+        LexerDoc lexer = doc.getLexer ();
+        ParserDoc parser = doc.getParser ();
 
-		// The table choice can come from the command line, a -A option of the
-		// annotation processor, @CookCCOption or the input file, so check it
-		// here, where they all meet.
-		if (lexer != null)
-		{
-			String table = Main.getLexerTable (options);
-			if (table == null)
-			{
-				table = lexer.getTable ();
-			}
-			lexer.setTable (Main.checkTable ("lexer", table, Main.LEXER_TABLES));
-		}
-		if (parser != null)
-		{
-			String table = Main.getParserTable (options);
-			if (table == null)
-			{
-				table = parser.getTable ();
-			}
-			parser.setTable (Main.checkTable ("parser", table, Main.PARSER_TABLES));
-			if (Main.getDefaultReduce (options))
-			{
-				parser.setDefaultReduce (true);
-			}
-		}
+        // The table choice can come from the command line, a -A option of the
+        // annotation processor, @CookCCOption or the input file, so check it
+        // here, where they all meet.
+        if (lexer != null)
+        {
+            String table = Main.getLexerTable (options);
+            if (table == null)
+            {
+                table = lexer.getTable ();
+            }
+            lexer.setTable (Main.checkTable ("lexer", table, Main.LEXER_TABLES));
+        }
+        if (parser != null)
+        {
+            String table = Main.getParserTable (options);
+            if (table == null)
+            {
+                table = parser.getTable ();
+            }
+            parser.setTable (Main.checkTable ("parser", table, Main.PARSER_TABLES));
+            if (Main.getDefaultReduce (options))
+            {
+                parser.setDefaultReduce (true);
+            }
+        }
 
-		map.put ("debug", Main.isDebug (options));
-		map.put ("tokens", doc.getTokens ());
-		map.put ("code", doc.getCode ());
-		map.put ("unicode", Boolean.valueOf (doc.isUnicode () || Main.isUnicode (options)));
+        map.put ("debug", Main.isDebug (options));
+        map.put ("tokens", doc.getTokens ());
+        map.put ("code", doc.getCode ());
+        map.put ("unicode", Boolean.valueOf (doc.isUnicode () || Main.isUnicode (options)));
 
-		if (lexer != null)
-			map.put ("lexer", LexerDFAInfo.getLexerDFAInfo (doc, options));
-		if (parser != null)
-			map.put ("parser", ParserDFAInfo.getParserDFAInfo (doc, options));
-	}
+        if (lexer != null)
+            map.put ("lexer", LexerDFAInfo.getLexerDFAInfo (doc, options));
+        if (parser != null)
+            map.put ("parser", ParserDFAInfo.getParserDFAInfo (doc, options));
+    }
 }

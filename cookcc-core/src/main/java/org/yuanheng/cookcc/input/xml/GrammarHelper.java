@@ -22,30 +22,30 @@ import org.yuanheng.cookcc.doc.RhsDoc;
 import cookxml.core.interfaces.NoAdd;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class GrammarHelper implements NoAdd
 {
-	private final ParserDoc m_parser;
-	private GrammarDoc m_grammar;
+    private final ParserDoc m_parser;
+    private GrammarDoc m_grammar;
 
-	public GrammarHelper (ParserDoc lexer)
-	{
-		m_parser = lexer;
-	}
+    public GrammarHelper (ParserDoc lexer)
+    {
+        m_parser = lexer;
+    }
 
-	public void setRule (String rule)
-	{
-		m_grammar = m_parser.getGrammar (rule);
-	}
+    public void setRule (String rule)
+    {
+        m_grammar = m_parser.getGrammar (rule);
+    }
 
-	public void add (RhsDoc rhs)
-	{
-		m_grammar.addRhs (rhs);
-	}
+    public void add (RhsDoc rhs)
+    {
+        m_grammar.addRhs (rhs);
+    }
 
-	public GrammarDoc getGrammar ()
-	{
-		return m_grammar;
-	}
+    public GrammarDoc getGrammar ()
+    {
+        return m_grammar;
+    }
 }

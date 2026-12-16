@@ -18,20 +18,20 @@ package org.yuanheng.cookcc.input.xml;
 import cookxml.core.interfaces.NoAdd;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CodeHelper implements NoAdd
 {
-	public String name = "default";
-	private String m_code;
+    public String name = "default";
+    private String m_code;
 
-	public void addCode (String code)
-	{
-		m_code = code;
-	}
+    public void addCode (String code)
+    {
+        m_code = code;
+    }
 
-	public String getCode ()
-	{
-		return m_code;
-	}
+    public String getCode ()
+    {
+        return m_code;
+    }
 }

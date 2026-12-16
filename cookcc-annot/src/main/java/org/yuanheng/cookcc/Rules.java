@@ -21,18 +21,18 @@ import java.lang.annotation.RetentionPolicy;
 /**
  * Use this annotation to chain multiple {@link Rule} together.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Rules
 {
-	/**
-	 * A list of rules that share the same actions.
-	 * <p>
-	 * Typically, it is only used in cases of empty actions.
-	 *
-	 * @return	an array of {@link Rule}.
-	 */
-	Rule[]  rules ();
+    /**
+     * A list of rules that share the same actions.
+     * <p>
+     * Typically, it is only used in cases of empty actions.
+     *
+     * @return  an array of {@link Rule}.
+     */
+    Rule[]  rules ();
 }

@@ -22,13 +22,13 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests file header scanning.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class FileHeaderScannerTest
 {
-	@Test
-	public void zz_getFileHeader () throws IOException
-	{
-//		System.out.println (FileHeaderScanner.getFileHeader (new File ("junit\\org\\yuanheng\\cookcc\\input\\javaap\\zz_FileheaderScanner.java")));
-	}
+    @Test
+    public void zz_getFileHeader () throws IOException
+    {
+//      System.out.println (FileHeaderScanner.getFileHeader (new File ("junit\\org\\yuanheng\\cookcc\\input\\javaap\\zz_FileheaderScanner.java")));
+    }
 }

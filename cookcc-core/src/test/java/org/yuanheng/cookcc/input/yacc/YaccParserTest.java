@@ -40,234 +40,234 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 /**
  * Checks how {@link YaccParser} reads actions and type tags.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class YaccParserTest
 {
-	@TempDir
-	public File m_folder;
+    @TempDir
+    public File m_folder;
 
-	private File write (String name, String text) throws IOException
-	{
-		File file = new File (m_folder, name);
-		OutputStream os = new FileOutputStream (file);
-		try
-		{
-			os.write (text.getBytes ("UTF-8"));
-		}
-		finally
-		{
-			os.close ();
-		}
-		return file;
-	}
+    private File write (String name, String text) throws IOException
+    {
+        File file = new File (m_folder, name);
+        OutputStream os = new FileOutputStream (file);
+        try
+        {
+            os.write (text.getBytes ("UTF-8"));
+        }
+        finally
+        {
+            os.close ();
+        }
+        return file;
+    }
 
-	private static String getAction (Document doc, String lhs)
-	{
-		for (GrammarDoc grammar : doc.getParser ().getGrammars ())
-		{
-			if (lhs.equals (grammar.getRule ()))
-			{
-				return grammar.getRhs ()[0].getAction ();
-			}
-		}
-		Assertions.fail ("no rule for " + lhs);
-		return null;
-	}
+    private static String getAction (Document doc, String lhs)
+    {
+        for (GrammarDoc grammar : doc.getParser ().getGrammars ())
+        {
+            if (lhs.equals (grammar.getRule ()))
+            {
+                return grammar.getRhs ()[0].getAction ();
+            }
+        }
+        Assertions.fail ("no rule for " + lhs);
+        return null;
+    }
 
-	private static String getTypeFormat (Document doc, String symbol)
-	{
-		for (TypeDoc type : doc.getParser ().getTypes ())
-		{
-			for (String s : type.getSymbols ())
-			{
-				if (symbol.equals (s))
-				{
-					return type.getFormat ().toPattern ();
-				}
-			}
-		}
-		Assertions.fail ("no type for " + symbol);
-		return null;
-	}
+    private static String getTypeFormat (Document doc, String symbol)
+    {
+        for (TypeDoc type : doc.getParser ().getTypes ())
+        {
+            for (String s : type.getSymbols ())
+            {
+                if (symbol.equals (s))
+                {
+                    return type.getFormat ().toPattern ();
+                }
+            }
+        }
+        Assertions.fail ("no type for " + symbol);
+        return null;
+    }
 
-	/**
-	 * Braces and comment markers inside string and character literals do
-	 * not end the action or start a comment.
-	 */
-	@Test
-	public void testBracesInLiterals () throws Exception
-	{
-		String text = "%token NUM\n"
-			+ "%%\n"
-			+ "a : NUM { String s = \"}\"; x (s); } ;\n"
-			+ "b : NUM { char c = '}'; x (c); } ;\n"
-			+ "c : NUM { String s = \"{\"; } ;\n"
-			+ "d : NUM { char c = '{'; } ;\n"
-			+ "e : NUM { String s = \"\\\"}\\\\\"; char c = '\\''; } ;\n"
-			+ "f : NUM { String s = \"/* } */ // }\"; } ;\n"
-			+ "g : NUM { if (a) { y (\"}}\"); } /* } */ // }\n"
-			+ "    } ;\n"
-			+ "%%\n";
-		Document doc = YaccParser.parse (write ("literals.y", text));
-		Assertions.assertEquals (" String s = \"}\"; x (s); ", getAction (doc, "a"));
-		Assertions.assertEquals (" char c = '}'; x (c); ", getAction (doc, "b"));
-		Assertions.assertEquals (" String s = \"{\"; ", getAction (doc, "c"));
-		Assertions.assertEquals (" char c = '{'; ", getAction (doc, "d"));
-		Assertions.assertEquals (" String s = \"\\\"}\\\\\"; char c = '\\''; ", getAction (doc, "e"));
-		Assertions.assertEquals (" String s = \"/* } */ // }\"; ", getAction (doc, "f"));
-		Assertions.assertEquals (" if (a) { y (\"}}\"); } /* } */ // }\n    ", getAction (doc, "g"));
-	}
+    /**
+     * Braces and comment markers inside string and character literals do
+     * not end the action or start a comment.
+     */
+    @Test
+    public void testBracesInLiterals () throws Exception
+    {
+        String text = "%token NUM\n"
+            + "%%\n"
+            + "a : NUM { String s = \"}\"; x (s); } ;\n"
+            + "b : NUM { char c = '}'; x (c); } ;\n"
+            + "c : NUM { String s = \"{\"; } ;\n"
+            + "d : NUM { char c = '{'; } ;\n"
+            + "e : NUM { String s = \"\\\"}\\\\\"; char c = '\\''; } ;\n"
+            + "f : NUM { String s = \"/* } */ // }\"; } ;\n"
+            + "g : NUM { if (a) { y (\"}}\"); } /* } */ // }\n"
+            + "    } ;\n"
+            + "%%\n";
+        Document doc = YaccParser.parse (write ("literals.y", text));
+        Assertions.assertEquals (" String s = \"}\"; x (s); ", getAction (doc, "a"));
+        Assertions.assertEquals (" char c = '}'; x (c); ", getAction (doc, "b"));
+        Assertions.assertEquals (" String s = \"{\"; ", getAction (doc, "c"));
+        Assertions.assertEquals (" char c = '{'; ", getAction (doc, "d"));
+        Assertions.assertEquals (" String s = \"\\\"}\\\\\"; char c = '\\''; ", getAction (doc, "e"));
+        Assertions.assertEquals (" String s = \"/* } */ // }\"; ", getAction (doc, "f"));
+        Assertions.assertEquals (" if (a) { y (\"}}\"); } /* } */ // }\n    ", getAction (doc, "g"));
+    }
 
-	/**
-	 * A quote that is not closed on its line is copied one character at a
-	 * time, as before, so the braces after it still count.
-	 */
-	@Test
-	public void testUnclosedQuote () throws Exception
-	{
-		String text = "%token NUM\n"
-			+ "%%\n"
-			+ "a : NUM { x (\"); y ('); } ;\n"
-			+ "%%\n";
-		Document doc = YaccParser.parse (write ("unclosed.y", text));
-		Assertions.assertEquals (" x (\"); y ('); ", getAction (doc, "a"));
-	}
+    /**
+     * A quote that is not closed on its line is copied one character at a
+     * time, as before, so the braces after it still count.
+     */
+    @Test
+    public void testUnclosedQuote () throws Exception
+    {
+        String text = "%token NUM\n"
+            + "%%\n"
+            + "a : NUM { x (\"); y ('); } ;\n"
+            + "%%\n";
+        Document doc = YaccParser.parse (write ("unclosed.y", text));
+        Assertions.assertEquals (" x (\"); y ('); ", getAction (doc, "a"));
+    }
 
-	/**
-	 * A type tag may hold nested angle brackets.
-	 */
-	@Test
-	public void testGenericTypes () throws Exception
-	{
-		String text = "%token <Integer> NUM\n"
-			+ "%type <java.util.List<String>> list\n"
-			+ "%type <java.util.Map<String, java.util.List<Integer>>> map\n"
-			+ "%%\n"
-			+ "map : list { $$ = null; } ;\n"
-			+ "list : NUM { $$ = new java.util.ArrayList<String> (); } ;\n"
-			+ "%%\n";
-		Document doc = YaccParser.parse (write ("generic.y", text));
-		Assertions.assertEquals ("((Integer){0})", getTypeFormat (doc, "NUM"));
-		Assertions.assertEquals ("((java.util.List<String>){0})", getTypeFormat (doc, "list"));
-		Assertions.assertEquals ("((java.util.Map<String, java.util.List<Integer>>){0})", getTypeFormat (doc, "map"));
-	}
+    /**
+     * A type tag may hold nested angle brackets.
+     */
+    @Test
+    public void testGenericTypes () throws Exception
+    {
+        String text = "%token <Integer> NUM\n"
+            + "%type <java.util.List<String>> list\n"
+            + "%type <java.util.Map<String, java.util.List<Integer>>> map\n"
+            + "%%\n"
+            + "map : list { $$ = null; } ;\n"
+            + "list : NUM { $$ = new java.util.ArrayList<String> (); } ;\n"
+            + "%%\n";
+        Document doc = YaccParser.parse (write ("generic.y", text));
+        Assertions.assertEquals ("((Integer){0})", getTypeFormat (doc, "NUM"));
+        Assertions.assertEquals ("((java.util.List<String>){0})", getTypeFormat (doc, "list"));
+        Assertions.assertEquals ("((java.util.Map<String, java.util.List<Integer>>){0})", getTypeFormat (doc, "map"));
+    }
 
-	/**
-	 * A type tag that is not closed is an error.
-	 */
-	@Test
-	public void testUnclosedType () throws Exception
-	{
-		String text = "%token NUM\n"
-			+ "%type <java.util.List<String> list\n"
-			+ "%%\n"
-			+ "list : NUM ;\n";
-		File file = write ("unclosedtype.y", text);
-		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
-		Assertions.assertEquals ("[5]: unclosed type.", ex.getMessage ());
-	}
+    /**
+     * A type tag that is not closed is an error.
+     */
+    @Test
+    public void testUnclosedType () throws Exception
+    {
+        String text = "%token NUM\n"
+            + "%type <java.util.List<String> list\n"
+            + "%%\n"
+            + "list : NUM ;\n";
+        File file = write ("unclosedtype.y", text);
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+        Assertions.assertEquals ("[5]: unclosed type.", ex.getMessage ());
+    }
 
-	/**
-	 * A character that the yacc reader does not know is an error, since the
-	 * grammar would otherwise be read wrong.
-	 */
-	@Test
-	public void testInvalidCharacter () throws Exception
-	{
-		String text = "%token NUM\n"
-			+ "%%\n"
-			+ "a : NUM # ;\n";
-		File file = write ("invalid.y", text);
-		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
-		Assertions.assertEquals ("[3]: invalid character: #", ex.getMessage ());
-	}
+    /**
+     * A character that the yacc reader does not know is an error, since the
+     * grammar would otherwise be read wrong.
+     */
+    @Test
+    public void testInvalidCharacter () throws Exception
+    {
+        String text = "%token NUM\n"
+            + "%%\n"
+            + "a : NUM # ;\n";
+        File file = write ("invalid.y", text);
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+        Assertions.assertEquals ("[3]: invalid character: #", ex.getMessage ());
+    }
 
-	/**
-	 * The Java parser generated from a grammar with generic types and braces
-	 * in string literals compiles.
-	 */
-	@Test
-	public void testGeneratedCodeCompiles () throws Exception
-	{
-		JavaCompiler compiler = ToolProvider.getSystemJavaCompiler ();
-		Assumptions.assumeTrue (compiler != null, "No system JavaCompiler available");
+    /**
+     * The Java parser generated from a grammar with generic types and braces
+     * in string literals compiles.
+     */
+    @Test
+    public void testGeneratedCodeCompiles () throws Exception
+    {
+        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler ();
+        Assumptions.assumeTrue (compiler != null, "No system JavaCompiler available");
 
-		String text = "%token <String> WORD\n"
-			+ "%type <java.util.List<String>> list\n"
-			+ "%%\n"
-			+ "list : list WORD { $1.add (\"}\" + $2 + '{'); $$ = $1; }\n"
-			+ "     | WORD { java.util.List<String> l = new java.util.ArrayList<String> (); l.add ($1); $$ = l; }\n"
-			+ "     ;\n"
-			+ "%%\n";
-		Document doc = YaccParser.parse (write ("words.y", text));
+        String text = "%token <String> WORD\n"
+            + "%type <java.util.List<String>> list\n"
+            + "%%\n"
+            + "list : list WORD { $1.add (\"}\" + $2 + '{'); $$ = $1; }\n"
+            + "     | WORD { java.util.List<String> l = new java.util.ArrayList<String> (); l.add ($1); $$ = l; }\n"
+            + "     ;\n"
+            + "%%\n";
+        Document doc = YaccParser.parse (write ("words.y", text));
 
-		CodeGen codeGen = new JavaCodeGen ();
-		OptionMap optionMap = codeGen.getOptions ();
-		optionMap.addOption ("-d", m_folder.getPath ());
-		optionMap.addOption ("-class", "WordParser");
-		codeGen.generateOutput (doc);
+        CodeGen codeGen = new JavaCodeGen ();
+        OptionMap optionMap = codeGen.getOptions ();
+        optionMap.addOption ("-d", m_folder.getPath ());
+        optionMap.addOption ("-class", "WordParser");
+        codeGen.generateOutput (doc);
 
-		File source = new File (m_folder, "WordParser.java");
-		Assertions.assertTrue (source.isFile (), "Not generated: " + source);
-		ByteArrayOutputStream messages = new ByteArrayOutputStream ();
-		int status = compiler.run (null, messages, messages,
-								   "-nowarn", "-encoding", "UTF-8", "-d", m_folder.getPath (), source.getPath ());
-		Assertions.assertEquals (0, status, "Generated code did not compile:\n" + messages.toString ("UTF-8"));
-	}
+        File source = new File (m_folder, "WordParser.java");
+        Assertions.assertTrue (source.isFile (), "Not generated: " + source);
+        ByteArrayOutputStream messages = new ByteArrayOutputStream ();
+        int status = compiler.run (null, messages, messages,
+                                   "-nowarn", "-encoding", "UTF-8", "-d", m_folder.getPath (), source.getPath ());
+        Assertions.assertEquals (0, status, "Generated code did not compile:\n" + messages.toString ("UTF-8"));
+    }
 
-	private File writeBytes (String name, byte[] bytes) throws IOException
-	{
-		File file = new File (m_folder, name);
-		OutputStream os = new FileOutputStream (file);
-		try
-		{
-			os.write (bytes);
-		}
-		finally
-		{
-			os.close ();
-		}
-		return file;
-	}
+    private File writeBytes (String name, byte[] bytes) throws IOException
+    {
+        File file = new File (m_folder, name);
+        OutputStream os = new FileOutputStream (file);
+        try
+        {
+            os.write (bytes);
+        }
+        finally
+        {
+            os.close ();
+        }
+        return file;
+    }
 
-	/**
-	 * A UTF-8 byte order mark at the start of the file, which some Windows
-	 * editors add, is skipped.
-	 */
-	@Test
-	public void testByteOrderMark () throws Exception
-	{
-		String text = "\uFEFF%token NUM\n"
-			+ "%%\n"
-			+ "a : NUM { x (\"caf\u00e9\"); } ;\n"
-			+ "%%\n";
-		Document doc = YaccParser.parse (write ("bom.y", text));
-		Assertions.assertEquals (" x (\"caf\u00e9\"); ", getAction (doc, "a"));
-	}
+    /**
+     * A UTF-8 byte order mark at the start of the file, which some Windows
+     * editors add, is skipped.
+     */
+    @Test
+    public void testByteOrderMark () throws Exception
+    {
+        String text = "\uFEFF%token NUM\n"
+            + "%%\n"
+            + "a : NUM { x (\"caf\u00e9\"); } ;\n"
+            + "%%\n";
+        Document doc = YaccParser.parse (write ("bom.y", text));
+        Assertions.assertEquals (" x (\"caf\u00e9\"); ", getAction (doc, "a"));
+    }
 
-	/**
-	 * A file that is not valid UTF-8, such as one saved in Windows-1252, is
-	 * reported with the line of the first bad byte, instead of being read
-	 * with replacement characters.
-	 */
-	@Test
-	public void testNotUTF8 () throws Exception
-	{
-		String text = "%token NUM\n"
-			+ "%%\n"
-			+ "a : NUM { x (\"caf\u00e9\"); } ;\n"
-			+ "%%\n";
-		File file = writeBytes ("cp1252.y", text.getBytes ("windows-1252"));
-		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
-		Assertions.assertEquals (file.getPath () + ":3: the file is not valid UTF-8.  Save it as UTF-8.", ex.getMessage ());
-	}
+    /**
+     * A file that is not valid UTF-8, such as one saved in Windows-1252, is
+     * reported with the line of the first bad byte, instead of being read
+     * with replacement characters.
+     */
+    @Test
+    public void testNotUTF8 () throws Exception
+    {
+        String text = "%token NUM\n"
+            + "%%\n"
+            + "a : NUM { x (\"caf\u00e9\"); } ;\n"
+            + "%%\n";
+        File file = writeBytes ("cp1252.y", text.getBytes ("windows-1252"));
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+        Assertions.assertEquals (file.getPath () + ":3: the file is not valid UTF-8.  Save it as UTF-8.", ex.getMessage ());
+    }
 
-	@Test
-	public void testMissingFile ()
-	{
-		File file = new File (m_folder, "missing.y");
-		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
-		Assertions.assertEquals (file.getPath () + " (No such file or directory)", ex.getMessage ());
-	}
+    @Test
+    public void testMissingFile ()
+    {
+        File file = new File (m_folder, "missing.y");
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+        Assertions.assertEquals (file.getPath () + " (No such file or directory)", ex.getMessage ());
+    }
 }

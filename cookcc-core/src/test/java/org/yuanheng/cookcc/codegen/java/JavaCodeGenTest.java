@@ -23,20 +23,20 @@ import org.junit.jupiter.api.Test;
  * directly.  The non-ASCII characters in this file are written as unicode
  * escapes, so that it compiles with any source encoding.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class JavaCodeGenTest
 {
-	@Test
-	public void testToAscii ()
-	{
-		String ascii = "int a = 1; // \\n \\\\ \t\r\n";
-		Assertions.assertSame (ascii, JavaCodeGen.toAscii (ascii));
-		Assertions.assertEquals ("\"\\u00e9\"", JavaCodeGen.toAscii ("\"\u00e9\""));
-		Assertions.assertEquals ("a\\u00ffb\\u03b1\\u4e2d", JavaCodeGen.toAscii ("a\u00ffb\u03b1\u4e2d"));
-		// a character outside the BMP is two chars, each escaped
-		Assertions.assertEquals ("\\ud83d\\ude00", JavaCodeGen.toAscii ("\ud83d\ude00"));
-		// a non-ASCII character at the very start
-		Assertions.assertEquals ("\\u0080x", JavaCodeGen.toAscii ("\u0080x"));
-	}
+    @Test
+    public void testToAscii ()
+    {
+        String ascii = "int a = 1; // \\n \\\\ \t\r\n";
+        Assertions.assertSame (ascii, JavaCodeGen.toAscii (ascii));
+        Assertions.assertEquals ("\"\\u00e9\"", JavaCodeGen.toAscii ("\"\u00e9\""));
+        Assertions.assertEquals ("a\\u00ffb\\u03b1\\u4e2d", JavaCodeGen.toAscii ("a\u00ffb\u03b1\u4e2d"));
+        // a character outside the BMP is two chars, each escaped
+        Assertions.assertEquals ("\\ud83d\\ude00", JavaCodeGen.toAscii ("\ud83d\ude00"));
+        // a non-ASCII character at the very start
+        Assertions.assertEquals ("\\u0080x", JavaCodeGen.toAscii ("\u0080x"));
+    }
 }

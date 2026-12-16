@@ -66,6 +66,14 @@ package org.yuanheng.cookcc.example;
 - **Spaces only, never tabs.** Indent with 4 spaces per level, and use spaces for any alignment
   inside a line or a comment. Source files contain no tab characters at all; write a tab inside
   a string or char literal as `\t`.
+- **Whitespace in other files** depends on the file type:
+  - Yacc grammars (`.y`): spaces only, like Java. Align continuation lines (`|`, `;`) with spaces.
+  - XML files (`pom.xml`, `cookcc.pom`, `.xcc` grammars, Ant `build.xml`): tab indentation.
+  - Scripts and Makefiles: tab indentation. This covers shell scripts (`make.sh`, `deploy.sh`,
+    `tests/**/*.sh`), Windows batch files (`make.cmd`, `docs_src/make.bat`) and Makefiles. Text
+    inside a here-document, such as the `make.sh` usage message, is output and uses spaces.
+  - Everything else (FreeMarker templates, test inputs and expected outputs): no rule yet, so keep
+    whatever the file already uses. Tabs in templates end up in generated code.
 - **Braces on their own line** (Allman style) for classes, methods, control statements, `try`,
   `catch`, `finally`, `static` blocks and anonymous classes. The closing brace is also alone on its
   line, so `else` and `catch` start a new line after `}`.

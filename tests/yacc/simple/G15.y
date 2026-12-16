@@ -138,8 +138,8 @@ expression : expression '+' primary
     }
     fprintf(asmfp, "  %s%s\n", "add ax, ", $3.symbol);
   }
-	   | primary
-	   ;
+           | primary
+           ;
 
 primary : Identifier  
         | Number       

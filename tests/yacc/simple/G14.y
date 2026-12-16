@@ -64,8 +64,8 @@ if_statement : If '(' expression '=' expression ')' '{' list_statement '}'
              ;
 
 expression : expression '+' term    
-	   | term
-	   ;
+           | term
+           ;
 
 term : identifier  
      | number       

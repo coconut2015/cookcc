@@ -4,7 +4,9 @@
 	file names are absolute paths written by the tests.  "#include" pushes a
 	file and yyWrap () pops it at its end; "#tiny" also shrinks the buffer, so
 	that the input yyPopInput () restores does not fit; "#end" pops the file
-	from an action.  GeneratedIncludeTest turns line mode on and off.
+	from an action.  yyWrap () and "#end" close the file before they pop it,
+	since the generated lexer never closes its inputs.  GeneratedIncludeTest
+	turns line mode on and off.
 -->
 <cookcc>
 	<lexer yywrap="true">
@@ -21,7 +23,10 @@
 		</rule>
 		<rule>
 			<pattern>^#end</pattern>
-			<action>yyPopInput ();</action>
+			<action>
+				getInput ().close ();
+				yyPopInput ();
+			</action>
 		</rule>
 		<rule>
 			<pattern>[a-z0-9]+</pattern>
@@ -47,6 +52,7 @@
 		{
 			if (yyInputStackSize () > 0)
 			{
+				getInput ().close ();
 				yyPopInput ();
 				return false;
 			}

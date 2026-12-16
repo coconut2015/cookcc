@@ -20,26 +20,26 @@ package org.yuanheng.cookcc.doc;
  */
 public class ShortcutDoc extends TreeDoc
 {
-	private String m_name;
-	private String m_pattern;
+    private String m_name;
+    private String m_pattern;
 
-	public String getName ()
-	{
-		return m_name;
-	}
+    public String getName ()
+    {
+        return m_name;
+    }
 
-	public void setName (String name)
-	{
-		m_name = name;
-	}
+    public void setName (String name)
+    {
+        m_name = name;
+    }
 
-	public String getPattern ()
-	{
-		return m_pattern;
-	}
+    public String getPattern ()
+    {
+        return m_pattern;
+    }
 
-	public void setPattern (String pattern)
-	{
-		m_pattern = pattern;
-	}
+    public void setPattern (String pattern)
+    {
+        m_pattern = pattern;
+    }
 }

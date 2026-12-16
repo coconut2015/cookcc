@@ -33,93 +33,93 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
  */
 public class XmlCodeGen implements CodeGen
 {
-	private final OutputOption m_outputOption = new OutputOption ();
+    private final OutputOption m_outputOption = new OutputOption ();
 
-	private final OptionMap m_options = new OptionMap ();
+    private final OptionMap m_options = new OptionMap ();
 
-	{
-		m_options.registerOptionHandler (m_outputOption);
-	}
+    {
+        m_options.registerOptionHandler (m_outputOption);
+    }
 
-	private void printTokens (Document doc, PrintWriter p)
-	{
-		for (TokensDoc tokens : doc.getTokens ())
-		{
-			String[] ts = tokens.getTokens ();
-			if (ts == null)
-				continue;
-			p.print ("\t<tokens" + (tokens.getType () == null ? "" : " type=\"" + Utils.attr (tokens.getType ()) + "\"") + "><![CDATA[");
-			for (int i = 0; i < ts.length; ++i)
-			{
-				if ((i % 5) > 0)
-					p.print (" ");
-				else
-				{
-					p.println ();
-					p.print ("\t\t");
-				}
-				p.print (ts[i]);
-			}
-			p.println ();
-			p.println ("\t]]></tokens>");
-		}
-	}
+    private void printTokens (Document doc, PrintWriter p)
+    {
+        for (TokensDoc tokens : doc.getTokens ())
+        {
+            String[] ts = tokens.getTokens ();
+            if (ts == null)
+                continue;
+            p.print ("\t<tokens" + (tokens.getType () == null ? "" : " type=\"" + Utils.attr (tokens.getType ()) + "\"") + "><![CDATA[");
+            for (int i = 0; i < ts.length; ++i)
+            {
+                if ((i % 5) > 0)
+                    p.print (" ");
+                else
+                {
+                    p.println ();
+                    p.print ("\t\t");
+                }
+                p.print (ts[i]);
+            }
+            p.println ();
+            p.println ("\t]]></tokens>");
+        }
+    }
 
-	private void printDocument (Document doc, PrintWriter p)
-	{
-		p.println ("<?xml version = \"1.0\" encoding=\"UTF-8\"?>");
-		p.println ("<!DOCTYPE cookcc PUBLIC \"-//CookCC//1.0\" \"http://code.google.com/p/cookcc/source/browse/trunk/src/resources/cookcc.dtd\">");
-		p.println ("<cookcc>");
+    private void printDocument (Document doc, PrintWriter p)
+    {
+        p.println ("<?xml version = \"1.0\" encoding=\"UTF-8\"?>");
+        p.println ("<!DOCTYPE cookcc PUBLIC \"-//CookCC//1.0\" \"http://code.google.com/p/cookcc/source/browse/trunk/src/resources/cookcc.dtd\">");
+        p.println ("<cookcc>");
 
-		Map<String, String> codeMap = doc.getCode ();
+        Map<String, String> codeMap = doc.getCode ();
 
-		for (String key : codeMap.keySet ())
-		{
-			String code = codeMap.get (key);
-			if (code != null && code.length () > 0)
-				p.println ("\t<code name=\"" + Utils.attr (key) + "\">" + Utils.translate (code) + "</code>");
-		}
+        for (String key : codeMap.keySet ())
+        {
+            String code = codeMap.get (key);
+            if (code != null && code.length () > 0)
+                p.println ("\t<code name=\"" + Utils.attr (key) + "\">" + Utils.translate (code) + "</code>");
+        }
 
-		printTokens (doc, p);
-		new XmlLexerOutput ().printLexer (doc.getLexer (), p);
-		new XmlParserOutput ().printParserDoc (doc.getParser (), p);
-		p.println ("</cookcc>");
-	}
+        printTokens (doc, p);
+        new XmlLexerOutput ().printLexer (doc.getLexer (), p);
+        new XmlParserOutput ().printParserDoc (doc.getParser (), p);
+        p.println ("</cookcc>");
+    }
 
-	public void generateOutput (Document doc) throws Exception
-	{
-		PrintWriter p;
-		StringWriter sw;
-		if (m_outputOption.getOutput () == null)
-		{
-			p = new PrintWriter (System.out);
-			sw = null;
-		}
-		else
-		{
-			sw = new StringWriter ();
-			p = new PrintWriter (sw);
-		}
-		printDocument (doc, p);
-		p.flush ();
-		p.close ();
-		if (sw != null)
-		{
-			// the document declares UTF-8
-			Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
-			try
-			{
-				fw.write (sw.toString ());
-			}
-			finally
-			{
-				fw.close ();
-			}
-		}
-	}
+    public void generateOutput (Document doc) throws Exception
+    {
+        PrintWriter p;
+        StringWriter sw;
+        if (m_outputOption.getOutput () == null)
+        {
+            p = new PrintWriter (System.out);
+            sw = null;
+        }
+        else
+        {
+            sw = new StringWriter ();
+            p = new PrintWriter (sw);
+        }
+        printDocument (doc, p);
+        p.flush ();
+        p.close ();
+        if (sw != null)
+        {
+            // the document declares UTF-8
+            Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
+            try
+            {
+                fw.write (sw.toString ());
+            }
+            finally
+            {
+                fw.close ();
+            }
+        }
+    }
 
-	public OptionMap getOptions ()
-	{
-		return m_options;
-	}
+    public OptionMap getOptions ()
+    {
+        return m_options;
+    }
 }

@@ -27,22 +27,22 @@ import cookxml.core.util.TextUtils;
  */
 class ActionCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.setDoAdd (false);
-		return TextUtils.getText (elm);
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.setDoAdd (false);
+        return TextUtils.getText (elm);
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		if (parentObj instanceof RuleDoc)
-		{
-			((RuleDoc)parentObj).setAction ((String)obj);
-		}
-		else if (parentObj instanceof GrammarHelper)
-		{
-			((GrammarHelper)parentObj).getGrammar ().getLastRhs ().setAction ((String)obj);
-		}
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        if (parentObj instanceof RuleDoc)
+        {
+            ((RuleDoc)parentObj).setAction ((String)obj);
+        }
+        else if (parentObj instanceof GrammarHelper)
+        {
+            ((GrammarHelper)parentObj).getGrammar ().getLastRhs ().setAction ((String)obj);
+        }
+        return obj;
+    }
 }

@@ -22,37 +22,37 @@ import org.yuanheng.cookcc.interfaces.OptionHandler;
  */
 public class ClassOption implements OptionHandler
 {
-	public static String OPTION_CLASS = "-class";
+    public static String OPTION_CLASS = "-class";
 
-	private String m_class;
+    private String m_class;
 
-	public String getOption ()
-	{
-		return OPTION_CLASS;
-	}
+    public String getOption ()
+    {
+        return OPTION_CLASS;
+    }
 
-	public boolean requireArguments ()
-	{
-		return true;
-	}
+    public boolean requireArguments ()
+    {
+        return true;
+    }
 
-	public void handleOption (String className) throws Exception
-	{
-		m_class = className;
-	}
+    public void handleOption (String className) throws Exception
+    {
+        m_class = className;
+    }
 
-	public String toString ()
-	{
-		return OPTION_CLASS + "\t\t\t\tSet class name.";
-	}
+    public String toString ()
+    {
+        return OPTION_CLASS + "\t\t\t\tSet class name.";
+    }
 
-	public String getClassName ()
-	{
-		return m_class;
-	}
+    public String getClassName ()
+    {
+        return m_class;
+    }
 
-	public void setClassName (String className)
-	{
-		m_class = className;
-	}
+    public void setClassName (String className)
+    {
+        m_class = className;
+    }
 }

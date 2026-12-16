@@ -22,20 +22,20 @@ import java.text.MessageFormat;
  */
 public class UnknownOptionException extends Exception
 {
-	private static final long serialVersionUID = -5412415325123544920L;
+    private static final long serialVersionUID = -5412415325123544920L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("Unknown option: {0}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("Unknown option: {0}");
 
-	private final String m_option;
+    private final String m_option;
 
-	public UnknownOptionException (String option)
-	{
-		m_option = option;
-	}
+    public UnknownOptionException (String option)
+    {
+        m_option = option;
+    }
 
-	@Override
-	public String toString ()
-	{
-		return ERROR_MSG.format (new Object[]{m_option});
-	}
+    @Override
+    public String toString ()
+    {
+        return ERROR_MSG.format (new Object[]{m_option});
+    }
 }

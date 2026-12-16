@@ -26,14 +26,14 @@ import cookxml.core.interfaces.Adder;
  */
 public class RuleDocAdder implements Adder
 {
-	public boolean add (String parentNS, String parentTag, Object parent, Object child, DecodeEngine decodeEngine) throws Exception
-	{
-		if (!(parent instanceof LexerDoc) ||
-			!(child instanceof RuleDoc))
-			return false;
-		RuleDoc rule = (RuleDoc)child;
-		if (rule.getStates ().length == 0)
-			rule.addStates (LexerDoc.INITIAL_STATE);
-		return true;
-	}
+    public boolean add (String parentNS, String parentTag, Object parent, Object child, DecodeEngine decodeEngine) throws Exception
+    {
+        if (!(parent instanceof LexerDoc) ||
+            !(child instanceof RuleDoc))
+            return false;
+        RuleDoc rule = (RuleDoc)child;
+        if (rule.getStates ().length == 0)
+            rule.addStates (LexerDoc.INITIAL_STATE);
+        return true;
+    }
 }

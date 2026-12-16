@@ -22,12 +22,12 @@ import java.text.MessageFormat;
  */
 public class InvalidPOSIXCharacterClassException extends ParserException
 {
-	private static final long serialVersionUID = 6805630592560029311L;
+    private static final long serialVersionUID = 6805630592560029311L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("Invalid POSIX Character Class: {0}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("Invalid POSIX Character Class: {0}");
 
-	public InvalidPOSIXCharacterClassException (long lineNumber, String name)
-	{
-		super (lineNumber, ERROR_MSG.format (new Object[]{name}));
-	}
+    public InvalidPOSIXCharacterClassException (long lineNumber, String name)
+    {
+        super (lineNumber, ERROR_MSG.format (new Object[]{name}));
+    }
 }

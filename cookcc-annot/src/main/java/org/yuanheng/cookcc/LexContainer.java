@@ -33,10 +33,10 @@ import java.lang.annotation.RetentionPolicy;
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface LexContainer
 {
-	/**
-	 * The stacked annotations, in source order.
-	 *
-	 * @return  an array of {@link Lex}.
-	 */
-	Lex[] value ();
+    /**
+     * The stacked annotations, in source order.
+     *
+     * @return  an array of {@link Lex}.
+     */
+    Lex[] value ();
 }

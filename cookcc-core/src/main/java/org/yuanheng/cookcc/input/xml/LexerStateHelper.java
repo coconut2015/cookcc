@@ -25,19 +25,19 @@ import cookxml.core.interfaces.NoAdd;
  */
 public class LexerStateHelper implements NoAdd
 {
-	private String m_name;
+    private String m_name;
 
-	public LexerStateHelper (LexerDoc lexer)
-	{
-	}
+    public LexerStateHelper (LexerDoc lexer)
+    {
+    }
 
-	public void setName (String name)
-	{
-		m_name = name;
-	}
+    public void setName (String name)
+    {
+        m_name = name;
+    }
 
-	public void add (RuleDoc ruleDoc)
-	{
-		ruleDoc.addStates (m_name);
-	}
+    public void add (RuleDoc ruleDoc)
+    {
+        ruleDoc.addStates (m_name);
+    }
 }

@@ -23,25 +23,25 @@ import org.junit.jupiter.api.Test;
  */
 public class TokensDocTest
 {
-	@Test
-	public void testSetTokens () throws Exception
-	{
-		TokensDoc tokensDoc = new TokensDoc ();
-		tokensDoc.setTokens ("abc def '<' '>' 123 ");
-		Assertions.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
-		tokensDoc.setTokens ("abc \\x12 \\123 ");
-		Assertions.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
-	}
+    @Test
+    public void testSetTokens () throws Exception
+    {
+        TokensDoc tokensDoc = new TokensDoc ();
+        tokensDoc.setTokens ("abc def '<' '>' 123 ");
+        Assertions.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
+        tokensDoc.setTokens ("abc \\x12 \\123 ");
+        Assertions.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
+    }
 
-	@Test
-	public void testAddTokens ()
-	{
-		TokensDoc tokensDoc = new TokensDoc ();
-		tokensDoc.addTokens ("abc");
-		Assertions.assertArrayEquals (new String[]{ "abc" }, tokensDoc.getTokens ());
-		tokensDoc.addTokens ("abc def '<' '>' 123 ");
-		Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
-		tokensDoc.addTokens ("abc \\x12 \\123 ");
-		Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123", "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
-	}
+    @Test
+    public void testAddTokens ()
+    {
+        TokensDoc tokensDoc = new TokensDoc ();
+        tokensDoc.addTokens ("abc");
+        Assertions.assertArrayEquals (new String[]{ "abc" }, tokensDoc.getTokens ());
+        tokensDoc.addTokens ("abc def '<' '>' 123 ");
+        Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
+        tokensDoc.addTokens ("abc \\x12 \\123 ");
+        Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123", "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
+    }
 }

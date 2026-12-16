@@ -28,20 +28,20 @@ import cookxml.core.util.TextUtils;
  */
 public class TreeRuleCreator implements Creator
 {
-	@Override
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		TreeRuleDoc treeRule = new TreeRuleDoc ();
-		Integer lineNum = (Integer)elm.getUserData ("line");
-		if (lineNum != null)
-			treeRule.setLineNumber (lineNum.intValue ());
-		treeRule.setGrammar (TextUtils.getText (elm));
-		return treeRule;
-	}
+    @Override
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        TreeRuleDoc treeRule = new TreeRuleDoc ();
+        Integer lineNum = (Integer)elm.getUserData ("line");
+        if (lineNum != null)
+            treeRule.setLineNumber (lineNum.intValue ());
+        treeRule.setGrammar (TextUtils.getText (elm));
+        return treeRule;
+    }
 
-	@Override
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		return obj;
-	}
+    @Override
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        return obj;
+    }
 }

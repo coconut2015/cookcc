@@ -30,42 +30,42 @@ import org.yuanheng.cookcc.doc.TokensDoc;
  */
 class EnumVisitor
 {
-	private final CookCCProcessor m_parent;
-	private final Collection<TokensDoc> m_tokens = new LinkedList<TokensDoc> ();
+    private final CookCCProcessor m_parent;
+    private final Collection<TokensDoc> m_tokens = new LinkedList<TokensDoc> ();
 
-	private TokensDoc m_doc;
+    private TokensDoc m_doc;
 
-	EnumVisitor (CookCCProcessor parent)
-	{
-		m_parent = parent;
-	}
+    EnumVisitor (CookCCProcessor parent)
+    {
+        m_parent = parent;
+    }
 
-	public void visit (TypeElement typeElem)
-	{
-		m_parent.log ("Visiting enum type " + typeElem + " {");
-		for (Element childElem : typeElem.getEnclosedElements ())
-		{
-			// ignore anything that are not enum constants
-			// (there could be variables, constructors, etc)
-			if (childElem.getKind () != ElementKind.ENUM_CONSTANT)
-				continue;
+    public void visit (TypeElement typeElem)
+    {
+        m_parent.log ("Visiting enum type " + typeElem + " {");
+        for (Element childElem : typeElem.getEnclosedElements ())
+        {
+            // ignore anything that are not enum constants
+            // (there could be variables, constructors, etc)
+            if (childElem.getKind () != ElementKind.ENUM_CONSTANT)
+                continue;
 
-			TokenGroup tg = childElem.getAnnotation (TokenGroup.class);
-			m_parent.log ("\t" + (tg == null ? "" : tg.toString ()) + childElem + ",");
-			if (m_doc == null || tg != null)
-			{
-				m_doc = new TokensDoc ();
-				if (tg != null)
-					m_doc.setType (tg.type ().toString ());
-				m_tokens.add (m_doc);
-			}
-			m_doc.addTokens (childElem.getSimpleName ().toString ());
-		}
-		m_parent.log ("}");
-	}
+            TokenGroup tg = childElem.getAnnotation (TokenGroup.class);
+            m_parent.log ("\t" + (tg == null ? "" : tg.toString ()) + childElem + ",");
+            if (m_doc == null || tg != null)
+            {
+                m_doc = new TokensDoc ();
+                if (tg != null)
+                    m_doc.setType (tg.type ().toString ());
+                m_tokens.add (m_doc);
+            }
+            m_doc.addTokens (childElem.getSimpleName ().toString ());
+        }
+        m_parent.log ("}");
+    }
 
-	public Collection<TokensDoc> getTokens ()
-	{
-		return m_tokens;
-	}
+    public Collection<TokensDoc> getTokens ()
+    {
+        return m_tokens;
+    }
 }

@@ -22,24 +22,24 @@ import java.util.HashMap;
  */
 public abstract class TreeDoc
 {
-	private HashMap<String, Object> m_properties;
+    private HashMap<String, Object> m_properties;
 
-	public void setProperty (String property, Object value)
-	{
-		if (property == null)
-			return;
-		if (m_properties == null)
-			m_properties = new HashMap<String, Object> ();
-		if (value == null)
-			m_properties.remove (property);
-		else
-			m_properties.put (property, value);
-	}
+    public void setProperty (String property, Object value)
+    {
+        if (property == null)
+            return;
+        if (m_properties == null)
+            m_properties = new HashMap<String, Object> ();
+        if (value == null)
+            m_properties.remove (property);
+        else
+            m_properties.put (property, value);
+    }
 
-	public Object getProperty (String property)
-	{
-		if (m_properties == null)
-			return null;
-		return m_properties.get (property);
-	}
+    public Object getProperty (String property)
+    {
+        if (m_properties == null)
+            return null;
+        return m_properties.get (property);
+    }
 }

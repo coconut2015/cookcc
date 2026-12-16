@@ -11,52 +11,52 @@ import org.yuanheng.cookcc.doc.ParserDoc;
  */
 public class OrSymbol extends InternalSymbol
 {
-	private final ArrayList<Symbol[]> m_rules = new ArrayList<Symbol[]> ();
+    private final ArrayList<Symbol[]> m_rules = new ArrayList<Symbol[]> ();
 
-	OrSymbol (Symbol symbol)
-	{
-		super (symbol);
-	}
+    OrSymbol (Symbol symbol)
+    {
+        super (symbol);
+    }
 
-	public void addRule (Symbol[] rhs)
-	{
-		m_rules.add (rhs);
-	}
+    public void addRule (Symbol[] rhs)
+    {
+        m_rules.add (rhs);
+    }
 
-	@Override
-	public void addNewRules (ArrayList<SingleRule> rules, SymbolLibrary library, long lineNumber, ParserDoc parserDoc, ProductionCounter counter)
-	{
-		GrammarDoc grammar = parserDoc.getGrammar (getSymbol ().getName ());
-		grammar.internalSetSymbol (getSymbol ().getValue (library, lineNumber));
-		grammar.internalSetType ('|');
-		for (Symbol[] rhs : m_rules)
-		{
-			SingleRule singleRule = new SingleRule (getSymbol (), rhs, "", lineNumber, counter, null);
-			rules.add (singleRule);
+    @Override
+    public void addNewRules (ArrayList<SingleRule> rules, SymbolLibrary library, long lineNumber, ParserDoc parserDoc, ProductionCounter counter)
+    {
+        GrammarDoc grammar = parserDoc.getGrammar (getSymbol ().getName ());
+        grammar.internalSetSymbol (getSymbol ().getValue (library, lineNumber));
+        grammar.internalSetType ('|');
+        for (Symbol[] rhs : m_rules)
+        {
+            SingleRule singleRule = new SingleRule (getSymbol (), rhs, "", lineNumber, counter, null);
+            rules.add (singleRule);
 
-			grammar.addRhs (singleRule.getRhsDoc ());
-		}
-	}
+            grammar.addRhs (singleRule.getRhsDoc ());
+        }
+    }
 
-	@Override
-	public String toString ()
-	{
-		StringBuilder buffer = new StringBuilder ();
-		boolean first = true;
-		buffer.append ('(');
-		for (Symbol[] symbols : m_rules)
-		{
-			if (first)
-			{
-				first = false;
-			}
-			else
-			{
-				buffer.append (" | ");
-			}
-			buffer.append (toString (Arrays.asList (symbols)));
-		}
-		buffer.append (')');
-		return buffer.toString ();
-	}
+    @Override
+    public String toString ()
+    {
+        StringBuilder buffer = new StringBuilder ();
+        boolean first = true;
+        buffer.append ('(');
+        for (Symbol[] symbols : m_rules)
+        {
+            if (first)
+            {
+                first = false;
+            }
+            else
+            {
+                buffer.append (" | ");
+            }
+            buffer.append (toString (Arrays.asList (symbols)));
+        }
+        buffer.append (')');
+        return buffer.toString ();
+    }
 }

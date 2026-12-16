@@ -30,27 +30,27 @@ import com.sun.source.util.TreePath;
  */
 class SourceLocation
 {
-	final Element m_element;
-	final AnnotationMirror m_mirror;
-	/** the annotation in the source, or null to use the element and the mirror */
-	final TreePath m_path;
+    final Element m_element;
+    final AnnotationMirror m_mirror;
+    /** the annotation in the source, or null to use the element and the mirror */
+    final TreePath m_path;
 
-	SourceLocation (Element element)
-	{
-		this (element, (AnnotationMirror)null);
-	}
+    SourceLocation (Element element)
+    {
+        this (element, (AnnotationMirror)null);
+    }
 
-	SourceLocation (Element element, AnnotationMirror mirror)
-	{
-		m_element = element;
-		m_mirror = mirror;
-		m_path = null;
-	}
+    SourceLocation (Element element, AnnotationMirror mirror)
+    {
+        m_element = element;
+        m_mirror = mirror;
+        m_path = null;
+    }
 
-	SourceLocation (Element element, TreePath path)
-	{
-		m_element = element;
-		m_mirror = null;
-		m_path = path;
-	}
+    SourceLocation (Element element, TreePath path)
+    {
+        m_element = element;
+        m_mirror = null;
+        m_path = path;
+    }
 }

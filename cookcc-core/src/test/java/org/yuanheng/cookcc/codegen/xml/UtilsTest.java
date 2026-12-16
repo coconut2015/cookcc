@@ -25,30 +25,30 @@ import org.junit.jupiter.api.Test;
  */
 public class UtilsTest
 {
-	@Test
-	public void testTranslatePlain ()
-	{
-		Assertions.assertEquals ("", Utils.translate (null));
-		Assertions.assertEquals ("return 0;", Utils.translate ("return 0;"));
-		Assertions.assertEquals ("a > b", Utils.translate ("a > b"));
-	}
+    @Test
+    public void testTranslatePlain ()
+    {
+        Assertions.assertEquals ("", Utils.translate (null));
+        Assertions.assertEquals ("return 0;", Utils.translate ("return 0;"));
+        Assertions.assertEquals ("a > b", Utils.translate ("a > b"));
+    }
 
-	@Test
-	public void testTranslateCData ()
-	{
-		Assertions.assertEquals ("<![CDATA[a < b]]>", Utils.translate ("a < b"));
-		Assertions.assertEquals ("<![CDATA[a && b]]>", Utils.translate ("a && b"));
-		// "]]>" can't be in a CDATA section, so it is split across two
-		Assertions.assertEquals ("<![CDATA[if (a[b[0]]]]><![CDATA[>1) x = 1;]]>", Utils.translate ("if (a[b[0]]>1) x = 1;"));
-		Assertions.assertEquals ("<![CDATA[x < a[b[0]]]]><![CDATA[>]]>", Utils.translate ("x < a[b[0]]>"));
-	}
+    @Test
+    public void testTranslateCData ()
+    {
+        Assertions.assertEquals ("<![CDATA[a < b]]>", Utils.translate ("a < b"));
+        Assertions.assertEquals ("<![CDATA[a && b]]>", Utils.translate ("a && b"));
+        // "]]>" can't be in a CDATA section, so it is split across two
+        Assertions.assertEquals ("<![CDATA[if (a[b[0]]]]><![CDATA[>1) x = 1;]]>", Utils.translate ("if (a[b[0]]>1) x = 1;"));
+        Assertions.assertEquals ("<![CDATA[x < a[b[0]]]]><![CDATA[>]]>", Utils.translate ("x < a[b[0]]>"));
+    }
 
-	@Test
-	public void testAttr ()
-	{
-		Assertions.assertEquals ("", Utils.attr (null));
-		Assertions.assertEquals ("((java.util.List&lt;String&gt;){0})", Utils.attr ("((java.util.List<String>){0})"));
-		Assertions.assertEquals ("&quot;a&quot; &amp; b", Utils.attr ("\"a\" & b"));
-		Assertions.assertEquals ("a&#10;b&#9;c&#13;", Utils.attr ("a\nb\tc\r"));
-	}
+    @Test
+    public void testAttr ()
+    {
+        Assertions.assertEquals ("", Utils.attr (null));
+        Assertions.assertEquals ("((java.util.List&lt;String&gt;){0})", Utils.attr ("((java.util.List<String>){0})"));
+        Assertions.assertEquals ("&quot;a&quot; &amp; b", Utils.attr ("\"a\" & b"));
+        Assertions.assertEquals ("a&#10;b&#9;c&#13;", Utils.attr ("a\nb\tc\r"));
+    }
 }

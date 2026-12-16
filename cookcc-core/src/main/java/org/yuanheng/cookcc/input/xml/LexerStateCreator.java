@@ -26,13 +26,13 @@ import cookxml.core.interfaces.Creator;
  */
 class LexerStateCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		return new LexerStateHelper ((LexerDoc)parentObj);
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        return new LexerStateHelper ((LexerDoc)parentObj);
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        return obj;
+    }
 }

@@ -44,91 +44,91 @@ import freemarker.template.TemplateModelException;
  */
 public class ActionCodeBI extends BuiltIn
 {
-	@SuppressWarnings ("unchecked")
-	public static void init ()
-	{
-		BuiltIn.BUILT_INS_BY_NAME.put ("actioncode", new ActionCodeBI ());
-	}
+    @SuppressWarnings ("unchecked")
+    public static void init ()
+    {
+        BuiltIn.BUILT_INS_BY_NAME.put ("actioncode", new ActionCodeBI ());
+    }
 
-	@Override
-	TemplateModel _eval (Environment env) throws TemplateException
-	{
-		TemplateModel model = target.eval (env);
-		if (!(model instanceof StringModel))
-			throw new UnexpectedTypeException (target, model, "string", new Class[] { StringModel.class }, env);
-		StringModel seq = (StringModel)model;
-		return new ActionCodeBuilder (seq);
-	}
+    @Override
+    TemplateModel _eval (Environment env) throws TemplateException
+    {
+        TemplateModel model = target.eval (env);
+        if (!(model instanceof StringModel))
+            throw new UnexpectedTypeException (target, model, "string", new Class[] { StringModel.class }, env);
+        StringModel seq = (StringModel)model;
+        return new ActionCodeBuilder (seq);
+    }
 
-	/**
-	 * The method returned by <code>?actioncode</code>.  Calling it, with no
-	 * arguments, returns the split action code as a sequence of strings.
-	 */
-	private class ActionCodeBuilder implements TemplateMethodModelEx
-	{
-		/** The action code to split. */
-		private final StringModel m_str;
+    /**
+     * The method returned by <code>?actioncode</code>.  Calling it, with no
+     * arguments, returns the split action code as a sequence of strings.
+     */
+    private class ActionCodeBuilder implements TemplateMethodModelEx
+    {
+        /** The action code to split. */
+        private final StringModel m_str;
 
-		private ActionCodeBuilder (StringModel str)
-		{
-			super ();
-			m_str = str;
-		}
+        private ActionCodeBuilder (StringModel str)
+        {
+            super ();
+            m_str = str;
+        }
 
-		@SuppressWarnings ("rawtypes")
-		public TemplateModel exec (List args) throws TemplateModelException
-		{
-			return new StringArraySequence (parseActionCode (m_str.getAsString ()));
-		}
-	}
+        @SuppressWarnings ("rawtypes")
+        public TemplateModel exec (List args) throws TemplateModelException
+        {
+            return new StringArraySequence (parseActionCode (m_str.getAsString ()));
+        }
+    }
 
-	/**
-	 * A very simple utility function that splits user action code based on
-	 * $$ and $[0-9]+ deliminators.  This is useful for substitution purposes
-	 * in the generated code.
-	 * <p>
-	 * The reason why the parser didn't do this step automatically is to allow
-	 * customizable deliminator patterns.
-	 * <p>
-	 * An example:
-	 * <p>
-	 * parseAction ("abc$$def$1hij")
-	 * <p>
-	 * would return {"abc", "$", "def", "1", "hij"}.
-	 * <p>
-	 * This piece code was written by gloomyturkey on mitbbs.
-	 *
-	 * @param   input   the user action code.
-	 * @return  the splitted strings
-	 */
-	public static String[] parseActionCode (String input)
-	{
-		ArrayList<String> spliter = new ArrayList<String> ();
-		ArrayList<String> content = new ArrayList<String> ();
-		Pattern pattern = Pattern.compile ("([$][0-9]+|[$][$])");
-		Matcher matcher = pattern.matcher (input);
-		int index = 0;
-		while (matcher.find ())
-		{
-			int start = matcher.start ();
-			int end = matcher.end ();
-			if (start >= index)
-			{
-				content.add (input.substring (index, start));
-			}
-			spliter.add (input.substring (start + 1, end));
-			index = end;
-		}
-		if (index < input.length ())
-			content.add (input.substring (index));
-		String[] ret = new String[spliter.size () + content.size ()];
-		for (int i = 0; i < ret.length; ++i)
-		{
-			if ((i % 2) == 0)
-				ret[i] = content.get (i / 2);
-			else
-				ret[i] = spliter.get (i / 2);
-		}
-		return ret;
-	}
+    /**
+     * A very simple utility function that splits user action code based on
+     * $$ and $[0-9]+ deliminators.  This is useful for substitution purposes
+     * in the generated code.
+     * <p>
+     * The reason why the parser didn't do this step automatically is to allow
+     * customizable deliminator patterns.
+     * <p>
+     * An example:
+     * <p>
+     * parseAction ("abc$$def$1hij")
+     * <p>
+     * would return {"abc", "$", "def", "1", "hij"}.
+     * <p>
+     * This piece code was written by gloomyturkey on mitbbs.
+     *
+     * @param   input   the user action code.
+     * @return  the splitted strings
+     */
+    public static String[] parseActionCode (String input)
+    {
+        ArrayList<String> spliter = new ArrayList<String> ();
+        ArrayList<String> content = new ArrayList<String> ();
+        Pattern pattern = Pattern.compile ("([$][0-9]+|[$][$])");
+        Matcher matcher = pattern.matcher (input);
+        int index = 0;
+        while (matcher.find ())
+        {
+            int start = matcher.start ();
+            int end = matcher.end ();
+            if (start >= index)
+            {
+                content.add (input.substring (index, start));
+            }
+            spliter.add (input.substring (start + 1, end));
+            index = end;
+        }
+        if (index < input.length ())
+            content.add (input.substring (index));
+        String[] ret = new String[spliter.size () + content.size ()];
+        for (int i = 0; i < ret.length; ++i)
+        {
+            if ((i % 2) == 0)
+                ret[i] = content.get (i / 2);
+            else
+                ret[i] = spliter.get (i / 2);
+        }
+        return ret;
+    }
 }

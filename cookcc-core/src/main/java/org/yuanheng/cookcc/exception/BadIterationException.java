@@ -22,12 +22,12 @@ import java.text.MessageFormat;
  */
 public class BadIterationException extends CookCCException
 {
-	private static final long serialVersionUID = -6207200608678530097L;
+    private static final long serialVersionUID = -6207200608678530097L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("bad iteration value: {0}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("bad iteration value: {0}");
 
-	public BadIterationException (int lineNumber, Object value)
-	{
-		super (lineNumber, ERROR_MSG.format (new Object[]{value}));
-	}
+    public BadIterationException (int lineNumber, Object value)
+    {
+        super (lineNumber, ERROR_MSG.format (new Object[]{value}));
+    }
 }

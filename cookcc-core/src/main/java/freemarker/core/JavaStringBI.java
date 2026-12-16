@@ -45,104 +45,104 @@ import freemarker.template.*;
  */
 public class JavaStringBI extends BuiltIn
 {
-	/** The maximum UTF-8 length, in bytes, of each string literal generated. */
-	private final static int MAX_ARRAY_LEN = 16383;
-	/**
-	 * Follows each piece of a split string, so that javac does not fold the
-	 * pieces back into one constant that is too long.
-	 */
-	private final static String PIECE_END = ".toString ()";
+    /** The maximum UTF-8 length, in bytes, of each string literal generated. */
+    private final static int MAX_ARRAY_LEN = 16383;
+    /**
+     * Follows each piece of a split string, so that javac does not fold the
+     * pieces back into one constant that is too long.
+     */
+    private final static String PIECE_END = ".toString ()";
 
-	@SuppressWarnings ("unchecked")
-	public static void init ()
-	{
-		BuiltIn.BUILT_INS_BY_NAME.put ("javastring", new JavaStringBI ());
-	}
+    @SuppressWarnings ("unchecked")
+    public static void init ()
+    {
+        BuiltIn.BUILT_INS_BY_NAME.put ("javastring", new JavaStringBI ());
+    }
 
-	private static int getUTF8Length (int value)
-	{
-		if (value < 0x80)
-			return 1;
-		if (value < 0x800)
-			return 2;
-		return 3;
-	}
+    private static int getUTF8Length (int value)
+    {
+        if (value < 0x80)
+            return 1;
+        if (value < 0x800)
+            return 2;
+        return 3;
+    }
 
-	@Override
-	TemplateModel _eval (Environment env) throws TemplateException
-	{
-		TemplateModel model = target.eval (env);
-		if (!(model instanceof ArrayModel))
-			throw new UnexpectedTypeException (target, model, "array", new Class[] { ArrayModel.class }, env);
-		ArrayModel seq = (ArrayModel)model;
-		return new JavaStringBuilder (seq);
-	}
+    @Override
+    TemplateModel _eval (Environment env) throws TemplateException
+    {
+        TemplateModel model = target.eval (env);
+        if (!(model instanceof ArrayModel))
+            throw new UnexpectedTypeException (target, model, "array", new Class[] { ArrayModel.class }, env);
+        ArrayModel seq = (ArrayModel)model;
+        return new JavaStringBuilder (seq);
+    }
 
-	/**
-	 * The method returned by <code>?javastring</code>.  Calling it, with no
-	 * arguments, returns the Java expression for the array.
-	 */
-	private class JavaStringBuilder implements TemplateMethodModelEx
-	{
-		/** The array of numbers to convert. */
-		private final ArrayModel m_seq;
+    /**
+     * The method returned by <code>?javastring</code>.  Calling it, with no
+     * arguments, returns the Java expression for the array.
+     */
+    private class JavaStringBuilder implements TemplateMethodModelEx
+    {
+        /** The array of numbers to convert. */
+        private final ArrayModel m_seq;
 
-		private JavaStringBuilder (ArrayModel seq)
-		{
-			super ();
-			m_seq = seq;
-		}
+        private JavaStringBuilder (ArrayModel seq)
+        {
+            super ();
+            m_seq = seq;
+        }
 
-		@SuppressWarnings ("rawtypes")
-		public TemplateModel exec (List args) throws TemplateModelException
-		{
-			String combinedString = JavaStringResourceBI.getStringResource (m_seq.getWrappedObject ());
-			if (combinedString != null)
-			{
-				return new SimpleScalar ("(" + combinedString + ").toCharArray ()");
-			}
-			StringBuffer buffer = new StringBuffer ();
-			buffer.append ("(\"");
-			boolean split = false;
-			int size = m_seq.size ();
-			int utf8Size = 0;
-			for (int i = 0; i < size; ++i)
-			{
-				TemplateNumberModel model = (TemplateNumberModel)m_seq.get (i);
-				int value = model.getAsNumber ().shortValue () & 0xffff;
-				utf8Size += getUTF8Length(value);
-				if (utf8Size > MAX_ARRAY_LEN)
-				{
-					buffer.append ("\"" + PIECE_END + " + \"");
-					utf8Size = getUTF8Length(value);
-					split = true;
-				}
-				if (value < 128)
-				{
-					buffer.append ('\\');
-					String oct = Integer.toOctalString (value);
-					if (oct.length () < 3)
-						buffer.append ("000".substring (oct.length ()));
-					buffer.append (oct);
-				}
-				else
-				{
-					buffer.append ("\\u");
-					String hex = Integer.toHexString (value);
-					if (hex.length () < 4)
-						buffer.append ("0000".substring (hex.length ()));
-					buffer.append (hex);
-				}
-			}
+        @SuppressWarnings ("rawtypes")
+        public TemplateModel exec (List args) throws TemplateModelException
+        {
+            String combinedString = JavaStringResourceBI.getStringResource (m_seq.getWrappedObject ());
+            if (combinedString != null)
+            {
+                return new SimpleScalar ("(" + combinedString + ").toCharArray ()");
+            }
+            StringBuffer buffer = new StringBuffer ();
+            buffer.append ("(\"");
+            boolean split = false;
+            int size = m_seq.size ();
+            int utf8Size = 0;
+            for (int i = 0; i < size; ++i)
+            {
+                TemplateNumberModel model = (TemplateNumberModel)m_seq.get (i);
+                int value = model.getAsNumber ().shortValue () & 0xffff;
+                utf8Size += getUTF8Length(value);
+                if (utf8Size > MAX_ARRAY_LEN)
+                {
+                    buffer.append ("\"" + PIECE_END + " + \"");
+                    utf8Size = getUTF8Length(value);
+                    split = true;
+                }
+                if (value < 128)
+                {
+                    buffer.append ('\\');
+                    String oct = Integer.toOctalString (value);
+                    if (oct.length () < 3)
+                        buffer.append ("000".substring (oct.length ()));
+                    buffer.append (oct);
+                }
+                else
+                {
+                    buffer.append ("\\u");
+                    String hex = Integer.toHexString (value);
+                    if (hex.length () < 4)
+                        buffer.append ("0000".substring (hex.length ()));
+                    buffer.append (hex);
+                }
+            }
 
-			buffer.append ('\"');
-			if (split)
-			{
-				buffer.append (PIECE_END);
-			}
-			buffer.append (").toCharArray ()");
+            buffer.append ('\"');
+            if (split)
+            {
+                buffer.append (PIECE_END);
+            }
+            buffer.append (").toCharArray ()");
 
-			return new SimpleScalar (buffer.toString ());
-		}
-	}
+            return new SimpleScalar (buffer.toString ());
+        }
+    }
 }

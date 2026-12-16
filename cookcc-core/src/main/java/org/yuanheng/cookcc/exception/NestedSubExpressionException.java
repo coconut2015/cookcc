@@ -22,20 +22,20 @@ import java.text.MessageFormat;
  */
 public class NestedSubExpressionException extends CookCCException
 {
-	private static final long serialVersionUID = -4336458045012222054L;
+    private static final long serialVersionUID = -4336458045012222054L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("Nested subexpression is not supported: {0}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("Nested subexpression is not supported: {0}");
 
-	private final String m_pattern;
+    private final String m_pattern;
 
-	public NestedSubExpressionException (long lineNumber, String pattern)
-	{
-		super (lineNumber, ERROR_MSG.format (new Object[]{pattern}));
-		m_pattern = pattern;
-	}
+    public NestedSubExpressionException (long lineNumber, String pattern)
+    {
+        super (lineNumber, ERROR_MSG.format (new Object[]{pattern}));
+        m_pattern = pattern;
+    }
 
-	public String getPattern ()
-	{
-		return m_pattern;
-	}
+    public String getPattern ()
+    {
+        return m_pattern;
+    }
 }

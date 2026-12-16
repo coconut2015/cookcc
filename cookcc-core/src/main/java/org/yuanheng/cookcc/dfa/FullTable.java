@@ -24,38 +24,38 @@ import org.yuanheng.cookcc.lexer.Lexer;
  */
 public class FullTable
 {
-	private final Lexer m_lexer;
+    private final Lexer m_lexer;
 
-	private int[][] m_table;
+    private int[][] m_table;
 
-	public FullTable (Lexer lexer)
-	{
-		m_lexer = lexer;
-	}
+    public FullTable (Lexer lexer)
+    {
+        m_lexer = lexer;
+    }
 
-	public int[][] getTable ()
-	{
-		if (m_table == null)
-		{
-			DFATable dfa = m_lexer.getDFA ();
-			int rows = dfa.size ();
-			int cols = m_lexer.getCCL ().MAX_SYMBOL + 1;
-			int[][] table = new int[rows][cols];
-			int[] groups = m_lexer.getECS ().getGroups ();
-			for (int i = 0; i < rows; ++i)
-			{
-				short[] states = dfa.getRow (i).getStates ();
-				int[] array = table[i];
-				for (int j = 0; j < cols; ++j)
-					array[j] = states[groups[j]];
-			}
-			m_table = table;
-		}
-		return m_table;
-	}
+    public int[][] getTable ()
+    {
+        if (m_table == null)
+        {
+            DFATable dfa = m_lexer.getDFA ();
+            int rows = dfa.size ();
+            int cols = m_lexer.getCCL ().MAX_SYMBOL + 1;
+            int[][] table = new int[rows][cols];
+            int[] groups = m_lexer.getECS ().getGroups ();
+            for (int i = 0; i < rows; ++i)
+            {
+                short[] states = dfa.getRow (i).getStates ();
+                int[] array = table[i];
+                for (int j = 0; j < cols; ++j)
+                    array[j] = states[groups[j]];
+            }
+            m_table = table;
+        }
+        return m_table;
+    }
 
-	public int getSize ()
-	{
-		return m_lexer.getDFA ().size ();
-	}
+    public int getSize ()
+    {
+        return m_lexer.getDFA ().size ();
+    }
 }

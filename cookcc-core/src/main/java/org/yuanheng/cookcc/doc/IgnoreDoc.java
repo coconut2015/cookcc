@@ -26,92 +26,92 @@ import org.yuanheng.cookcc.util.TokenParser;
  */
 public class IgnoreDoc extends TreeDoc
 {
-	private String[] m_list;
-	private String[] m_capture;
-	private long m_lineNumber;
+    private String[] m_list;
+    private String[] m_capture;
+    private long m_lineNumber;
 
-	public IgnoreDoc ()
-	{
-	}
+    public IgnoreDoc ()
+    {
+    }
 
-	public String[] getList ()
-	{
-		return m_list;
-	}
+    public String[] getList ()
+    {
+        return m_list;
+    }
 
-	public String[] getCapture ()
-	{
-		return m_capture;
-	}
+    public String[] getCapture ()
+    {
+        return m_capture;
+    }
 
-	public void setList (String token)
-	{
-		if (token == null || (token = token.trim ()).length () == 0)
-		{
-			throw new RuntimeException ("Ignore list cannot be empty.");
-		}
-		try
-		{
-			String[] tokensA = TokenParser.parseString (token);
-			if (tokensA == null || tokensA.length == 0)
-			{
-				throw new RuntimeException ("Ignore list cannot be empty.");
-			}
+    public void setList (String token)
+    {
+        if (token == null || (token = token.trim ()).length () == 0)
+        {
+            throw new RuntimeException ("Ignore list cannot be empty.");
+        }
+        try
+        {
+            String[] tokensA = TokenParser.parseString (token);
+            if (tokensA == null || tokensA.length == 0)
+            {
+                throw new RuntimeException ("Ignore list cannot be empty.");
+            }
 
-			if (m_list == null)
-			{
-				Arrays.sort (tokensA);
-				m_list = tokensA;
-				return;
-			}
-			else
-			{
-				throw new RuntimeException ("Multiple ignore lists.");
-			}
-		}
-		catch (IOException ex)
-		{
-		}
-	}
+            if (m_list == null)
+            {
+                Arrays.sort (tokensA);
+                m_list = tokensA;
+                return;
+            }
+            else
+            {
+                throw new RuntimeException ("Multiple ignore lists.");
+            }
+        }
+        catch (IOException ex)
+        {
+        }
+    }
 
-	public void setCapture (String token)
-	{
-		if (token == null || (token = token.trim ()).length () == 0)
-		{
-			return;
-		}
+    public void setCapture (String token)
+    {
+        if (token == null || (token = token.trim ()).length () == 0)
+        {
+            return;
+        }
 
-		try
-		{
-			String[] tokensA = TokenParser.parseString (token);
-			if (tokensA == null || tokensA.length == 0)
-			{
-				return;
-			}
+        try
+        {
+            String[] tokensA = TokenParser.parseString (token);
+            if (tokensA == null || tokensA.length == 0)
+            {
+                return;
+            }
 
-			if (m_capture == null)
-			{
-				Arrays.sort (tokensA);
-				m_capture = tokensA;
-				return;
-			}
-			else
-			{
-				throw new RuntimeException ("Multiple capture lists.");
-			}
-		}
-		catch (IOException ex)
-		{
-		}
-	}
+            if (m_capture == null)
+            {
+                Arrays.sort (tokensA);
+                m_capture = tokensA;
+                return;
+            }
+            else
+            {
+                throw new RuntimeException ("Multiple capture lists.");
+            }
+        }
+        catch (IOException ex)
+        {
+        }
+    }
 
-	public long getLineNumber ()
-	{
-		return m_lineNumber;
-	}
+    public long getLineNumber ()
+    {
+        return m_lineNumber;
+    }
 
-	public void setLineNumber (long lineNumber)
-	{
-		m_lineNumber = lineNumber;
-	}
+    public void setLineNumber (long lineNumber)
+    {
+        m_lineNumber = lineNumber;
+    }
 }

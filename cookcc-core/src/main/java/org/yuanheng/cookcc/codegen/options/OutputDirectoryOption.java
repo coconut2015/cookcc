@@ -24,42 +24,42 @@ import org.yuanheng.cookcc.interfaces.OptionHandler;
  */
 public class OutputDirectoryOption implements OptionHandler
 {
-	public static String OPTION_OUTPUT_DIR = "-d";
+    public static String OPTION_OUTPUT_DIR = "-d";
 
-	private File m_outputDir = new File (".");
+    private File m_outputDir = new File (".");
 
-	public String getOption ()
-	{
-		return OPTION_OUTPUT_DIR;
-	}
+    public String getOption ()
+    {
+        return OPTION_OUTPUT_DIR;
+    }
 
-	public boolean requireArguments ()
-	{
-		return true;
-	}
+    public boolean requireArguments ()
+    {
+        return true;
+    }
 
-	public void handleOption (String value) throws Exception
-	{
-		if (value == null)
-			throw new IllegalArgumentException ("Output directory was not specified.");
-		File file = new File (value);
-		if (!file.isDirectory ())
-			throw new IllegalArgumentException (value + " does not exist.");
-		m_outputDir = file;
-	}
+    public void handleOption (String value) throws Exception
+    {
+        if (value == null)
+            throw new IllegalArgumentException ("Output directory was not specified.");
+        File file = new File (value);
+        if (!file.isDirectory ())
+            throw new IllegalArgumentException (value + " does not exist.");
+        m_outputDir = file;
+    }
 
-	public String toString ()
-	{
-		return OPTION_OUTPUT_DIR + "\t\t\t\tSelect output directory.";
-	}
+    public String toString ()
+    {
+        return OPTION_OUTPUT_DIR + "\t\t\t\tSelect output directory.";
+    }
 
-	public File getOutputDirectory ()
-	{
-		return m_outputDir;
-	}
+    public File getOutputDirectory ()
+    {
+        return m_outputDir;
+    }
 
-	public void setOutputDirectory (File dir)
-	{
-		m_outputDir = dir;
-	}
+    public void setOutputDirectory (File dir)
+    {
+        m_outputDir = dir;
+    }
 }

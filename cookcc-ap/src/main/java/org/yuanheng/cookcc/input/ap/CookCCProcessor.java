@@ -53,608 +53,608 @@ import freemarker.template.Template;
  */
 public class CookCCProcessor implements Processor
 {
-	public final static String TEMPLATE_URI = "templates/javaap/javaap.ftl";
+    public final static String TEMPLATE_URI = "templates/javaap/javaap.ftl";
 
-	private static class Resources
-	{
-		private static Template template;
+    private static class Resources
+    {
+        private static Template template;
 
-		static
-		{
-			try
-			{
-				template = TemplatedCodeGen.getTemplate (TEMPLATE_URI);
-			}
-			catch (Exception ex)
-			{
-				ex.printStackTrace ();
-			}
-		}
-	}
+        static
+        {
+            try
+            {
+                template = TemplatedCodeGen.getTemplate (TEMPLATE_URI);
+            }
+            catch (Exception ex)
+            {
+                ex.printStackTrace ();
+            }
+        }
+    }
 
-	private static void addTokens (Document doc, Collection<TokensDoc> tokens)
-	{
-		if (doc == null || tokens == null)
-			return;
-		for (TokensDoc tokensDoc : tokens)
-			doc.addTokens (tokensDoc);
-	}
+    private static void addTokens (Document doc, Collection<TokensDoc> tokens)
+    {
+        if (doc == null || tokens == null)
+            return;
+        for (TokensDoc tokensDoc : tokens)
+            doc.addTokens (tokensDoc);
+    }
 
-	static Map<String, String> convertOptions (Map<String, String> aptOptions)
-	{
-		HashMap<String, String> ccOptions = new HashMap<String, String> ();
-		for (Map.Entry<String, String> entry: aptOptions.entrySet ())
-		{
-			String option = "-" + entry.getKey ();
-			String value = entry.getValue ();
-			ccOptions.put (option, value);
-		}
-		return ccOptions;
-	}
+    static Map<String, String> convertOptions (Map<String, String> aptOptions)
+    {
+        HashMap<String, String> ccOptions = new HashMap<String, String> ();
+        for (Map.Entry<String, String> entry: aptOptions.entrySet ())
+        {
+            String option = "-" + entry.getKey ();
+            String value = entry.getValue ();
+            ccOptions.put (option, value);
+        }
+        return ccOptions;
+    }
 
-	private ProcessingEnvironment m_env;
-	private Types m_typeUtils;
-	private Elements m_elementUtils;
-	// private Filer m_filer;
-	private Messager m_messager;
-	private Trees m_trees;
+    private ProcessingEnvironment m_env;
+    private Types m_typeUtils;
+    private Elements m_elementUtils;
+    // private Filer m_filer;
+    private Messager m_messager;
+    private Trees m_trees;
 
-	private final Map<String, Document> m_docs = new HashMap<String, Document> ();
-	/** the class visitor of each document, to find the source of an error */
-	private final Map<Document, ClassVisitor> m_visitors = new IdentityHashMap<Document, ClassVisitor> ();
-	private final Map<String, Collection<TokensDoc>> m_tokens = new HashMap<String, Collection<TokensDoc>> ();
-	/** the documents whose output an earlier round already generated */
-	private final Set<Document> m_generated = Collections.newSetFromMap (new IdentityHashMap<Document, Boolean> ());
+    private final Map<String, Document> m_docs = new HashMap<String, Document> ();
+    /** the class visitor of each document, to find the source of an error */
+    private final Map<Document, ClassVisitor> m_visitors = new IdentityHashMap<Document, ClassVisitor> ();
+    private final Map<String, Collection<TokensDoc>> m_tokens = new HashMap<String, Collection<TokensDoc>> ();
+    /** the documents whose output an earlier round already generated */
+    private final Set<Document> m_generated = Collections.newSetFromMap (new IdentityHashMap<Document, Boolean> ());
 
-	public CookCCProcessor ()
-	{
-	}
+    public CookCCProcessor ()
+    {
+    }
 
-	public Messager getMessager ()
-	{
-		return m_messager;
-	}
+    public Messager getMessager ()
+    {
+        return m_messager;
+    }
 
-	public void log (String message)
-	{
-		// m_messager.printMessage (Kind.NOTE, message);
-	}
+    public void log (String message)
+    {
+        // m_messager.printMessage (Kind.NOTE, message);
+    }
 
-	public void warn (String message)
-	{
-		m_messager.printMessage (Diagnostic.Kind.WARNING, message);
-	}
+    public void warn (String message)
+    {
+        m_messager.printMessage (Diagnostic.Kind.WARNING, message);
+    }
 
-	/**
-	 * Reports an error through the compiler, which makes the compilation fail.
-	 *
-	 * @param   message the error message.
-	 */
-	public void error (String message)
-	{
-		m_messager.printMessage (Diagnostic.Kind.ERROR, message);
-	}
+    /**
+     * Reports an error through the compiler, which makes the compilation fail.
+     *
+     * @param   message the error message.
+     */
+    public void error (String message)
+    {
+        m_messager.printMessage (Diagnostic.Kind.ERROR, message);
+    }
 
-	/**
-	 * Reports an error on a source element through the compiler, which makes the compilation fail.
-	 *
-	 * @param   message     the error message.
-	 * @param   location    where the error is.  The compiler shows the file and line of the
-	 *                      element, and of the annotation when there is one.
-	 */
-	void error (String message, SourceLocation location)
-	{
-		if (location.m_path != null && printMessage (message, location.m_path))
-		{
-			return;
-		}
-		if (location.m_mirror == null)
-		{
-			m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element);
-		}
-		else
-		{
-			m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element, location.m_mirror);
-		}
-	}
+    /**
+     * Reports an error on a source element through the compiler, which makes the compilation fail.
+     *
+     * @param   message     the error message.
+     * @param   location    where the error is.  The compiler shows the file and line of the
+     *                      element, and of the annotation when there is one.
+     */
+    void error (String message, SourceLocation location)
+    {
+        if (location.m_path != null && printMessage (message, location.m_path))
+        {
+            return;
+        }
+        if (location.m_mirror == null)
+        {
+            m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element);
+        }
+        else
+        {
+            m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element, location.m_mirror);
+        }
+    }
 
-	/**
-	 * Reports an error on a node of the syntax tree through the compiler.
-	 * <p>
-	 * javac has had {@code Trees.printMessage} since Java 6, but the Trees API that CookCC is
-	 * compiled against predates it, so it is called by reflection.
-	 *
-	 * @param   message the error message.
-	 * @param   path    the node.
-	 * @return  true if the error was reported, false if the compiler cannot do it.
-	 */
-	private boolean printMessage (String message, TreePath path)
-	{
-		Trees trees = getTrees ();
-		if (trees == null)
-		{
-			return false;
-		}
-		try
-		{
-			Method method = Trees.class.getMethod ("printMessage", Diagnostic.Kind.class, CharSequence.class, Tree.class, CompilationUnitTree.class);
-			method.invoke (trees, Diagnostic.Kind.ERROR, message, path.getLeaf (), path.getCompilationUnit ());
-			return true;
-		}
-		catch (Exception ex)
-		{
-			return false;
-		}
-	}
+    /**
+     * Reports an error on a node of the syntax tree through the compiler.
+     * <p>
+     * javac has had {@code Trees.printMessage} since Java 6, but the Trees API that CookCC is
+     * compiled against predates it, so it is called by reflection.
+     *
+     * @param   message the error message.
+     * @param   path    the node.
+     * @return  true if the error was reported, false if the compiler cannot do it.
+     */
+    private boolean printMessage (String message, TreePath path)
+    {
+        Trees trees = getTrees ();
+        if (trees == null)
+        {
+            return false;
+        }
+        try
+        {
+            Method method = Trees.class.getMethod ("printMessage", Diagnostic.Kind.class, CharSequence.class, Tree.class, CompilationUnitTree.class);
+            method.invoke (trees, Diagnostic.Kind.ERROR, message, path.getLeaf (), path.getCompilationUnit ());
+            return true;
+        }
+        catch (Exception ex)
+        {
+            return false;
+        }
+    }
 
-	/**
-	 * Reports an exception thrown while processing a grammar as an error on the source it came
-	 * from.
-	 *
-	 * @param   ex      the exception.
-	 * @param   visitor the visitor of the class being processed.
-	 */
-	private void error (Exception ex, ClassVisitor visitor)
-	{
-		if (ex instanceof CookCCException)
-		{
-			// a grammar error: point at the annotation on its line; its message is in toString ()
-			SourceLocation location = visitor.getLocation (((CookCCException)ex).getLineNumber ());
-			error (ex.toString (), location == null ? visitor.getLocation () : location);
-			return;
-		}
-		// not a grammar error: the stack trace helps to find the cause
-		String message = ex.getMessage ();
-		error (message == null ? ex.toString () : message, visitor.getLocation ());
-		ex.printStackTrace ();
-	}
+    /**
+     * Reports an exception thrown while processing a grammar as an error on the source it came
+     * from.
+     *
+     * @param   ex      the exception.
+     * @param   visitor the visitor of the class being processed.
+     */
+    private void error (Exception ex, ClassVisitor visitor)
+    {
+        if (ex instanceof CookCCException)
+        {
+            // a grammar error: point at the annotation on its line; its message is in toString ()
+            SourceLocation location = visitor.getLocation (((CookCCException)ex).getLineNumber ());
+            error (ex.toString (), location == null ? visitor.getLocation () : location);
+            return;
+        }
+        // not a grammar error: the stack trace helps to find the cause
+        String message = ex.getMessage ();
+        error (message == null ? ex.toString () : message, visitor.getLocation ());
+        ex.printStackTrace ();
+    }
 
-	public Element getElement (TypeMirror t)
-	{
-		return m_typeUtils.asElement (t);
-	}
+    public Element getElement (TypeMirror t)
+    {
+        return m_typeUtils.asElement (t);
+    }
 
-	public String getJavaDoc (Element e)
-	{
-		return m_elementUtils.getDocComment (e);
-	}
+    public String getJavaDoc (Element e)
+    {
+        return m_elementUtils.getDocComment (e);
+    }
 
-	/**
-	 * Gets the compiler's syntax tree API.
-	 *
-	 * @return  the trees, or null if the compiler is not javac (Eclipse's compiler, for example).
-	 */
-	private Trees getTrees ()
-	{
-		if (m_trees == null)
-		{
-			try
-			{
-				m_trees = Trees.instance (m_env);
-			}
-			catch (IllegalArgumentException ex)
-			{
-				// not javac
-				return null;
-			}
-		}
-		return m_trees;
-	}
+    /**
+     * Gets the compiler's syntax tree API.
+     *
+     * @return  the trees, or null if the compiler is not javac (Eclipse's compiler, for example).
+     */
+    private Trees getTrees ()
+    {
+        if (m_trees == null)
+        {
+            try
+            {
+                m_trees = Trees.instance (m_env);
+            }
+            catch (IllegalArgumentException ex)
+            {
+                // not javac
+                return null;
+            }
+        }
+        return m_trees;
+    }
 
-	/**
-	 * Gets the line number of an element in its source.
-	 *
-	 * @param   e   the element.
-	 * @return  the line number, or 0 if it is unknown.
-	 */
-	public long getLineNumber (Element e)
-	{
-		return getLineNumber (e, null);
-	}
+    /**
+     * Gets the line number of an element in its source.
+     *
+     * @param   e   the element.
+     * @return  the line number, or 0 if it is unknown.
+     */
+    public long getLineNumber (Element e)
+    {
+        return getLineNumber (e, null);
+    }
 
-	/**
-	 * Gets the line number of an annotation of an element in its source.
-	 *
-	 * @param   e       the element.
-	 * @param   mirror  the annotation, which can be nested in another annotation of the element.
-	 *                  If null, or not found, the line of the element itself.
-	 * @return  the line number, or 0 if it is unknown, such as for an element read from a class
-	 *          file.
-	 */
-	long getLineNumber (Element e, AnnotationMirror mirror)
-	{
-		Trees trees = getTrees ();
-		if (trees == null)
-		{
-			return 0;
-		}
-		TreePath tp = mirror == null ? trees.getPath (e) : trees.getPath (e, mirror);
-		return getLineNumber (tp);
-	}
+    /**
+     * Gets the line number of an annotation of an element in its source.
+     *
+     * @param   e       the element.
+     * @param   mirror  the annotation, which can be nested in another annotation of the element.
+     *                  If null, or not found, the line of the element itself.
+     * @return  the line number, or 0 if it is unknown, such as for an element read from a class
+     *          file.
+     */
+    long getLineNumber (Element e, AnnotationMirror mirror)
+    {
+        Trees trees = getTrees ();
+        if (trees == null)
+        {
+            return 0;
+        }
+        TreePath tp = mirror == null ? trees.getPath (e) : trees.getPath (e, mirror);
+        return getLineNumber (tp);
+    }
 
-	/**
-	 * Gets the line number of a node in the syntax tree.
-	 *
-	 * @param   tp  the path to the node, or null.
-	 * @return  the line number, or 0 if it is unknown.
-	 */
-	long getLineNumber (TreePath tp)
-	{
-		Trees trees = getTrees ();
-		if (trees == null || tp == null)
-		{
-			return 0;
-		}
-		CompilationUnitTree cu = tp.getCompilationUnit ();
-		long startOffset = trees.getSourcePositions ().getStartPosition (cu, tp.getLeaf ());
-		if (startOffset < 0)
-		{
-			return 0;
-		}
-		return cu.getLineMap ().getLineNumber (startOffset);
-	}
+    /**
+     * Gets the line number of a node in the syntax tree.
+     *
+     * @param   tp  the path to the node, or null.
+     * @return  the line number, or 0 if it is unknown.
+     */
+    long getLineNumber (TreePath tp)
+    {
+        Trees trees = getTrees ();
+        if (trees == null || tp == null)
+        {
+            return 0;
+        }
+        CompilationUnitTree cu = tp.getCompilationUnit ();
+        long startOffset = trees.getSourcePositions ().getStartPosition (cu, tp.getLeaf ());
+        if (startOffset < 0)
+        {
+            return 0;
+        }
+        return cu.getLineMap ().getLineNumber (startOffset);
+    }
 
-	/**
-	 * Gets the annotations of a type that a method has in its source, in source order.
-	 * <p>
-	 * The compiler packs repeated annotations into a container that it makes up, and it cannot
-	 * point at each of them through the container.  This finds them in the syntax tree instead.
-	 *
-	 * @param   method      the method.
-	 * @param   className   the class name of the annotation.
-	 * @return  the paths to the annotations, or null if they are unknown, such as when the
-	 *          compiler is not javac.
-	 */
-	List<TreePath> getAnnotationPaths (ExecutableElement method, String className)
-	{
-		Trees trees = getTrees ();
-		if (trees == null)
-		{
-			return null;
-		}
-		TreePath methodPath = trees.getPath (method);
-		if (methodPath == null || !(methodPath.getLeaf () instanceof MethodTree))
-		{
-			return null;
-		}
-		TreePath modifiersPath = new TreePath (methodPath, ((MethodTree)methodPath.getLeaf ()).getModifiers ());
-		List<TreePath> paths = new ArrayList<TreePath> ();
-		for (AnnotationTree annotation : ((MethodTree)methodPath.getLeaf ()).getModifiers ().getAnnotations ())
-		{
-			TreePath path = new TreePath (modifiersPath, annotation);
-			Element type = trees.getElement (new TreePath (path, annotation.getAnnotationType ()));
-			if (type instanceof TypeElement && ((TypeElement)type).getQualifiedName ().contentEquals (className))
-			{
-				paths.add (path);
-			}
-		}
-		return paths;
-	}
+    /**
+     * Gets the annotations of a type that a method has in its source, in source order.
+     * <p>
+     * The compiler packs repeated annotations into a container that it makes up, and it cannot
+     * point at each of them through the container.  This finds them in the syntax tree instead.
+     *
+     * @param   method      the method.
+     * @param   className   the class name of the annotation.
+     * @return  the paths to the annotations, or null if they are unknown, such as when the
+     *          compiler is not javac.
+     */
+    List<TreePath> getAnnotationPaths (ExecutableElement method, String className)
+    {
+        Trees trees = getTrees ();
+        if (trees == null)
+        {
+            return null;
+        }
+        TreePath methodPath = trees.getPath (method);
+        if (methodPath == null || !(methodPath.getLeaf () instanceof MethodTree))
+        {
+            return null;
+        }
+        TreePath modifiersPath = new TreePath (methodPath, ((MethodTree)methodPath.getLeaf ()).getModifiers ());
+        List<TreePath> paths = new ArrayList<TreePath> ();
+        for (AnnotationTree annotation : ((MethodTree)methodPath.getLeaf ()).getModifiers ().getAnnotations ())
+        {
+            TreePath path = new TreePath (modifiersPath, annotation);
+            Element type = trees.getElement (new TreePath (path, annotation.getAnnotationType ()));
+            if (type instanceof TypeElement && ((TypeElement)type).getQualifiedName ().contentEquals (className))
+            {
+                paths.add (path);
+            }
+        }
+        return paths;
+    }
 
-	/**
-	 * Gets the source code of the file that declares an element, decoded with the compiler's
-	 * source encoding.
-	 *
-	 * @param   e           the element.
-	 * @return  the source code, or null if it is unknown, such as for an element read from a
-	 *          class file.
-	 * @throws  IOException if the source file cannot be read.
-	 */
-	public CharSequence getSource (Element e) throws IOException
-	{
-		Trees trees = getTrees ();
-		if (trees == null)
-		{
-			return null;
-		}
-		TreePath tp = trees.getPath (e);
-		if (tp == null)
-		{
-			return null;
-		}
-		CompilationUnitTree cu = tp.getCompilationUnit ();
-		JavaFileObject src = cu.getSourceFile ();
-		if (src.getKind () != JavaFileObject.Kind.SOURCE)
-		{
-			return null;
-		}
-		return src.getCharContent (true);
-	}
+    /**
+     * Gets the source code of the file that declares an element, decoded with the compiler's
+     * source encoding.
+     *
+     * @param   e           the element.
+     * @return  the source code, or null if it is unknown, such as for an element read from a
+     *          class file.
+     * @throws  IOException if the source file cannot be read.
+     */
+    public CharSequence getSource (Element e) throws IOException
+    {
+        Trees trees = getTrees ();
+        if (trees == null)
+        {
+            return null;
+        }
+        TreePath tp = trees.getPath (e);
+        if (tp == null)
+        {
+            return null;
+        }
+        CompilationUnitTree cu = tp.getCompilationUnit ();
+        JavaFileObject src = cu.getSourceFile ();
+        if (src.getKind () != JavaFileObject.Kind.SOURCE)
+        {
+            return null;
+        }
+        return src.getCharContent (true);
+    }
 
-	Document getDocument (String className)
-	{
-		return m_docs.get (className);
-	}
+    Document getDocument (String className)
+    {
+        return m_docs.get (className);
+    }
 
-	Document[] getDocuments ()
-	{
-		return m_docs.values ().toArray (new Document[m_docs.size ()]);
-	}
+    Document[] getDocuments ()
+    {
+        return m_docs.values ().toArray (new Document[m_docs.size ()]);
+    }
 
-	Collection<TokensDoc> getTokenEnum (String className)
-	{
-		return m_tokens.get (className);
-	}
+    Collection<TokensDoc> getTokenEnum (String className)
+    {
+        return m_tokens.get (className);
+    }
 
-	/**
-	 * Assign tokens doc for parsers.
-	 */
-	private void assignTokensDoc (Collection<Document> docs)
-	{
-		if (m_tokens.size () == 0)
-		{
-			return;
-		}
-		HashSet<String> usedTokenClass = new HashSet<String> ();
-		for (Document doc : docs)
-		{
-			if (doc.hasTokens ())
-				continue;
-			// check if the user specified a token class
-			String cl = ClassVisitor.getTokenClass (doc);
-			if (cl != null)
-			{
-				Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
-				if (tokensDocs == null)
-				{
-					error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
-					continue;
-				}
-				addTokens (doc, tokensDocs);
-				usedTokenClass.add (cl);
+    /**
+     * Assign tokens doc for parsers.
+     */
+    private void assignTokensDoc (Collection<Document> docs)
+    {
+        if (m_tokens.size () == 0)
+        {
+            return;
+        }
+        HashSet<String> usedTokenClass = new HashSet<String> ();
+        for (Document doc : docs)
+        {
+            if (doc.hasTokens ())
+                continue;
+            // check if the user specified a token class
+            String cl = ClassVisitor.getTokenClass (doc);
+            if (cl != null)
+            {
+                Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
+                if (tokensDocs == null)
+                {
+                    error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
+                    continue;
+                }
+                addTokens (doc, tokensDocs);
+                usedTokenClass.add (cl);
 
-				continue;
-			}
-			// now try to look for nested class
-			String match = ClassVisitor.getInputClass (doc) + ".";
-			for (String tokenCl : m_tokens.keySet ())
-			{
-				if (tokenCl.startsWith (match) && !usedTokenClass.contains (tokenCl))
-				{
-					addTokens (doc, m_tokens.get (tokenCl));
-					usedTokenClass.add (tokenCl);
-					break;
-				}
-			}
-		}
-	}
+                continue;
+            }
+            // now try to look for nested class
+            String match = ClassVisitor.getInputClass (doc) + ".";
+            for (String tokenCl : m_tokens.keySet ())
+            {
+                if (tokenCl.startsWith (match) && !usedTokenClass.contains (tokenCl))
+                {
+                    addTokens (doc, m_tokens.get (tokenCl));
+                    usedTokenClass.add (tokenCl);
+                    break;
+                }
+            }
+        }
+    }
 
-	private void addDefaultCode (Collection<Document> docs)
-	{
-		for (Document doc : docs)
-		{
-			try
-			{
-				Map<String, Object> map = new HashMap<String, Object> ();
-				StringWriter sw = new StringWriter ();
-				String inputClass = ClassVisitor.getInputClass (doc);
-				map.put ("child", inputClass);
-				if (doc.getLexer () != null)
-					map.put ("states", doc.getLexer ().getLexerStates ());
-				TemplateCoverage.process (Resources.template, map, sw);
-				doc.addCode ("default", sw.toString ());
-			}
-			catch (Exception ex)
-			{
-				error (ex, m_visitors.get (doc));
-			}
-		}
-	}
+    private void addDefaultCode (Collection<Document> docs)
+    {
+        for (Document doc : docs)
+        {
+            try
+            {
+                Map<String, Object> map = new HashMap<String, Object> ();
+                StringWriter sw = new StringWriter ();
+                String inputClass = ClassVisitor.getInputClass (doc);
+                map.put ("child", inputClass);
+                if (doc.getLexer () != null)
+                    map.put ("states", doc.getLexer ().getLexerStates ());
+                TemplateCoverage.process (Resources.template, map, sw);
+                doc.addCode ("default", sw.toString ());
+            }
+            catch (Exception ex)
+            {
+                error (ex, m_visitors.get (doc));
+            }
+        }
+    }
 
-	private void addOptionMap (HashSet<String> set, OptionMap options)
-	{
-		for (String option : options.getAvailableOptions ())
-		{
-			option = option.substring (1);
-			set.add (option);
-		}
-	}
+    private void addOptionMap (HashSet<String> set, OptionMap options)
+    {
+        for (String option : options.getAvailableOptions ())
+        {
+            option = option.substring (1);
+            set.add (option);
+        }
+    }
 
-	/**
-	 * We here returns all possible options CookCC supports
-	 *
-	 * @return  a set of string options CookCC supports
-	 */
-	@Override
-	public Set<String> getSupportedOptions ()
-	{
-		HashSet<String> set = new HashSet<String> ();
-		// add the global options
-		OptionMap options = Main.getOptions ();
-		addOptionMap (set, options);
+    /**
+     * We here returns all possible options CookCC supports
+     *
+     * @return  a set of string options CookCC supports
+     */
+    @Override
+    public Set<String> getSupportedOptions ()
+    {
+        HashSet<String> set = new HashSet<String> ();
+        // add the global options
+        OptionMap options = Main.getOptions ();
+        addOptionMap (set, options);
 
-		// for each language, add its options
-		for (String lang : Main.getLanguages ())
-		{
-			try
-			{
-				options = Main.getCodeGen (lang).getOptions ();
-				addOptionMap (set, options);
-			}
-			catch (Exception ex)
-			{
-			}
-		}
-		return set;
-	}
+        // for each language, add its options
+        for (String lang : Main.getLanguages ())
+        {
+            try
+            {
+                options = Main.getCodeGen (lang).getOptions ();
+                addOptionMap (set, options);
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+        return set;
+    }
 
-	@Override
-	public Set<String> getSupportedAnnotationTypes ()
-	{
-		HashSet<String> set = new HashSet<String> ();
-		set.add ("org.yuanheng.cookcc.*");
-		return set;
-	}
+    @Override
+    public Set<String> getSupportedAnnotationTypes ()
+    {
+        HashSet<String> set = new HashSet<String> ();
+        set.add ("org.yuanheng.cookcc.*");
+        return set;
+    }
 
-	@Override
-	public SourceVersion getSupportedSourceVersion ()
-	{
-		return SourceVersion.latestSupported ();
-	}
+    @Override
+    public SourceVersion getSupportedSourceVersion ()
+    {
+        return SourceVersion.latestSupported ();
+    }
 
-	@Override
-	public void init (ProcessingEnvironment env)
-	{
-		m_env = env;
-		m_typeUtils = env.getTypeUtils ();
-		m_elementUtils = env.getElementUtils ();
-		// m_filer = env.getFiler ();
-		m_messager = env.getMessager ();
+    @Override
+    public void init (ProcessingEnvironment env)
+    {
+        m_env = env;
+        m_typeUtils = env.getTypeUtils ();
+        m_elementUtils = env.getElementUtils ();
+        // m_filer = env.getFiler ();
+        m_messager = env.getMessager ();
 
-		log ("Initiating COOKCC APT");
+        log ("Initiating COOKCC APT");
 
-		Map<String, String> ccOptions = convertOptions (env.getOptions ());
-		try
-		{
-			Main.parseOptions (ccOptions);
-		}
-		catch (Exception ex)
-		{
-			// such as an invalid -A option value
-			String message = ex.getMessage ();
-			error (message == null ? ex.toString () : message);
-		}
-	}
+        Map<String, String> ccOptions = convertOptions (env.getOptions ());
+        try
+        {
+            Main.parseOptions (ccOptions);
+        }
+        catch (Exception ex)
+        {
+            // such as an invalid -A option value
+            String message = ex.getMessage ();
+            error (message == null ? ex.toString () : message);
+        }
+    }
 
-	public void visit (Element elem)
-	{
-		if (elem.getKind () == ElementKind.ENUM)
-		{
-			TypeElement typeElem = (TypeElement)elem;
-			String className = typeElem.getQualifiedName ().toString ();
+    public void visit (Element elem)
+    {
+        if (elem.getKind () == ElementKind.ENUM)
+        {
+            TypeElement typeElem = (TypeElement)elem;
+            String className = typeElem.getQualifiedName ().toString ();
 
-			if (m_tokens.get (className) != null)
-			{
-				// already has it
-				log ("Already visited enum " + typeElem + ".");
-				return;
-			}
-			EnumVisitor enumVisitor = new EnumVisitor (this);
-			enumVisitor.visit (typeElem);
-			m_tokens.put (className, enumVisitor.getTokens ());
-		}
-		else if (elem.getKind () == ElementKind.CLASS)
-		{
-			TypeElement typeElem = (TypeElement)elem;
-			String className = typeElem.getQualifiedName ().toString ();
+            if (m_tokens.get (className) != null)
+            {
+                // already has it
+                log ("Already visited enum " + typeElem + ".");
+                return;
+            }
+            EnumVisitor enumVisitor = new EnumVisitor (this);
+            enumVisitor.visit (typeElem);
+            m_tokens.put (className, enumVisitor.getTokens ());
+        }
+        else if (elem.getKind () == ElementKind.CLASS)
+        {
+            TypeElement typeElem = (TypeElement)elem;
+            String className = typeElem.getQualifiedName ().toString ();
 
-			CookCCOption option = typeElem.getAnnotation (CookCCOption.class);
-			if (option == null)
-			{
-				return;
-			}
+            CookCCOption option = typeElem.getAnnotation (CookCCOption.class);
+            if (option == null)
+            {
+                return;
+            }
 
-			if (m_docs.get (className) != null)
-			{
-				// already has it
-				log ("Already visited class " + typeElem + ".");
-				return;
-			}
+            if (m_docs.get (className) != null)
+            {
+                // already has it
+                log ("Already visited class " + typeElem + ".");
+                return;
+            }
 
-			ClassVisitor classVisitor = new ClassVisitor (this);
-			try
-			{
-				classVisitor.visit (option, typeElem);
-			}
-			catch (Exception ex)
-			{
-				// such as a @Rule whose args do not match the method; skip the class
-				String message = ex.getMessage ();
-				error (message == null ? ex.toString () : message, classVisitor.getCurrentLocation ());
-				return;
-			}
-			m_docs.put (className, classVisitor.getDoc ());
-			m_visitors.put (classVisitor.getDoc (), classVisitor);
-		}
-	}
+            ClassVisitor classVisitor = new ClassVisitor (this);
+            try
+            {
+                classVisitor.visit (option, typeElem);
+            }
+            catch (Exception ex)
+            {
+                // such as a @Rule whose args do not match the method; skip the class
+                String message = ex.getMessage ();
+                error (message == null ? ex.toString () : message, classVisitor.getCurrentLocation ());
+                return;
+            }
+            m_docs.put (className, classVisitor.getDoc ());
+            m_visitors.put (classVisitor.getDoc (), classVisitor);
+        }
+    }
 
-	@Override
-	public boolean process (Set<? extends TypeElement> annotations, RoundEnvironment roundEnv)
-	{
-		if (roundEnv.processingOver ())
-		{
-			// the options were set up for this thread in init ()
-			Main.endRun ();
-			return false;
-		}
-		try
-		{
-			// Scan CookCCToken classes
-			for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCToken.class))
-			{
-				visit (elem);
-			}
+    @Override
+    public boolean process (Set<? extends TypeElement> annotations, RoundEnvironment roundEnv)
+    {
+        if (roundEnv.processingOver ())
+        {
+            // the options were set up for this thread in init ()
+            Main.endRun ();
+            return false;
+        }
+        try
+        {
+            // Scan CookCCToken classes
+            for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCToken.class))
+            {
+                visit (elem);
+            }
 
-			// Scan CookCCOption classes
-			for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCOption.class))
-			{
-				visit (elem);
-			}
+            // Scan CookCCOption classes
+            for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCOption.class))
+            {
+                visit (elem);
+            }
 
-			// Generate only the documents found in this round.  Those from
-			// earlier rounds are already generated, and generating them again
-			// would write the same files once more.
-			List<Document> docs = new ArrayList<Document> ();
-			for (Document doc : m_docs.values ())
-			{
-				if (m_generated.add (doc))
-				{
-					docs.add (doc);
-				}
-			}
-			if (docs.isEmpty ())
-			{
-				return false;
-			}
+            // Generate only the documents found in this round.  Those from
+            // earlier rounds are already generated, and generating them again
+            // would write the same files once more.
+            List<Document> docs = new ArrayList<Document> ();
+            for (Document doc : m_docs.values ())
+            {
+                if (m_generated.add (doc))
+                {
+                    docs.add (doc);
+                }
+            }
+            if (docs.isEmpty ())
+            {
+                return false;
+            }
 
-			assignTokensDoc (docs);
-			addDefaultCode (docs);
+            assignTokensDoc (docs);
+            addDefaultCode (docs);
 
-			// Scan TokenDoc classes
-			CodeGen codeGen = Main.getCodeGen ();
-			OptionMap options = codeGen.getOptions ();
-			for (Document doc : docs)
-			{
-				try
-				{
-					// setup the code generators with some options that are geared toward
-					// JavaCodeGen.  Other code generators would ignore them.
+            // Scan TokenDoc classes
+            CodeGen codeGen = Main.getCodeGen ();
+            OptionMap options = codeGen.getOptions ();
+            for (Document doc : docs)
+            {
+                try
+                {
+                    // setup the code generators with some options that are geared toward
+                    // JavaCodeGen.  Other code generators would ignore them.
 
-					options.addOption (ClassOption.OPTION_CLASS, ClassVisitor.getOutputClass (doc));
-					// very important, this option should be consulted from OptionMap
-					if (ClassVisitor.isPublic (doc))
-						options.addOption (JavaCodeGen.OPTION_PUBLIC);
-					else
-						options.removeOption (JavaCodeGen.OPTION_PUBLIC);
-					options.addOption (JavaCodeGen.OPTION_GENERICS);
-					options.addOption (AbstractOption.OPTION_ABSTRACT);
-					// Users of the annotation processor have cookcc-annot on their
-					// class path, so mark the output with its Generated annotation.
-					if (codeGen instanceof JavaCodeGen)
-					{
-						((JavaCodeGen)codeGen).setGeneratedAnnotation (Generated.class.getName ());
-					}
-					codeGen.generateOutput (doc);
-				}
-				catch (Exception ex)
-				{
-					error (ex, m_visitors.get (doc));
-				}
-			}
-			return true;
-		}
-		catch (Exception ex)
-		{
-			String message = ex.getMessage ();
-			error (message == null ? ex.toString () : message);
-			ex.printStackTrace ();
-			return false;
-		}
-	}
+                    options.addOption (ClassOption.OPTION_CLASS, ClassVisitor.getOutputClass (doc));
+                    // very important, this option should be consulted from OptionMap
+                    if (ClassVisitor.isPublic (doc))
+                        options.addOption (JavaCodeGen.OPTION_PUBLIC);
+                    else
+                        options.removeOption (JavaCodeGen.OPTION_PUBLIC);
+                    options.addOption (JavaCodeGen.OPTION_GENERICS);
+                    options.addOption (AbstractOption.OPTION_ABSTRACT);
+                    // Users of the annotation processor have cookcc-annot on their
+                    // class path, so mark the output with its Generated annotation.
+                    if (codeGen instanceof JavaCodeGen)
+                    {
+                        ((JavaCodeGen)codeGen).setGeneratedAnnotation (Generated.class.getName ());
+                    }
+                    codeGen.generateOutput (doc);
+                }
+                catch (Exception ex)
+                {
+                    error (ex, m_visitors.get (doc));
+                }
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            String message = ex.getMessage ();
+            error (message == null ? ex.toString () : message);
+            ex.printStackTrace ();
+            return false;
+        }
+    }
 
-	@Override
-	public Iterable<? extends Completion> getCompletions (Element element, AnnotationMirror annotation, ExecutableElement member, String userText)
-	{
-		return null;
-	}
+    @Override
+    public Iterable<? extends Completion> getCompletions (Element element, AnnotationMirror annotation, ExecutableElement member, String userText)
+    {
+        return null;
+    }
 }

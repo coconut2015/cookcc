@@ -20,46 +20,46 @@ package org.yuanheng.cookcc.lexer;
  */
 class CharPattern implements Pattern
 {
-	private final char m_char;
+    private final char m_char;
 
-	public CharPattern (char ch)
-	{
-		m_char = ch;
-	}
+    public CharPattern (char ch)
+    {
+        m_char = ch;
+    }
 
-	public char getChar ()
-	{
-		return m_char;
-	}
+    public char getChar ()
+    {
+        return m_char;
+    }
 
-	public int getLength ()
-	{
-		return 1;
-	}
+    public int getLength ()
+    {
+        return 1;
+    }
 
-	@Override
-	public String toString ()
-	{
-		switch (m_char)
-		{
-			case '(':
-			case ')':
-				return "\\" + m_char;
-			default:
-				return CCL.toString (m_char);
-		}
-	}
+    @Override
+    public String toString ()
+    {
+        switch (m_char)
+        {
+            case '(':
+            case ')':
+                return "\\" + m_char;
+            default:
+                return CCL.toString (m_char);
+        }
+    }
 
-	public NFA constructNFA (NFAFactory factory, NFA start)
-	{
-		factory.setNFA (start, m_char, null);
-		NFA end = factory.createNFA (start);
-		start.next = end;
-		return end;
-	}
+    public NFA constructNFA (NFAFactory factory, NFA start)
+    {
+        factory.setNFA (start, m_char, null);
+        NFA end = factory.createNFA (start);
+        start.next = end;
+        return end;
+    }
 
-	public boolean hasSubExpression ()
-	{
-		return false;
-	}
+    public boolean hasSubExpression ()
+    {
+        return false;
+    }
 }

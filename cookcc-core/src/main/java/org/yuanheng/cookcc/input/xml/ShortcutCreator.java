@@ -27,17 +27,17 @@ import cookxml.core.util.TextUtils;
  */
 class ShortcutCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.setDoAdd (false);
-		ShortcutDoc shortcut = new ShortcutDoc ();
-		shortcut.setPattern (TextUtils.getText (elm));
-		return shortcut;
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.setDoAdd (false);
+        ShortcutDoc shortcut = new ShortcutDoc ();
+        shortcut.setPattern (TextUtils.getText (elm));
+        return shortcut;
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.addChild (parentNS, parentTag, elm, parentObj, obj);
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.addChild (parentNS, parentTag, elm, parentObj, obj);
+        return obj;
+    }
 }

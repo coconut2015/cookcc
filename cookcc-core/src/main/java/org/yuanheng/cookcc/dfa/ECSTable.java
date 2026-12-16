@@ -24,45 +24,45 @@ import org.yuanheng.cookcc.lexer.Lexer;
  */
 public class ECSTable
 {
-	private final Lexer m_lexer;
+    private final Lexer m_lexer;
 
-	private int[] m_ecs;
-	private int[][] m_table;
+    private int[] m_ecs;
+    private int[][] m_table;
 
-	public ECSTable (Lexer lexer)
-	{
-		m_lexer = lexer;
-	}
+    public ECSTable (Lexer lexer)
+    {
+        m_lexer = lexer;
+    }
 
-	public int[] getEcs ()
-	{
-		if (m_ecs == null)
-			m_ecs = m_lexer.getECS ().getGroups ().clone ();
-		return m_ecs;
-	}
+    public int[] getEcs ()
+    {
+        if (m_ecs == null)
+            m_ecs = m_lexer.getECS ().getGroups ().clone ();
+        return m_ecs;
+    }
 
-	public int[][] getTable ()
-	{
-		if (m_table == null)
-		{
-			DFATable dfa = m_lexer.getDFA ();
-			int rows = dfa.size ();
-			int cols = m_lexer.getECS ().getGroupCount ();
-			int[][] table = new int[rows][cols];
-			for (int i = 0; i < rows; ++i)
-			{
-				short[] states = dfa.getRow (i).getStates ();
-				int[] array = table[i];
-				for (int j = 0; j < cols; ++j)
-					array[j] = states[j];
-			}
-			m_table = table;
-		}
-		return m_table;
-	}
+    public int[][] getTable ()
+    {
+        if (m_table == null)
+        {
+            DFATable dfa = m_lexer.getDFA ();
+            int rows = dfa.size ();
+            int cols = m_lexer.getECS ().getGroupCount ();
+            int[][] table = new int[rows][cols];
+            for (int i = 0; i < rows; ++i)
+            {
+                short[] states = dfa.getRow (i).getStates ();
+                int[] array = table[i];
+                for (int j = 0; j < cols; ++j)
+                    array[j] = states[j];
+            }
+            m_table = table;
+        }
+        return m_table;
+    }
 
-	public int getSize ()
-	{
-		return m_lexer.getDFA ().size ();
-	}
+    public int getSize ()
+    {
+        return m_lexer.getDFA ().size ();
+    }
 }

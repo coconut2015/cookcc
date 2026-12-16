@@ -26,15 +26,15 @@ package org.yuanheng.cookcc.exception;
  */
 public class FatalErrorException extends RuntimeException
 {
-	private static final long serialVersionUID = 2894617094683466412L;
+    private static final long serialVersionUID = 2894617094683466412L;
 
-	public FatalErrorException (String msg)
-	{
-		super (msg);
-	}
+    public FatalErrorException (String msg)
+    {
+        super (msg);
+    }
 
-	public FatalErrorException (String msg, Throwable cause)
-	{
-		super (msg, cause);
-	}
+    public FatalErrorException (String msg, Throwable cause)
+    {
+        super (msg, cause);
+    }
 }

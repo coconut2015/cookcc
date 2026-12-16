@@ -33,10 +33,10 @@ import java.lang.annotation.RetentionPolicy;
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface RuleContainer
 {
-	/**
-	 * The stacked annotations, in source order.
-	 *
-	 * @return  an array of {@link Rule}.
-	 */
-	Rule[] value ();
+    /**
+     * The stacked annotations, in source order.
+     *
+     * @return  an array of {@link Rule}.
+     */
+    Rule[] value ();
 }

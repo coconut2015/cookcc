@@ -23,28 +23,28 @@ package org.yuanheng.cookcc.interfaces;
  */
 public interface OptionHandler
 {
-	/**
-	 * Indicates the option string
-	 *
-	 * @return  the option string
-	 */
-	public String getOption ();
+    /**
+     * Indicates the option string
+     *
+     * @return  the option string
+     */
+    public String getOption ();
 
-	/**
-	 * Indicates whether or not this option requires an argument.
-	 *
-	 * @return  whether or not this option requires an argument.
-	 */
-	public boolean requireArguments ();
+    /**
+     * Indicates whether or not this option requires an argument.
+     *
+     * @return  whether or not this option requires an argument.
+     */
+    public boolean requireArguments ();
 
-	/**
-	 * This function parses the argument at the current index.
-	 * If this function recognizes the argument, it would return
-	 * the number of arguments being read.  Otherwise, just return
-	 * 0 to indicate that it was not handled.
-	 *
-	 * @param   value       the argument for the option
-	 * @throws  Exception   in case of error.
-	 */
-	public void handleOption (String value) throws Exception;
+    /**
+     * This function parses the argument at the current index.
+     * If this function recognizes the argument, it would return
+     * the number of arguments being read.  Otherwise, just return
+     * 0 to indicate that it was not handled.
+     *
+     * @param   value       the argument for the option
+     * @throws  Exception   in case of error.
+     */
+    public void handleOption (String value) throws Exception;
 }

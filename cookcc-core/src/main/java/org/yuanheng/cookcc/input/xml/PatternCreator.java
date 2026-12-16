@@ -28,20 +28,20 @@ import cookxml.core.util.TextUtils;
  */
 class PatternCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.setDoAdd (false);
-		PatternDoc pattern = new PatternDoc (false);
-		pattern.setPattern (TextUtils.getText (elm));
-		Integer lineNum = (Integer)elm.getUserData ("line");
-		if (lineNum != null)
-			pattern.setLineNumber (lineNum.intValue ());
-		return pattern;
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.setDoAdd (false);
+        PatternDoc pattern = new PatternDoc (false);
+        pattern.setPattern (TextUtils.getText (elm));
+        Integer lineNum = (Integer)elm.getUserData ("line");
+        if (lineNum != null)
+            pattern.setLineNumber (lineNum.intValue ());
+        return pattern;
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		((RuleDoc)parentObj).addPattern ((PatternDoc)obj);
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        ((RuleDoc)parentObj).addPattern ((PatternDoc)obj);
+        return obj;
+    }
 }

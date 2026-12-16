@@ -27,66 +27,66 @@ import org.yuanheng.cookcc.Lex;
 @CookCCOption (lexerTable = "ecs")
 public class LexerState extends Lexer
 {
-	private boolean m_checkedUnknown;
+    private boolean m_checkedUnknown;
 
-	@Lex (pattern = "\"(*\"", state = "INITIAL")
-	protected void openComment ()
-	{
-		yyPushLexerState ("COMMENT");
-		System.out.print ("[open]");
-		if (!m_checkedUnknown)
-		{
-			m_checkedUnknown = true;
-			try
-			{
-				yyPushLexerState ("UNKNOWN");
-			}
-			catch (IllegalArgumentException ex)
-			{
-				System.out.print ("[" + ex.getClass ().getSimpleName () + ": " + ex.getMessage () + "]");
-			}
-		}
-	}
+    @Lex (pattern = "\"(*\"", state = "INITIAL")
+    protected void openComment ()
+    {
+        yyPushLexerState ("COMMENT");
+        System.out.print ("[open]");
+        if (!m_checkedUnknown)
+        {
+            m_checkedUnknown = true;
+            try
+            {
+                yyPushLexerState ("UNKNOWN");
+            }
+            catch (IllegalArgumentException ex)
+            {
+                System.out.print ("[" + ex.getClass ().getSimpleName () + ": " + ex.getMessage () + "]");
+            }
+        }
+    }
 
-	@Lex (pattern = "\"(*\"", state = "COMMENT")
-	protected void nestComment ()
-	{
-		yyPushLexerState ("COMMENT");
-		System.out.print ("[nest]");
-	}
+    @Lex (pattern = "\"(*\"", state = "COMMENT")
+    protected void nestComment ()
+    {
+        yyPushLexerState ("COMMENT");
+        System.out.print ("[nest]");
+    }
 
-	@Lex (pattern = "\"*)\"", state = "COMMENT")
-	protected void closeComment ()
-	{
-		yyPopLexerState ();
-		System.out.print ("[close]");
-	}
+    @Lex (pattern = "\"*)\"", state = "COMMENT")
+    protected void closeComment ()
+    {
+        yyPopLexerState ();
+        System.out.print ("[close]");
+    }
 
-	@Lex (pattern = ".|\\n", state = "COMMENT")
-	protected void ignoreComment ()
-	{
-	}
+    @Lex (pattern = ".|\\n", state = "COMMENT")
+    protected void ignoreComment ()
+    {
+    }
 
-	@Lex (pattern = ".|\\n", state = "INITIAL")
-	protected void echoChar ()
-	{
-		echo ();
-	}
+    @Lex (pattern = ".|\\n", state = "INITIAL")
+    protected void echoChar ()
+    {
+        echo ();
+    }
 
-	@Lex (pattern = "<<EOF>>", state = "INITIAL, COMMENT")
-	protected int scanEOF ()
-	{
-		System.out.println ("[[EOF]]");
-		return 0;
-	}
+    @Lex (pattern = "<<EOF>>", state = "INITIAL, COMMENT")
+    protected int scanEOF ()
+    {
+        System.out.println ("[[EOF]]");
+        return 0;
+    }
 
-	public static void main (String[] args) throws IOException
-	{
-		LexerState lexer = new LexerState ();
-		if (args.length > 0)
-		{
-			lexer.setInput (new FileInputStream (args[0]));
-		}
-		lexer.yyLex ();
-	}
+    public static void main (String[] args) throws IOException
+    {
+        LexerState lexer = new LexerState ();
+        if (args.length > 0)
+        {
+            lexer.setInput (new FileInputStream (args[0]));
+        }
+        lexer.yyLex ();
+    }
 }

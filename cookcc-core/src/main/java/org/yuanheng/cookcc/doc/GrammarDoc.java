@@ -22,90 +22,90 @@ import java.util.LinkedList;
  */
 public class GrammarDoc extends TreeDoc
 {
-	private final String m_rule;
+    private final String m_rule;
 
-	private final LinkedList<RhsDoc> m_rhs = new LinkedList<RhsDoc> ();
+    private final LinkedList<RhsDoc> m_rhs = new LinkedList<RhsDoc> ();
 
-	private char m_type = 'n';
-	private int m_symbol;
+    private char m_type = 'n';
+    private int m_symbol;
 
-	public GrammarDoc (String rule)
-	{
-		if (rule == null || rule.length () == 0)
-			throw new IllegalArgumentException ("rule must not be empty.");
-		m_rule = rule;
-	}
+    public GrammarDoc (String rule)
+    {
+        if (rule == null || rule.length () == 0)
+            throw new IllegalArgumentException ("rule must not be empty.");
+        m_rule = rule;
+    }
 
-	/**
-	 * Internally called for internally generated grammar rules.
-	 *
-	 * @param   type    One of 'n', '?', '+', '*', '|', 'g'.
-	 */
-	public void internalSetType (char type)
-	{
-		m_type = type;
-	}
+    /**
+     * Internally called for internally generated grammar rules.
+     *
+     * @param   type    One of 'n', '?', '+', '*', '|', 'g'.
+     */
+    public void internalSetType (char type)
+    {
+        m_type = type;
+    }
 
-	/**
-	 * Internally called for setting the symbol for the rule.
-	 *
-	 * @param   symbol  integer value of the symbol
-	 */
-	public void internalSetSymbol (int symbol)
-	{
-		m_symbol = symbol;
-	}
+    /**
+     * Internally called for setting the symbol for the rule.
+     *
+     * @param   symbol  integer value of the symbol
+     */
+    public void internalSetSymbol (int symbol)
+    {
+        m_symbol = symbol;
+    }
 
-	/**
-	 * Gets the integer symbol value for the rule.
-	 *
-	 * @return  the integer symbol value for the rule.
-	 */
-	public int getSymbol ()
-	{
-		return m_symbol;
-	}
+    /**
+     * Gets the integer symbol value for the rule.
+     *
+     * @return  the integer symbol value for the rule.
+     */
+    public int getSymbol ()
+    {
+        return m_symbol;
+    }
 
-	/**
-	 * The type of the rule.
-	 *
-	 * <ul>
-	 *  <li>'n' - normal rules</li>
-	 *  <li>'?' - optional</li>
-	 *  <li>'*' - optional list</li>
-	 *  <li>'+' - list</li>
-	 *  <li>'|' - an OR operation
-	 * </ul>
-	 *
-	 * @return  One of 'n', '?', '+', '*'.
-	 */
-	public char getType ()
-	{
-		return m_type;
-	}
+    /**
+     * The type of the rule.
+     *
+     * <ul>
+     *  <li>'n' - normal rules</li>
+     *  <li>'?' - optional</li>
+     *  <li>'*' - optional list</li>
+     *  <li>'+' - list</li>
+     *  <li>'|' - an OR operation
+     * </ul>
+     *
+     * @return  One of 'n', '?', '+', '*'.
+     */
+    public char getType ()
+    {
+        return m_type;
+    }
 
-	public String getRule ()
-	{
-		return m_rule;
-	}
+    public String getRule ()
+    {
+        return m_rule;
+    }
 
-	public void addRhs (RhsDoc rhs)
-	{
-		m_rhs.add (rhs);
-	}
+    public void addRhs (RhsDoc rhs)
+    {
+        m_rhs.add (rhs);
+    }
 
-	public RhsDoc[] getRhs ()
-	{
-		return m_rhs.toArray (new RhsDoc[m_rhs.size ()]);
-	}
+    public RhsDoc[] getRhs ()
+    {
+        return m_rhs.toArray (new RhsDoc[m_rhs.size ()]);
+    }
 
-	/**
-	 * Internal use for parsing input.  Utility function.
-	 *
-	 * @return  the last RhsDoc added to this grammar.
-	 */
-	public RhsDoc getLastRhs ()
-	{
-		return m_rhs.getLast ();
-	}
+    /**
+     * Internal use for parsing input.  Utility function.
+     *
+     * @return  the last RhsDoc added to this grammar.
+     */
+    public RhsDoc getLastRhs ()
+    {
+        return m_rhs.getLast ();
+    }
 }

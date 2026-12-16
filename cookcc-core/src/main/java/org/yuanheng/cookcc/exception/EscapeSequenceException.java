@@ -22,20 +22,20 @@ import java.text.MessageFormat;
  */
 public class EscapeSequenceException extends RuntimeException
 {
-	private static final long serialVersionUID = -8522981046480956423L;
+    private static final long serialVersionUID = -8522981046480956423L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("invalid escape sequence {0}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("invalid escape sequence {0}");
 
-	private String m_esc;
+    private String m_esc;
 
-	public EscapeSequenceException (String esc)
-	{
-		m_esc = esc;
-	}
+    public EscapeSequenceException (String esc)
+    {
+        m_esc = esc;
+    }
 
-	@Override
-	public String toString ()
-	{
-		return ERROR_MSG.format (new String[]{m_esc});
-	}
+    @Override
+    public String toString ()
+    {
+        return ERROR_MSG.format (new String[]{m_esc});
+    }
 }

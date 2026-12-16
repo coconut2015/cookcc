@@ -24,106 +24,106 @@ import org.yuanheng.cookcc.dfa.DFATable;
  */
 class LALR
 {
-	private final Parser m_parser;
+    private final Parser m_parser;
 
-	public LALR (Parser parser)
-	{
-		m_parser = parser;
-	}
+    public LALR (Parser parser)
+    {
+        m_parser = parser;
+    }
 
-	void propagateMove (ItemSet itemSet, int state)
-	{
-		DFATable dfa = m_parser.getDFA ();
-		ArrayList<short[]> gotoTable = m_parser.getGoto ();
-		short[] dfaColumn = dfa.getRow (state).getStates ();
-		short[] gotoColumn = gotoTable.get (state);
+    void propagateMove (ItemSet itemSet, int state)
+    {
+        DFATable dfa = m_parser.getDFA ();
+        ArrayList<short[]> gotoTable = m_parser.getGoto ();
+        short[] dfaColumn = dfa.getRow (state).getStates ();
+        short[] gotoColumn = gotoTable.get (state);
 
-		int[] usedSymbols = m_parser.getUsedSymbols ();
+        int[] usedSymbols = m_parser.getUsedSymbols ();
 
-		int usedSymbolCount = m_parser.getUsedSymbolCount ();
-		int usedTerminalCount = m_parser.getUsedTerminalCount ();
+        int usedSymbolCount = m_parser.getUsedSymbolCount ();
+        int usedTerminalCount = m_parser.getUsedTerminalCount ();
 
-		for (int i = 0; i < usedSymbolCount; ++i)
-		{
-			short destState;
+        for (int i = 0; i < usedSymbolCount; ++i)
+        {
+            short destState;
 
-			if (i < usedTerminalCount)
-				destState = dfaColumn[i];
-			else
-				destState = gotoColumn[i - usedTerminalCount];
+            if (i < usedTerminalCount)
+                destState = dfaColumn[i];
+            else
+                destState = gotoColumn[i - usedTerminalCount];
 
-			if (destState <= 0)
-				continue;
+            if (destState <= 0)
+                continue;
 
-			// there is a move for _tokens[i], propagate lookahead
-			// to that state
+            // there is a move for _tokens[i], propagate lookahead
+            // to that state
 
-			ItemSet destSet = m_parser._DFAStates.get (destState);
+            ItemSet destSet = m_parser._DFAStates.get (destState);
 
-			for (Item item : itemSet.getItems ())
-			{
-				int[] production = item.getProduction ().getProduction ();
-				int pos = item.getPosition ();
+            for (Item item : itemSet.getItems ())
+            {
+                int[] production = item.getProduction ().getProduction ();
+                int pos = item.getPosition ();
 
-				if (pos < production.length && production[pos] == usedSymbols[i])
-					destSet.updateItem (item.getProduction (), pos + 1, item.getLookahead ());
-			}
-		}
-	}
+                if (pos < production.length && production[pos] == usedSymbols[i])
+                    destSet.updateItem (item.getProduction (), pos + 1, item.getLookahead ());
+            }
+        }
+    }
 
-	//
-	// propagate lookaheads
-	//
-	void propagate ()
-	{
-		boolean changed = true;
+    //
+    // propagate lookaheads
+    //
+    void propagate ()
+    {
+        boolean changed = true;
 
-		ArrayList<ItemSet> dfaStates = m_parser._DFAStates;
+        ArrayList<ItemSet> dfaStates = m_parser._DFAStates;
 
-		while (changed)
-		{
-			changed = false;
+        while (changed)
+        {
+            changed = false;
 
-			// go through all item sets
-			for (int i = 0; i < dfaStates.size (); ++i)
-			{
-				ItemSet itemSet = dfaStates.get (i);
+            // go through all item sets
+            for (int i = 0; i < dfaStates.size (); ++i)
+            {
+                ItemSet itemSet = dfaStates.get (i);
 
-				if (!itemSet.isChanged ())
-					continue;
+                if (!itemSet.isChanged ())
+                    continue;
 
-				changed = true;
-				itemSet.setChanged (false);
+                changed = true;
+                itemSet.setChanged (false);
 
-				// first update closure
-				m_parser.propagateClosure (itemSet);
-				// then update
-				propagateMove (itemSet, i);
-			}
-		}
-	}
+                // first update closure
+                m_parser.propagateClosure (itemSet);
+                // then update
+                propagateMove (itemSet, i);
+            }
+        }
+    }
 
-	void build ()
-	{
-		// disable lookahead = comparison
-//		_compareLA = false;
+    void build ()
+    {
+        // disable lookahead = comparison
+//      _compareLA = false;
 
-		// first build DFA states of LR(0) items
+        // first build DFA states of LR(0) items
 
-		m_parser.buildStates (new LR0Closure (m_parser), Item.getClosureComparator ());
+        m_parser.buildStates (new LR0Closure (m_parser), Item.getClosureComparator ());
 
-		// then propagate lookaheads to the states
+        // then propagate lookaheads to the states
 
-		propagate ();
+        propagate ();
 
 /*
-		System.out.println ("== after propagation");
-		int size = m_parser._DFAStates.size ();
-		for (int i = 0; i < size; ++i)
-		{
-			System.out.println ("-- state " + i);
-			System.out.println (m_parser.toString (m_parser._DFAStates.get (i)));
-		}
+        System.out.println ("== after propagation");
+        int size = m_parser._DFAStates.size ();
+        for (int i = 0; i < size; ++i)
+        {
+            System.out.println ("-- state " + i);
+            System.out.println (m_parser.toString (m_parser._DFAStates.get (i)));
+        }
 */
-	}
+    }
 }

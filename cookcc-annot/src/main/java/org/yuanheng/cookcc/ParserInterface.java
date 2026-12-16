@@ -29,18 +29,18 @@ import java.io.IOException;
  */
 public interface ParserInterface
 {
-	/**
-	 * This function is used by the parser get the input from the lexer.
-	 *
-	 * @return  a status value.
-	 * @throws  IOException in case of I/O error.
-	 */
-	int yyLex () throws IOException;
+    /**
+     * This function is used by the parser get the input from the lexer.
+     *
+     * @return  a status value.
+     * @throws  IOException in case of I/O error.
+     */
+    int yyLex () throws IOException;
 
-	/**
-	 * Return the object associated with the token.
-	 *
-	 * @return  the object associated with the token.
-	 */
-	Object yyValue ();
+    /**
+     * Return the object associated with the token.
+     *
+     * @return  the object associated with the token.
+     */
+    Object yyValue ();
 }

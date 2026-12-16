@@ -23,7 +23,7 @@ import org.yuanheng.cookcc.doc.Document;
  */
 public interface CodeGen
 {
-	public void generateOutput (Document doc) throws Exception;
+    public void generateOutput (Document doc) throws Exception;
 
-	public OptionMap getOptions ();
+    public OptionMap getOptions ();
 }

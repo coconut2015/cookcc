@@ -26,43 +26,43 @@ import org.yuanheng.cookcc.parser.Parser;
  */
 public class ECSParserTable
 {
-	private final Parser m_parser;
+    private final Parser m_parser;
 
-	public ECSParserTable (Parser lexer)
-	{
-		m_parser = lexer;
-	}
+    public ECSParserTable (Parser lexer)
+    {
+        m_parser = lexer;
+    }
 
-	public int getSize ()
-	{
-		return m_parser.getDFA ().size ();
-	}
+    public int getSize ()
+    {
+        return m_parser.getDFA ().size ();
+    }
 
-	public int getTotalSize ()
-	{
-		int rows = m_parser.getDFA ().size ();
-		return rows * (m_parser.getUsedTerminalCount () + m_parser.getNonTerminalCount ());
-	}
+    public int getTotalSize ()
+    {
+        int rows = m_parser.getDFA ().size ();
+        return rows * (m_parser.getUsedTerminalCount () + m_parser.getNonTerminalCount ());
+    }
 
-	public int[][] getTable ()
-	{
-		DFATable dfa = m_parser.getDFA ();
-		ArrayList<short[]> gotoTable = m_parser.getGoto ();
-		int rows = dfa.size ();
-		int usedTerminalCount = m_parser.getUsedTerminalCount ();
-		int nonTerminalCount = m_parser.getNonTerminalCount ();
-		int cols = usedTerminalCount + nonTerminalCount;
-		int[][] table = new int[rows][cols];
-		for (int i = 0; i < rows; ++i)
-		{
-			short[] states = dfa.getRow (i).getStates ();
-			short[] gotos = gotoTable.get (i);
-			int[] array = table[i];
-			for (int j = 0; j < usedTerminalCount; ++j)
-				array[j] = states[j];
-			for (int j = 0; j < nonTerminalCount; ++j)
-				array[j + usedTerminalCount] = gotos[j];
-		}
-		return table;
-	}
+    public int[][] getTable ()
+    {
+        DFATable dfa = m_parser.getDFA ();
+        ArrayList<short[]> gotoTable = m_parser.getGoto ();
+        int rows = dfa.size ();
+        int usedTerminalCount = m_parser.getUsedTerminalCount ();
+        int nonTerminalCount = m_parser.getNonTerminalCount ();
+        int cols = usedTerminalCount + nonTerminalCount;
+        int[][] table = new int[rows][cols];
+        for (int i = 0; i < rows; ++i)
+        {
+            short[] states = dfa.getRow (i).getStates ();
+            short[] gotos = gotoTable.get (i);
+            int[] array = table[i];
+            for (int j = 0; j < usedTerminalCount; ++j)
+                array[j] = states[j];
+            for (int j = 0; j < nonTerminalCount; ++j)
+                array[j + usedTerminalCount] = gotos[j];
+        }
+        return table;
+    }
 }

@@ -22,26 +22,26 @@ import java.text.MessageFormat;
  */
 public class CCLException extends RuntimeException
 {
-	private static final long serialVersionUID = 4783770461588874348L;
+    private static final long serialVersionUID = 4783770461588874348L;
 
-	public static MessageFormat ERROR_MSG = new MessageFormat ("invalid character class {0}");
+    public static MessageFormat ERROR_MSG = new MessageFormat ("invalid character class {0}");
 
-	private String m_input;
+    private String m_input;
 
-	public CCLException (String input, Exception ex)
-	{
-		super (ex);
-		m_input = input;
-	}
+    public CCLException (String input, Exception ex)
+    {
+        super (ex);
+        m_input = input;
+    }
 
-	public CCLException (String input)
-	{
-		m_input = input;
-	}
+    public CCLException (String input)
+    {
+        m_input = input;
+    }
 
-	@Override
-	public String toString ()
-	{
-		return ERROR_MSG.format (new Object[]{m_input});
-	}
+    @Override
+    public String toString ()
+    {
+        return ERROR_MSG.format (new Object[]{m_input});
+    }
 }

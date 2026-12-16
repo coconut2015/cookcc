@@ -23,10 +23,10 @@ import org.junit.jupiter.api.Test;
  */
 public class TokenParserTest
 {
-	@Test
-	public void testActionParser () throws Exception
-	{
-		Assertions.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, TokenParser.parseString ("abc def '<' '>' 123 "));
-		Assertions.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, TokenParser.parseString ("abc \\x12 \\123 "));
-	}
+    @Test
+    public void testActionParser () throws Exception
+    {
+        Assertions.assertArrayEquals (new String[]{ "abc", "def", "'<'", "'>'", "123" }, TokenParser.parseString ("abc def '<' '>' 123 "));
+        Assertions.assertArrayEquals (new String[]{ "abc", "\\x12", "\\123" }, TokenParser.parseString ("abc \\x12 \\123 "));
+    }
 }

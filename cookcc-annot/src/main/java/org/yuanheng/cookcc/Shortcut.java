@@ -34,16 +34,16 @@ import java.lang.annotation.RetentionPolicy;
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Shortcut
 {
-	/**
-	 * The name of the shortcut.
-	 *
-	 * @return  the name of the shortcut.
-	 */
-	public abstract String name ();
-	/**
-	 * The regular expression pattern.
-	 *
-	 * @return  the regular expression pattern this shortcut represents.
-	 */
-	public abstract String pattern ();
+    /**
+     * The name of the shortcut.
+     *
+     * @return  the name of the shortcut.
+     */
+    public abstract String name ();
+    /**
+     * The regular expression pattern.
+     *
+     * @return  the regular expression pattern this shortcut represents.
+     */
+    public abstract String pattern ();
 }

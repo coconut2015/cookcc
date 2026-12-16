@@ -20,42 +20,42 @@ package org.yuanheng.cookcc.dfa;
  */
 public class DFARow
 {
-	private int m_caseValue;
-	private final short[] m_states;
+    private int m_caseValue;
+    private final short[] m_states;
 
-	public DFARow (int cols)
-	{
-		m_states = new short[cols];
-	}
+    public DFARow (int cols)
+    {
+        m_states = new short[cols];
+    }
 
-	private DFARow (DFARow other)
-	{
-		m_caseValue = other.m_caseValue;
-		m_states = other.m_states.clone ();
-	}
+    private DFARow (DFARow other)
+    {
+        m_caseValue = other.m_caseValue;
+        m_states = other.m_states.clone ();
+    }
 
-	public short[] getStates ()
-	{
-		return m_states;
-	}
+    public short[] getStates ()
+    {
+        return m_states;
+    }
 
-	public void setState (int col, int state)
-	{
-		m_states[col] = (short)state;
-	}
+    public void setState (int col, int state)
+    {
+        m_states[col] = (short)state;
+    }
 
-	public void setCaseValue (int caseValue)
-	{
-		m_caseValue = caseValue;
-	}
+    public void setCaseValue (int caseValue)
+    {
+        m_caseValue = caseValue;
+    }
 
-	public int getCaseValue ()
-	{
-		return m_caseValue;
-	}
+    public int getCaseValue ()
+    {
+        return m_caseValue;
+    }
 
-	public DFARow clone ()
-	{
-		return new DFARow (this);
-	}
+    public DFARow clone ()
+    {
+        return new DFARow (this);
+    }
 }

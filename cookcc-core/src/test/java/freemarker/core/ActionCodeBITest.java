@@ -25,75 +25,75 @@ import org.junit.jupiter.api.Test;
  */
 public class ActionCodeBITest
 {
-	@Test
-	public void testActionParser () throws Exception
-	{
-		Assertions.assertArrayEquals (new String[]{"abc", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("abc$$def$1hij"));
-		Assertions.assertArrayEquals (new String[]{ "", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("$$def$1hij"));
-	}
+    @Test
+    public void testActionParser () throws Exception
+    {
+        Assertions.assertArrayEquals (new String[]{"abc", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("abc$$def$1hij"));
+        Assertions.assertArrayEquals (new String[]{ "", "$", "def", "1", "hij" }, ActionCodeBI.parseActionCode ("$$def$1hij"));
+    }
 
-	@Test
-	public void testNoDelimiters ()
-	{
-		Assertions.assertArrayEquals (new String[]{ "abc" }, ActionCodeBI.parseActionCode ("abc"));
-		Assertions.assertArrayEquals (new String[0], ActionCodeBI.parseActionCode (""));
-	}
+    @Test
+    public void testNoDelimiters ()
+    {
+        Assertions.assertArrayEquals (new String[]{ "abc" }, ActionCodeBI.parseActionCode ("abc"));
+        Assertions.assertArrayEquals (new String[0], ActionCodeBI.parseActionCode (""));
+    }
 
-	@Test
-	public void testDelimiterAtEnd ()
-	{
-		Assertions.assertArrayEquals (new String[]{ "abc", "$" }, ActionCodeBI.parseActionCode ("abc$$"));
-		Assertions.assertArrayEquals (new String[]{ "x = ", "2" }, ActionCodeBI.parseActionCode ("x = $2"));
-	}
+    @Test
+    public void testDelimiterAtEnd ()
+    {
+        Assertions.assertArrayEquals (new String[]{ "abc", "$" }, ActionCodeBI.parseActionCode ("abc$$"));
+        Assertions.assertArrayEquals (new String[]{ "x = ", "2" }, ActionCodeBI.parseActionCode ("x = $2"));
+    }
 
-	@Test
-	public void testAdjacentDelimiters ()
-	{
-		// Even indexes are always code, odd indexes always delimiters, so an
-		// empty code string separates adjacent delimiters.
-		Assertions.assertArrayEquals (new String[]{ "", "1", "", "2" }, ActionCodeBI.parseActionCode ("$1$2"));
-		Assertions.assertArrayEquals (new String[]{ "", "$", "", "1", ";" }, ActionCodeBI.parseActionCode ("$$$1;"));
-	}
+    @Test
+    public void testAdjacentDelimiters ()
+    {
+        // Even indexes are always code, odd indexes always delimiters, so an
+        // empty code string separates adjacent delimiters.
+        Assertions.assertArrayEquals (new String[]{ "", "1", "", "2" }, ActionCodeBI.parseActionCode ("$1$2"));
+        Assertions.assertArrayEquals (new String[]{ "", "$", "", "1", ";" }, ActionCodeBI.parseActionCode ("$$$1;"));
+    }
 
-	@Test
-	public void testMultiDigitIndex ()
-	{
-		Assertions.assertArrayEquals (new String[]{ "f(", "10", ", ", "2", ")" }, ActionCodeBI.parseActionCode ("f($10, $2)"));
-	}
+    @Test
+    public void testMultiDigitIndex ()
+    {
+        Assertions.assertArrayEquals (new String[]{ "f(", "10", ", ", "2", ")" }, ActionCodeBI.parseActionCode ("f($10, $2)"));
+    }
 
-	@Test
-	public void testLoneDollarIsCode ()
-	{
-		Assertions.assertArrayEquals (new String[]{ "a$b" }, ActionCodeBI.parseActionCode ("a$b"));
-		Assertions.assertArrayEquals (new String[]{ "$" }, ActionCodeBI.parseActionCode ("$"));
-	}
+    @Test
+    public void testLoneDollarIsCode ()
+    {
+        Assertions.assertArrayEquals (new String[]{ "a$b" }, ActionCodeBI.parseActionCode ("a$b"));
+        Assertions.assertArrayEquals (new String[]{ "$" }, ActionCodeBI.parseActionCode ("$"));
+    }
 
-	@Test
-	public void testBuiltInInTemplate () throws Exception
-	{
-		// The same pattern that templates/java/class.ftl uses for parser actions.
-		String source = "<#list action?actioncode() as a><#if a_index % 2 == 0>${a}<#elseif a == \"$\">VAL<#else>ARG(${a})</#if></#list>";
-		Assertions.assertEquals ("VAL = ARG(1) + ARG(3);", render (source, model ("action", "$$ = $1 + $3;")));
-	}
+    @Test
+    public void testBuiltInInTemplate () throws Exception
+    {
+        // The same pattern that templates/java/class.ftl uses for parser actions.
+        String source = "<#list action?actioncode() as a><#if a_index % 2 == 0>${a}<#elseif a == \"$\">VAL<#else>ARG(${a})</#if></#list>";
+        Assertions.assertEquals ("VAL = ARG(1) + ARG(3);", render (source, model ("action", "$$ = $1 + $3;")));
+    }
 
-	@Test
-	public void testBuiltInReturnsSequence () throws Exception
-	{
-		Assertions.assertEquals ("5", render ("${action?actioncode()?size}", model ("action", "abc$$def$1hij")));
-	}
+    @Test
+    public void testBuiltInReturnsSequence () throws Exception
+    {
+        Assertions.assertEquals ("5", render ("${action?actioncode()?size}", model ("action", "abc$$def$1hij")));
+    }
 
-	@Test
-	public void testBuiltInRejectsNonBeanString () throws Exception
-	{
-		// A string literal is a SimpleScalar, not a beans-wrapped StringModel.
-		String message = renderError ("${\"abc\"?actioncode()?size}", model ());
-		assertContains ("string", message);
-	}
+    @Test
+    public void testBuiltInRejectsNonBeanString () throws Exception
+    {
+        // A string literal is a SimpleScalar, not a beans-wrapped StringModel.
+        String message = renderError ("${\"abc\"?actioncode()?size}", model ());
+        assertContains ("string", message);
+    }
 
-	@Test
-	public void testBuiltInRejectsNumber () throws Exception
-	{
-		String message = renderError ("${n?actioncode()?size}", model ("n", Integer.valueOf (1)));
-		assertContains ("string", message);
-	}
+    @Test
+    public void testBuiltInRejectsNumber () throws Exception
+    {
+        String message = renderError ("${n?actioncode()?size}", model ("n", Integer.valueOf (1)));
+        assertContains ("string", message);
+    }
 }

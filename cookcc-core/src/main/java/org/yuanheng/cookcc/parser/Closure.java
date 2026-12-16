@@ -20,5 +20,5 @@ package org.yuanheng.cookcc.parser;
  */
 interface Closure
 {
-	void closure (ItemSet itemSet);
+    void closure (ItemSet itemSet);
 }

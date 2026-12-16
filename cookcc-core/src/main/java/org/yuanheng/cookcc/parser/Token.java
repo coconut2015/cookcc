@@ -20,45 +20,45 @@ package org.yuanheng.cookcc.parser;
  */
 public class Token
 {
-	public final static int LEFT = 1;
-	public final static int RIGHT = 2;
-	public final static int NONASSOC = 3;
+    public final static int LEFT = 1;
+    public final static int RIGHT = 2;
+    public final static int NONASSOC = 3;
 
-	public final static Token DEFAULT = new Token ("@default", 0, 0, Token.NONASSOC);
+    public final static Token DEFAULT = new Token ("@default", 0, 0, Token.NONASSOC);
 
-	public final String name;
-	public final int level;
-	public final int value;
-	public final int type;
+    public final String name;
+    public final int level;
+    public final int value;
+    public final int type;
 
-	public Token (String name, int level, int value, int type)
-	{
-		this.name = name;
-		this.level = level;
-		this.value = value;
-		this.type = type;
-	}
+    public Token (String name, int level, int value, int type)
+    {
+        this.name = name;
+        this.level = level;
+        this.value = value;
+        this.type = type;
+    }
 
-	public Token (String name, int level, int value, String type)
-	{
-		this.name = name;
-		this.level = level;
-		this.value = value;
-		if (type == null || "nonassoc".equals (type))
-			this.type = NONASSOC;
-		else if ("left".equals (type))
-			this.type = LEFT;
-		else
-			this.type = RIGHT;
-	}
+    public Token (String name, int level, int value, String type)
+    {
+        this.name = name;
+        this.level = level;
+        this.value = value;
+        if (type == null || "nonassoc".equals (type))
+            this.type = NONASSOC;
+        else if ("left".equals (type))
+            this.type = LEFT;
+        else
+            this.type = RIGHT;
+    }
 
-	public String getName ()
-	{
-		return name;
-	}
+    public String getName ()
+    {
+        return name;
+    }
 
-	public int getValue ()
-	{
-		return value;
-	}
+    public int getValue ()
+    {
+        return value;
+    }
 }

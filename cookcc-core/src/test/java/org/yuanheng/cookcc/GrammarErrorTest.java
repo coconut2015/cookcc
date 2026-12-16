@@ -53,104 +53,104 @@ import org.yuanheng.cookcc.parser.Parser;
  */
 public class GrammarErrorTest
 {
-	private final static Pattern s_expect = Pattern.compile ("<!--\\s*expect:\\s*(\\w+):\\s(.*?)\\s*-->", Pattern.DOTALL);
+    private final static Pattern s_expect = Pattern.compile ("<!--\\s*expect:\\s*(\\w+):\\s(.*?)\\s*-->", Pattern.DOTALL);
 
-	/**
-	 * Lists the bad grammars.
-	 *
-	 * @return  the .xcc files in grammars/errors, sorted by name, each named
-	 *          after its file name.
-	 */
-	static List<Named<File>> grammars () throws Exception
-	{
-		URL url = GeneratedCode.class.getResource ("grammars/errors");
-		Assertions.assertNotNull (url, "Missing test resource directory grammars/errors");
-		File[] files = new File (url.toURI ()).listFiles ((dir, name) -> name.endsWith (".xcc"));
-		Assertions.assertNotNull (files);
-		Assertions.assertTrue (files.length > 0, "No .xcc files in grammars/errors");
-		Arrays.sort (files);
-		List<Named<File>> list = new ArrayList<Named<File>> ();
-		for (File file : files)
-		{
-			list.add (Named.of (file.getName (), file));
-		}
-		return list;
-	}
+    /**
+     * Lists the bad grammars.
+     *
+     * @return  the .xcc files in grammars/errors, sorted by name, each named
+     *          after its file name.
+     */
+    static List<Named<File>> grammars () throws Exception
+    {
+        URL url = GeneratedCode.class.getResource ("grammars/errors");
+        Assertions.assertNotNull (url, "Missing test resource directory grammars/errors");
+        File[] files = new File (url.toURI ()).listFiles ((dir, name) -> name.endsWith (".xcc"));
+        Assertions.assertNotNull (files);
+        Assertions.assertTrue (files.length > 0, "No .xcc files in grammars/errors");
+        Arrays.sort (files);
+        List<Named<File>> list = new ArrayList<Named<File>> ();
+        for (File file : files)
+        {
+            list.add (Named.of (file.getName (), file));
+        }
+        return list;
+    }
 
-	private static String readFile (File file) throws IOException
-	{
-		StringBuilder builder = new StringBuilder ();
-		InputStream is = new FileInputStream (file);
-		try
-		{
-			Reader reader = new InputStreamReader (is, "UTF-8");
-			char[] buffer = new char[4096];
-			int length;
-			while ((length = reader.read (buffer)) > 0)
-			{
-				builder.append (buffer, 0, length);
-			}
-		}
-		finally
-		{
-			is.close ();
-		}
-		return builder.toString ();
-	}
+    private static String readFile (File file) throws IOException
+    {
+        StringBuilder builder = new StringBuilder ();
+        InputStream is = new FileInputStream (file);
+        try
+        {
+            Reader reader = new InputStreamReader (is, "UTF-8");
+            char[] buffer = new char[4096];
+            int length;
+            while ((length = reader.read (buffer)) > 0)
+            {
+                builder.append (buffer, 0, length);
+            }
+        }
+        finally
+        {
+            is.close ();
+        }
+        return builder.toString ();
+    }
 
-	@ParameterizedTest (name = "{0}")
-	@MethodSource ("grammars")
-	public void testGrammarError (File file) throws Exception
-	{
-		Matcher matcher = s_expect.matcher (readFile (file));
-		Assertions.assertTrue (matcher.find (), file.getName () + " has no \"expect:\" comment");
-		String expectedClass = matcher.group (1);
-		String expectedMessage = matcher.group (2);
+    @ParameterizedTest (name = "{0}")
+    @MethodSource ("grammars")
+    public void testGrammarError (File file) throws Exception
+    {
+        Matcher matcher = s_expect.matcher (readFile (file));
+        Assertions.assertTrue (matcher.find (), file.getName () + " has no \"expect:\" comment");
+        String expectedClass = matcher.group (1);
+        String expectedMessage = matcher.group (2);
 
-		Exception ex = Assertions.assertThrows (Exception.class, () ->
-		{
-			Document doc = GeneratedCode.parseXml (file);
-			Lexer.getLexer (doc, new OptionMap ());
-			Parser.getParser (doc, new OptionMap ());
-		}, file.getName () + " was accepted");
-		Assertions.assertEquals (expectedClass, ex.getClass ().getSimpleName (), file.getName ());
-		String message;
-		if (ex instanceof FatalErrorException)
-		{
-			// XML errors start with the file's path, which depends on
-			// where the tests run
-			message = ex.getMessage ().replace (file.getPath (), file.getName ());
-		}
-		else
-		{
-			// CookCC's exceptions put their text in toString (), not getMessage ()
-			message = ex.toString ();
-		}
-		Assertions.assertEquals (expectedMessage, message, file.getName ());
-	}
+        Exception ex = Assertions.assertThrows (Exception.class, () ->
+        {
+            Document doc = GeneratedCode.parseXml (file);
+            Lexer.getLexer (doc, new OptionMap ());
+            Parser.getParser (doc, new OptionMap ());
+        }, file.getName () + " was accepted");
+        Assertions.assertEquals (expectedClass, ex.getClass ().getSimpleName (), file.getName ());
+        String message;
+        if (ex instanceof FatalErrorException)
+        {
+            // XML errors start with the file's path, which depends on
+            // where the tests run
+            message = ex.getMessage ().replace (file.getPath (), file.getName ());
+        }
+        else
+        {
+            // CookCC's exceptions put their text in toString (), not getMessage ()
+            message = ex.toString ();
+        }
+        Assertions.assertEquals (expectedMessage, message, file.getName ());
+    }
 
-	/**
-	 * A missing input file is reported as an error that names the file, with no
-	 * stack trace.
-	 */
-	@Test
-	public void testMissingFile () throws Exception
-	{
-		File file = new File ("nosuchdir", "nosuch.xcc");
-		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> XmlParser.parse (file));
-		Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
-		Assertions.assertNull (ex.getCause ());
-	}
+    /**
+     * A missing input file is reported as an error that names the file, with no
+     * stack trace.
+     */
+    @Test
+    public void testMissingFile () throws Exception
+    {
+        File file = new File ("nosuchdir", "nosuch.xcc");
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> XmlParser.parse (file));
+        Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
+        Assertions.assertNull (ex.getCause ());
+    }
 
-	/**
-	 * A missing yacc input file is reported the same way as a missing .xcc file.
-	 */
-	@Test
-	public void testMissingYaccFile () throws Exception
-	{
-		File file = new File ("nosuchdir", "nosuch.y");
-		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
-		Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
-		Assertions.assertNull (ex.getCause ());
-	}
+    /**
+     * A missing yacc input file is reported the same way as a missing .xcc file.
+     */
+    @Test
+    public void testMissingYaccFile () throws Exception
+    {
+        File file = new File ("nosuchdir", "nosuch.y");
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+        Assertions.assertTrue (ex.getMessage ().startsWith (file.getPath ()), ex.getMessage ());
+        Assertions.assertNull (ex.getCause ());
+    }
 }

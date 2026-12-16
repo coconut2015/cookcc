@@ -25,52 +25,52 @@ import java.util.ArrayList;
  */
 public class DFATable
 {
-	private final ArrayList<DFARow> m_table;
+    private final ArrayList<DFARow> m_table;
 
-	public DFATable ()
-	{
-		m_table = new ArrayList<DFARow> (512);
-	}
+    public DFATable ()
+    {
+        m_table = new ArrayList<DFARow> (512);
+    }
 
-	// create a deep copy of the other table
-	private DFATable (DFATable other)
-	{
-		m_table = new ArrayList<DFARow> (other.m_table.size ());
-		for (DFARow row : other.m_table)
-			m_table.add (row.clone ());
-	}
+    // create a deep copy of the other table
+    private DFATable (DFATable other)
+    {
+        m_table = new ArrayList<DFARow> (other.m_table.size ());
+        for (DFARow row : other.m_table)
+            m_table.add (row.clone ());
+    }
 
-	public void add (DFARow row)
-	{
-		m_table.add (row);
-	}
+    public void add (DFARow row)
+    {
+        m_table.add (row);
+    }
 
-	public int[] getAccepts ()
-	{
-		int[] accepts = new int[m_table.size ()];
-		for (int i = 0; i < accepts.length; ++i)
-			accepts[i] = m_table.get (i).getCaseValue ();
-		return accepts;
-	}
+    public int[] getAccepts ()
+    {
+        int[] accepts = new int[m_table.size ()];
+        for (int i = 0; i < accepts.length; ++i)
+            accepts[i] = m_table.get (i).getCaseValue ();
+        return accepts;
+    }
 
-	public int size ()
-	{
-		return m_table.size ();
-	}
+    public int size ()
+    {
+        return m_table.size ();
+    }
 
-	public DFARow getRow (int i)
-	{
-		return m_table.get (i);
-	}
+    public DFARow getRow (int i)
+    {
+        return m_table.get (i);
+    }
 
-	public DFARow[] getRows ()
-	{
-		return m_table.toArray (new DFARow[m_table.size ()]);
-	}
+    public DFARow[] getRows ()
+    {
+        return m_table.toArray (new DFARow[m_table.size ()]);
+    }
 
-	@Override
-	public DFATable clone ()
-	{
-		return new DFATable (this);
-	}
+    @Override
+    public DFATable clone ()
+    {
+        return new DFATable (this);
+    }
 }

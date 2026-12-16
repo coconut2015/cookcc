@@ -27,10 +27,10 @@ import java.lang.annotation.RetentionPolicy;
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Lexs
 {
-	/**
-	 * A list of lexical patterns which all share the same actions.
-	 *
-	 * @return  an array of {@link Lex}.
-	 */
-	public Lex[]  patterns ();
+    /**
+     * A list of lexical patterns which all share the same actions.
+     *
+     * @return  an array of {@link Lex}.
+     */
+    public Lex[]  patterns ();
 }

@@ -25,169 +25,169 @@ import java.util.TreeSet;
  */
 class NFA implements Comparable<NFA>
 {
-	public final static int EPSILON = -1;
-	public final static int ISCCL = -2;
-	public final static int EMPTY = -4;
+    public final static int EPSILON = -1;
+    public final static int ISCCL = -2;
+    public final static int EMPTY = -4;
 
-	public final static int TRAIL_MASK = 0x03;
-	public final static int TRAIL_NONE = 0;
-	public final static int TRAIL_FIXHEAD = 0x01;
-	public final static int TRAIL_FIXTAIL = 0x02;
-	public final static int TRAIL_VAR = 0x03;
+    public final static int TRAIL_MASK = 0x03;
+    public final static int TRAIL_NONE = 0;
+    public final static int TRAIL_FIXHEAD = 0x01;
+    public final static int TRAIL_FIXTAIL = 0x02;
+    public final static int TRAIL_VAR = 0x03;
 
-	private NFAFactory m_factory;
+    private NFAFactory m_factory;
 
-	int thisChar;
-	boolean[] charSet;
-	int trailContext;
-	int caseValue;
-	NFA next;
-	NFA next2;
-	boolean mark;
-	int precedence = Integer.MAX_VALUE;
-	long lineNumber = Long.MAX_VALUE;
-	boolean nocase;
+    int thisChar;
+    boolean[] charSet;
+    int trailContext;
+    int caseValue;
+    NFA next;
+    NFA next2;
+    boolean mark;
+    int precedence = Integer.MAX_VALUE;
+    long lineNumber = Long.MAX_VALUE;
+    boolean nocase;
 
-	final int id;
+    final int id;
 
-	NFA (NFAFactory factory)
-	{
-		id = factory.incNFACounter ();
-		m_factory = factory;
-		init ();
-	}
+    NFA (NFAFactory factory)
+    {
+        id = factory.incNFACounter ();
+        m_factory = factory;
+        init ();
+    }
 
-	void init ()
-	{
-		thisChar = EPSILON;
-		charSet = null;
-		trailContext = 0;
-		caseValue = 0;
-		next = null;
-		next2 = null;
-		mark = false;
-		nocase = false;
-		precedence = Integer.MAX_VALUE;
-		lineNumber = Long.MAX_VALUE;
-	}
+    void init ()
+    {
+        thisChar = EPSILON;
+        charSet = null;
+        trailContext = 0;
+        caseValue = 0;
+        next = null;
+        next2 = null;
+        mark = false;
+        nocase = false;
+        precedence = Integer.MAX_VALUE;
+        lineNumber = Long.MAX_VALUE;
+    }
 
-	void copyStates (NFA nfa)
-	{
-		precedence = nfa.precedence;
-		lineNumber = nfa.lineNumber;
-		caseValue = nfa.caseValue;
-		trailContext = nfa.trailContext;
-		nocase = nfa.nocase;
-	}
+    void copyStates (NFA nfa)
+    {
+        precedence = nfa.precedence;
+        lineNumber = nfa.lineNumber;
+        caseValue = nfa.caseValue;
+        trailContext = nfa.trailContext;
+        nocase = nfa.nocase;
+    }
 
-	public boolean isAccept ()
-	{
-		return next == null;
-	}
+    public boolean isAccept ()
+    {
+        return next == null;
+    }
 
-	public NFA last ()
-	{
-		NFA n = this;
-		while (n.next != null)
-			n = n.next;
-		return n;
-	}
+    public NFA last ()
+    {
+        NFA n = this;
+        while (n.next != null)
+            n = n.next;
+        return n;
+    }
 
-	private void recursiveUpdateMap (NFA nfa, IdentityHashMap<NFA, NFA> nfaMap)
-	{
-		if (nfaMap.containsKey (nfa))
-			return;
-		nfaMap.put (nfa, null);
-		if (nfa.next != null)
-			recursiveUpdateMap (nfa.next, nfaMap);
-		if (nfa.next2 != null)
-			recursiveUpdateMap (nfa.next2, nfaMap);
-	}
+    private void recursiveUpdateMap (NFA nfa, IdentityHashMap<NFA, NFA> nfaMap)
+    {
+        if (nfaMap.containsKey (nfa))
+            return;
+        nfaMap.put (nfa, null);
+        if (nfa.next != null)
+            recursiveUpdateMap (nfa.next, nfaMap);
+        if (nfa.next2 != null)
+            recursiveUpdateMap (nfa.next2, nfaMap);
+    }
 
-	/**
-	 * Debugging function.  Print only this NFA to the buffer.
-	 *
-	 * @param   buffer  the output string buffer.
-	 */
-	void toString (StringBuffer buffer)
-	{
-		buffer.append ('[').append (id).append ("]: ");
+    /**
+     * Debugging function.  Print only this NFA to the buffer.
+     *
+     * @param   buffer  the output string buffer.
+     */
+    void toString (StringBuffer buffer)
+    {
+        buffer.append ('[').append (id).append ("]: ");
 
-		String cclStr = charSet == null ? null : m_factory.getCCL ().toString (charSet);
+        String cclStr = charSet == null ? null : m_factory.getCCL ().toString (charSet);
 
-		if (thisChar == m_factory.getCCL ().EOF)
-			buffer.append ("EOF ");
-		else if (thisChar >= 0)
-		{
-			String str = CCL.toString ((char)thisChar);
-			if (str.length () == 1)
-				buffer.append ('\'').append (str).append ("' ");
-			else
-				buffer.append (str).append ("  ");
-		}
-		else if (thisChar == ISCCL)
-		{
-			if (cclStr.length () <= 3)
-				buffer.append (cclStr).append ("    ".substring (cclStr.length ()));
-			else
-				buffer.append ("CCL ");
-		}
-		else
-			buffer.append ("--- ");
+        if (thisChar == m_factory.getCCL ().EOF)
+            buffer.append ("EOF ");
+        else if (thisChar >= 0)
+        {
+            String str = CCL.toString ((char)thisChar);
+            if (str.length () == 1)
+                buffer.append ('\'').append (str).append ("' ");
+            else
+                buffer.append (str).append ("  ");
+        }
+        else if (thisChar == ISCCL)
+        {
+            if (cclStr.length () <= 3)
+                buffer.append (cclStr).append ("    ".substring (cclStr.length ()));
+            else
+                buffer.append ("CCL ");
+        }
+        else
+            buffer.append ("--- ");
 
-		if (next != null)
-			buffer.append ("next = ").append (next.id);
-		else
-			buffer.append ("accept state ").append (isAccept ());
+        if (next != null)
+            buffer.append ("next = ").append (next.id);
+        else
+            buffer.append ("accept state ").append (isAccept ());
 
-		if (next2 != null)
-			buffer.append ("\tnext2 = ").append (next2.id);
-		else
-			buffer.append ("\t\t");
+        if (next2 != null)
+            buffer.append ("\tnext2 = ").append (next2.id);
+        else
+            buffer.append ("\t\t");
 
-		if (cclStr != null && cclStr.length () > 3)
-			buffer.append ("\tCCL = ").append (m_factory.getCCL ().toString (charSet));
-		buffer.append ('\n');
-	}
+        if (cclStr != null && cclStr.length () > 3)
+            buffer.append ("\tCCL = ").append (m_factory.getCCL ().toString (charSet));
+        buffer.append ('\n');
+    }
 
-	@Override
-	public String toString ()
-	{
-		StringBuffer buffer = new StringBuffer ();
+    @Override
+    public String toString ()
+    {
+        StringBuffer buffer = new StringBuffer ();
 
-		IdentityHashMap<NFA, NFA> nfaMap = new IdentityHashMap<NFA, NFA> ();
-		// serialize all the NFA into nfaMap
-		recursiveUpdateMap (this, nfaMap);
+        IdentityHashMap<NFA, NFA> nfaMap = new IdentityHashMap<NFA, NFA> ();
+        // serialize all the NFA into nfaMap
+        recursiveUpdateMap (this, nfaMap);
 
-		toString (buffer);
-		nfaMap.remove (this);
-		Collection<NFA> set = getSortedSet ();
-		set.addAll (nfaMap.keySet ());
+        toString (buffer);
+        nfaMap.remove (this);
+        Collection<NFA> set = getSortedSet ();
+        set.addAll (nfaMap.keySet ());
 
-		for (NFA n : set)
-			n.toString (buffer);
+        for (NFA n : set)
+            n.toString (buffer);
 
-		return buffer.toString ();
-	}
+        return buffer.toString ();
+    }
 
-	public static int getTrailContext (int distance, boolean fixhead, boolean fixtail)
-	{
-		distance <<= 2;
-		if (fixhead)
-			return distance | TRAIL_FIXHEAD;
-		else if (fixtail)
-			return distance | TRAIL_FIXTAIL;
-		else
-			return distance | TRAIL_VAR;
-	}
+    public static int getTrailContext (int distance, boolean fixhead, boolean fixtail)
+    {
+        distance <<= 2;
+        if (fixhead)
+            return distance | TRAIL_FIXHEAD;
+        else if (fixtail)
+            return distance | TRAIL_FIXTAIL;
+        else
+            return distance | TRAIL_VAR;
+    }
 
-	public static Set<NFA> getSortedSet ()
-	{
-		return new TreeSet<NFA> ();
-	}
+    public static Set<NFA> getSortedSet ()
+    {
+        return new TreeSet<NFA> ();
+    }
 
-	public int compareTo (NFA o)
-	{
-		return id - o.id;
-	}
+    public int compareTo (NFA o)
+    {
+        return id - o.id;
+    }
 }

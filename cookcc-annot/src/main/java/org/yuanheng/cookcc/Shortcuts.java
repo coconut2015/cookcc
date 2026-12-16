@@ -27,10 +27,10 @@ import java.lang.annotation.RetentionPolicy;
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Shortcuts
 {
-	/**
-	 * a list of shortcuts
-	 *
-	 * @return  an array of shortcuts
-	 */
-	Shortcut[]  shortcuts ();
+    /**
+     * a list of shortcuts
+     *
+     * @return  an array of shortcuts
+     */
+    Shortcut[]  shortcuts ();
 }

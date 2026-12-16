@@ -23,22 +23,22 @@ package org.yuanheng.cookcc;
  */
 public enum TokenType
 {
-	/** left associative */
-	LEFT ("left"),
-	/** right associative */
-	RIGHT ("right"),
-	/** non-associative */
-	NONASSOC ("nonassoc");
+    /** left associative */
+    LEFT ("left"),
+    /** right associative */
+    RIGHT ("right"),
+    /** non-associative */
+    NONASSOC ("nonassoc");
 
-	private final String m_str;
+    private final String m_str;
 
-	private TokenType (String str)
-	{
-		m_str = str;
-	}
+    private TokenType (String str)
+    {
+        m_str = str;
+    }
 
-	public String toString ()
-	{
-		return m_str;
-	}
+    public String toString ()
+    {
+        return m_str;
+    }
 }

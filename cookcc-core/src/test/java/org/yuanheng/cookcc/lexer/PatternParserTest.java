@@ -23,89 +23,89 @@ import org.junit.jupiter.api.Test;
  */
 public class PatternParserTest
 {
-	@Test
-	public void testPattern () throws Exception
-	{
-		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
-		LexerPattern pattern;
-		pattern = parser.parse (0, 1, ".");
-		Assertions.assertEquals (".", pattern.toString ());
-		pattern = parser.parse (0, 1, ".|a");
-		Assertions.assertEquals (".", pattern.toString ());
-		pattern = parser.parse (0, 1, ".|\n");
-		Assertions.assertEquals ("(.|\\n)", pattern.toString ());
-		pattern = parser.parse (0, 1, "a*b*c*");
-		Assertions.assertEquals ("(a*b*c*)", pattern.toString ());
-		pattern = parser.parse (0, 1, "abcdefg");
-		Assertions.assertEquals ("(abcdefg)", pattern.toString ());
-		pattern = parser.parse (0, 1, "a[a-z]{-}[abc]{+}[c]b");
-		Assertions.assertEquals ("(a[c-z]b)", pattern.toString ());
-		pattern = parser.parse (0, 1, "a*a+a?a{1}a{1,}a{,1}a{1,2}");
-		Assertions.assertEquals ("(a*a+a?a{1}a{1,}a{,1}a{1,2})", pattern.toString ());
-		pattern = parser.parse (0, 1, "cat|dog");
-		Assertions.assertEquals ("((cat)|(dog))", pattern.toString ());
-		pattern = parser.parse (0, 1, "cat|d(og)");
-		Assertions.assertEquals ("((cat)|(d(og)))", pattern.toString ());
-		pattern = parser.parse (0, 1, "ca[t]|d(og)");
-		Assertions.assertEquals ("((ca[t])|(d(og)))", pattern.toString ());
-		pattern = parser.parse (0, 1, "a*b*|c*d+|e?f{2,3}");
-		Assertions.assertEquals ("(((a*b*)|(c*d+))|(e?f{2,3}))", pattern.toString ());
-	}
+    @Test
+    public void testPattern () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        LexerPattern pattern;
+        pattern = parser.parse (0, 1, ".");
+        Assertions.assertEquals (".", pattern.toString ());
+        pattern = parser.parse (0, 1, ".|a");
+        Assertions.assertEquals (".", pattern.toString ());
+        pattern = parser.parse (0, 1, ".|\n");
+        Assertions.assertEquals ("(.|\\n)", pattern.toString ());
+        pattern = parser.parse (0, 1, "a*b*c*");
+        Assertions.assertEquals ("(a*b*c*)", pattern.toString ());
+        pattern = parser.parse (0, 1, "abcdefg");
+        Assertions.assertEquals ("(abcdefg)", pattern.toString ());
+        pattern = parser.parse (0, 1, "a[a-z]{-}[abc]{+}[c]b");
+        Assertions.assertEquals ("(a[c-z]b)", pattern.toString ());
+        pattern = parser.parse (0, 1, "a*a+a?a{1}a{1,}a{,1}a{1,2}");
+        Assertions.assertEquals ("(a*a+a?a{1}a{1,}a{,1}a{1,2})", pattern.toString ());
+        pattern = parser.parse (0, 1, "cat|dog");
+        Assertions.assertEquals ("((cat)|(dog))", pattern.toString ());
+        pattern = parser.parse (0, 1, "cat|d(og)");
+        Assertions.assertEquals ("((cat)|(d(og)))", pattern.toString ());
+        pattern = parser.parse (0, 1, "ca[t]|d(og)");
+        Assertions.assertEquals ("((ca[t])|(d(og)))", pattern.toString ());
+        pattern = parser.parse (0, 1, "a*b*|c*d+|e?f{2,3}");
+        Assertions.assertEquals ("(((a*b*)|(c*d+))|(e?f{2,3}))", pattern.toString ());
+    }
 
-	/**
-	 * Documents current behaviour: a repeat range whose minimum is above its
-	 * maximum is accepted instead of being reported as an error.
-	 */
-	@Test
-	public void testReversedRepeatRange () throws Exception
-	{
-		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
-		LexerPattern pattern = parser.parse (0, 1, "a{3,1}");
-		Assertions.assertEquals ("a{3,1}", pattern.toString ());
-	}
+    /**
+     * Documents current behaviour: a repeat range whose minimum is above its
+     * maximum is accepted instead of being reported as an error.
+     */
+    @Test
+    public void testReversedRepeatRange () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        LexerPattern pattern = parser.parse (0, 1, "a{3,1}");
+        Assertions.assertEquals ("a{3,1}", pattern.toString ());
+    }
 
-	@Test
-	public void testMergePattern () throws Exception
-	{
-		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
-		LexerPattern pattern;
-		pattern = parser.parse (0, 1, "a|b|c|d");
-		Assertions.assertEquals ("[a-d]", pattern.toString ());
-		pattern = parser.parse (0, 1, "[a-d]|b|c|[x-z]");
-		Assertions.assertEquals ("[a-dx-z]", pattern.toString ());
-	}
+    @Test
+    public void testMergePattern () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        LexerPattern pattern;
+        pattern = parser.parse (0, 1, "a|b|c|d");
+        Assertions.assertEquals ("[a-d]", pattern.toString ());
+        pattern = parser.parse (0, 1, "[a-d]|b|c|[x-z]");
+        Assertions.assertEquals ("[a-dx-z]", pattern.toString ());
+    }
 
-	@Test
-	public void testCCLPattern () throws Exception
-	{
-		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
-		LexerPattern pattern;
-		pattern = parser.parse (0, 1, "[a]|[b]");
-		Assertions.assertEquals ("[ab]", pattern.toString ());
-		//pattern = parser.parse ("[[:alpha:]]");
-		//Assert.assertEquals ("[A-Za-z]", pattern.toString ());
-		pattern = parser.parse (0, 1, "[a-zA-Z]");
-		Assertions.assertEquals ("[A-Za-z]", pattern.toString ());
-	}
+    @Test
+    public void testCCLPattern () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        LexerPattern pattern;
+        pattern = parser.parse (0, 1, "[a]|[b]");
+        Assertions.assertEquals ("[ab]", pattern.toString ());
+        //pattern = parser.parse ("[[:alpha:]]");
+        //Assert.assertEquals ("[A-Za-z]", pattern.toString ());
+        pattern = parser.parse (0, 1, "[a-zA-Z]");
+        Assertions.assertEquals ("[A-Za-z]", pattern.toString ());
+    }
 
-	@Test
-	public void testQuotePattern () throws Exception
-	{
-		PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
-		LexerPattern pattern;
-		pattern = parser.parse (0, 1, "'a'");
-		Assertions.assertEquals ("a", pattern.toString ());
-		pattern = parser.parse (0, 1, "\"a\"");
-		Assertions.assertEquals ("a", pattern.toString ());
-		pattern = parser.parse (0, 1, "'ab'");
-		Assertions.assertEquals ("(ab)", pattern.toString ());
-		pattern = parser.parse (0, 1, "\"ab\"");
-		Assertions.assertEquals ("(ab)", pattern.toString ());
-		pattern = parser.parse (0, 1, "\"'ab'\"");
-		Assertions.assertEquals ("(\\'ab\\')", pattern.toString ());
-		pattern = parser.parse (0, 1, "'\"ab\"'");
-		Assertions.assertEquals ("(\\\"ab\\\")", pattern.toString ());
-		pattern = parser.parse (0, 1, "'\\s\\t'");
-		Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
-	}
+    @Test
+    public void testQuotePattern () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        LexerPattern pattern;
+        pattern = parser.parse (0, 1, "'a'");
+        Assertions.assertEquals ("a", pattern.toString ());
+        pattern = parser.parse (0, 1, "\"a\"");
+        Assertions.assertEquals ("a", pattern.toString ());
+        pattern = parser.parse (0, 1, "'ab'");
+        Assertions.assertEquals ("(ab)", pattern.toString ());
+        pattern = parser.parse (0, 1, "\"ab\"");
+        Assertions.assertEquals ("(ab)", pattern.toString ());
+        pattern = parser.parse (0, 1, "\"'ab'\"");
+        Assertions.assertEquals ("(\\'ab\\')", pattern.toString ());
+        pattern = parser.parse (0, 1, "'\"ab\"'");
+        Assertions.assertEquals ("(\\\"ab\\\")", pattern.toString ());
+        pattern = parser.parse (0, 1, "'\\s\\t'");
+        Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
+    }
 }

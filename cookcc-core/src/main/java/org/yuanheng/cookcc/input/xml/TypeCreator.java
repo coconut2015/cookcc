@@ -28,17 +28,17 @@ import cookxml.core.util.TextUtils;
  */
 public class TypeCreator implements Creator
 {
-	public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
-	{
-		decodeEngine.setDoAdd (false);
-		TypeDoc type = new TypeDoc ();
-		type.setSymbols (TextUtils.getText (elm));
-		return type;
-	}
+    public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
+    {
+        decodeEngine.setDoAdd (false);
+        TypeDoc type = new TypeDoc ();
+        type.setSymbols (TextUtils.getText (elm));
+        return type;
+    }
 
-	public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
-	{
-		((ParserDoc)parentObj).addType ((TypeDoc)obj);
-		return obj;
-	}
+    public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
+    {
+        ((ParserDoc)parentObj).addType ((TypeDoc)obj);
+        return obj;
+    }
 }

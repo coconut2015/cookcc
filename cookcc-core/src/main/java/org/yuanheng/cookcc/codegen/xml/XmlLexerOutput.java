@@ -24,53 +24,53 @@ import org.yuanheng.cookcc.doc.*;
  */
 class XmlLexerOutput
 {
-	private void printShortcut (ShortcutDoc shortcut, PrintWriter p)
-	{
-		p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
-	}
+    private void printShortcut (ShortcutDoc shortcut, PrintWriter p)
+    {
+        p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
+    }
 
-	private void printRule (RuleDoc rule, PrintWriter p)
-	{
-		p.println ("\t\t\t<rule>");
-		for (PatternDoc pattern : rule.getPatterns ())
-		{
-			p.print ("\t\t\t\t<pattern");
-			if (pattern.isBOL ())
-				p.print (" bol=\"true\"");
-			if (pattern.isNocase ())
-				p.print (" nocase=\"true\"");
-			p.println (">" + Utils.translate (pattern.getPattern ()) + "</pattern>");
-		}
-		p.println ("\t\t\t\t<action>" + Utils.translate (rule.getAction ()) + "</action>");
-		p.println ("\t\t\t</rule>");
-	}
+    private void printRule (RuleDoc rule, PrintWriter p)
+    {
+        p.println ("\t\t\t<rule>");
+        for (PatternDoc pattern : rule.getPatterns ())
+        {
+            p.print ("\t\t\t\t<pattern");
+            if (pattern.isBOL ())
+                p.print (" bol=\"true\"");
+            if (pattern.isNocase ())
+                p.print (" nocase=\"true\"");
+            p.println (">" + Utils.translate (pattern.getPattern ()) + "</pattern>");
+        }
+        p.println ("\t\t\t\t<action>" + Utils.translate (rule.getAction ()) + "</action>");
+        p.println ("\t\t\t</rule>");
+    }
 
-	private void printLexerState (LexerStateDoc doc, PrintWriter p)
-	{
-		p.println ("\t\t<state name=\"" + Utils.attr (doc.getName ()) + "\">");
-		RuleDoc[] patterns = doc.getRules ();
-		for (int i = 0; i < patterns.length; ++i)
-		{
-			printRule (patterns[i], p);
-		}
+    private void printLexerState (LexerStateDoc doc, PrintWriter p)
+    {
+        p.println ("\t\t<state name=\"" + Utils.attr (doc.getName ()) + "\">");
+        RuleDoc[] patterns = doc.getRules ();
+        for (int i = 0; i < patterns.length; ++i)
+        {
+            printRule (patterns[i], p);
+        }
 
-		p.println ("\t\t</state>");
-	}
+        p.println ("\t\t</state>");
+    }
 
-	public void printLexer (LexerDoc lexer, PrintWriter p)
-	{
-		if (lexer == null)
-			return;
-		p.println ("\t<lexer>");
+    public void printLexer (LexerDoc lexer, PrintWriter p)
+    {
+        if (lexer == null)
+            return;
+        p.println ("\t<lexer>");
 
-		ShortcutDoc[] shortcuts = lexer.getShortcuts ();
-		for (int i = 0; i < shortcuts.length; ++i)
-			printShortcut (shortcuts[i], p);
+        ShortcutDoc[] shortcuts = lexer.getShortcuts ();
+        for (int i = 0; i < shortcuts.length; ++i)
+            printShortcut (shortcuts[i], p);
 
-		LexerStateDoc[] stateDocs = lexer.getLexerStates ();
-		for (int i = 0; i < stateDocs.length; ++i)
-			printLexerState (stateDocs[i], p);
+        LexerStateDoc[] stateDocs = lexer.getLexerStates ();
+        for (int i = 0; i < stateDocs.length; ++i)
+            printLexerState (stateDocs[i], p);
 
-		p.println ("\t</lexer>");
-	}
+        p.println ("\t</lexer>");
+    }
 }

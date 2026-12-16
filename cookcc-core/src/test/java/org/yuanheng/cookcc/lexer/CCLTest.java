@@ -25,35 +25,35 @@ import org.yuanheng.cookcc.exception.EscapeSequenceException;
  */
 public class CCLTest
 {
-	@Test
-	public void escTest () throws EscapeSequenceException
-	{
-		Assertions.assertEquals ('a', CCL.esc ("\\abc", new int[]{ 0 }));
-		Assertions.assertEquals ('\b', CCL.esc ("\\bc", new int[]{ 0 }));
+    @Test
+    public void escTest () throws EscapeSequenceException
+    {
+        Assertions.assertEquals ('a', CCL.esc ("\\abc", new int[]{ 0 }));
+        Assertions.assertEquals ('\b', CCL.esc ("\\bc", new int[]{ 0 }));
 
-		Assertions.assertEquals ('\1', CCL.esc ("\\1", new int[]{ 0 }));
-		Assertions.assertEquals ('\12', CCL.esc ("\\12", new int[]{ 0 }));
-		Assertions.assertEquals ('\123', CCL.esc ("\\123", new int[]{ 0 }));
-		Assertions.assertEquals ('\123', CCL.esc ("\\1234", new int[]{ 0 }));
-		Assertions.assertEquals ('\123', CCL.esc ("\\123]", new int[]{ 0 }));
+        Assertions.assertEquals ('\1', CCL.esc ("\\1", new int[]{ 0 }));
+        Assertions.assertEquals ('\12', CCL.esc ("\\12", new int[]{ 0 }));
+        Assertions.assertEquals ('\123', CCL.esc ("\\123", new int[]{ 0 }));
+        Assertions.assertEquals ('\123', CCL.esc ("\\1234", new int[]{ 0 }));
+        Assertions.assertEquals ('\123', CCL.esc ("\\123]", new int[]{ 0 }));
 
-		Assertions.assertEquals ('\b', CCL.esc ("\b", new int[]{ 0 }));
+        Assertions.assertEquals ('\b', CCL.esc ("\b", new int[]{ 0 }));
 
-		Assertions.assertEquals (1, CCL.esc ("\\x1", new int[]{ 0 }));
-		Assertions.assertEquals (18, CCL.esc ("\\x12", new int[]{ 0 }));
+        Assertions.assertEquals (1, CCL.esc ("\\x1", new int[]{ 0 }));
+        Assertions.assertEquals (18, CCL.esc ("\\x12", new int[]{ 0 }));
 
-		Assertions.assertEquals ('\u655f', CCL.esc ("\\u655f", new int[]{ 0 }));
-		Assertions.assertEquals ('\u1234', CCL.esc ("\\u12345", new int[]{ 0 }));
-		Assertions.assertEquals ('\u1234', CCL.esc ("\\u1234]", new int[]{ 0 }));
-	}
+        Assertions.assertEquals ('\u655f', CCL.esc ("\\u655f", new int[]{ 0 }));
+        Assertions.assertEquals ('\u1234', CCL.esc ("\\u12345", new int[]{ 0 }));
+        Assertions.assertEquals ('\u1234', CCL.esc ("\\u1234]", new int[]{ 0 }));
+    }
 
-	@Test
-	public void testCCL () throws Exception
-	{
-		CCL ccl = CCL.getByteCCL ();
-		Assertions.assertEquals ("[x]", ccl.toString (ccl.parseCCL ("[x]")));
-		Assertions.assertEquals ("[Zabj-o]", ccl.toString (ccl.parseCCL ("[abj-oZ]")));
-		Assertions.assertEquals ("[^A-Z]", ccl.toString (ccl.parseCCL ("[^A-Z]")));
-		Assertions.assertEquals ("[^\\nA-Z]", ccl.toString (ccl.parseCCL ("[^A-Z\\n]")));
-	}
+    @Test
+    public void testCCL () throws Exception
+    {
+        CCL ccl = CCL.getByteCCL ();
+        Assertions.assertEquals ("[x]", ccl.toString (ccl.parseCCL ("[x]")));
+        Assertions.assertEquals ("[Zabj-o]", ccl.toString (ccl.parseCCL ("[abj-oZ]")));
+        Assertions.assertEquals ("[^A-Z]", ccl.toString (ccl.parseCCL ("[^A-Z]")));
+        Assertions.assertEquals ("[^\\nA-Z]", ccl.toString (ccl.parseCCL ("[^A-Z\\n]")));
+    }
 }

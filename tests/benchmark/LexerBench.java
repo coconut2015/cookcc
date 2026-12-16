@@ -14,13 +14,15 @@
  * limitations under the License.
  */
 import java.io.ByteArrayInputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Random;
 
 /**
  * Times two generated SQL lexers, a.Sql and b.Sql, on the same 64 MB input
  * and checks that they produce the same tokens.
  * <p>
- * Usage: java LexerBench short|long rounds
+ * Usage: java LexerBench short|long|&lt;input file&gt; rounds
  */
 public class LexerBench
 {
@@ -28,7 +30,7 @@ public class LexerBench
     {
         "select", "from", "where", "customer_name", "orders", "id", "=", "<>", "'it''s ok'",
         "12345", "3.14e10", "-- a comment here\n", "\n", "  ", "group", "by", "x1", "(", ")",
-        ",", "\0", "-- nul \0 in comment\n"
+        ","
     };
 
     private final static String[] LONG_WORDS =
@@ -36,23 +38,28 @@ public class LexerBench
         "-- this is a rather long comment line that goes on and on for quite a while to stress the inner loop\n",
         "a_very_long_identifier_name_for_testing_purposes_only_xxxxxxxxxxxxxxxx",
         "'a long string literal with many characters inside it and ''escaped'' quotes'",
-        "                                        ",
-        "x\0y",
-        "'nul\0inside'"
+        "                                        "
     };
 
     public static void main (String[] args) throws Exception
     {
-        String[] words = "long".equals (args[0]) ? LONG_WORDS : SHORT_WORDS;
         int rounds = Integer.parseInt (args[1]);
-
-        StringBuilder sb = new StringBuilder ();
-        Random random = new Random (42);
-        while (sb.length () < 64 * 1024 * 1024)
+        byte[] data;
+        if ("short".equals (args[0]) || "long".equals (args[0]))
         {
-            sb.append (words[random.nextInt (words.length)]).append (' ');
+            String[] words = "long".equals (args[0]) ? LONG_WORDS : SHORT_WORDS;
+            StringBuilder sb = new StringBuilder ();
+            Random random = new Random (42);
+            while (sb.length () < 64 * 1024 * 1024)
+            {
+                sb.append (words[random.nextInt (words.length)]).append (' ');
+            }
+            data = sb.toString ().getBytes ("ISO-8859-1");
         }
-        byte[] data = sb.toString ().getBytes ("ISO-8859-1");
+        else
+        {
+            data = Files.readAllBytes (Paths.get (args[0]));
+        }
 
         long[] total = new long[2];
         long[] hash = new long[2];

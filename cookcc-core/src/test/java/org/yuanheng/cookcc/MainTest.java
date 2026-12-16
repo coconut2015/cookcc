@@ -210,6 +210,39 @@ public class MainTest
         Assertions.assertEquals ("invalid parser table: full.  Valid choices are ecs, compressed.", ex.getMessage ());
     }
 
+    private String plainTables (String... options) throws Exception
+    {
+        String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+        File out = new File (m_tempDir, "tables.txt");
+        String[] args = Arrays.copyOf (options, options.length + 5);
+        args[options.length] = "-lang";
+        args[options.length + 1] = "plain";
+        args[options.length + 2] = "-o";
+        args[options.length + 3] = out.getPath ();
+        args[options.length + 4] = grammar;
+        Main.run (args);
+        return new String (Files.readAllBytes (out.toPath ()), "UTF-8");
+    }
+
+    @Test
+    public void testEobOption () throws Exception
+    {
+        // auto: on for the compressed table only
+        Assertions.assertTrue (plainTables ("-lexertable", "compressed").contains ("# nul"));
+        Assertions.assertFalse (plainTables ("-lexertable", "ecs").contains ("# nul"));
+        Assertions.assertFalse (plainTables ("-lexertable", "full", "-eob", "auto").contains ("# nul"));
+        Assertions.assertFalse (plainTables ().contains (": eob"));
+
+        Assertions.assertTrue (plainTables ("-lexertable", "ecs", "-eob", "on").contains ("# nul"));
+        Assertions.assertTrue (plainTables ("-lexertable", "full", "-eob", "ON").contains (": eob"));
+        Assertions.assertFalse (plainTables ("-lexertable", "compressed", "-eob", "off").contains ("# nul"));
+
+        String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class,
+            () -> Main.run (new String[]{ "-eob", "maybe", grammar }));
+        Assertions.assertEquals ("invalid eob choice: maybe.  Valid choices are auto, on, off.", ex.getMessage ());
+    }
+
     @Test
     public void testInvalidTableNameInGrammar () throws Exception
     {

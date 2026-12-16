@@ -48,11 +48,18 @@ public class Main
     public static String OPTION_PARSERTABLE = "-parsertable";
     /** @since 1.0.0 */
     public static String OPTION_ANALYSIS_DIR = "-analysisdir";
+    /** @since 1.0.0 */
+    public static String OPTION_EOB = "-eob";
 
     /** the lexer table choices */
     public final static String[] LEXER_TABLES = { "ecs", "full", "compressed" };
     /** the parser table choices */
     public final static String[] PARSER_TABLES = { "ecs", "compressed" };
+    /**
+     * the end-of-buffer (EOB) choices
+     * @since 1.0.0
+     */
+    public final static String[] EOB_CHOICES = { "auto", "on", "off" };
 
     public static String LEXER_ANALYSIS_FILE = "cookcc_lexer_analysis.txt";
     public static String PARSER_ANALYSIS_FILE = "cookcc_parser_analysis.txt";
@@ -240,6 +247,35 @@ public class Main
         }
     };
 
+    private final OptionHandler m_eobOption = new OptionHandler ()
+    {
+        @Override
+        public String getOption ()
+        {
+            return OPTION_EOB;
+        }
+
+        @Override
+        public boolean requireArguments ()
+        {
+            return true;
+        }
+
+        @Override
+        public void handleOption (String value) throws Exception
+        {
+            checkEob (value);
+        }
+
+        @Override
+        public String toString ()
+        {
+            return OPTION_EOB + "\t\t\t\tUse \\0 to mark the lexer end of buffer (EOB).\n" +
+                "\tAvailable choices:\t\t[auto, on, off]\n" +
+                "\tauto (the default) turns it on for the compressed table only.";
+        }
+    };
+
     private final OptionHandler m_parserTableOption = new OptionHandler ()
     {
         @Override
@@ -391,6 +427,7 @@ public class Main
         m_options.registerOptionHandler (m_defaultReduceOption);
         m_options.registerOptionHandler (m_lexerTableOption);
         m_options.registerOptionHandler (m_parserTableOption);
+        m_options.registerOptionHandler (m_eobOption);
         m_options.registerOptionHandler (m_debugOption);
         m_options.registerOptionHandler (m_unicodeOption);
     }
@@ -439,6 +476,28 @@ public class Main
         }
         throw new IllegalArgumentException ("invalid " + kind + " table: " + table + ".  Valid choices are " +
             String.join (", ", choices) + ".");
+    }
+
+    /**
+     * Checks an end-of-buffer (EOB) choice.
+     *
+     * @param   value                       the choice, in any letter case.
+     * @return  the choice in lower case.
+     * @throws  IllegalArgumentException    if the choice is not valid.
+     * @since   1.0.0
+     */
+    public static String checkEob (String value)
+    {
+        String lower = value == null ? null : value.toLowerCase (Locale.ROOT);
+        for (String choice : EOB_CHOICES)
+        {
+            if (choice.equals (lower))
+            {
+                return lower;
+            }
+        }
+        throw new IllegalArgumentException ("invalid eob choice: " + value + ".  Valid choices are " +
+            String.join (", ", EOB_CHOICES) + ".");
     }
 
     private int parseOptions (String[] args) throws Exception
@@ -854,6 +913,40 @@ public class Main
             return table;
         }
         return current ().m_options.getArgument (OPTION_LEXERTABLE);
+    }
+
+    /**
+     * Checks if the generated lexer uses <code>\0</code> as the end-of-buffer
+     * sentinel.  The <code>-eob</code> option decides it.  When it is
+     * not given or is <code>auto</code>, the sentinel is used for the
+     * compressed table only, where it helps the most.
+     *
+     * @param   options the options of the code generator.
+     * @param   table   the lexer table format.
+     * @return  true if the lexer uses the end-of-buffer sentinel.
+     * @throws  IllegalArgumentException    if the option value is not valid.
+     * @since   1.0.0
+     */
+    public static boolean isEob (OptionMap options, String table)
+    {
+        String value = options.getArgument (OPTION_EOB);
+        if (value == null)
+        {
+            value = current ().m_options.getArgument (OPTION_EOB);
+        }
+        if (value != null)
+        {
+            value = checkEob (value);
+            if ("on".equals (value))
+            {
+                return true;
+            }
+            if ("off".equals (value))
+            {
+                return false;
+            }
+        }
+        return "compressed".equals (table);
     }
 
     public static String getParserTable (OptionMap options)

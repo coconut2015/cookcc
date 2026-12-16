@@ -85,6 +85,11 @@ public class LexerDFAInfo
         return m_lexer.getDFA ().getAccepts ();
     }
 
+    public boolean getEob ()
+    {
+        return m_lexer.isEob ();
+    }
+
     public int[] getNul ()
     {
         return m_lexer.getNulTransitions ();

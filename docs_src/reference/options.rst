@@ -46,6 +46,12 @@ General options
      - ``ecs`` (default) or ``compressed``, in any letter case.
      - ``parserTable``
      - ``parsertable``
+   * - ``-eob <choice>``
+     - Use ``\\0`` to mark the end of the lexer buffer: ``auto`` (default),
+       ``on`` or ``off``. ``auto`` turns it on for the ``compressed`` lexer
+       table only. See :ref:`java-eob`. *New in 1.0.0.*
+     -
+     -
    * - ``-defaultreduce``
      - Reduce by default for smaller parser tables.
      - ``defaultReduce``

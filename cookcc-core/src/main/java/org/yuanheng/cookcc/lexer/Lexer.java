@@ -118,6 +118,7 @@ public class Lexer
     private final Vector<ESet> m_dfaStates = new Vector<ESet> ();
     private LexerStateDoc[] m_lexerStates;
     private int[] m_beginLocations;
+    private final boolean m_eob;
     private int[] m_nul;
 
     public Set<Integer> m_multiLineSet;
@@ -138,7 +139,9 @@ public class Lexer
     {
         m_doc = doc;
         m_options = options;
-        m_nfaFactory = (doc.isUnicode () || Main.isUnicode (options)) ? new NFAFactory (CCL.getCharacterCCL ()) : new NFAFactory (CCL.getByteCCL ());
+        m_eob = Main.isEob (options, doc.getLexer ().getTable ());
+        CCL ccl = (doc.isUnicode () || Main.isUnicode (options)) ? CCL.getCharacterCCL () : CCL.getByteCCL ();
+        m_nfaFactory = new NFAFactory (ccl, m_eob);
         m_patternParser = new PatternParser (this, getCCL ());
 
         m_defaultRule = RuleDoc.createInternalRule (doc.getLexer ());
@@ -197,6 +200,17 @@ public class Lexer
     }
 
     /**
+     * Checks if the generated lexer uses <code>\0</code> as the end-of-buffer
+     * sentinel.  Only then does the DFA table have the end-of-buffer state.
+     *
+     * @return  true if the lexer uses the end-of-buffer sentinel.
+     */
+    public boolean isEob ()
+    {
+        return m_eob;
+    }
+
+    /**
      * Gets the transitions on a literal <code>\0</code> in the input.  In
      * the DFA table, <code>\0</code> leads from every state to the
      * end-of-buffer state, since the generated lexer also uses
@@ -204,7 +218,8 @@ public class Lexer
      * state is reached at a <code>\0</code> that is part of the input, the
      * lexer takes the transition from this array instead.
      *
-     * @return  the <code>\0</code> transition of each DFA state.
+     * @return  the <code>\0</code> transition of each DFA state, or null
+     *          if the lexer does not use the end-of-buffer sentinel.
      */
     public int[] getNulTransitions ()
     {
@@ -409,7 +424,10 @@ public class Lexer
                 }
             }
 
-            moveNulTransitions ();
+            if (m_eob)
+            {
+                moveNulTransitions ();
+            }
 
             if (m_backup)
             {

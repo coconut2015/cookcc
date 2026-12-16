@@ -12,7 +12,26 @@ For each lexer table format (ecs, full, compressed) and for two inputs, it
 prints the average time of a 64 MB pass for each jar (`a` is the first jar),
 once per JVM run:
 
-- `short`: typical SQL with short tokens, plus some literal `\0` characters.
-- `long`: long comments, string literals and identifiers, plus some `\0`.
+- `short`: typical SQL with short tokens.
+- `long`: long comments, string literals and identifiers.
+
+Neither input has a `\0`: lexer input is almost always text.  The tests in
+`tests/java/lexer/nulchar` check `\0` handling for correctness.
+
+To time real text instead, build an input with `make_corpus.py` and pass it as
+the fourth argument.  It joins ASCII Python scripts, Markdown and Java code,
+about a third of the size each:
+
+```
+python3 make_corpus.py /tmp/corpus.txt 64 /usr/lib/python3.13 <markdown dir> <java source dir>
+./bench.sh old/cookcc.jar dist/cookcc-1.0.0-SNAPSHOT.jar 3 /tmp/corpus.txt
+```
 
 It stops with `MISMATCH` if the two lexers produce different tokens.
+
+`OPTS_A` and `OPTS_B` add CookCC options for the first and second jar.  To
+compare the lexers with and without the end-of-buffer marker using one jar:
+
+```
+OPTS_A="-eob off" OPTS_B="-eob on" ./bench.sh dist/cookcc-1.0.0-SNAPSHOT.jar dist/cookcc-1.0.0-SNAPSHOT.jar 3 /tmp/corpus.txt
+```

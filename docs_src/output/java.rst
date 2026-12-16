@@ -147,16 +147,29 @@ The input buffer starts at 4096 characters and grows by 50% (at least one
 character) whenever a single match does not fit. For inputs with very long matches, call
 ``setBufferSize (n)`` with the size of the input to avoid repeated growth.
 
-The buffer array holds two elements more than the buffer size. The lexer keeps
-a ``\0`` right after the last character read, as an end-of-buffer sentinel, so
-the scanning loop does not test for the end of the buffer on each character.
-In the DFA, ``\0`` leads to an end-of-buffer state that accepts, so the lexer
-only checks when it matches that state: at the sentinel it reads more input,
-and at a ``\0`` that is part of the input it goes on matching. Patterns can
-still match ``\0`` like any other character.
+.. _java-eob:
+
+End-of-buffer marker
+~~~~~~~~~~~~~~~~~~~~
+
+With ``-eob on``, the buffer array holds two elements more than the buffer
+size. The lexer keeps a ``\0`` right after the last character read to mark
+the end of the buffer (EOB), so the scanning loop does not test for the end of
+the buffer on each character. In the DFA, ``\0`` leads to an end-of-buffer
+state that accepts, so the lexer only checks when it matches that state: at
+the end of the buffer it reads more input, and at a ``\0`` that is part of the
+input it goes on matching. Patterns can still match ``\0`` like any other
+character.
+
+Whether this is faster depends on the table format. For the ``compressed``
+table, where each transition costs more, it saves about 17% of the scanning
+time on ASCII text in Java. For ``ecs`` and ``full`` it makes no measurable
+difference, so the default ``-eob auto`` uses it for ``compressed`` only. Use
+``-eob on`` or ``-eob off`` to choose. The trade-off may differ for lexers
+generated in other languages.
 
 .. versionadded:: 1.0.0
-   The end-of-buffer sentinel.
+   The end-of-buffer marker and the ``-eob`` option.
 
 .. _java-yywrap:
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -83,6 +83,21 @@ public class LexerDFAInfo
     public int[] getAccept ()
     {
         return m_lexer.getDFA ().getAccepts ();
+    }
+
+    public boolean getEob ()
+    {
+        return m_lexer.isEob ();
+    }
+
+    public int[] getNul ()
+    {
+        return m_lexer.getNulTransitions ();
+    }
+
+    public int getEobCase ()
+    {
+        return m_lexer.getEobCase ();
     }
 
     public int[] getEcs ()

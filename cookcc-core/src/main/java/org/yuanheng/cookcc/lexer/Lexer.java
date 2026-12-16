@@ -118,6 +118,8 @@ public class Lexer
     private final Vector<ESet> m_dfaStates = new Vector<ESet> ();
     private LexerStateDoc[] m_lexerStates;
     private int[] m_beginLocations;
+    private final boolean m_eob;
+    private int[] m_nul;
 
     public Set<Integer> m_multiLineSet;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_multiLinePatterns;
@@ -137,7 +139,9 @@ public class Lexer
     {
         m_doc = doc;
         m_options = options;
-        m_nfaFactory = (doc.isUnicode () || Main.isUnicode (options)) ? new NFAFactory (CCL.getCharacterCCL ()) : new NFAFactory (CCL.getByteCCL ());
+        m_eob = Main.isEob (options, doc.getLexer ().getTable ());
+        CCL ccl = (doc.isUnicode () || Main.isUnicode (options)) ? CCL.getCharacterCCL () : CCL.getByteCCL ();
+        m_nfaFactory = new NFAFactory (ccl, m_eob);
         m_patternParser = new PatternParser (this, getCCL ());
 
         m_defaultRule = RuleDoc.createInternalRule (doc.getLexer ());
@@ -193,6 +197,44 @@ public class Lexer
     public DFATable getDFA ()
     {
         return m_dfa;
+    }
+
+    /**
+     * Checks if the generated lexer uses <code>\0</code> as the end-of-buffer
+     * sentinel.  Only then does the DFA table have the end-of-buffer state.
+     *
+     * @return  true if the lexer uses the end-of-buffer sentinel.
+     */
+    public boolean isEob ()
+    {
+        return m_eob;
+    }
+
+    /**
+     * Gets the transitions on a literal <code>\0</code> in the input.  In
+     * the DFA table, <code>\0</code> leads from every state to the
+     * end-of-buffer state, since the generated lexer also uses
+     * <code>\0</code> as the end-of-buffer sentinel.  When the end-of-buffer
+     * state is reached at a <code>\0</code> that is part of the input, the
+     * lexer takes the transition from this array instead.
+     *
+     * @return  the <code>\0</code> transition of each DFA state, or null
+     *          if the lexer does not use the end-of-buffer sentinel.
+     */
+    public int[] getNulTransitions ()
+    {
+        return m_nul;
+    }
+
+    /**
+     * Gets the case value that the end-of-buffer state accepts.  It is one
+     * more than the largest pattern case value.
+     *
+     * @return  the case value of the end-of-buffer state.
+     */
+    public int getEobCase ()
+    {
+        return m_caseCount + 1;
     }
 
     public LexerStateDoc[] getLexerStates ()
@@ -382,6 +424,11 @@ public class Lexer
                 }
             }
 
+            if (m_eob)
+            {
+                moveNulTransitions ();
+            }
+
             if (m_backup)
             {
                 m_backupPatterns = new HashMap<LexerStateDoc, Collection<PatternDoc>> ();
@@ -414,6 +461,31 @@ public class Lexer
                 m_out = null;
             }
         }
+    }
+
+    /**
+     * Moves the <code>\0</code> transitions out of the DFA table into
+     * {@link #getNulTransitions()}, and adds the end-of-buffer state: an
+     * accepting state with no transitions that every <code>\0</code>
+     * transition now leads to.  {@link NFAFactory} keeps <code>\0</code> in
+     * an equivalence class of its own, so no other character changes.
+     */
+    private void moveNulTransitions ()
+    {
+        int nulGroup = getECS ().getGroup (0);
+        int size = m_dfa.size ();
+        int eobState = size;
+        m_nul = new int[size + 1];
+        for (int i = 0; i < size; ++i)
+        {
+            DFARow row = m_dfa.getRow (i);
+            m_nul[i] = row.getStates ()[nulGroup];
+            row.setState (nulGroup, eobState);
+        }
+
+        DFARow eobRow = new DFARow (getECS ().getGroupCount ());
+        eobRow.setCaseValue (getEobCase ());
+        m_dfa.add (eobRow);
     }
 
     // just unmark a list of nfa states

@@ -1,0 +1,33 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<!-- \0 in the input is an ordinary character, even though the lexer also uses it as the end-of-buffer sentinel. -->
+	<lexer table="compressed">
+		<rule>
+			<pattern>\0+</pattern>
+			<action>System.out.print ("[NUL x" + yyLength () + "]");</action>
+		</rule>
+		<rule>
+			<pattern>a\0b</pattern>
+			<action>System.out.print ("[A NUL B]");</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>System.out.print ("[" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>System.out.print ("&lt;" + (int)yyText ().charAt (0) + "&gt;");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>System.out.println ("[[EOF]]"); return 0;</action>
+		</rule>
+	</lexer>
+	<code name="default">
+	{
+		// a tiny buffer puts \0 right at the end of the buffer many times
+		setBufferSize (3);
+	}
+	</code>
+</cookcc>

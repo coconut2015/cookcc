@@ -17,6 +17,9 @@
 : bol = ${lexer.bol?string}
 : backup = ${lexer.backup?string}
 : cases = ${lexer.caseCount}
+<#if lexer.eob>
+: eob = ${lexer.eobCase}
+</#if>
 : table = ${lexer.table}
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 : ecs = ${lexer.ecsGroupCount}
@@ -69,6 +72,10 @@
 # meta
 <@intarray lexer.dfa.meta/>
 </#if>
+</#if>
+<#if lexer.eob>
+# nul
+<@intarray lexer.nul/>
 </#if>
 # states
 <@array lexer.states/>

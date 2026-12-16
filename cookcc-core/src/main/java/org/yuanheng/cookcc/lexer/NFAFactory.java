@@ -32,10 +32,16 @@ class NFAFactory
     /** characters with case partners, grouped by their case folding keys; built when first needed */
     private Map<Integer, int[]> m_foldGroups;
 
-    NFAFactory (CCL ccl)
+    NFAFactory (CCL ccl, boolean eob)
     {
         m_ccl = ccl;
         m_ecs = new ECS (ccl.MAX_SYMBOL);
+        if (eob)
+        {
+            // \0 doubles as the end-of-buffer sentinel in the generated lexer,
+            // so it gets an equivalence class of its own.
+            m_ecs.add (0);
+        }
     }
 
     int incNFACounter ()

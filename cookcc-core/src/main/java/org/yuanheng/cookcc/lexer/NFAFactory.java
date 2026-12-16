@@ -36,6 +36,9 @@ class NFAFactory
     {
         m_ccl = ccl;
         m_ecs = new ECS (ccl.MAX_SYMBOL);
+        // \0 doubles as the end-of-buffer sentinel in the generated lexer,
+        // so it always gets an equivalence class of its own.
+        m_ecs.add (0);
     }
 
     int incNFACounter ()

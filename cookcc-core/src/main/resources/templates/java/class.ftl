@@ -89,6 +89,10 @@ ${generated}
 	{
 <@longintarray lexer.accept/>
 		private final static char[] accept = <@intarray lexer.accept/>;
+<@longintarray lexer.nul/>
+		// transitions on a literal \0 in the input, since the \0 column of the
+		// DFA always jams for the end-of-buffer sentinel
+		private final static char[] nul = <@intarray lexer.nul/>;
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 <@longintarray lexer.ecs/>
 		private final static char[] ecs = <@intarray lexer.ecs/>;
@@ -212,6 +216,9 @@ ${generated}
 	private InputStream _yyIs = System.in;
 	private byte[] _yyBuffer;
 </#if>
+	// _yyBuffer has one element more than _yyBufferSize.  The element at
+	// _yyBufferEnd is always 0, the end-of-buffer sentinel, so the DFA
+	// loop in yyLex () never has to compare against the buffer end.
 	private int _yyBufferSize = 4096;
 	private int _yyMatchStart;
 	private int _yyBufferEnd;
@@ -297,6 +304,10 @@ ${generated}
 		_yyIs = is;
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
+		if (_yyBuffer != null)
+		{
+			_yyBuffer[0] = 0;
+		}
 	}
 
 	/**
@@ -312,13 +323,14 @@ ${generated}
 		if (_yyBuffer == null)
 		{
 			// the input was pushed before the first yyLex ()
-			_yyBuffer = new char[_yyBufferSize];
+			_yyBuffer = new char[_yyBufferSize + 1];
 		}
 		int curLen = _yyBufferEnd - _yyMatchStart;
 
-		if ((leftOver.length + curLen) > _yyBuffer.length)
+		// keep one element for the end-of-buffer sentinel
+		if ((leftOver.length + curLen) >= _yyBuffer.length)
 		{
-			char[] newBuffer = new char[leftOver.length + curLen];
+			char[] newBuffer = new char[leftOver.length + curLen + 1];
 			System.arraycopy (_yyBuffer, _yyMatchStart, newBuffer, 0, curLen);
 			System.arraycopy (leftOver, 0, newBuffer, curLen, leftOver.length);
 			_yyBuffer = newBuffer;
@@ -337,6 +349,7 @@ ${generated}
 			_yyMatchStart = 0;
 			_yyBufferEnd = leftOver.length + curLen;
 		}
+		_yyBuffer[_yyBufferEnd] = 0;
 	}
 <#else>
 	/**
@@ -388,6 +401,10 @@ ${generated}
 		_yyIs = is;
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
+		if (_yyBuffer != null)
+		{
+			_yyBuffer[0] = 0;
+		}
 	}
 
 	/**
@@ -404,13 +421,14 @@ ${generated}
 		if (_yyBuffer == null)
 		{
 			// the input was pushed before the first yyLex ()
-			_yyBuffer = new byte[_yyBufferSize];
+			_yyBuffer = new byte[_yyBufferSize + 1];
 		}
 		int curLen = _yyBufferEnd - _yyMatchStart;
 
-		if ((leftOver.length + curLen) > _yyBuffer.length)
+		// keep one element for the end-of-buffer sentinel
+		if ((leftOver.length + curLen) >= _yyBuffer.length)
 		{
-			byte[] newBuffer = new byte[leftOver.length + curLen];
+			byte[] newBuffer = new byte[leftOver.length + curLen + 1];
 			System.arraycopy (_yyBuffer, _yyMatchStart, newBuffer, 0, curLen);
 			System.arraycopy (leftOver, 0, newBuffer, curLen, leftOver.length);
 			_yyBuffer = newBuffer;
@@ -429,6 +447,7 @@ ${generated}
 			_yyMatchStart = 0;
 			_yyBufferEnd = leftOver.length + curLen;
 		}
+		_yyBuffer[_yyBufferEnd] = 0;
 	}
 </#if>
 
@@ -586,7 +605,7 @@ ${generated}
 	{
 		if (_yyBuffer == null)
 		{
-			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize];
+			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize + 1];
 		}
 	<#if lexer.yywrap>
 		// the number of characters not yet consumed
@@ -606,18 +625,24 @@ ${generated}
 				_yyBufferEnd = 0;
 			}
 		}
-		else if (_yyBufferEnd == _yyBuffer.length)
+		else if (_yyBufferEnd == _yyBuffer.length - 1)
 		{
-			<#if unicode>char<#else>byte</#if>[] newBuffer = new <#if unicode>char<#else>byte</#if>[_yyBuffer.length + Math.max (1, _yyBuffer.length / 2)];
+			// the buffer is full; the last element is the end-of-buffer sentinel
+			int size = _yyBuffer.length - 1;
+			<#if unicode>char<#else>byte</#if>[] newBuffer = new <#if unicode>char<#else>byte</#if>[size + Math.max (1, size / 2) + 1];
 
 			System.arraycopy (_yyBuffer, 0, newBuffer, 0, _yyBufferEnd);
 			_yyBuffer = newBuffer;
 		}
 
-		int readSize = _yyIs.read (_yyBuffer, _yyBufferEnd, _yyBuffer.length - _yyBufferEnd);
+		// the end may have moved; put the end-of-buffer sentinel back first
+		// in case nothing is read
+		_yyBuffer[_yyBufferEnd] = 0;
+		int readSize = _yyIs.read (_yyBuffer, _yyBufferEnd, _yyBuffer.length - 1 - _yyBufferEnd);
 		if (readSize > 0)
 		{
 			_yyBufferEnd += readSize;
+			_yyBuffer[_yyBufferEnd] = 0;
 		}
 	<#if lexer.yywrap>
 		else if (readSize < 0 && !yyWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
@@ -639,6 +664,10 @@ ${generated}
 	{
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
+		if (_yyBuffer != null)
+		{
+			_yyBuffer[0] = 0;
+		}
 	}
 
 	/**
@@ -656,8 +685,14 @@ ${generated}
 		_yyBufferSize = bufferSize;
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
-		if (_yyBuffer != null && bufferSize != _yyBuffer.length)
-			_yyBuffer = new <#if unicode>char<#else>byte</#if>[bufferSize];
+		if (_yyBuffer != null && (bufferSize + 1) != _yyBuffer.length)
+		{
+			_yyBuffer = new <#if unicode>char<#else>byte</#if>[bufferSize + 1];
+		}
+		if (_yyBuffer != null)
+		{
+			_yyBuffer[0] = 0;
+		}
 	}
 
 	/**
@@ -685,6 +720,10 @@ ${generated}
 		// reset lexer state
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
+		if (_yyBuffer != null)
+		{
+			_yyBuffer[0] = 0;
+		}
 		_yyBaseState = 0;
 		_yyTextStart = 0;
 		_yyLength = 0;
@@ -736,6 +775,13 @@ ${generated}
 	</#if>
 </#if>
 		char[] cc_accept = cc_lexer.accept;
+		char[] cc_nul = cc_lexer.nul;
+
+		if (_yyBuffer == null)
+		{
+			// the end-of-buffer sentinel is already in place
+			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize + 1];
+		}
 
 		while (true)
 		{
@@ -769,99 +815,65 @@ ${generated}
 			// the DFA lookup
 			while (true)
 			{
-				// check buffer status
-				if (lookahead < internalBufferEnd)
-				{
-					// now okay to process the character
-					int cc_toState;
+				int cc_toState;
 <#if lexer.lineMode>
-					<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
+				<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
 </#if>
 <#if lexer.table == "full">
-					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
+				cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
 <#elseif lexer.table == "ecs">
-					cc_toState = cc_next[cc_matchedState][cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
+				cc_toState = cc_next[cc_matchedState][cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
 <#else>
-					int symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
-					cc_toState = cc_matchedState;
+				int symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
+				cc_toState = cc_matchedState;
 	<#if !lexer.dfa.default?has_content>
-					if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
-						cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
-					else
-						cc_toState = 0;
-	<#elseif !lexer.dfa.meta?has_content>
-					while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
-					{
-						cc_toState = cc_default[cc_toState];
-						if (cc_toState >= ${lexer.dfa.size})
-							symbol = 0;
-					}
-					cc_toState = cc_next[symbol + cc_base[cc_toState]];
-	<#else>
-					while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
-					{
-						cc_toState = cc_default[cc_toState];
-						if (cc_toState >= ${lexer.dfa.size})
-							symbol = cc_meta[symbol];
-					}
-					cc_toState = cc_next[symbol + cc_base[cc_toState]];
-	</#if>
-</#if>
-
-<#if lexer.backup>
-					if (cc_toState == 0)
-					{
-	<#if debug>
-						debugLexerBackup (_yyBaseState, cc_matchedState, new String (_yyBuffer, _yyMatchStart, matchedLength));
-	</#if>
-						cc_matchedState = cc_backupMatchedState;
-						matchedLength = cc_backupMatchedLength;
-						break;
-					}
-<#else>
-					if (cc_toState == 0)
-						break;
-</#if>
-
-					cc_matchedState = cc_toState;
-					++lookahead;
-					++matchedLength;
-
-<#if lexer.backup>
-					if (cc_accept[cc_matchedState] > 0)
-					{
-						cc_backupMatchedState = cc_toState;
-						cc_backupMatchedLength = matchedLength;
-					}
-</#if>
-<#if lexer.lineMode>
-					if (ch == '\n')
-					{
-	<#if lexer.backup>
-						cc_matchedState = cc_backupMatchedState;
-						matchedLength = cc_backupMatchedLength;
-	</#if>
-						break;
-					}
-</#if>
-				}
+				if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
+					cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
 				else
+					cc_toState = 0;
+	<#elseif !lexer.dfa.meta?has_content>
+				while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
 				{
-					int lookPos = lookahead - _yyMatchStart;
-					boolean refresh = yyRefreshBuffer ();
-					buffer = _yyBuffer;
-					internalBufferEnd = _yyBufferEnd;
-					lookahead = _yyMatchStart + lookPos;
-					if (! refresh)
+					cc_toState = cc_default[cc_toState];
+					if (cc_toState >= ${lexer.dfa.size})
+						symbol = 0;
+				}
+				cc_toState = cc_next[symbol + cc_base[cc_toState]];
+	<#else>
+				while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+				{
+					cc_toState = cc_default[cc_toState];
+					if (cc_toState >= ${lexer.dfa.size})
+						symbol = cc_meta[symbol];
+				}
+				cc_toState = cc_next[symbol + cc_base[cc_toState]];
+	</#if>
+</#if>
+
+				if (cc_toState == 0 && <#if lexer.lineMode>ch<#else>buffer[lookahead]</#if> == 0)
+				{
+					// The \0 column of the DFA always jams.  Only now check
+					// whether this \0 is the end-of-buffer sentinel or a
+					// literal \0 in the input.
+					if (lookahead == internalBufferEnd)
 					{
+						int lookPos = lookahead - _yyMatchStart;
+						boolean refresh = yyRefreshBuffer ();
+						buffer = _yyBuffer;
+						internalBufferEnd = _yyBufferEnd;
+						lookahead = _yyMatchStart + lookPos;
+						if (refresh)
+						{
+							continue;
+						}
+
 						// <<EOF>>
-						int cc_toState;
 <#if lexer.table == "full">
 						cc_toState = cc_next[cc_matchedState][${lexer.eof}];
 <#elseif lexer.table == "ecs">
 						cc_toState = cc_next[cc_matchedState][cc_ecs[${lexer.eof}]];
 <#elseif lexer.table == "compressed">
-						int symbol = cc_ecs[${lexer.eof}];
+						symbol = cc_ecs[${lexer.eof}];
 	<#if !lexer.dfa.default?has_content>
 						if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
 							cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
@@ -886,10 +898,11 @@ ${generated}
 						}
 						cc_toState = cc_next[symbol + cc_base[cc_toState]];
 	</#if>
-
 </#if>
 						if (cc_toState != 0)
+						{
 							cc_matchedState = cc_toState;
+						}
 <#if lexer.backup>
 						else
 						{
@@ -899,7 +912,45 @@ ${generated}
 </#if>
 						break;
 					}
+					cc_toState = cc_nul[cc_matchedState];
 				}
+
+<#if lexer.backup>
+				if (cc_toState == 0)
+				{
+	<#if debug>
+					debugLexerBackup (_yyBaseState, cc_matchedState, new String (_yyBuffer, _yyMatchStart, matchedLength));
+	</#if>
+					cc_matchedState = cc_backupMatchedState;
+					matchedLength = cc_backupMatchedLength;
+					break;
+				}
+<#else>
+				if (cc_toState == 0)
+					break;
+</#if>
+
+				cc_matchedState = cc_toState;
+				++lookahead;
+				++matchedLength;
+
+<#if lexer.backup>
+				if (cc_accept[cc_matchedState] > 0)
+				{
+					cc_backupMatchedState = cc_toState;
+					cc_backupMatchedLength = matchedLength;
+				}
+</#if>
+<#if lexer.lineMode>
+				if (ch == '\n')
+				{
+	<#if lexer.backup>
+					cc_matchedState = cc_backupMatchedState;
+					matchedLength = cc_backupMatchedLength;
+	</#if>
+					break;
+				}
+</#if>
 			}
 
 			_yyTextStart = _yyMatchStart;

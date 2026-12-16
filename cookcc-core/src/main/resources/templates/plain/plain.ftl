@@ -70,6 +70,8 @@
 <@intarray lexer.dfa.meta/>
 </#if>
 </#if>
+# nul
+<@intarray lexer.nul/>
 # states
 <@array lexer.states/>
 # begins

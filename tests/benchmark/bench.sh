@@ -1,0 +1,44 @@
+#!/bin/bash
+#
+# Compares the speed of the lexers that two CookCC jars generate for sql.xcc.
+#
+# Usage: ./bench.sh old.jar new.jar [runs]
+#
+# Uses $JAVA_HOME if set.  For each lexer table format and for short and long
+# tokens, prints the average time per 64 MB pass of each jar's lexer, for
+# several separate JVM runs.
+
+set -e
+
+JAR_A=`realpath "$1"`
+JAR_B=`realpath "$2"`
+RUNS=${3:-3}
+DIR=`dirname "$(realpath "$0")"`
+
+if [ -n "$JAVA_HOME" ]; then
+	JAVA="$JAVA_HOME/bin/java"
+	JAVAC="$JAVA_HOME/bin/javac"
+else
+	JAVA=java
+	JAVAC=javac
+fi
+
+WORK=`mktemp -d`
+trap "rm -rf $WORK" EXIT
+
+for table in ecs full compressed; do
+	rm -rf "$WORK"/*
+	mkdir -p "$WORK/gen/a" "$WORK/gen/b" "$WORK/classes"
+	for v in a b; do
+		if [ $v = a ]; then jar="$JAR_A"; else jar="$JAR_B"; fi
+		"$JAVA" -jar "$jar" -quiet -public -class Sql -lexertable $table -d "$WORK/gen/$v" "$DIR/sql.xcc"
+		(echo "package $v;"; cat "$WORK/gen/$v/Sql.java") > "$WORK/gen/$v/Sql.java.tmp"
+		mv "$WORK/gen/$v/Sql.java.tmp" "$WORK/gen/$v/Sql.java"
+	done
+	"$JAVAC" -nowarn -d "$WORK/classes" "$WORK/gen/a/Sql.java" "$WORK/gen/b/Sql.java" "$DIR/LexerBench.java" 2>&1 | grep -v '^Note:' || true
+	for tokens in short long; do
+		for ((i = 0; i < RUNS; ++i)); do
+			echo "$table $tokens: `"$JAVA" -Xmx2g -cp "$WORK/classes" LexerBench $tokens 12`"
+		done
+	done
+done

@@ -118,6 +118,7 @@ public class Lexer
     private final Vector<ESet> m_dfaStates = new Vector<ESet> ();
     private LexerStateDoc[] m_lexerStates;
     private int[] m_beginLocations;
+    private int[] m_nul;
 
     public Set<Integer> m_multiLineSet;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_multiLinePatterns;
@@ -193,6 +194,20 @@ public class Lexer
     public DFATable getDFA ()
     {
         return m_dfa;
+    }
+
+    /**
+     * Gets the transitions on a literal <code>\0</code> in the input.  The
+     * <code>\0</code> column of the DFA always jams, since the generated lexer
+     * also uses <code>\0</code> as the end-of-buffer sentinel.  When the lexer
+     * jams on a <code>\0</code> that is not at the end of the buffer, it takes
+     * the transition from this array instead.
+     *
+     * @return  the <code>\0</code> transition of each DFA state.
+     */
+    public int[] getNulTransitions ()
+    {
+        return m_nul;
     }
 
     public LexerStateDoc[] getLexerStates ()
@@ -382,6 +397,8 @@ public class Lexer
                 }
             }
 
+            moveNulTransitions ();
+
             if (m_backup)
             {
                 m_backupPatterns = new HashMap<LexerStateDoc, Collection<PatternDoc>> ();
@@ -413,6 +430,25 @@ public class Lexer
                 m_out.close ();
                 m_out = null;
             }
+        }
+    }
+
+    /**
+     * Moves the <code>\0</code> transitions out of the DFA table into
+     * {@link #getNulTransitions()}, leaving a <code>\0</code> column that
+     * always jams.  {@link NFAFactory} keeps <code>\0</code> in an
+     * equivalence class of its own, so no other character loses a transition.
+     */
+    private void moveNulTransitions ()
+    {
+        int nulGroup = getECS ().getGroup (0);
+        int size = m_dfa.size ();
+        m_nul = new int[size];
+        for (int i = 0; i < size; ++i)
+        {
+            DFARow row = m_dfa.getRow (i);
+            m_nul[i] = row.getStates ()[nulGroup];
+            row.setState (nulGroup, 0);
         }
     }
 

@@ -147,6 +147,16 @@ The input buffer starts at 4096 characters and grows by 50% (at least one
 character) whenever a single match does not fit. For inputs with very long matches, call
 ``setBufferSize (n)`` with the size of the input to avoid repeated growth.
 
+The buffer array holds one element more than the buffer size. The lexer keeps
+a ``\0`` in it right after the last character read, as an end-of-buffer
+sentinel, so the scanning loop does not test for the end of the buffer on each
+character. It only checks when it stops at a ``\0``: at the sentinel it reads
+more input, and at a ``\0`` that is part of the input it goes on matching, so
+patterns can still match ``\0`` like any other character.
+
+.. versionadded:: 1.0.0
+   The end-of-buffer sentinel.
+
 .. _java-yywrap:
 
 yywrap

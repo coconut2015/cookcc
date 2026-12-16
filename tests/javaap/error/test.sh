@@ -22,6 +22,21 @@ function apt_error ()
 	rm -f ccoutput
 }
 
+# Runs the annotation processor on a grammar with several errors.  They must be
+# on exactly the given lines, in that order.
+function apt_error_lines ()
+{
+	local v=$1
+	shift
+	"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . $v > ccoutput 2>&1
+	local lines=$(tr -d '\r' < ccoutput | sed -n "s/^$v:\([0-9]*\): error: .*/\1/p" | tr '\n' ' ')
+	if [ "$lines" != "$* " ]; then
+		cat ccoutput
+		testerror "$v (errors on lines $lines)"
+	fi
+	rm -f ccoutput
+}
+
 cp Lexer.java.orig Lexer.java
 cp Parser.java.orig Parser.java
 
@@ -30,6 +45,13 @@ apt_error BadLexer.java "BadLexer.java:13: error: Error on line 13: pattern: [a-
 # the same error with stacked @Lex annotations, which javac packs into @Lexs
 apt_error BadStacked.java "BadStacked.java:12: error: Error on line 12: pattern: [a-, Unexpected end of input.."
 apt_error BadArgs.java "BadArgs.java:10: error: Method parseS(java.lang.Object) does not have the same number of arguments (2 vs 1) as specified."
+
+# token names that are not in the token enum: each is reported on its own @Lex,
+# and names that are not in the enum on purpose ($, error, ';') are accepted
+apt_error BadToken.java "BadToken.java:21: error: Unknown token NUMBR."
+apt_error_lines BadToken.java 21 27 33
+# the same with a token enum in another class
+apt_error BadTokenClass.java "BadTokenClass.java:6: error: Unknown token NUMBR."
 
 rm -f Lexer.java Parser.java
 rm -f *.class

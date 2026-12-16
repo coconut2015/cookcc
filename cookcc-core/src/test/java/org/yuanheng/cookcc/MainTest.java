@@ -15,12 +15,8 @@
  */
 package org.yuanheng.cookcc;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.PrintStream;
+import java.io.*;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +25,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.doc.TypeDoc;
 import org.yuanheng.cookcc.exception.FatalErrorException;
+import org.yuanheng.cookcc.exception.ParserException;
 import org.yuanheng.cookcc.lexer.Lexer;
 
 /**
@@ -170,21 +169,224 @@ public class MainTest
 		{
 			System.setOut (new PrintStream (outBytes, true, "UTF-8"));
 			System.setErr (new PrintStream (errBytes, true, "UTF-8"));
-			Main.run (new String[]{ "-help" });
-			outBytes.reset ();
+			Main.parseOptions (new HashMap<String, String> ());
 			lexer.warn ("loud");
 
-			Main.run (new String[]{ "-quiet", "-help" });
-			outBytes.reset ();
+			Map<String, String> options = new HashMap<String, String> ();
+			options.put (Main.OPTION_QUIET, null);
+			Main.parseOptions (options);
 			lexer.warn ("quiet");
 		}
 		finally
 		{
+			Main.endRun ();
 			System.setOut (out);
 			System.setErr (err);
 		}
 		Assertions.assertEquals ("", outBytes.toString ("UTF-8"));
 		Assertions.assertEquals (Arrays.asList ("warning: loud"),
 			Arrays.asList (errBytes.toString ("UTF-8").split ("\\R")));
+	}
+
+	@Test
+	public void testTableNamesIgnoreCase () throws Exception
+	{
+		String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+		File dir = new File (m_tempDir, "out");
+		Assertions.assertTrue (dir.mkdir ());
+		Main.run (new String[]{ "-lexertable", "FULL", "-parsertable", "Compressed", "-d", dir.getPath (), "-class", "Calc", grammar });
+		Assertions.assertTrue (new File (dir, "Calc.java").isFile ());
+	}
+
+	@Test
+	public void testInvalidTableNames () throws Exception
+	{
+		String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class,
+			() -> Main.run (new String[]{ "-lexertable", "bogus", grammar }));
+		Assertions.assertEquals ("invalid lexer table: bogus.  Valid choices are ecs, full, compressed.", ex.getMessage ());
+		ex = Assertions.assertThrows (FatalErrorException.class,
+			() -> Main.run (new String[]{ "-parsertable", "full", grammar }));
+		Assertions.assertEquals ("invalid parser table: full.  Valid choices are ecs, compressed.", ex.getMessage ());
+	}
+
+	@Test
+	public void testInvalidTableNameInGrammar () throws Exception
+	{
+		// a table name from the grammar file, not the command line, used to
+		// end in a FreeMarker error
+		String text = new String (Files.readAllBytes (GeneratedCode.grammar ("calc.xcc").toPath ()), "UTF-8");
+		text = text.replace ("<lexer>", "<lexer table=\"Full\">").replace ("<parser ", "<parser table=\"bogus\" ");
+		File grammar = writeFile ("calc.xcc", text);
+		File dir = new File (m_tempDir, "out");
+		Assertions.assertTrue (dir.mkdir ());
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class,
+			() -> Main.run (new String[]{ "-d", dir.getPath (), "-class", "Calc", grammar.getPath () }));
+		Assertions.assertEquals ("invalid parser table: bogus.  Valid choices are ecs, compressed.", ex.getMessage ());
+		Assertions.assertTrue (ex.getCause () instanceof IllegalArgumentException);
+	}
+
+	@Test
+	public void testAnalysisDir () throws Exception
+	{
+		String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+		File dir = new File (m_tempDir, "out");
+		File analysisDir = new File (m_tempDir, "analysis");
+		Assertions.assertTrue (dir.mkdir ());
+		Assertions.assertTrue (analysisDir.mkdir ());
+		Main.run (new String[]{ "-analysis", "-lexeranalysis", "-analysisdir", analysisDir.getPath (),
+								"-d", dir.getPath (), "-class", "Calc", grammar });
+		Assertions.assertTrue (new File (analysisDir, Main.LEXER_ANALYSIS_FILE).isFile ());
+		Assertions.assertTrue (new File (analysisDir, Main.PARSER_ANALYSIS_FILE).isFile ());
+	}
+
+	@Test
+	public void testUserErrors ()
+	{
+		Assertions.assertTrue (Main.isUserError (new IllegalArgumentException ("out does not exist")));
+		Assertions.assertTrue (Main.isUserError (new ParserException (0, "Missing production")));
+		Assertions.assertTrue (Main.isUserError (new FileNotFoundException ("a.xcc")));
+		Assertions.assertFalse (Main.isUserError (new NullPointerException ()));
+	}
+
+	@Test
+	public void testErrorWithQuiet () throws Exception
+	{
+		// -quiet used to hide errors too
+		File file = writeFile ("grammar.txt", "");
+		FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class,
+			() -> Main.run (new String[]{ "-quiet", file.getPath () }));
+		Assertions.assertEquals ("unknown file type: " + file.getPath (), ex.getMessage ());
+	}
+
+	@Test
+	public void testRunsOnThreadsAreSeparate () throws Exception
+	{
+		// the options of a run on one thread don't affect a run on another
+		Map<String, String> options = new HashMap<String, String> ();
+		options.put (Main.OPTION_LANG, "yacc");
+		Main.parseOptions (options);
+		try
+		{
+			final String[] other = new String[1];
+			Thread thread = new Thread ()
+			{
+				@Override
+				public void run ()
+				{
+					try
+					{
+						Main.parseOptions (new HashMap<String, String> ());
+						other[0] = Main.getCodeGen ().getClass ().getName ();
+						Main.endRun ();
+					}
+					catch (Exception ex)
+					{
+						other[0] = ex.toString ();
+					}
+				}
+			};
+			thread.start ();
+			thread.join ();
+			Assertions.assertEquals ("org.yuanheng.cookcc.codegen.java.JavaCodeGen", other[0]);
+			Assertions.assertEquals ("org.yuanheng.cookcc.codegen.yacc.YaccCodeGen", Main.getCodeGen ().getClass ().getName ());
+		}
+		finally
+		{
+			Main.endRun ();
+		}
+	}
+
+	@Test
+	public void testParallelRuns () throws Exception
+	{
+		// several runs at the same time, each with its own output language
+		final String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+		final int count = 8;
+		final Throwable[] errors = new Throwable[count];
+		Thread[] threads = new Thread[count];
+		for (int i = 0; i < count; ++i)
+		{
+			final int index = i;
+			threads[i] = new Thread ()
+			{
+				@Override
+				public void run ()
+				{
+					try
+					{
+						File dir = new File (m_tempDir, "out" + index);
+						if (!dir.mkdir ())
+						{
+							throw new IOException ("Unable to create " + dir);
+						}
+						if ((index % 2) == 0)
+						{
+							Main.run (new String[]{ "-lang", "yacc", "-o", new File (dir, "calc.y").getPath (), grammar });
+						}
+						else
+						{
+							Main.run (new String[]{ "-d", dir.getPath (), "-class", "Calc", grammar });
+						}
+					}
+					catch (Throwable t)
+					{
+						errors[index] = t;
+					}
+				}
+			};
+		}
+		for (Thread thread : threads)
+		{
+			thread.start ();
+		}
+		for (Thread thread : threads)
+		{
+			thread.join ();
+		}
+		for (int i = 0; i < count; ++i)
+		{
+			Assertions.assertNull (errors[i], "run " + i + " failed");
+			File dir = new File (m_tempDir, "out" + i);
+			Assertions.assertTrue (new File (dir, (i % 2) == 0 ? "calc.y" : "Calc.java").isFile ());
+		}
+		// all the Java outputs are the same
+		String first = new String (Files.readAllBytes (new File (m_tempDir, "out1/Calc.java").toPath ()), "UTF-8");
+		for (int i = 3; i < count; i += 2)
+		{
+			String text = new String (Files.readAllBytes (new File (m_tempDir, "out" + i + "/Calc.java").toPath ()), "UTF-8");
+			Assertions.assertEquals (first, text);
+		}
+	}
+
+	@Test
+	public void testXmlExportRoundTrip () throws Exception
+	{
+		// the -lang xml output used to have unescaped attributes and a raw "]]>"
+		File y = writeFile ("expr.y", "%token <Integer> NUM\n"
+			+ "%type <java.util.List<Integer>> list\n"
+			+ "%%\n"
+			+ "list : list NUM { int[] a = { 1 }; int[] b = { 0 }; if (a[b[0]]>0) { $1.add ($2); } $$ = $1; }\n"
+			+ "     | NUM { java.util.List<Integer> l = new java.util.ArrayList<Integer> (); l.add ($1); $$ = l; }\n"
+			+ "     ;\n"
+			+ "%%\n");
+		File xcc = new File (m_tempDir, "expr.xcc");
+		Main.run (new String[]{ "-lang", "xml", "-o", xcc.getPath (), y.getPath () });
+		String text = new String (Files.readAllBytes (xcc.toPath ()), "UTF-8");
+		Assertions.assertTrue (text.contains ("format=\"((java.util.List&lt;Integer&gt;){0})\""), text);
+
+		// the exported grammar reads back, with the same type and action
+		Document doc = GeneratedCode.parseXml (xcc);
+		String format = null;
+		for (TypeDoc type : doc.getParser ().getTypes ())
+		{
+			if (Arrays.asList (type.getSymbols ()).contains ("list"))
+			{
+				format = type.getFormat ().toPattern ();
+			}
+		}
+		Assertions.assertEquals ("((java.util.List<Integer>){0})", format);
+		String action = doc.getParser ().getGrammars ()[0].getRhs ()[0].getAction ();
+		Assertions.assertTrue (action.contains ("if (a[b[0]]>0)"), action);
 	}
 }

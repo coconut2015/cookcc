@@ -14,7 +14,10 @@ To move a grammar to CookCC's own XML format, read it and write it back out
 with ``-lang xml`` (see :doc:`../output/xml`).
 
 CookCC reads ``.y`` files as UTF-8, whatever the platform's default encoding
-is.
+is. A UTF-8 byte order mark at the start of the file, which some Windows
+editors add, is skipped. A file that is not valid UTF-8, such as one saved in
+Windows-1252, is an error that names the line of the first bad byte; save the
+file as UTF-8 to fix it.
 
 Code sections
 -------------

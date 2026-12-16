@@ -32,7 +32,10 @@ Java annotation grammars
 Files whose names end in ``.java`` are processed as :doc:`Java annotation
 grammars <../grammars/java-annotations>`, by running ``javac`` with the
 CookCC annotation processor (see :doc:`javac`). For these, ``srcdir`` is
-required and the ``src`` paths are relative to it.
+required and the ``src`` paths are relative to it. Other ``src`` paths that
+are not absolute are relative to the project's base directory, like other
+file attributes in Ant, and CookCC runs in that directory, so analysis files
+are written there.
 
 .. code-block:: xml
 

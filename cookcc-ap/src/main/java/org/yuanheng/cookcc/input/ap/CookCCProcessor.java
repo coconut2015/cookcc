@@ -587,7 +587,11 @@ public class CookCCProcessor implements Processor
 	public boolean process (Set<? extends TypeElement> annotations, RoundEnvironment roundEnv)
 	{
 		if (roundEnv.processingOver ())
+		{
+			// the options were set up for this thread in init ()
+			Main.endRun ();
 			return false;
+		}
 		try
 		{
 			// Scan CookCCToken classes

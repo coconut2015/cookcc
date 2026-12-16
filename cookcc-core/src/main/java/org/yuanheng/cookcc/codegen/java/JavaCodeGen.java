@@ -247,7 +247,15 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
 		StringWriter sw = new StringWriter ();
 		// String resource field names (s_s1, s_s2, ...) are numbered per class.
 		JavaStringResourceBI.reset ();
-		TemplateCoverage.process (Resources.template, map, sw);
+		try
+		{
+			TemplateCoverage.process (Resources.template, map, sw);
+		}
+		finally
+		{
+			// don't keep the arrays on this thread after the class is generated
+			JavaStringResourceBI.reset ();
+		}
 		Writer fw = new OutputStreamWriter (new FileOutputStream (file), "US-ASCII");
 		try
 		{

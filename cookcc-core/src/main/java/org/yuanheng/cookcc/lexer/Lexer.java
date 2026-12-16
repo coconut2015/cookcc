@@ -517,8 +517,8 @@ public class Lexer
 
 		for (NFA n : T.getSet ())
 		{
+			// nocase characters were turned into character sets by NFAFactory
 			if (n.thisChar == a ||
-				(n.thisChar > 0 && n.nocase && Character.toUpperCase (n.thisChar) == a) ||
 				(n.thisChar == NFA.ISCCL && n.charSet[a]))
 			{
 				if (n.next != null)

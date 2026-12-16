@@ -71,49 +71,31 @@ public class ECS
 	}
 
 	/**
-	 * @param	ch
-	 * 			single character
-	 * @param	nocase
-	 * 			if nocase, ch passed in must be in lower case
+	 * Adds a single character as its own group.
+	 *
+	 * @param   ch  the character.
 	 */
-	public void add (int ch, boolean nocase)
+	public void add (int ch)
 	{
-		if (nocase)
-		{
-			int newGroup = ++m_groupCount;
-			m_groups[ch] += newGroup;
-			int upperCase = Character.toUpperCase (ch);
-			// Like flex, skip a case partner outside the character set,
-			// such as U+0178 for \xff in byte mode.  The last slot is <<EOF>>.
-			if (upperCase != ch && upperCase < m_groups.length - 1)
-			{
-				m_groups[upperCase] += newGroup;
-			}
-		}
-		else
-		{
-			m_groups[ch] = ++m_groupCount;
-		}
+		m_groups[ch] = ++m_groupCount;
 		compute ();
 	}
 
-	public void add (boolean[] ccl, boolean nocase)
+	/**
+	 * Adds a character set as a group.
+	 *
+	 * @param   ccl the character set.
+	 */
+	public void add (boolean[] ccl)
 	{
-		if (nocase)
-		{
-			for (int i = 'a'; i <= 'z'; ++i)
-			{
-				int upper = 'A' + (i - 'a');
-				if (ccl[i])
-					ccl[upper] = true;
-				else if (ccl[upper])
-					ccl[i] = true;
-			}
-		}
 		int newGroup = ++m_groupCount;
 		for (int i = 0; i < ccl.length; ++i)
+		{
 			if (ccl[i])
+			{
 				m_groups[i] += newGroup;        // guarranteed to be larger than existing maximum number of groups
+			}
+		}
 		compute ();
 	}
 

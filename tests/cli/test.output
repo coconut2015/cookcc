@@ -9,15 +9,18 @@ exit=1
 error: unknown file type: cli.txt
 ### cookcc -lexertable bad cli.xcc
 exit=1
-error: Invalid table choice: bad
+error: invalid lexer table: bad.  Valid choices are ecs, full, compressed.
 ### cookcc -parsertable full cli.xcc
 exit=1
-error: Invalid table choice: full
+error: invalid parser table: full.  Valid choices are ecs, compressed.
 ### cookcc -lang nosuch cli.xcc
 exit=1
 error: unknown output language: nosuch
+### cookcc -quiet -lexertable FULL -parsertable Compressed cli.xcc
+exit=0
 ### cookcc -quiet -lexertable bad cli.xcc
 exit=1
+error: invalid lexer table: bad.  Valid choices are ecs, full, compressed.
 ### cookcc -d nosuchdir cli.xcc
 exit=1
 error: nosuchdir does not exist.
@@ -36,3 +39,6 @@ error: nosuch.xcc (No such file or directory)
 ### cookcc nosuch.y
 exit=1
 error: nosuch.y (No such file or directory)
+### cookcc missingprod.y
+exit=1
+error: Error: Missing production for non-terminal t.

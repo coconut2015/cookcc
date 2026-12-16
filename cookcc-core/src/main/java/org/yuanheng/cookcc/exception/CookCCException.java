@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,6 +43,11 @@ public class CookCCException extends RuntimeException
 	@Override
 	public String toString ()
 	{
+		if (m_lineNumber <= 0)
+		{
+			// the error is not on a particular line, such as a missing production
+			return "Error: " + m_msg + ".";
+		}
 		Object[] objs = new Object[]{new Long (m_lineNumber), m_msg};
 		return ERROR_MSG.format (objs);
 	}

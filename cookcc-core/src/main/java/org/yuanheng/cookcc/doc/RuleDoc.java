@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ package org.yuanheng.cookcc.doc;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.StringTokenizer;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author Heng Yuan
@@ -50,7 +51,8 @@ public class RuleDoc extends TreeDoc
 		return rule;
 	}
 
-	private static int s_count = 0;
+	// atomic, so that grammars read on different threads at the same time get unique ids
+	private final static AtomicInteger s_count = new AtomicInteger ();
 
 	private final LexerDoc m_lexer;
 	private final int m_id;
@@ -65,7 +67,7 @@ public class RuleDoc extends TreeDoc
 	public RuleDoc (LexerDoc lexer)
 	{
 		m_lexer = lexer;
-		m_id = s_count++;
+		m_id = s_count.getAndIncrement ();
 	}
 
 	/**

@@ -197,17 +197,29 @@ public class Lexer
     }
 
     /**
-     * Gets the transitions on a literal <code>\0</code> in the input.  The
-     * <code>\0</code> column of the DFA always jams, since the generated lexer
-     * also uses <code>\0</code> as the end-of-buffer sentinel.  When the lexer
-     * jams on a <code>\0</code> that is not at the end of the buffer, it takes
-     * the transition from this array instead.
+     * Gets the transitions on a literal <code>\0</code> in the input.  In
+     * the DFA table, <code>\0</code> leads from every state to the
+     * end-of-buffer state, since the generated lexer also uses
+     * <code>\0</code> as the end-of-buffer sentinel.  When the end-of-buffer
+     * state is reached at a <code>\0</code> that is part of the input, the
+     * lexer takes the transition from this array instead.
      *
      * @return  the <code>\0</code> transition of each DFA state.
      */
     public int[] getNulTransitions ()
     {
         return m_nul;
+    }
+
+    /**
+     * Gets the case value that the end-of-buffer state accepts.  It is one
+     * more than the largest pattern case value.
+     *
+     * @return  the case value of the end-of-buffer state.
+     */
+    public int getEobCase ()
+    {
+        return m_caseCount + 1;
     }
 
     public LexerStateDoc[] getLexerStates ()
@@ -435,21 +447,27 @@ public class Lexer
 
     /**
      * Moves the <code>\0</code> transitions out of the DFA table into
-     * {@link #getNulTransitions()}, leaving a <code>\0</code> column that
-     * always jams.  {@link NFAFactory} keeps <code>\0</code> in an
-     * equivalence class of its own, so no other character loses a transition.
+     * {@link #getNulTransitions()}, and adds the end-of-buffer state: an
+     * accepting state with no transitions that every <code>\0</code>
+     * transition now leads to.  {@link NFAFactory} keeps <code>\0</code> in
+     * an equivalence class of its own, so no other character changes.
      */
     private void moveNulTransitions ()
     {
         int nulGroup = getECS ().getGroup (0);
         int size = m_dfa.size ();
-        m_nul = new int[size];
+        int eobState = size;
+        m_nul = new int[size + 1];
         for (int i = 0; i < size; ++i)
         {
             DFARow row = m_dfa.getRow (i);
             m_nul[i] = row.getStates ()[nulGroup];
-            row.setState (nulGroup, 0);
+            row.setState (nulGroup, eobState);
         }
+
+        DFARow eobRow = new DFARow (getECS ().getGroupCount ());
+        eobRow.setCaseValue (getEobCase ());
+        m_dfa.add (eobRow);
     }
 
     // just unmark a list of nfa states

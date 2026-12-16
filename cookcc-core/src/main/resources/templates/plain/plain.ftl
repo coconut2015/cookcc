@@ -17,6 +17,7 @@
 : bol = ${lexer.bol?string}
 : backup = ${lexer.backup?string}
 : cases = ${lexer.caseCount}
+: eob = ${lexer.eobCase}
 : table = ${lexer.table}
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 : ecs = ${lexer.ecsGroupCount}

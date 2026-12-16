@@ -90,6 +90,11 @@ public class LexerDFAInfo
         return m_lexer.getNulTransitions ();
     }
 
+    public int getEobCase ()
+    {
+        return m_lexer.getEobCase ();
+    }
+
     public int[] getEcs ()
     {
         if (m_ecs == null)

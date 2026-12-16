@@ -924,11 +924,30 @@ ${generated}
 					{
 						case ${lexer.eobCase}:	// end of buffer, or a \0 in the input
 						{
-							// The match ends with the \0 that led to this state.
-							// Take the match back, and find the state and the
-							// backup state the DFA was in right before the \0.
+							// The match ends with the \0 that led to this state, so
+							// take the match back.
 							_yyMatchStart = _yyTextStart;
-							int nulPos = _yyTextStart + matchedLength - 1;
+
+							// The usual case: the end-of-buffer sentinel.  Read more
+							// input and match the token again from its start.
+							if (_yyTextStart + matchedLength - 1 == _yyBufferEnd && yyRefreshBuffer ())
+							{
+								buffer = _yyBuffer;
+								cc_matchedState = cc_startState;
+								matchedLength = 0;
+								lookahead = _yyMatchStart;
+<#if lexer.backup>
+								cc_backupMatchedState = cc_startState;
+								cc_backupMatchedLength = 0;
+</#if>
+								continue cc_scan;
+							}
+
+							// The rare cases: the end of the input, or a \0 in the
+							// input.  Find the state and the backup state the DFA
+							// was in right before the \0.
+							buffer = _yyBuffer;
+							int nulPos = _yyMatchStart + matchedLength - 1;
 							cc_matchedState = cc_startState;
 <#if lexer.backup>
 							cc_backupMatchedState = cc_startState;
@@ -957,16 +976,6 @@ ${generated}
 
 							if (nulPos == _yyBufferEnd)
 							{
-								// the end-of-buffer sentinel: read more input
-								boolean refresh = yyRefreshBuffer ();
-								buffer = _yyBuffer;
-								lookahead = _yyMatchStart + matchedLength;
-								if (refresh)
-								{
-									// go on matching where the DFA stopped
-									continue cc_scan;
-								}
-
 								// <<EOF>>
 <@cc_transition indent="\t\t\t\t\t\t\t\t" state="cc_matchedState" ch=lexer.eof?c mask=false/>
 							}

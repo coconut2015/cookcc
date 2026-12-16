@@ -4,3 +4,13 @@ root = true
 [*.java]
 indent_style = space
 indent_size = 4
+
+[*.y]
+indent_style = space
+indent_size = 4
+
+[{*.xml,*.xcc,*.pom}]
+indent_style = tab
+
+[{*.sh,*.bat,*.cmd,Makefile}]
+indent_style = tab

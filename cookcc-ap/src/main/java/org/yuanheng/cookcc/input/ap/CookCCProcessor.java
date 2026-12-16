@@ -419,6 +419,29 @@ public class CookCCProcessor implements Processor
         }
     }
 
+    /**
+     * Reports the token names in {@code @Lex} annotations that are not in the token enum.
+     *
+     * @param   docs    the documents to check.  Those with an unknown token are removed, since
+     *                  the code generated for them would not compile.
+     */
+    private void checkTokens (Collection<Document> docs)
+    {
+        for (Iterator<Document> iter = docs.iterator (); iter.hasNext ();)
+        {
+            Document doc = iter.next ();
+            List<TokenReference> unknown = m_visitors.get (doc).getUnknownTokens ();
+            for (TokenReference reference : unknown)
+            {
+                error ("Unknown token " + reference.m_name + ".", reference.m_location);
+            }
+            if (!unknown.isEmpty ())
+            {
+                iter.remove ();
+            }
+        }
+    }
+
     private void addDefaultCode (Collection<Document> docs)
     {
         for (Document doc : docs)
@@ -608,6 +631,7 @@ public class CookCCProcessor implements Processor
             }
 
             assignTokensDoc (docs);
+            checkTokens (docs);
             addDefaultCode (docs);
 
             // Scan TokenDoc classes

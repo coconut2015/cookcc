@@ -288,7 +288,9 @@ Returning ``void``
 Returning a value
    The ``token`` attribute names the token to return to the parser, and the
    method's return value becomes the token's value. The token name is a
-   string because annotation values cannot refer to the enum constants.
+   string because ``@Lex`` is part of CookCC and cannot refer to the constants
+   of your enum. CookCC reports a name that is not in the token enum as an
+   error on the annotation.
 
    .. code-block:: java
 

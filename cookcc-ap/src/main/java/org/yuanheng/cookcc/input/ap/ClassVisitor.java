@@ -16,11 +16,9 @@
 
 package org.yuanheng.cookcc.input.ap;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
 import javax.lang.model.type.DeclaredType;
 
@@ -185,6 +183,8 @@ class ClassVisitor
     private SourceLocation m_currentLocation;
     /** the annotation that each grammar line number came from */
     private final Map<Long, SourceLocation> m_locations = new HashMap<Long, SourceLocation> ();
+    /** the token names that the lexer patterns return, in source order */
+    private final List<TokenReference> m_tokenReferences = new ArrayList<TokenReference> ();
 
     ClassVisitor (CookCCProcessor parent)
     {
@@ -270,7 +270,8 @@ class ClassVisitor
         int i = 0;
         for (Lex lex : container.value ())
         {
-            parseLex (lex, method, getLineNumber (method, paths.get (i++)));
+            TreePath path = paths.get (i++);
+            parseLex (lex, method, getLineNumber (method, path), new SourceLocation (method, path));
         }
     }
 
@@ -282,7 +283,7 @@ class ClassVisitor
         {
             AnnotationMirror mirror = (mirrors == null || i >= mirrors.size ()) ? null : mirrors.get (i);
             ++i;
-            parseLex (lex, method, getLineNumber (method, mirror));
+            parseLex (lex, method, getLineNumber (method, mirror), new SourceLocation (method, mirror));
         }
     }
 
@@ -322,11 +323,24 @@ class ClassVisitor
         return lineNumber;
     }
 
-    private void parseLex (Lex lex, ExecutableElement method, long lineNumber)
+    /**
+     * Parses a {@code @Lex} that is directly on a method, not nested in another annotation.
+     *
+     * @param   lex     the annotation, or null if the method does not have it.
+     * @param   method  the method.
+     */
+    private void parseLex (Lex lex, ExecutableElement method)
     {
         if (lex == null)
+        {
             return;
+        }
+        AnnotationMirror mirror = getAnnotationMirror (method, Lex.class.getName ());
+        parseLex (lex, method, getLineNumber (method, mirror), new SourceLocation (method, mirror));
+    }
 
+    private void parseLex (Lex lex, ExecutableElement method, long lineNumber, SourceLocation location)
+    {
         RuleDoc rule = new RuleDoc (getLexer ());
 
         rule.setAction (getLexAction (method, lex.token ()));
@@ -334,15 +348,12 @@ class ClassVisitor
         PatternDoc pattern = new PatternDoc (false);
         pattern.setPattern (lex.pattern ());
         pattern.setNocase (lex.nocase ());
-        if (lineNumber < 0)
-        {
-            pattern.setLineNumber (getLineNumber (method, getAnnotationMirror (method, Lex.class.getName ())));
-        }
-        else
-            pattern.setLineNumber (lineNumber);
+        pattern.setLineNumber (lineNumber);
 
         rule.addPattern (pattern);
         rule.addStates (lex.state ());
+
+        m_tokenReferences.add (new TokenReference (lex.token ().trim (), location));
     }
 
     private void parseTreeRule (ExecutableElement method)
@@ -584,7 +595,7 @@ class ClassVisitor
         m_currentLocation = new SourceLocation (method);
         parseLexs (method.getAnnotation (Lexs.class), method);
         parseLexContainer (method.getAnnotation (LexContainer.class), method);
-        parseLex (method.getAnnotation (Lex.class), method, -1);
+        parseLex (method.getAnnotation (Lex.class), method);
         parseShortcuts (method.getAnnotation (Shortcuts.class));
         parseShortcut (method.getAnnotation (Shortcut.class));
         parseTreeRule (method);
@@ -617,6 +628,46 @@ class ClassVisitor
     SourceLocation getCurrentLocation ()
     {
         return m_currentLocation;
+    }
+
+    /**
+     * Gets the token names in the {@code @Lex} annotations that are not in the token enum.
+     * <p>
+     * Only plain names are checked.  The special tokens {@code $} and {@code error}, and anything
+     * else that is copied to the generated code as is, such as a character literal, are not
+     * names in the enum.
+     *
+     * @return  the unknown token names in source order.  It is empty if the document has no
+     *          tokens to check against.
+     */
+    List<TokenReference> getUnknownTokens ()
+    {
+        List<TokenReference> unknown = new ArrayList<TokenReference> ();
+        if (!m_doc.hasTokens ())
+        {
+            return unknown;
+        }
+        Set<String> names = new HashSet<String> ();
+        for (TokensDoc tokens : m_doc.getTokens ())
+        {
+            if (tokens.getTokens () != null)
+            {
+                Collections.addAll (names, tokens.getTokens ());
+            }
+        }
+        for (TokenReference reference : m_tokenReferences)
+        {
+            String name = reference.m_name;
+            if ("$".equals (name) || "error".equals (name) || !SourceVersion.isIdentifier (name))
+            {
+                continue;
+            }
+            if (!names.contains (name))
+            {
+                unknown.add (reference);
+            }
+        }
+        return unknown;
     }
 
     /**

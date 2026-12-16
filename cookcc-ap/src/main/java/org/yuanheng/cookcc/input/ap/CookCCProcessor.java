@@ -430,8 +430,8 @@ public class CookCCProcessor implements Processor
         for (Iterator<Document> iter = docs.iterator (); iter.hasNext ();)
         {
             Document doc = iter.next ();
-            List<ClassVisitor.TokenReference> unknown = m_visitors.get (doc).getUnknownTokens ();
-            for (ClassVisitor.TokenReference reference : unknown)
+            List<TokenReference> unknown = m_visitors.get (doc).getUnknownTokens ();
+            for (TokenReference reference : unknown)
             {
                 error ("Unknown token " + reference.m_name + ".", reference.m_location);
             }

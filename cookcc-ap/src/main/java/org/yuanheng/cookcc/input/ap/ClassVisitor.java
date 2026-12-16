@@ -172,21 +172,6 @@ class ClassVisitor
         return null;
     }
 
-    /**
-     * A token name in a {@code @Lex} annotation.
-     */
-    static class TokenReference
-    {
-        final String m_name;
-        final SourceLocation m_location;
-
-        TokenReference (String name, SourceLocation location)
-        {
-            m_name = name;
-            m_location = location;
-        }
-    }
-
     /** the current document being worked on */
     private final Document m_doc = new Document ();
     private String m_start;

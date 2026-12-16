@@ -20,7 +20,7 @@ import java.io.IOException;
 import org.yuanheng.cookcc.util.TokenParser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TokensDoc extends TreeDoc
 {

@@ -3,8 +3,8 @@ package org.yuanheng.cookcc;
 /**
  * This class is for extended grammar with ( ), +, *, ?, | operators.
  *
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 public abstract class AST
 {
@@ -21,12 +21,10 @@ public abstract class AST
 	/**
 	 * Set the integer value of the symbol.
 	 *
-	 * @param	symbol
-	 *			the integer representation of a symbol in the AST.
-	 * @param	symbolName
-	 *			the symbol name of the AST.  The parser being generated
-	 *			will attempt to re-use the same string as much as
-	 *			possible to reduce the memory usage.
+	 * @param   symbol      the integer representation of a symbol in the AST.
+	 * @param   symbolName  the symbol name of the AST.  The parser being generated
+	 *                      will attempt to re-use the same string as much as
+	 *                      possible to reduce the memory usage.
 	 */
 	public AST (int symbol, String symbolName)
 	{
@@ -37,7 +35,7 @@ public abstract class AST
 	/**
 	 * Get the integer value of symbol.
 	 *
-	 * @return	the symbol of the node.
+	 * @return  the symbol of the node.
 	 */
 	public int getSymbol ()
 	{
@@ -47,7 +45,7 @@ public abstract class AST
 	/**
 	 * Get the string representation of the symbol.
 	 *
-	 * @return	the string representation of the symbol.
+	 * @return  the string representation of the symbol.
 	 */
 	public String getSymbolName ()
 	{

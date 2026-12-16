@@ -19,7 +19,7 @@ import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public interface CodeGen
 {

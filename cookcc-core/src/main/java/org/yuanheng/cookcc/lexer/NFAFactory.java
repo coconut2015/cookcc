@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class NFAFactory
 {

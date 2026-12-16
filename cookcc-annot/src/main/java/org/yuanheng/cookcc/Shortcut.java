@@ -28,8 +28,8 @@ import java.lang.annotation.RetentionPolicy;
  * ordering of the shortcut does not matter, but care must be taken
  * not to create reference loops.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Shortcut
@@ -37,13 +37,13 @@ public @interface Shortcut
 	/**
 	 * The name of the shortcut.
 	 *
-	 * @return	the name of the shortcut.
+	 * @return  the name of the shortcut.
 	 */
 	public abstract String name ();
 	/**
 	 * The regular expression pattern.
 	 *
-	 * @return the regular expression pattern this shortcut represents.
+	 * @return  the regular expression pattern this shortcut represents.
 	 */
 	public abstract String pattern ();
 }

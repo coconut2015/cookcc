@@ -32,7 +32,7 @@ import org.yuanheng.cookcc.parser.Production;
  * Tests ?type, which templates/java/class.ftl uses to cast $$ / $n values in
  * parser actions to the type declared for the symbol.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TypeBITest
 {

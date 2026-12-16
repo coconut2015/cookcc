@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.doc;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class RhsDoc extends TreeDoc
 {
@@ -38,8 +38,7 @@ public class RhsDoc extends TreeDoc
 	/**
 	 * This constructor is used by internal rule generation.
 	 *
-	 * @param	termCount
-	 * 			the number of terms on the rhs.
+	 * @param   termCount   the number of terms on the rhs.
 	 */
 	public RhsDoc (int termCount)
 	{
@@ -65,8 +64,7 @@ public class RhsDoc extends TreeDoc
 	 *     A := B @1
 	 * where @1 is an internal symbol for handling C+.
 	 *
-	 * @param	terms
-	 * 			the translated terms.
+	 * @param   terms   the translated terms.
 	 */
 	public void internalSetTranslatedTerms (String terms)
 	{
@@ -81,7 +79,7 @@ public class RhsDoc extends TreeDoc
 	/**
 	 * Obtain the case value in the lexer.
 	 *
-	 * @return	the case value.
+	 * @return  the case value.
 	 */
 	public int getCaseValue ()
 	{
@@ -91,7 +89,7 @@ public class RhsDoc extends TreeDoc
 	/**
 	 * Set the case value in the parser.  This function is for internal use.
 	 *
-	 * @param    caseValue Computed caes value in DFA.
+	 * @param   caseValue   Computed caes value in DFA.
 	 */
 	public void setCaseValue (int caseValue)
 	{

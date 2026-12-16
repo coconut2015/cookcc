@@ -31,7 +31,7 @@ import org.yuanheng.cookcc.util.FileHeaderScanner;
 import com.sun.source.util.TreePath;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class ClassVisitor
 {
@@ -119,11 +119,9 @@ class ClassVisitor
 	/**
 	 * Finds an annotation of a method.
 	 *
-	 * @param	method
-	 *			the method.
-	 * @param	className
-	 *			the annotation class name.
-	 * @return	the annotation, or null if the method does not have it.
+	 * @param   method      the method.
+	 * @param   className   the annotation class name.
+	 * @return  the annotation, or null if the method does not have it.
 	 */
 	private static AnnotationMirror getAnnotationMirror (ExecutableElement method, String className)
 	{
@@ -142,13 +140,10 @@ class ClassVisitor
 	 * Gets the annotations nested in an array attribute of a method's annotation, such as the
 	 * {@code @Lex} annotations of {@code @Lexs (patterns = {...})}.
 	 *
-	 * @param	method
-	 *			the method.
-	 * @param	className
-	 *			the class name of the outer annotation.
-	 * @param	attr
-	 *			the array attribute.
-	 * @return	the nested annotations in order, or null if not found.
+	 * @param   method      the method.
+	 * @param   className   the class name of the outer annotation.
+	 * @param   attr        the array attribute.
+	 * @return  the nested annotations in order, or null if not found.
 	 */
 	private static List<AnnotationMirror> getNestedAnnotations (ExecutableElement method, String className, String attr)
 	{
@@ -257,10 +252,8 @@ class ClassVisitor
 	 * Parses the {@code @Lex} annotations stacked on a method, which the compiler has
 	 * packed into a {@link LexContainer}.
 	 *
-	 * @param	container
-	 *			the container, or null if the method does not have stacked {@code @Lex}.
-	 * @param	method
-	 *			the method.
+	 * @param   container   the container, or null if the method does not have stacked {@code @Lex}.
+	 * @param   method      the method.
 	 */
 	private void parseLexContainer (LexContainer container, ExecutableElement method)
 	{
@@ -297,11 +290,9 @@ class ClassVisitor
 	 * Gets the line number of an annotation and remembers where it is, so that an error on that
 	 * line can be reported on the annotation.
 	 *
-	 * @param	method
-	 *			the method that has the annotation.
-	 * @param	mirror
-	 *			the annotation, or null for the method itself.
-	 * @return	the line number, or 0 if it is unknown.
+	 * @param   method  the method that has the annotation.
+	 * @param   mirror  the annotation, or null for the method itself.
+	 * @return  the line number, or 0 if it is unknown.
 	 */
 	private long getLineNumber (ExecutableElement method, AnnotationMirror mirror)
 	{
@@ -317,11 +308,9 @@ class ClassVisitor
 	 * Gets the line number of an annotation found in the syntax tree and remembers where it is,
 	 * so that an error on that line can be reported on the annotation.
 	 *
-	 * @param	method
-	 *			the method that has the annotation.
-	 * @param	path
-	 *			the annotation in the syntax tree.
-	 * @return	the line number, or 0 if it is unknown.
+	 * @param   method  the method that has the annotation.
+	 * @param   path    the annotation in the syntax tree.
+	 * @return  the line number, or 0 if it is unknown.
 	 */
 	private long getLineNumber (ExecutableElement method, TreePath path)
 	{
@@ -395,10 +384,9 @@ class ClassVisitor
 	 * Parses the {@code @Rule} annotations stacked on a method, which the compiler has
 	 * packed into a {@link RuleContainer}.
 	 *
-	 * @param	container
-	 *			the container, or null if the method does not have stacked {@code @Rule}.
-	 * @param	method
-	 *			the method.
+	 * @param   container   the container, or null if the method does not have stacked {@code
+	 *                      @Rule}.
+	 * @param   method      the method.
 	 */
 	private void parseRuleContainer (RuleContainer container, ExecutableElement method)
 	{
@@ -614,7 +602,7 @@ class ClassVisitor
 	/**
 	 * Gets the location of the class being visited.
 	 *
-	 * @return	the class location.
+	 * @return  the class location.
 	 */
 	SourceLocation getLocation ()
 	{
@@ -624,7 +612,7 @@ class ClassVisitor
 	/**
 	 * Gets the location of the method being visited, or of the class outside of methods.
 	 *
-	 * @return	the current location.
+	 * @return  the current location.
 	 */
 	SourceLocation getCurrentLocation ()
 	{
@@ -634,9 +622,8 @@ class ClassVisitor
 	/**
 	 * Gets the annotation that a grammar line number came from.
 	 *
-	 * @param	lineNumber
-	 *			the line number.
-	 * @return	the location, or null if no grammar item is on that line.
+	 * @param   lineNumber  the line number.
+	 * @return  the location, or null if no grammar item is on that line.
 	 */
 	SourceLocation getLocation (long lineNumber)
 	{

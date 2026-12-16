@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import org.yuanheng.cookcc.dfa.DFATable;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class LALR
 {

@@ -21,7 +21,7 @@ import java.util.StringTokenizer;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class RuleDoc extends TreeDoc
 {
@@ -33,8 +33,8 @@ public class RuleDoc extends TreeDoc
 	 * that covers all characters.  This two internal rules ensures that
 	 * all inputs have some meaningful
 	 *
-	 * @param    lexer the parent LexerDoc
-	 * @return a rule that covers the internal patterns.
+	 * @param   lexer   the parent LexerDoc
+	 * @return  a rule that covers the internal patterns.
 	 */
 	public static RuleDoc createInternalRule (LexerDoc lexer)
 	{
@@ -74,7 +74,7 @@ public class RuleDoc extends TreeDoc
 	 * The order of the rule is important, so it is necessary to have a sequential id
 	 * that determines the order of the rules.
 	 *
-	 * @return the sequential id of the rule.
+	 * @return  the sequential id of the rule.
 	 */
 	public int getId ()
 	{
@@ -106,7 +106,7 @@ public class RuleDoc extends TreeDoc
 	/**
 	 * Add a comma separated list of states that this pattern applies to.
 	 *
-	 * @param    states a comma separated list of states
+	 * @param   states  a comma separated list of states
 	 */
 	public void addStates (String states)
 	{

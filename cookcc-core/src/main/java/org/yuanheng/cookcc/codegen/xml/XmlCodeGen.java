@@ -29,7 +29,7 @@ import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class XmlCodeGen implements CodeGen
 {

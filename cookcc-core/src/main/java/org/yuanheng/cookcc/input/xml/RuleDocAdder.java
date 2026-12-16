@@ -22,7 +22,7 @@ import cookxml.core.DecodeEngine;
 import cookxml.core.interfaces.Adder;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class RuleDocAdder implements Adder
 {

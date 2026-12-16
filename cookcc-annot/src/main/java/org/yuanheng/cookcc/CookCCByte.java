@@ -22,8 +22,8 @@ import java.util.Collection;
 /**
  * This class is merely a place holder.
  *
- * @author	Heng Yuan
- * @since	0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 public abstract class CookCCByte
 {
@@ -32,7 +32,7 @@ public abstract class CookCCByte
 	 * function is not accurate if the user does multi-line pattern matching or
 	 * have trail contexts at the end of the line.
 	 *
-	 * @return	whether or not the current token is at the beginning of the line.
+	 * @return  whether or not the current token is at the beginning of the line.
 	 */
 	protected boolean isBOL ()
 	{
@@ -42,8 +42,7 @@ public abstract class CookCCByte
 	/**
 	 * Set whether or not the next token at the beginning of the line.
 	 *
-	 * @param	bol
-	 *			the bol status
+	 * @param   bol the bol status
 	 */
 	public void setBOL (boolean bol)
 	{
@@ -54,8 +53,8 @@ public abstract class CookCCByte
 	 * <p>
 	 * This function is only available in line mode.
 	 *
-	 * @return	the current line number.
-	 * @since	0.4
+	 * @return  the current line number.
+	 * @since   0.4
 	 */
 	public int getLineNumber ()
 	{
@@ -91,7 +90,7 @@ public abstract class CookCCByte
 	 * a copy of the token string.  The string length can be found by reading _yyLength
 	 * or calling yyLength () function.
 	 *
-	 * @return	the current text token.
+	 * @return  the current text token.
 	 */
 	public String yyText ()
 	{
@@ -102,7 +101,7 @@ public abstract class CookCCByte
 	 * Get the current text token's length.  Actions specified in the CookCC file
 	 * can directly access the variable _yyLength.
 	 *
-	 * @return	the string token length
+	 * @return  the string token length
 	 */
 	public int yyLength ()
 	{
@@ -112,9 +111,8 @@ public abstract class CookCCByte
 	/**
 	 * Call this function to start the scanning of the input.
 	 *
-	 * @return	a token or status value.
-	 * @throws java.io.IOException
-	 *			in case of I/O error.
+	 * @return  a token or status value.
+	 * @throws  java.io.IOException in case of I/O error.
 	 */
 	protected int yyLex () throws IOException
 	{
@@ -131,7 +129,7 @@ public abstract class CookCCByte
 	/**
 	 * This function can only be called before lexing or after lexing has ended.
 	 *
-	 * @param	bufferSize the new buffer size.
+	 * @param   bufferSize  the new buffer size.
 	 */
 	public void setBufferSize (int bufferSize)
 	{
@@ -154,8 +152,7 @@ public abstract class CookCCByte
 	 * yyLess (0) is allowed, but be sure to change the state some how to avoid
 	 * an endless loop.
 	 *
-	 * @param	n
-	 * 			The number of characters.
+	 * @param   n   The number of characters.
 	 */
 	protected void yyLess (int n)
 	{
@@ -164,8 +161,7 @@ public abstract class CookCCByte
 	/**
 	 * This function is used to change the initial state for the lexer.
 	 *
-	 * @param	state
-	 *			the state value
+	 * @param   state   the state value
 	 */
 	protected void begin (int state)
 	{
@@ -174,8 +170,7 @@ public abstract class CookCCByte
 	/**
 	 * This function is used to change the initial state for the lexer.
 	 *
-	 * @param	state
-	 *			the name of the state
+	 * @param   state   the name of the state
 	 */
 	protected void begin (String state)
 	{
@@ -185,8 +180,7 @@ public abstract class CookCCByte
 	 * Push the current state onto lexer state onto stack and
 	 * begin the new state specified by the user.
 	 *
-	 * @param	newState
-	 * 			the new state.
+	 * @param   newState    the new state.
 	 */
 	protected void yyPushLexerState (int newState)
 	{
@@ -196,8 +190,7 @@ public abstract class CookCCByte
 	 * Push the current state onto lexer state onto stack and
 	 * begin the new state specified by the user.
 	 *
-	 * @param	newState
-	 * 			the new state.
+	 * @param   newState    the new state.
 	 */
 	protected void yyPushLexerState (String newState)
 	{
@@ -213,8 +206,8 @@ public abstract class CookCCByte
 	/**
 	 * Call this function to start parsing.
 	 *
-	 * @return 0 if everything is okay, or 1 if an error occurred.
-	 * @throws IOException in case of error
+	 * @return  0 if everything is okay, or 1 if an error occurred.
+	 * @throws  IOException in case of error
 	 */
 	public int yyParse () throws IOException
 	{
@@ -235,11 +228,10 @@ public abstract class CookCCByte
 	/**
 	 * Check if the terminal is not handled by the parser.
 	 *
-	 * @param	terminal
-	 *			terminal obtained from calling yyLex ()
-	 * @return	true if the terminal is not handled by the parser.
-	 * 			false otherwise.
-	 * @since	0.4
+	 * @param   terminal    terminal obtained from calling yyLex ()
+	 * @return  true if the terminal is not handled by the parser.
+	 *          false otherwise.
+	 * @since   0.4
 	 */
 	protected boolean isUnhandledTerminal (int terminal)
 	{
@@ -251,13 +243,11 @@ public abstract class CookCCByte
 	 * false if the error has been successfully recovered.  IOException is an optional
 	 * choice of reporting error.
 	 *
-	 * @param	terminal
-	 *			the terminal that caused the error.
-	 * @return	true if irrecoverable error occurred.  Or simply throw an IOException.
-	 *			false if the parsing can be continued to check for specific
-	 *			error tokens.
-	 * @throws	IOException
-	 *			in case of error.
+	 * @param   terminal    the terminal that caused the error.
+	 * @return  true if irrecoverable error occurred.  Or simply throw an IOException.
+	 *          false if the parsing can be continued to check for specific
+	 *          error tokens.
+	 * @throws  IOException in case of error.
 	 */
 	protected boolean yyParseError (int terminal) throws IOException
 	{
@@ -267,9 +257,8 @@ public abstract class CookCCByte
 	/**
 	 * Gets the object value associated with the symbol at the argument's position.
 	 *
-	 * @param	arg
-	 *			the symbol position starting from 1.
-	 * @return	the object value associated with symbol.
+	 * @param   arg the symbol position starting from 1.
+	 * @return  the object value associated with symbol.
 	 */
 	protected Object yyGetValue (int arg)
 	{
@@ -279,8 +268,7 @@ public abstract class CookCCByte
 	/**
 	 * Set the object value for the current non-terminal being reduced.
 	 *
-	 * @param	value
-	 * 			the object value for the current non-terminal.
+	 * @param   value   the object value for the current non-terminal.
 	 */
 	protected void yySetValue (Object value)
 	{
@@ -292,10 +280,9 @@ public abstract class CookCCByte
 	 * Each Object[] contains two values.  The first is the {@link Integer} value
 	 * of the terminal.  The second value is the value associated with the terminal.
 	 *
-	 * @param	arg
-	 *			the symbol position starting from 1.
-	 * @return	the captured terminals associated with the symbol
-	 * @since	0.4
+	 * @param   arg the symbol position starting from 1.
+	 * @return  the captured terminals associated with the symbol
+	 * @since   0.4
 	 */
 	protected Collection<Object[]> getCapturedTerminals (int arg)
 	{
@@ -306,10 +293,9 @@ public abstract class CookCCByte
 	 * Obtain the string representation for a symbol, which includes terminals
 	 * and non-terminals.
 	 *
-	 * @param	symbol
-	 *			The integer value of a symbol
-	 * @return	the string representation of the symbol
-	 * @since	0.4
+	 * @param   symbol  The integer value of a symbol
+	 * @return  the string representation of the symbol
+	 * @since   0.4
 	 */
 	protected String getSymbolName (int symbol)
 	{
@@ -319,10 +305,9 @@ public abstract class CookCCByte
 	/**
 	 * Get the debugging string that represent the current parsing stack.
 	 *
-	 * @param	states
-	 *			the current stack
-	 * @return	a string representation of the parsing stack.
-	 * @since	0.4
+	 * @param   states  the current stack
+	 * @return  a string representation of the parsing stack.
+	 * @since   0.4
 	 */
 	protected String getStateString (Collection<?> states)
 	{
@@ -340,7 +325,7 @@ public abstract class CookCCByte
 	/**
 	 * Obtain the number of input objects on the stack.
 	 *
-	 * @return	the number of input objects on the stack.
+	 * @return  the number of input objects on the stack.
 	 */
 	public int yyInputStackSize ()
 	{
@@ -351,9 +336,8 @@ public abstract class CookCCByte
 	 * Check if there are more inputs.  This function is called when EOF is
 	 * encountered.
 	 *
-	 * @return	true to indicate no more inputs.
-	 * @throws	IOException
-	 * 			in case of an IO error
+	 * @return  true to indicate no more inputs.
+	 * @throws  IOException in case of an IO error
 	 */
 	protected boolean yyWrap () throws IOException
 	{
@@ -363,8 +347,7 @@ public abstract class CookCCByte
 	/**
 	 * Set the current input.
 	 *
-	 * @param	is
-	 *			the new input.
+	 * @param   is  the new input.
 	 */
 	public void setInput (InputStream is)
 	{
@@ -373,7 +356,7 @@ public abstract class CookCCByte
 	/**
 	 * Obtain the current input.
 	 *
-	 * @return	the current input
+	 * @return  the current input
 	 */
 	public InputStream getInput ()
 	{
@@ -384,8 +367,7 @@ public abstract class CookCCByte
 	 * Switch the current input to the new input.  The old input and already
 	 * buffered characters are pushed onto the stack.
 	 *
-	 * @param	is
-	 * 			the new input
+	 * @param   is  the new input
 	 */
 	public void yyPushInput (InputStream is)
 	{

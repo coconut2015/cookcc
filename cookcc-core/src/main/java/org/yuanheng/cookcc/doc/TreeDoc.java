@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.doc;
 import java.util.HashMap;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public abstract class TreeDoc
 {

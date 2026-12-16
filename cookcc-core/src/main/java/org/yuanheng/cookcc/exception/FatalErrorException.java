@@ -21,8 +21,8 @@ package org.yuanheng.cookcc.exception;
  * message alone (an input error such as a bad option or an unclosed comment) has no cause; one
  * that wraps another exception keeps it as the cause.
  *
- * @author Heng Yuan
- * @since 1.0
+ * @author  Heng Yuan
+ * @since   1.0
  */
 public class FatalErrorException extends RuntimeException
 {

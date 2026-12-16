@@ -24,7 +24,7 @@ import cookxml.core.interfaces.Creator;
 import cookxml.core.util.TextUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TokensCreator implements Creator
 {

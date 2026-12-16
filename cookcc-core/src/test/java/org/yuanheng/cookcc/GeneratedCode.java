@@ -49,7 +49,7 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
  * <p>
  * Compiling needs a JDK.  On a JRE, the tests that use this class are skipped.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class GeneratedCode
 {
@@ -63,8 +63,8 @@ public class GeneratedCode
 	/**
 	 * Gets a grammar from the test resources in org/yuanheng/cookcc/grammars.
 	 *
-	 * @param	name	the file name of the grammar.
-	 * @return	the grammar file.
+	 * @param   name    the file name of the grammar.
+	 * @return  the grammar file.
 	 */
 	public static File grammar (String name) throws Exception
 	{
@@ -77,8 +77,8 @@ public class GeneratedCode
 	 * Parses an .xcc grammar.  Each call returns a new Document, since the
 	 * lexer and parser built from a Document are cached in it.
 	 *
-	 * @param	file	the grammar file.
-	 * @return	the parsed Document.
+	 * @param   file    the grammar file.
+	 * @return  the parsed Document.
 	 */
 	public static Document parseXml (File file)
 	{
@@ -91,12 +91,12 @@ public class GeneratedCode
 	 * Generates the Java class for the Document, compiles it, and creates an
 	 * instance of it.
 	 *
-	 * @param	doc	the grammar.
-	 * @param	dir	the directory for the generated source and class files.
-	 * @param	className	the name of the class to generate.
-	 * @param	options	JavaCodeGen options, such as "-lexertable", "ecs".  Each
-	 *			option that takes an argument is followed by its argument.
-	 * @return	the generated code, ready to run.
+	 * @param   doc         the grammar.
+	 * @param   dir         the directory for the generated source and class files.
+	 * @param   className   the name of the class to generate.
+	 * @param   options     JavaCodeGen options, such as "-lexertable", "ecs".  Each
+	 *                      option that takes an argument is followed by its argument.
+	 * @return  the generated code, ready to run.
 	 */
 	public static GeneratedCode generate (Document doc, File dir, String className, String... options) throws Exception
 	{
@@ -128,7 +128,7 @@ public class GeneratedCode
 	}
 
 	/**
-	 * @return	the instance of the generated class.
+	 * @return  the instance of the generated class.
 	 */
 	public Object getInstance ()
 	{
@@ -136,7 +136,7 @@ public class GeneratedCode
 	}
 
 	/**
-	 * @return	a new instance of the same generated class, with fresh state.
+	 * @return  a new instance of the same generated class, with fresh state.
 	 */
 	public GeneratedCode newInstance () throws Exception
 	{
@@ -166,8 +166,8 @@ public class GeneratedCode
 	 * Sets the input of the generated lexer.  A Unicode lexer reads characters
 	 * from a Reader; otherwise it reads UTF-8 bytes from an InputStream.
 	 *
-	 * @param	input	the text to scan.
-	 * @return	this object.
+	 * @param   input   the text to scan.
+	 * @return  this object.
 	 */
 	public GeneratedCode setInput (String input) throws Exception
 	{
@@ -192,8 +192,8 @@ public class GeneratedCode
 	 * Calls a method with no arguments, such as yyLex or yyParse, even if it
 	 * is protected.  An exception thrown by the method is thrown as is.
 	 *
-	 * @param	name	the method name.
-	 * @return	the int returned, or 0 for a void method.
+	 * @param   name    the method name.
+	 * @return  the int returned, or 0 for a void method.
 	 */
 	public int call (String name) throws Exception
 	{
@@ -230,8 +230,8 @@ public class GeneratedCode
 	/**
 	 * Scans the whole input with yyLex.
 	 *
-	 * @param	input	the text to scan.
-	 * @return	the "out" list that the grammar actions add to.
+	 * @param   input   the text to scan.
+	 * @return  the "out" list that the grammar actions add to.
 	 */
 	public List<String> lex (String input) throws Exception
 	{
@@ -243,8 +243,8 @@ public class GeneratedCode
 	/**
 	 * Parses the input with yyParse.
 	 *
-	 * @param	input	the text to parse.
-	 * @return	the value returned by yyParse: 0 on success, 1 on a syntax error.
+	 * @param   input   the text to parse.
+	 * @return  the value returned by yyParse: 0 on success, 1 on a syntax error.
 	 */
 	public int parse (String input) throws Exception
 	{
@@ -253,8 +253,8 @@ public class GeneratedCode
 	}
 
 	/**
-	 * @param	name	the name of a field in the generated class.
-	 * @return	the value of the field.
+	 * @param   name    the name of a field in the generated class.
+	 * @return  the value of the field.
 	 */
 	public Object getField (String name) throws Exception
 	{
@@ -264,7 +264,7 @@ public class GeneratedCode
 	}
 
 	/**
-	 * @return	a copy of the "out" list that the grammar actions add to.
+	 * @return  a copy of the "out" list that the grammar actions add to.
 	 */
 	@SuppressWarnings ("unchecked")
 	public List<String> getOut () throws Exception

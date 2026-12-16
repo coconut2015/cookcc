@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.doc;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ShortcutDoc extends TreeDoc
 {

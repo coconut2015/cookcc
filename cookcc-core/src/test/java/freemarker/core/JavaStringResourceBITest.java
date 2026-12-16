@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
  * Tests ?stringresource and how ?javastring uses the string resources it
  * declares, as in templates/java/class.ftl (longintarray / intarray macros).
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class JavaStringResourceBITest
 {

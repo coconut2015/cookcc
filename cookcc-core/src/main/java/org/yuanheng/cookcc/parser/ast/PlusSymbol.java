@@ -7,7 +7,7 @@ import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.ParserDoc;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class PlusSymbol extends InternalSymbol
 {

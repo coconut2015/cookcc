@@ -49,7 +49,7 @@ import com.sun.source.util.Trees;
 import freemarker.template.Template;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CookCCProcessor implements Processor
 {
@@ -128,8 +128,7 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Reports an error through the compiler, which makes the compilation fail.
 	 *
-	 * @param	message
-	 *			the error message.
+	 * @param   message the error message.
 	 */
 	public void error (String message)
 	{
@@ -139,11 +138,9 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Reports an error on a source element through the compiler, which makes the compilation fail.
 	 *
-	 * @param	message
-	 *			the error message.
-	 * @param	location
-	 *			where the error is.  The compiler shows the file and line of the element, and of
-	 *			the annotation when there is one.
+	 * @param   message     the error message.
+	 * @param   location    where the error is.  The compiler shows the file and line of the
+	 *                      element, and of the annotation when there is one.
 	 */
 	void error (String message, SourceLocation location)
 	{
@@ -167,11 +164,9 @@ public class CookCCProcessor implements Processor
 	 * javac has had {@code Trees.printMessage} since Java 6, but the Trees API that CookCC is
 	 * compiled against predates it, so it is called by reflection.
 	 *
-	 * @param	message
-	 *			the error message.
-	 * @param	path
-	 *			the node.
-	 * @return	true if the error was reported, false if the compiler cannot do it.
+	 * @param   message the error message.
+	 * @param   path    the node.
+	 * @return  true if the error was reported, false if the compiler cannot do it.
 	 */
 	private boolean printMessage (String message, TreePath path)
 	{
@@ -196,10 +191,8 @@ public class CookCCProcessor implements Processor
 	 * Reports an exception thrown while processing a grammar as an error on the source it came
 	 * from.
 	 *
-	 * @param	ex
-	 *			the exception.
-	 * @param	visitor
-	 *			the visitor of the class being processed.
+	 * @param   ex      the exception.
+	 * @param   visitor the visitor of the class being processed.
 	 */
 	private void error (Exception ex, ClassVisitor visitor)
 	{
@@ -229,7 +222,7 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Gets the compiler's syntax tree API.
 	 *
-	 * @return	the trees, or null if the compiler is not javac (Eclipse's compiler, for example).
+	 * @return  the trees, or null if the compiler is not javac (Eclipse's compiler, for example).
 	 */
 	private Trees getTrees ()
 	{
@@ -251,9 +244,8 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Gets the line number of an element in its source.
 	 *
-	 * @param	e
-	 *			the element.
-	 * @return	the line number, or 0 if it is unknown.
+	 * @param   e   the element.
+	 * @return  the line number, or 0 if it is unknown.
 	 */
 	public long getLineNumber (Element e)
 	{
@@ -263,13 +255,11 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Gets the line number of an annotation of an element in its source.
 	 *
-	 * @param	e
-	 *			the element.
-	 * @param	mirror
-	 *			the annotation, which can be nested in another annotation of the element.  If
-	 *			null, or not found, the line of the element itself.
-	 * @return	the line number, or 0 if it is unknown, such as for an element read from a class
-	 *			file.
+	 * @param   e       the element.
+	 * @param   mirror  the annotation, which can be nested in another annotation of the element.
+	 *                  If null, or not found, the line of the element itself.
+	 * @return  the line number, or 0 if it is unknown, such as for an element read from a class
+	 *          file.
 	 */
 	long getLineNumber (Element e, AnnotationMirror mirror)
 	{
@@ -285,9 +275,8 @@ public class CookCCProcessor implements Processor
 	/**
 	 * Gets the line number of a node in the syntax tree.
 	 *
-	 * @param	tp
-	 *			the path to the node, or null.
-	 * @return	the line number, or 0 if it is unknown.
+	 * @param   tp  the path to the node, or null.
+	 * @return  the line number, or 0 if it is unknown.
 	 */
 	long getLineNumber (TreePath tp)
 	{
@@ -311,12 +300,10 @@ public class CookCCProcessor implements Processor
 	 * The compiler packs repeated annotations into a container that it makes up, and it cannot
 	 * point at each of them through the container.  This finds them in the syntax tree instead.
 	 *
-	 * @param	method
-	 *			the method.
-	 * @param	className
-	 *			the class name of the annotation.
-	 * @return	the paths to the annotations, or null if they are unknown, such as when the
-	 *			compiler is not javac.
+	 * @param   method      the method.
+	 * @param   className   the class name of the annotation.
+	 * @return  the paths to the annotations, or null if they are unknown, such as when the
+	 *          compiler is not javac.
 	 */
 	List<TreePath> getAnnotationPaths (ExecutableElement method, String className)
 	{
@@ -348,12 +335,10 @@ public class CookCCProcessor implements Processor
 	 * Gets the source code of the file that declares an element, decoded with the compiler's
 	 * source encoding.
 	 *
-	 * @param	e
-	 *			the element.
-	 * @return	the source code, or null if it is unknown, such as for an element read from a
-	 *			class file.
-	 * @throws	IOException
-	 *			if the source file cannot be read.
+	 * @param   e           the element.
+	 * @return  the source code, or null if it is unknown, such as for an element read from a
+	 *          class file.
+	 * @throws  IOException if the source file cannot be read.
 	 */
 	public CharSequence getSource (Element e) throws IOException
 	{
@@ -468,7 +453,7 @@ public class CookCCProcessor implements Processor
 	/**
 	 * We here returns all possible options CookCC supports
 	 *
-	 * @return	a set of string options CookCC supports
+	 * @return  a set of string options CookCC supports
 	 */
 	@Override
 	public Set<String> getSupportedOptions ()

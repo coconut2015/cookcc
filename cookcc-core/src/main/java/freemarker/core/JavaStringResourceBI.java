@@ -32,8 +32,8 @@ import freemarker.template.*;
  * Otherwise the array is split into pieces, and the result declares one field
  * per piece:
  * <pre>
- *		private final static String s_s1 = "...";
- *		private final static String s_s2 = "...";
+ *      private final static String s_s1 = "...";
+ *      private final static String s_s2 = "...";
  * </pre>
  * The expression that joins them (<code>s_s1.toString () + s_s2.toString ()</code>)
  * is remembered for the array, by identity, so that a later
@@ -45,7 +45,7 @@ import freemarker.template.*;
  * values smaller than 128, since Java cannot handle certain \\u00XX values such
  * as \r \n \" correctly, and \\u notation for the rest.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class JavaStringResourceBI extends BuiltIn
 {
@@ -198,10 +198,10 @@ public class JavaStringResourceBI extends BuiltIn
 	/**
 	 * Gets the expression that joins the string fields declared for an array.
 	 *
-	 * @param	key	the array, which must be the same instance passed to
-	 *			<code>?stringresource</code>.
-	 * @return	the expression, such as <code>s_s1.toString () + s_s2.toString ()</code>,
-	 *			or null if no fields were declared for the array.
+	 * @param   key the array, which must be the same instance passed to
+	 *              <code>?stringresource</code>.
+	 * @return  the expression, such as <code>s_s1.toString () + s_s2.toString ()</code>,
+	 *          or null if no fields were declared for the array.
 	 */
 	public static String getStringResource (Object key)
 	{

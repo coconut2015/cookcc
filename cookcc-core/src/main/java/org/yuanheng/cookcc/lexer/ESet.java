@@ -19,7 +19,7 @@ import java.util.Iterator;
 import java.util.Set;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class ESet implements Comparable<ESet>
 {
@@ -83,7 +83,7 @@ class ESet implements Comparable<ESet>
 	/**
 	 * Debugging function.
 	 *
-	 * @return debug info for this set.
+	 * @return  debug info for this set.
 	 */
 	@Override
 	public String toString ()
@@ -101,7 +101,7 @@ class ESet implements Comparable<ESet>
 	/**
 	 * Is this state reached by '\n' character?
 	 * 
-	 * @return	Indicates whether or not this state is reached via '\n' character.
+	 * @return  Indicates whether or not this state is reached via '\n' character.
 	 */
 	public boolean isEol ()
 	{
@@ -111,8 +111,7 @@ class ESet implements Comparable<ESet>
 	/**
 	 * Sets whether or not this state is reached via '\n' character.
 	 * 
-	 * @parm	eol
-	 * 			whether or not this state is reached via '\n' character.
+	 * @param   eol whether or not this state is reached via '\n' character.
 	 */
 	public void setEol (boolean eol)
 	{

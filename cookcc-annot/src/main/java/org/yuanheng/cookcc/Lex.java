@@ -26,8 +26,8 @@ import java.lang.annotation.RetentionPolicy;
  * A method can have more than one {@code @Lex} (Java 8 and later).  Stacking
  * them is the same as listing them in {@link Lexs}, which still works.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Repeatable (LexContainer.class)
 @Retention (value = RetentionPolicy.SOURCE)
@@ -36,7 +36,7 @@ public @interface Lex
 	/**
 	 * The lexical pattern to be matched.
 	 *
-	 * @return	the lexicial pattern
+	 * @return  the lexicial pattern
 	 */
 	String pattern ();
 	/**
@@ -45,7 +45,7 @@ public @interface Lex
 	 * <p>
 	 * Default is "INITIAL" which is the starting state for the lexer.
 	 *
-	 * @return	the state where the pattern applies.
+	 * @return  the state where the pattern applies.
 	 */
 	String state ()	default "INITIAL";
 
@@ -54,7 +54,7 @@ public @interface Lex
 	 * <p>
 	 * Default is false
 	 *
-	 * @return	where or not the pattern is case-insensitive.
+	 * @return  where or not the pattern is case-insensitive.
 	 */
 	boolean nocase () default false;
 
@@ -62,7 +62,7 @@ public @interface Lex
 	 * Specify the token to be passed to the parser.  The string
 	 * value should correspond to the Enum type marked with {@link CookCCToken}.
 	 *
-	 * @return	the name of the token.
+	 * @return  the name of the token.
 	 */
 	String token () default "";
 

@@ -24,7 +24,7 @@ import org.yuanheng.cookcc.*;
  * This calculator example is adapted from "A Compact Guide to Lex & Yacc"
  * (http://epaperpress.com/lexandyacc/).
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (lexerTable="compressed", parserTable="compressed", tokenClass="Token")
 public class Calculator extends Parser
@@ -49,7 +49,7 @@ public class Calculator extends Parser
 	 * <p>
 	 * Chain multiple lexical patterns using {@link Lexs}.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lexs (patterns = {
 		@Lex (pattern = "[;]", token = "SEMICOLON"),
@@ -81,7 +81,7 @@ public class Calculator extends Parser
 	 * function is not int (or Enum), an error would be generated
 	 * by CookCC.
 	 *
-	 * @return	the symbol
+	 * @return  the symbol
 	 */
 	@Lex (pattern="[(){}.]")
 	protected int parseSymbol ()
@@ -96,7 +96,7 @@ public class Calculator extends Parser
 	 * make a difference.  The separation is done to logically group
 	 * the patterns.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lexs (patterns = {
 		@Lex (pattern = "while", token = "WHILE"),
@@ -158,7 +158,7 @@ public class Calculator extends Parser
 	 * If the return type of the function is int, it is considered as existing
 	 * the parser with the exit value.
 	 *
-	 * @return	the exit value from the parser, with 0 meaning everything okay.
+	 * @return  the exit value from the parser, with 0 meaning everything okay.
 	 */
 	@Rule (lhs = "program", rhs = "function")
 	protected int parseProgram ()
@@ -169,8 +169,7 @@ public class Calculator extends Parser
 	/**
 	 * If the return type of the function is void, then _yyValue is null.
 	 *
-	 * @param	node
-	 * 			the statement node
+	 * @param   node    the statement node
 	 */
 	@Rule (lhs = "function", rhs = "function stmt", args = "2")
 	protected void parseFunction (Node node)
@@ -187,7 +186,7 @@ public class Calculator extends Parser
 	 * If the return type of the function is an Object type, it is considered returning
 	 * a value to be set as _yyValue.
 	 *
-	 * @return	the statement node
+	 * @return  the statement node
 	 */
 	@Rule (lhs = "stmt", rhs = "SEMICOLON")
 	protected Node parseStmt ()

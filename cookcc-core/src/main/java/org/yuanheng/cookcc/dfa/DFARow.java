@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.dfa;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class DFARow
 {

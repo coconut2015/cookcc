@@ -28,7 +28,7 @@ import javax.lang.model.element.TypeElement;
  * which CookCC generated in the first round.  If CookCC generates Parser.java
  * again in the second round, the marker is gone.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @SupportedAnnotationTypes ("*")
 public class ExtraRoundProcessor extends AbstractProcessor

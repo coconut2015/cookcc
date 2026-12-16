@@ -1,7 +1,7 @@
 package org.yuanheng.cookcc.doc;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class TreeRuleDoc extends TreeDoc
 {

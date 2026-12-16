@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests file header scanning.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class FileHeaderScannerTest
 {

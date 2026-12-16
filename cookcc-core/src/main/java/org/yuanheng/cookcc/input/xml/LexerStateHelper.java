@@ -21,7 +21,7 @@ import org.yuanheng.cookcc.doc.RuleDoc;
 import cookxml.core.interfaces.NoAdd;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerStateHelper implements NoAdd
 {

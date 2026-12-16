@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.codegen.options;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ClassOption implements OptionHandler
 {

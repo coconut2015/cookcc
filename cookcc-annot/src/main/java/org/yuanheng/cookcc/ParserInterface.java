@@ -24,24 +24,23 @@ import java.io.IOException;
  * These functions do not need to be public.  They can protected or package
  * access.
  *
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 public interface ParserInterface
 {
 	/**
 	 * This function is used by the parser get the input from the lexer.
 	 *
-	 * @return	a status value.
-	 * @throws	IOException
-	 *			in case of I/O error.
+	 * @return  a status value.
+	 * @throws  IOException in case of I/O error.
 	 */
 	int yyLex () throws IOException;
 
 	/**
 	 * Return the object associated with the token.
 	 *
-	 * @return	the object associated with the token.
+	 * @return  the object associated with the token.
 	 */
 	Object yyValue ();
 }

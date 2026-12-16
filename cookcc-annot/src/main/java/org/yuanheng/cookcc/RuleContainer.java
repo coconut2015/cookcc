@@ -27,8 +27,8 @@ import java.lang.annotation.RetentionPolicy;
  * on the method, or list them in {@link Rules}, instead of using this annotation
  * directly.
  *
- * @author Heng Yuan
- * @since 1.0.0
+ * @author  Heng Yuan
+ * @since   1.0.0
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface RuleContainer
@@ -36,7 +36,7 @@ public @interface RuleContainer
 	/**
 	 * The stacked annotations, in source order.
 	 *
-	 * @return	an array of {@link Rule}.
+	 * @return  an array of {@link Rule}.
 	 */
 	Rule[] value ();
 }

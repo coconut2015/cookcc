@@ -25,8 +25,8 @@ import com.sun.source.util.TreePath;
  * annotation through the compiler's Messager, or through the compiler's syntax tree API when the
  * annotation is only known by its place in the source.
  *
- * @author Heng Yuan
- * @since 1.0
+ * @author  Heng Yuan
+ * @since   1.0
  */
 class SourceLocation
 {

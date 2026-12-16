@@ -35,7 +35,7 @@ import org.yuanheng.cookcc.lexer.Lexer;
  * Tests that {@link Main#run(String[])} reports errors by throwing instead of exiting the JVM.
  * If it exited, the test JVM would stop and the build would fail.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class MainTest
 {

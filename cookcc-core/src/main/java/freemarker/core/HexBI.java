@@ -29,7 +29,7 @@ import freemarker.template.*;
  * This piece of code is from http://osdir.com/ml/web.freemarker.devel/2004-04/msg00010.html
  * by Mark van de Veerdonk.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class HexBI extends BuiltIn
 {

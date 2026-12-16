@@ -29,7 +29,7 @@ import org.yuanheng.cookcc.parser.ast.*;
 import org.yuanheng.cookcc.util.TerminalUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class Parser implements SymbolLibrary
 {
@@ -339,9 +339,8 @@ public class Parser implements SymbolLibrary
 	/**
 	 * Generate production from a SingleRule
 	 *
-	 * @param	singleRule
-	 * 			a single parsed SingleRule
-	 * @return	corresponding production in integer values.
+	 * @param   singleRule  a single parsed SingleRule
+	 * @return  corresponding production in integer values.
 	 */
 	private Production generateProduction (SingleRule singleRule)
 	{
@@ -383,8 +382,7 @@ public class Parser implements SymbolLibrary
 	 * It assumes that all the SingleRule are added in a way LHS are
 	 * grouped together.
 	 *
-	 * @param	rules
-	 * 			the parsed SingleRule rules
+	 * @param   rules   the parsed SingleRule rules
 	 */
 	private void generateProductions (ArrayList<SingleRule> rules)
 	{
@@ -856,8 +854,8 @@ public class Parser implements SymbolLibrary
 	/**
 	 * Dummy items are for searching purpose.
 	 *
-	 * @param    production the production to be used, can be null.
-	 * @return a dummy Item with null lookahead and first
+	 * @param   production  the production to be used, can be null.
+	 * @return  a dummy Item with null lookahead and first
 	 */
 	Item createDummyItem (Production production)
 	{
@@ -872,7 +870,7 @@ public class Parser implements SymbolLibrary
 	/**
 	 * For output purpose.
 	 *
-	 * @return user defined tokens that needs value definitions.
+	 * @return  user defined tokens that needs value definitions.
 	 */
 	public Collection<Token> getTokens ()
 	{

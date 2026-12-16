@@ -37,7 +37,7 @@ import org.yuanheng.cookcc.input.yacc.YaccParser;
 /**
  * Unit tests for {@link YaccCodeGen} and {@link YaccParser} ignore/capture support.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class YaccCodeGenTest
 {

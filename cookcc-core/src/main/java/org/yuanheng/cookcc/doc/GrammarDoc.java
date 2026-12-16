@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.doc;
 import java.util.LinkedList;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class GrammarDoc extends TreeDoc
 {
@@ -39,8 +39,7 @@ public class GrammarDoc extends TreeDoc
 	/**
 	 * Internally called for internally generated grammar rules.
 	 *
-	 * @param	type
-	 * 			One of 'n', '?', '+', '*', '|', 'g'.
+	 * @param   type    One of 'n', '?', '+', '*', '|', 'g'.
 	 */
 	public void internalSetType (char type)
 	{
@@ -50,8 +49,7 @@ public class GrammarDoc extends TreeDoc
 	/**
 	 * Internally called for setting the symbol for the rule.
 	 *
-	 * @param	symbol
-	 * 			integer value of the symbol
+	 * @param   symbol  integer value of the symbol
 	 */
 	public void internalSetSymbol (int symbol)
 	{
@@ -61,7 +59,7 @@ public class GrammarDoc extends TreeDoc
 	/**
 	 * Gets the integer symbol value for the rule.
 	 *
-	 * @return	the integer symbol value for the rule.
+	 * @return  the integer symbol value for the rule.
 	 */
 	public int getSymbol ()
 	{
@@ -72,14 +70,14 @@ public class GrammarDoc extends TreeDoc
 	 * The type of the rule.
 	 *
 	 * <ul>
-	 * 	<li>'n' - normal rules</li>
-	 * 	<li>'?' - optional</li>
-	 * 	<li>'*' - optional list</li>
-	 * 	<li>'+' - list</li>
-	 * 	<li>'|' - an OR operation
+	 *  <li>'n' - normal rules</li>
+	 *  <li>'?' - optional</li>
+	 *  <li>'*' - optional list</li>
+	 *  <li>'+' - list</li>
+	 *  <li>'|' - an OR operation
 	 * </ul>
 	 *
-	 * @return One of 'n', '?', '+', '*'.
+	 * @return  One of 'n', '?', '+', '*'.
 	 */
 	public char getType ()
 	{
@@ -104,7 +102,7 @@ public class GrammarDoc extends TreeDoc
 	/**
 	 * Internal use for parsing input.  Utility function.
 	 *
-	 * @return the last RhsDoc added to this grammar.
+	 * @return  the last RhsDoc added to this grammar.
 	 */
 	public RhsDoc getLastRhs ()
 	{

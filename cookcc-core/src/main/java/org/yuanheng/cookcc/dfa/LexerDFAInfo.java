@@ -26,7 +26,7 @@ import org.yuanheng.cookcc.lexer.Lexer;
 import org.yuanheng.cookcc.parser.Token;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerDFAInfo
 {

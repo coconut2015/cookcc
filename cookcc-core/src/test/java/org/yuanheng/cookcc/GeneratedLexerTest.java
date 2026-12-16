@@ -37,7 +37,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * each combination builds and compresses the DFA differently but must scan
  * the same way.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @ParameterizedClass (name = "{0} table, unicode={1}")
 @MethodSource ("parameters")

@@ -19,21 +19,21 @@ package org.yuanheng.cookcc.interfaces;
  * OptionParser is used in parsing user command line arguments.
  * It's toString () function is used to print usage.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public interface OptionHandler
 {
 	/**
 	 * Indicates the option string
 	 *
-	 * @return the option string
+	 * @return  the option string
 	 */
 	public String getOption ();
 
 	/**
 	 * Indicates whether or not this option requires an argument.
 	 *
-	 * @return whether or not this option requires an argument.
+	 * @return  whether or not this option requires an argument.
 	 */
 	public boolean requireArguments ();
 
@@ -43,8 +43,8 @@ public interface OptionHandler
 	 * the number of arguments being read.  Otherwise, just return
 	 * 0 to indicate that it was not handled.
 	 *
-	 * @param    value the argument for the option
-	 * @throws Exception in case of error.
+	 * @param   value       the argument for the option
+	 * @throws  Exception   in case of error.
 	 */
 	public void handleOption (String value) throws Exception;
 }

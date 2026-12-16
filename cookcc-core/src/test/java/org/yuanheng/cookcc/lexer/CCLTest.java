@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.yuanheng.cookcc.exception.EscapeSequenceException;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CCLTest
 {

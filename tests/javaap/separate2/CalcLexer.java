@@ -24,7 +24,7 @@ import org.yuanheng.cookcc.*;
  * This calculator example is adapted from "A Compact Guide to Lex & Yacc"
  * (http://epaperpress.com/lexandyacc/).
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (lexerTable="compressed", tokenClass="Token")
 class CalcLexer extends CalcLexerGen
@@ -40,7 +40,7 @@ class CalcLexer extends CalcLexerGen
 	 * <p>
 	 * Chain multiple lexical patterns using {@link Lexs}.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lexs (patterns = {
 		@Lex (pattern = "[;]", token = "SEMICOLON"),
@@ -72,7 +72,7 @@ class CalcLexer extends CalcLexerGen
 	 * function is not int (or Enum), an error would be generated
 	 * by CookCC.
 	 *
-	 * @return	the symbol
+	 * @return  the symbol
 	 */
 	@Lex (pattern="[(){}.]")
 	protected int parseSymbol ()
@@ -87,7 +87,7 @@ class CalcLexer extends CalcLexerGen
 	 * make a difference.  The separation is done to logically group
 	 * the patterns.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lexs (patterns = {
 		@Lex (pattern = "while", token = "WHILE"),

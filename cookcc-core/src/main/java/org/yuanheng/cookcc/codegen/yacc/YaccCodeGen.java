@@ -46,7 +46,7 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.parser.Parser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
 {
@@ -67,7 +67,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
 	/**
 	 * Template view model for one grammar rule.
 	 *
-	 * @author Heng Yuan
+	 * @author  Heng Yuan
 	 */
 	public static class GrammarView
 	{
@@ -94,7 +94,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
 	/**
 	 * Template view model for one right-hand side of a grammar rule.
 	 *
-	 * @author Heng Yuan
+	 * @author  Heng Yuan
 	 */
 	public static class RhsView
 	{

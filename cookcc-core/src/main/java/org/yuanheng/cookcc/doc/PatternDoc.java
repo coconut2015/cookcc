@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.doc;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class PatternDoc extends TreeDoc
 {
@@ -85,7 +85,7 @@ public class PatternDoc extends TreeDoc
 	/**
 	 * Obtain the case value in the lexer.
 	 *
-	 * @return the case value in the lexer.
+	 * @return  the case value in the lexer.
 	 */
 	public int getCaseValue ()
 	{
@@ -95,7 +95,7 @@ public class PatternDoc extends TreeDoc
 	/**
 	 * Set the case value in the lexer.  This function is for internal use.
 	 *
-	 * @param    caseValue Computed caes value in DFA.
+	 * @param   caseValue   Computed caes value in DFA.
 	 */
 	public void setCaseValue (int caseValue)
 	{
@@ -105,7 +105,7 @@ public class PatternDoc extends TreeDoc
 	/**
 	 * Check if this pattern is internally generaeted.
 	 *
-	 * @return if the rule is internally generated.
+	 * @return  if the rule is internally generated.
 	 */
 	public boolean isInternal ()
 	{
@@ -122,7 +122,7 @@ public class PatternDoc extends TreeDoc
 	 * This is an internal function which is called after processing the pattern
 	 * to determine the trail context.
 	 *
-	 * @param    trailContext the trail context of the pattern.
+	 * @param   trailContext    the trail context of the pattern.
 	 */
 	public void setTrailContext (int trailContext)
 	{
@@ -132,7 +132,7 @@ public class PatternDoc extends TreeDoc
 	/**
 	 * Get the trail context of the pattern.
 	 *
-	 * @return the trail context of the pattern.
+	 * @return  the trail context of the pattern.
 	 */
 	public int getTrailContext ()
 	{

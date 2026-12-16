@@ -41,7 +41,7 @@ import freemarker.template.*;
  * If {@link JavaStringResourceBI} already declared string fields for the same
  * array, the expression uses those fields instead of repeating the data.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class JavaStringBI extends BuiltIn
 {

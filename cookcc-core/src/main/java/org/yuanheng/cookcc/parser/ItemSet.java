@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.parser;
 import java.util.*;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class ItemSet implements Comparable<ItemSet>
 {

@@ -3,7 +3,7 @@ package org.yuanheng.cookcc.parser.ast;
 import java.util.HashMap;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 class DummySymbolLib implements SymbolLibrary
 {

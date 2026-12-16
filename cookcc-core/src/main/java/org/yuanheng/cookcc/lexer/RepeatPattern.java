@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.lexer;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class RepeatPattern implements Pattern
 {

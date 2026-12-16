@@ -12,8 +12,8 @@ import java.util.Iterator;
  * It is very risky and non-extensible in the long run to access the member
  * by its array index value.
  *
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 public class ASTNode extends AST implements Collection<Object>
 {
@@ -32,14 +32,11 @@ public class ASTNode extends AST implements Collection<Object>
 	/**
 	 * Set the integer value of the symbol.
 	 *
-	 * @param	symbol
-	 *			the integer representation of a symbol in the AST.
-	 * @param	symbolName
-	 *			the symbol name of the AST.  The parser being generated
-	 *			will attempt to re-use the same string as much as
-	 *			possible to reduce the memory usage.
-	 * @param	rule
-	 *			the grammar that generated this ASTNode.
+	 * @param   symbol      the integer representation of a symbol in the AST.
+	 * @param   symbolName  the symbol name of the AST.  The parser being generated
+	 *                      will attempt to re-use the same string as much as
+	 *                      possible to reduce the memory usage.
+	 * @param   rule        the grammar that generated this ASTNode.
 	 */
 	public ASTNode (int symbol, String symbolName, int rule)
 	{
@@ -57,7 +54,7 @@ public class ASTNode extends AST implements Collection<Object>
 	/**
 	 * Get the grammar rule used to generate this AST node.
 	 *
-	 * @return	the grammar rule used to generate this AST node.
+	 * @return  the grammar rule used to generate this AST node.
 	 */
 	public int getRule ()
 	{

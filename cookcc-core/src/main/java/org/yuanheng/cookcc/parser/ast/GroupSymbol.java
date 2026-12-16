@@ -9,7 +9,7 @@ import org.yuanheng.cookcc.doc.ParserDoc;
 /**
  * Simple grouping of symbols.
  *
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class GroupSymbol extends InternalSymbol
 {

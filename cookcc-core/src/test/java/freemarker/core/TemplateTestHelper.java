@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Assertions;
  * The beans wrapper matters: the built-ins check for its model classes
  * (StringModel, ArrayModel, BeanModel, MapModel).
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class TemplateTestHelper
 {

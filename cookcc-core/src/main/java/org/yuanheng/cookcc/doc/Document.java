@@ -22,7 +22,7 @@ import java.util.*;
  * used as input for computing state machines.  It is also the structure for converting input
  * format from one to another.
  *
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class Document extends TreeDoc
 {
@@ -37,7 +37,7 @@ public class Document extends TreeDoc
 	/**
 	 * Check if the user specifically asked for main function.
 	 *
-	 * @return if user wants to have a main function or not.  null indicates flag not set.
+	 * @return  if user wants to have a main function or not.  null indicates flag not set.
 	 */
 	public Boolean getMain ()
 	{
@@ -107,8 +107,8 @@ public class Document extends TreeDoc
 	/**
 	 * Checks if AST runtime should be used.
 	 *
-	 * @return	if AST runtime should be used.
-	 * @since	0.4
+	 * @return  if AST runtime should be used.
+	 * @since   0.4
 	 */
 	public boolean isRT ()
 	{
@@ -118,9 +118,8 @@ public class Document extends TreeDoc
 	/**
 	 * Set if AST runtime should be used.
 	 *
-	 * @param	rt
-	 * 			true or false
-	 * @since	0.4
+	 * @param   rt  true or false
+	 * @since   0.4
 	 */
 	public void setRT (boolean rt)
 	{

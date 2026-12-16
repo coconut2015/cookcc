@@ -29,7 +29,7 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 import freemarker.template.Template;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class PlainCodeGen extends TemplatedCodeGen implements CodeGen
 {

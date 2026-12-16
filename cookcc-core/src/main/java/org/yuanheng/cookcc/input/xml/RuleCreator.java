@@ -23,7 +23,7 @@ import cookxml.core.DecodeEngine;
 import cookxml.core.interfaces.Creator;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class RuleCreator implements Creator
 {

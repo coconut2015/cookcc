@@ -37,7 +37,7 @@ import freemarker.template.Template;
 /**
  * Tests the template markers used to measure template coverage.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TemplateCoverageTest
 {

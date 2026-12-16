@@ -6,7 +6,7 @@ import java.util.List;
 import org.yuanheng.cookcc.doc.ParserDoc;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public abstract class AbstractSymbol implements Symbol
 {

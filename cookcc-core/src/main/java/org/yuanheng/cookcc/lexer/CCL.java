@@ -22,7 +22,7 @@ import org.yuanheng.cookcc.exception.EscapeSequenceException;
 import org.yuanheng.cookcc.exception.LexerException;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CCL
 {
@@ -129,15 +129,11 @@ public class CCL
 	/**
 	 * Parses an octal escape sequence such as <code>\101</code>.
 	 *
-	 * @param	text
-	 * 			the escape sequence: a backslash followed by 1 to 3 digits
-	 * @param	lineNumber
-	 * 			the line number of the pattern, for the error message
-	 * @param	pattern
-	 * 			the pattern, for the error message
-	 * @return	the character value
-	 * @throws	LexerException
-	 * 			if a digit is 8 or 9
+	 * @param   text            the escape sequence: a backslash followed by 1 to 3 digits
+	 * @param   lineNumber      the line number of the pattern, for the error message
+	 * @param   pattern         the pattern, for the error message
+	 * @return  the character value
+	 * @throws  LexerException  if a digit is 8 or 9
 	 */
 	static int parseOct (String text, long lineNumber, String pattern)
 	{
@@ -157,12 +153,12 @@ public class CCL
 	/**
 	 * Compute the escape sequence character.
 	 *
-	 * @param    input input char array
-	 * @param    currentPos an array size 1 of the current position to be scanned.  New
-	 * position after scan is stored back into this array.
-	 * @return the character scanned, or -1 on error (end of input etc).  pos
-	 * also stores the scanned position.
-	 * @throws org.yuanheng.cookcc.exception.EscapeSequenceException when the input has invalid format or is empty
+	 * @param   input                   input char array
+	 * @param   currentPos              an array size 1 of the current position to be scanned.  New
+	 *                                  position after scan is stored back into this array.
+	 * @return  the character scanned, or -1 on error (end of input etc).  pos
+	 *          also stores the scanned position.
+	 * @throws  EscapeSequenceException when the input has invalid format or is empty
 	 */
 	public static char esc (String input, int[] currentPos) throws EscapeSequenceException
 	{
@@ -488,9 +484,8 @@ public class CCL
 	/**
 	 * Convert a CCL map to a string representation for debugging purpose.
 	 *
-	 * @param	ccl
-	 *			the character class map to be converted.
-	 * @return	the string representation of the character class.
+	 * @param   ccl the character class map to be converted.
+	 * @return  the string representation of the character class.
 	 */
 	public String toString (boolean[] ccl)
 	{

@@ -22,7 +22,7 @@ import org.yuanheng.cookcc.doc.RhsDoc;
 import cookxml.core.interfaces.NoAdd;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class GrammarHelper implements NoAdd
 {

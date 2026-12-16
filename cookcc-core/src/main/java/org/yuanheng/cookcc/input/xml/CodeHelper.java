@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.input.xml;
 import cookxml.core.interfaces.NoAdd;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CodeHelper implements NoAdd
 {

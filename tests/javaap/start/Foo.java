@@ -21,7 +21,7 @@ import java.io.FileInputStream;
 import org.yuanheng.cookcc.*;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (start = "B")
 public class Foo extends Parser

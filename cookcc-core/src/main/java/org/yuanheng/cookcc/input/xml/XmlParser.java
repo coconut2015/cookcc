@@ -42,7 +42,7 @@ import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class XmlParser
 {
@@ -179,13 +179,11 @@ public class XmlParser
 	/**
 	 * Parses a .xcc file.
 	 *
-	 * @param	file
-	 *			the .xcc file.
-	 * @return	the document described by the file.
-	 * @throws	FatalErrorException
-	 *			if the file cannot be read or is not well-formed XML.  For a
-	 *			syntax error, the message starts with the file name, line and
-	 *			column.
+	 * @param   file                the .xcc file.
+	 * @return  the document described by the file.
+	 * @throws  FatalErrorException if the file cannot be read or is not well-formed XML.  For a
+	 *                              syntax error, the message starts with the file name, line and
+	 *                              column.
 	 */
 	public static Document parse (File file)
 	{

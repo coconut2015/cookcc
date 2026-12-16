@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * directly.  The non-ASCII characters in this file are written as unicode
  * escapes, so that it compiles with any source encoding.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class JavaCodeGenTest
 {

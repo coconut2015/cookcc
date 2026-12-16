@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.parser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class Production implements Comparable<Production>
 {

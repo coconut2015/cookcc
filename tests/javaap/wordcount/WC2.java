@@ -55,7 +55,7 @@ public class WC2 extends Lexer2
 	 * CookCC detects that there is an int (has to be int in Java) return
 	 * type and would return this value as the return value from the lexer.
 	 *
-	 * @return	0
+	 * @return  0
 	 */
 	@Lex (pattern="<<EOF>>")
 	int matchEOF ()

@@ -29,7 +29,7 @@ import org.yuanheng.cookcc.parser.Token;
 import org.yuanheng.cookcc.util.TerminalUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class Lexer
 {
@@ -172,7 +172,7 @@ public class Lexer
 	 * After all the patterns have parsed, call this function to check if the lexer
 	 * has to be aware of beginning of the line condition.
 	 *
-	 * @return if any of the NFAs has BOL requirements
+	 * @return  if any of the NFAs has BOL requirements
 	 */
 	public boolean hasBolStates ()
 	{
@@ -183,7 +183,7 @@ public class Lexer
 	 * After all the patterns have parsed, call this function to check if there are
 	 * backups in the statement (i.e. not all states are accepting states).
 	 *
-	 * @return if backups are required in certain cases.
+	 * @return  if backups are required in certain cases.
 	 */
 	public boolean hasBackup ()
 	{
@@ -209,8 +209,7 @@ public class Lexer
 	 * Prints a warning the same way as {@link Main#warn(String)}: to {@code System.err},
 	 * unless the {@code -quiet} option is set.
 	 *
-	 * @param	msg
-	 *			the warning message.
+	 * @param   msg the warning message.
 	 */
 	public void warn (String msg)
 	{

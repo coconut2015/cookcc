@@ -22,7 +22,7 @@ import org.yuanheng.cookcc.parser.Parser;
 /**
  * Perform table compression
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ECSParserTable
 {

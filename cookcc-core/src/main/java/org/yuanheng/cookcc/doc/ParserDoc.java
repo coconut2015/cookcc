@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ParserDoc extends TreeDoc
 {

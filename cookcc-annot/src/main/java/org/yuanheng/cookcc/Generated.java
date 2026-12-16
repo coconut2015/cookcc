@@ -30,8 +30,8 @@ import java.lang.annotation.Target;
  * recorded in the class file for bytecode tools without being needed at run
  * time.  Pass {@code -Anogenerated} to the annotation processor to turn it off.
  *
- * @author Heng Yuan
- * @since 1.0.0
+ * @author  Heng Yuan
+ * @since   1.0.0
  */
 @Documented
 @Retention (RetentionPolicy.CLASS)

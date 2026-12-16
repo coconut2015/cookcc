@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.lexer;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CCLPattern implements Pattern
 {

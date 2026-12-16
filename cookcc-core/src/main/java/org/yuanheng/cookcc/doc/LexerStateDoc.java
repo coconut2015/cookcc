@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.doc;
 import java.util.LinkedList;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerStateDoc extends TreeDoc
 {

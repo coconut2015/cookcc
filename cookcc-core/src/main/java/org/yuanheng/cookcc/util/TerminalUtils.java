@@ -10,7 +10,7 @@ import org.yuanheng.cookcc.lexer.CCL;
 import org.yuanheng.cookcc.parser.Token;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TerminalUtils
 {
@@ -54,11 +54,11 @@ public class TerminalUtils
 		throw new ParserException (lineNumber, "Invalid token name: " + name);
 	}
 
-	public static int parseTerminals (Map<String, Token> terminals,
-									  Map<Integer, Token> terminalMap,
-									  Map<Integer, String> symbolMap,
-									  ArrayList<Token> tokens,
-									  TokensDoc[] tokensDocs)
+	public static int parseTerminals (  Map<String, Token>      terminals,
+	                                    Map<Integer, Token>     terminalMap,
+	                                    Map<Integer, String>    symbolMap,
+	                                    ArrayList<Token>        tokens,
+	                                    TokensDoc[]             tokensDocs)
 	{
 		int maxTerminalValue = INIT_MAX_TERMINALS;
 

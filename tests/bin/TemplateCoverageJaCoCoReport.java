@@ -56,7 +56,7 @@ import org.w3c.dom.NodeList;
  * Usage: TemplateCoverageJaCoCoReport tcovDir generatedDir siteDir textOut
  * markdownOut lcovOut templateRoot...
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TemplateCoverageJaCoCoReport
 {
@@ -389,8 +389,10 @@ public class TemplateCoverageJaCoCoReport
 		return path;
 	}
 
-	private static void findTemplates (File root, File dir, String prefix,
-		Map<String, TemplateInfo> byPath) throws IOException
+	private static void findTemplates ( File                        root,
+	                                    File                        dir,
+	                                    String                      prefix,
+	                                    Map<String, TemplateInfo>   byPath) throws IOException
 	{
 		File[] files = dir.listFiles ();
 		if (files == null)

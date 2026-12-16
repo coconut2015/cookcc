@@ -6,7 +6,7 @@ import org.yuanheng.cookcc.doc.ParserDoc;
 import org.yuanheng.cookcc.doc.RhsDoc;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class SingleRule
 {

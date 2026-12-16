@@ -19,8 +19,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface CookCCOption
@@ -28,14 +28,14 @@ public @interface CookCCOption
 	/**
 	 * Indicates whether or not the generated lexer/parser should support unicode.
 	 *
-	 * @return	whether or not unicode is supported for the generated lexer/parser.
+	 * @return  whether or not unicode is supported for the generated lexer/parser.
 	 */
 	boolean unicode () default false;
 
 	/**
 	 * Whether or not uses line mode for the lexer.  Default is false.
 	 *
-	 * @return	Whether or not uses line mode for the lexer
+	 * @return  Whether or not uses line mode for the lexer
 	 */
 	boolean lineMode () default false;
 
@@ -44,7 +44,7 @@ public @interface CookCCOption
 	 * and "compressed", in the order of decreasing table size, but increasing
 	 * cost of performances.
 	 *
-	 * @return	the lexer dfa table format.
+	 * @return  the lexer dfa table format.
 	 */
 	String lexerTable () default "compressed";
 
@@ -53,7 +53,7 @@ public @interface CookCCOption
 	 * and "compressed", in the order of decreasing table size, but increasing
 	 * cost of performances.
 	 *
-	 * @return	the parser dfa table format.
+	 * @return  the parser dfa table format.
 	 */
 	String parserTable () default "compressed";
 
@@ -66,7 +66,7 @@ public @interface CookCCOption
 	 * instead of Class.  See
 	 * http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=5089128
 	 *
-	 * @return	the token enums shared between the lexer and parser.
+	 * @return  the token enums shared between the lexer and parser.
 	 */
 	String tokenClass () default "";
 
@@ -75,14 +75,14 @@ public @interface CookCCOption
 	 * the LHS of the first Rule annotation.  Use this attribute to set a
 	 * different start symbol.
 	 *
-	 * @return	the starting grammar symbol
+	 * @return  the starting grammar symbol
 	 */
 	String start () default "";
 
 	/**
 	 * Whether or not warn the backup states in the lexer.  Default is false.
 	 *
-	 * @return	whether or not warn the backup states in the lexer
+	 * @return  whether or not warn the backup states in the lexer
 	 */
 	boolean warnBackup () default false;
 
@@ -90,8 +90,8 @@ public @interface CookCCOption
 	 * Whether or not CookCC runtime should be used for parser grammar such as
 	 * |, *, +, , ? operators.
 	 *
-	 * @return	CookCC runtime should be used.
-	 * @since	0.4
+	 * @return  CookCC runtime should be used.
+	 * @since   0.4
 	 */
 	boolean rt () default false;
 }

@@ -23,7 +23,7 @@ import org.yuanheng.cookcc.doc.RhsDoc;
 import org.yuanheng.cookcc.doc.TypeDoc;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class XmlParserOutput
 {

@@ -26,7 +26,7 @@ import org.yuanheng.cookcc.TokenGroup;
 import org.yuanheng.cookcc.doc.TokensDoc;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class EnumVisitor
 {

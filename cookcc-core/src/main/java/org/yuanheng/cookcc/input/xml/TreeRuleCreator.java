@@ -23,8 +23,8 @@ import cookxml.core.interfaces.Creator;
 import cookxml.core.util.TextUtils;
 
 /**
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 public class TreeRuleCreator implements Creator
 {

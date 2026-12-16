@@ -49,7 +49,7 @@ import org.yuanheng.cookcc.parser.Parser;
  * message is the text the command line tool prints after "error: ", with
  * the file's name in place of its path.  To add a case, add a file.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class GrammarErrorTest
 {
@@ -58,8 +58,8 @@ public class GrammarErrorTest
 	/**
 	 * Lists the bad grammars.
 	 *
-	 * @return	the .xcc files in grammars/errors, sorted by name, each named
-	 *			after its file name.
+	 * @return  the .xcc files in grammars/errors, sorted by name, each named
+	 *          after its file name.
 	 */
 	static List<Named<File>> grammars () throws Exception
 	{

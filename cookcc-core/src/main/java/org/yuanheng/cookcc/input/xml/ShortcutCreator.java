@@ -23,7 +23,7 @@ import cookxml.core.interfaces.Creator;
 import cookxml.core.util.TextUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class ShortcutCreator implements Creator
 {

@@ -26,7 +26,7 @@ import org.yuanheng.cookcc.*;
  * {@link Rules}, and methods with a single annotation, so that all of them are
  * checked together.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (lexerTable="compressed", parserTable="compressed")
 public class Calculator extends Parser
@@ -79,7 +79,7 @@ public class Calculator extends Parser
 	 * Stack several {@link Lex} on one method.  The patterns keep their source
 	 * order.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lex (pattern = "[;]", token = "SEMICOLON")
 	@Lex (pattern = "[=]", token = "ASSIGN")
@@ -109,7 +109,7 @@ public class Calculator extends Parser
 	 * function is not int (or Enum), an error would be generated
 	 * by CookCC.
 	 *
-	 * @return	the symbol
+	 * @return  the symbol
 	 */
 	@Lex (pattern="[(){}.]")
 	protected int parseSymbol ()
@@ -124,7 +124,7 @@ public class Calculator extends Parser
 	 * make a difference.  The separation is done to logically group
 	 * the patterns.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lex (pattern = "while", token = "WHILE")
 	@Lex (pattern = "if", token = "IF")
@@ -136,7 +136,7 @@ public class Calculator extends Parser
 	/**
 	 * The explicit {@link Lexs} form still works.
 	 *
-	 * @return	null.
+	 * @return  null.
 	 */
 	@Lexs (patterns = {
 		@Lex (pattern = "else", token = "ELSE"),
@@ -196,7 +196,7 @@ public class Calculator extends Parser
 	 * If the return type of the function is int, it is considered as existing
 	 * the parser with the exit value.
 	 *
-	 * @return	the exit value from the parser, with 0 meaning everything okay.
+	 * @return  the exit value from the parser, with 0 meaning everything okay.
 	 */
 	@Rule (lhs = "program", rhs = "function")
 	protected int parseProgram ()
@@ -207,8 +207,7 @@ public class Calculator extends Parser
 	/**
 	 * If the return type of the function is void, then _yyValue is null.
 	 *
-	 * @param	node
-	 * 			the statement node
+	 * @param   node    the statement node
 	 */
 	@Rule (lhs = "function", rhs = "function stmt", args = "2")
 	protected void parseFunction (Node node)
@@ -227,7 +226,7 @@ public class Calculator extends Parser
 	 * <p>
 	 * The explicit {@link Rules} form still works.
 	 *
-	 * @return	the statement node
+	 * @return  the statement node
 	 */
 	@Rules (rules = {
 		@Rule (lhs = "stmt", rhs = "SEMICOLON"),
@@ -241,9 +240,8 @@ public class Calculator extends Parser
 	/**
 	 * Stack several {@link Rule} on one method when they share the action.
 	 *
-	 * @param	expr
-	 *			the expression node
-	 * @return	the expression node
+	 * @param   expr    the expression node
+	 * @return  the expression node
 	 */
 	@Rule (lhs = "stmt", rhs = "expr SEMICOLON", args = "1")
 	@Rule (lhs = "expr", rhs = "'(' expr ')'", args = "2")

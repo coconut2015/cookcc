@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.lexer;
 import java.util.ArrayList;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class ChainPattern implements Pattern
 {

@@ -22,7 +22,7 @@ import java.util.Map;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class OptionMap
 {
@@ -57,7 +57,7 @@ public class OptionMap
 	 * actually change the state of the option.  The CodeGen that handles the options
 	 * should try to consult the OptionMap as much as possible.
 	 *
-	 * @param    option the option to be removed.
+	 * @param   option  the option to be removed.
 	 */
 	public void removeOption (String option)
 	{
@@ -70,7 +70,7 @@ public class OptionMap
 	 * Like {@link #removeOption(String)}, this does not change any state that the option
 	 * handlers keep themselves.
 	 *
-	 * @since 1.0
+	 * @since   1.0
 	 */
 	public void clear ()
 	{

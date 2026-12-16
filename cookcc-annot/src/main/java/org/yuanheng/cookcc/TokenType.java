@@ -18,8 +18,8 @@ package org.yuanheng.cookcc;
 /**
  * The associations of tokens.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 public enum TokenType
 {

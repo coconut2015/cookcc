@@ -43,7 +43,7 @@ import org.yuanheng.cookcc.parser.Parser;
  * Tests {@link TableCompressor} and {@link CompressedTable} correctness,
  * compression ratio, and overflow checks.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TableCompressorTest
 {

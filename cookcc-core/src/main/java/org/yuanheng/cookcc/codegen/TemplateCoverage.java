@@ -57,8 +57,8 @@ import freemarker.template.TemplateNumberModel;
  * report step in <code>make.sh test --coverage</code> combines these files
  * with the JaCoCo coverage of the generated code.
  *
- * @author Heng Yuan
- * @since 0.4.3
+ * @author  Heng Yuan
+ * @since   0.4.3
  */
 public class TemplateCoverage
 {
@@ -100,7 +100,7 @@ public class TemplateCoverage
 		 * start of the template, any other value is the line of the
 		 * directive that the marker follows.
 		 *
-		 * @return	the marker lines in ascending order.
+		 * @return  the marker lines in ascending order.
 		 */
 		public int[] getMarkers ()
 		{
@@ -196,7 +196,7 @@ public class TemplateCoverage
 	/**
 	 * Gets the output directory.
 	 *
-	 * @return	the directory, or null if template coverage is off.
+	 * @return  the directory, or null if template coverage is off.
 	 */
 	public static File getDirectory ()
 	{
@@ -211,7 +211,7 @@ public class TemplateCoverage
 	/**
 	 * Gets the FreeMarker method that markers call.
 	 *
-	 * @return	the method model.
+	 * @return  the method model.
 	 */
 	public static TemplateMethodModelEx getMarkFunction ()
 	{
@@ -221,9 +221,8 @@ public class TemplateCoverage
 	/**
 	 * Adds the markers to a template source.
 	 *
-	 * @param	source
-	 *			the template source.
-	 * @return	the source with markers, and the marker lines.
+	 * @param   source  the template source.
+	 * @return  the source with markers, and the marker lines.
 	 */
 	public static MarkedSource addMarkers (String source)
 	{
@@ -319,13 +318,10 @@ public class TemplateCoverage
 	/**
 	 * Reads a template and adds the markers.
 	 *
-	 * @param	name
-	 *			the template name.
-	 * @param	reader
-	 *			the template source.
-	 * @return	a reader of the source with markers.
-	 * @throws	IOException
-	 *			if the source cannot be read.
+	 * @param   name        the template name.
+	 * @param   reader      the template source.
+	 * @return  a reader of the source with markers.
+	 * @throws  IOException if the source cannot be read.
 	 */
 	static String readMarked (String name, Reader reader) throws IOException
 	{
@@ -374,16 +370,11 @@ public class TemplateCoverage
 	 * Processes a template.  When template coverage is on, it also writes a
 	 * <code>.tcov</code> file for this run.
 	 *
-	 * @param	template
-	 *			the template.
-	 * @param	model
-	 *			the data model.
-	 * @param	out
-	 *			the output.
-	 * @throws	TemplateException
-	 *			if the template fails.
-	 * @throws	IOException
-	 *			if the output cannot be written.
+	 * @param   template            the template.
+	 * @param   model               the data model.
+	 * @param   out                 the output.
+	 * @throws  TemplateException   if the template fails.
+	 * @throws  IOException         if the output cannot be written.
 	 */
 	public static void process (Template template, Object model, Writer out)
 		throws TemplateException, IOException
@@ -444,9 +435,8 @@ public class TemplateCoverage
 	 * Computes the hash that a <code>.tcov</code> file uses to identify its
 	 * output: SHA-1 of the UTF-8 text, with line endings normalized to LF.
 	 *
-	 * @param	text
-	 *			the output text.
-	 * @return	the hash in lowercase hexadecimal.
+	 * @param   text    the output text.
+	 * @return  the hash in lowercase hexadecimal.
 	 */
 	public static String hash (String text)
 	{

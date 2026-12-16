@@ -40,7 +40,7 @@ import freemarker.template.Template;
 /**
  * A utility class for code generators.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public abstract class TemplatedCodeGen implements CodeGen
 {

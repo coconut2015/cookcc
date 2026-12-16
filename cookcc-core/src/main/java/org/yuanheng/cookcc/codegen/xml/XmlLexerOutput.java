@@ -20,7 +20,7 @@ import java.io.PrintWriter;
 import org.yuanheng.cookcc.doc.*;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class XmlLexerOutput
 {

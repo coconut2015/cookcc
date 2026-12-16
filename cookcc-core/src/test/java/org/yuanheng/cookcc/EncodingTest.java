@@ -44,7 +44,7 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
  * The non-ASCII characters in this file are written as unicode escapes, so
  * that it compiles with any source encoding.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class EncodingTest
 {
@@ -76,9 +76,8 @@ public class EncodingTest
 	/**
 	 * Builds a lexer grammar whose first pattern and action hold an e acute.
 	 *
-	 * @param	declaration
-	 *			the XML declaration, or an empty string for none.
-	 * @return	the grammar text.
+	 * @param   declaration the XML declaration, or an empty string for none.
+	 * @return  the grammar text.
 	 */
 	private static String latinGrammar (String declaration)
 	{

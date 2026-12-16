@@ -25,8 +25,8 @@ import java.lang.annotation.RetentionPolicy;
  * <p>
  * TokenGroups specified later have higher precedence.
  *
- * @author Heng Yuan
- * @since 0.3
+ * @author  Heng Yuan
+ * @since   0.3
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface TokenGroup
@@ -34,7 +34,7 @@ public @interface TokenGroup
 	/**
 	 * The association of the token.
 	 *
-	 * @return	the association of the token.
+	 * @return  the association of the token.
 	 */
 	TokenType type () default TokenType.NONASSOC;
 }

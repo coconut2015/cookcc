@@ -20,7 +20,7 @@ import java.util.HashMap;
 /**
  * Equivalent character classes.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ECS
 {
@@ -103,7 +103,7 @@ public class ECS
 	 * All non-zero values are treated as a group.  This function
 	 * is for computing DFA compression error group.
 	 *
-	 * @param    error an error vector
+	 * @param   error   an error vector
 	 */
 	public void add (short[] error)                // for computing ecs for error array
 	{

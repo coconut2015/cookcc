@@ -22,7 +22,7 @@ import java.util.TreeMap;
 import org.yuanheng.cookcc.lexer.ECS;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class TableCompressor
 {

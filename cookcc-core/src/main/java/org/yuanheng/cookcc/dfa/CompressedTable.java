@@ -20,7 +20,7 @@ import org.yuanheng.cookcc.lexer.Lexer;
 /**
  * Perform table compression
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class CompressedTable
 {

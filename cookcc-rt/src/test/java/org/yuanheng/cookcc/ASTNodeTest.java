@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * starts without a child list and creates it on the first add, so each
  * collection method is checked both before and after that.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ASTNodeTest
 {

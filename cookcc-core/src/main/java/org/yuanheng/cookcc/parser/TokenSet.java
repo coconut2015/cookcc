@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.parser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class TokenSet implements Comparable<TokenSet>
 {
@@ -63,8 +63,8 @@ class TokenSet implements Comparable<TokenSet>
 	/**
 	 * Perform or equals operation and check if anything changed.
 	 *
-	 * @param    tokenSet the input token set
-	 * @return true if any items has been changed
+	 * @param   tokenSet    the input token set
+	 * @return  true if any items has been changed
 	 */
 	boolean or (TokenSet tokenSet)
 	{

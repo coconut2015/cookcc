@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class NFA implements Comparable<NFA>
 {
@@ -107,7 +107,7 @@ class NFA implements Comparable<NFA>
 	/**
 	 * Debugging function.  Print only this NFA to the buffer.
 	 *
-	 * @param    buffer the output string buffer.
+	 * @param   buffer  the output string buffer.
 	 */
 	void toString (StringBuffer buffer)
 	{

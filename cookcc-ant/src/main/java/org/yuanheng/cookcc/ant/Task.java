@@ -28,7 +28,7 @@ import org.apache.tools.ant.types.Reference;
 import org.apache.tools.ant.util.JavaEnvUtils;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class Task extends org.apache.tools.ant.Task
 {
@@ -82,8 +82,7 @@ public class Task extends org.apache.tools.ant.Task
 	 * annotation grammars import, such as the classes of the project's
 	 * libraries.
 	 *
-	 * @param	classpath
-	 *			the class path.
+	 * @param   classpath   the class path.
 	 */
 	public void setClasspath (Path classpath)
 	{
@@ -94,8 +93,7 @@ public class Task extends org.apache.tools.ant.Task
 	 * Sets the class path of Java annotation grammars to a path defined
 	 * elsewhere in the build file.
 	 *
-	 * @param	ref
-	 *			the reference to the path.
+	 * @param   ref the reference to the path.
 	 */
 	public void setClasspathRef (Reference ref)
 	{
@@ -106,7 +104,7 @@ public class Task extends org.apache.tools.ant.Task
 	 * Creates the nested &lt;classpath&gt; element, the class path of Java
 	 * annotation grammars.
 	 *
-	 * @return	the class path, to which the nested element adds its entries.
+	 * @return  the class path, to which the nested element adds its entries.
 	 */
 	public Path createClasspath ()
 	{
@@ -183,7 +181,7 @@ public class Task extends org.apache.tools.ant.Task
 	/**
 	 * Check if Ant is running on Java 8 or later, which CookCC requires.
 	 *
-	 * @return	true if the current Java version is 8 or later.
+	 * @return  true if the current Java version is 8 or later.
 	 */
 	protected boolean isJava8OrLater ()
 	{
@@ -289,8 +287,7 @@ public class Task extends org.apache.tools.ant.Task
 	/**
 	 * Run javac with the CookCC annotation processor.
 	 *
-	 * @param	classes
-	 *			the names of the classes to be processed.
+	 * @param   classes the names of the classes to be processed.
 	 */
 	protected void executeApt (String[] classes)
 	{
@@ -370,7 +367,7 @@ public class Task extends org.apache.tools.ant.Task
 	 * javac is only part of a JDK.  If it is not found in the Java installation
 	 * running Ant, a warning is logged and javac is looked up on the PATH.
 	 *
-	 * @return	the path of javac, or just "javac" if it is to be found on the PATH.
+	 * @return  the path of javac, or just "javac" if it is to be found on the PATH.
 	 */
 	protected String getJavacExecutable ()
 	{
@@ -387,10 +384,9 @@ public class Task extends org.apache.tools.ant.Task
 	/**
 	 * Execute a command.
 	 *
-	 * @param	cmd
-	 *			the command to be executed.
-	 * @return	true if the command could not be started or exited with a
-	 *			non-zero code; false if it succeeded.
+	 * @param   cmd the command to be executed.
+	 * @return  true if the command could not be started or exited with a
+	 *          non-zero code; false if it succeeded.
 	 */
 	protected boolean executeCmd (Commandline cmd)
 	{

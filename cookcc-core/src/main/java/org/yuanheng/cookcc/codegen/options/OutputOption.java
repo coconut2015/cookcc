@@ -20,7 +20,7 @@ import java.io.File;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class OutputOption implements OptionHandler
 {

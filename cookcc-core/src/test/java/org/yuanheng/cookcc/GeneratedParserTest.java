@@ -37,7 +37,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * (grammars/calc.xcc) and error recovery (grammars/lines.xcc).  Every test
  * runs with each parser table format, with and without default reductions.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @ParameterizedClass (name = "{0} table, defaultreduce={1}")
 @MethodSource ("parameters")

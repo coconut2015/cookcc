@@ -21,7 +21,7 @@ import java.util.ArrayList;
  * A simple wrapper for {@code ArrayList<DFARow>} that provides some utility
  * functions.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class DFATable
 {

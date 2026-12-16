@@ -30,7 +30,7 @@ import org.yuanheng.cookcc.parser.Production;
 import org.yuanheng.cookcc.parser.Token;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ParserDFAInfo
 {

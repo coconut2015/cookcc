@@ -43,7 +43,7 @@ import org.yuanheng.cookcc.doc.Document;
  * Tests yyPushInput and yyPopInput of a generated lexer
  * (grammars/includes.xcc), with and without line mode and Unicode input.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @ParameterizedClass (name = "linemode={0}, unicode={1}")
 @MethodSource ("parameters")
@@ -107,9 +107,8 @@ public class GeneratedIncludeTest
 	/**
 	 * Writes an include file.
 	 *
-	 * @param	text
-	 *			the ASCII content of the file.
-	 * @return	the absolute path of the file.
+	 * @param   text    the ASCII content of the file.
+	 * @return  the absolute path of the file.
 	 */
 	private static String includeFile (String text) throws IOException
 	{

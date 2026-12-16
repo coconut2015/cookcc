@@ -25,7 +25,7 @@ import org.yuanheng.cookcc.*;
  * a Lexer that extends CookCCChar.  The patterns escape the backslash of
  * \\u so that CookCC, not javac, reads the escapes.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 @CookCCOption (unicode = true)
 public class Words extends Lexer

@@ -16,7 +16,7 @@
 package org.yuanheng.cookcc.exception;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ParserException extends CookCCException
 {

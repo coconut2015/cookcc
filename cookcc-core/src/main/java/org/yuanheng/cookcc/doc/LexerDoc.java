@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerDoc extends TreeDoc
 {
@@ -94,7 +94,7 @@ public class LexerDoc extends TreeDoc
 	/**
 	 * Check if the user wants to use the line mode in lexer.
 	 *
-	 * @return	whether or not to use line mode in lexer.
+	 * @return  whether or not to use line mode in lexer.
 	 */
 	public boolean isLineMode ()
 	{
@@ -104,8 +104,7 @@ public class LexerDoc extends TreeDoc
 	/**
 	 * Whether or not to use line mode in lexer.
 	 *
-	 * @param	lineMode
-	 * 			whether or not to use line mode in lexer.
+	 * @param   lineMode    whether or not to use line mode in lexer.
 	 */
 	public void setLineMode (boolean lineMode)
 	{
@@ -115,7 +114,7 @@ public class LexerDoc extends TreeDoc
 	/**
 	 * Check if the user set a global option that checks BOL state in the lexer.
 	 *
-	 * @return the global bol option
+	 * @return  the global bol option
 	 */
 	public boolean isBol ()
 	{
@@ -127,7 +126,7 @@ public class LexerDoc extends TreeDoc
 	 * this option would force the generated code to maintain BOL status even
 	 * if no patterns required the BOL information.
 	 *
-	 * @param    bol the global bol option
+	 * @param   bol the global bol option
 	 */
 	public void setBol (boolean bol)
 	{
@@ -138,7 +137,7 @@ public class LexerDoc extends TreeDoc
 	/**
 	 * Check if the lexer backup states should be warned.
 	 *
-	 * @return whether the lexer backup states should be warned.
+	 * @return  whether the lexer backup states should be warned.
 	 */
 	public boolean isWarnBackup ()
 	{
@@ -149,7 +148,7 @@ public class LexerDoc extends TreeDoc
 	 * Set a global option that warns the occurance of backup lexer states.
 	 * By default, this option is false.
 	 *
-	 * @param    warnBackup the warning option
+	 * @param   warnBackup  the warning option
 	 */
 	public void setWarnBackup (boolean warnBackup)
 	{
@@ -159,7 +158,7 @@ public class LexerDoc extends TreeDoc
 	/**
 	 * Check if yywrap function should be called when EOF is encountered.
 	 *
-	 * @return if yywrap function should be called when EOF is encountered.
+	 * @return  if yywrap function should be called when EOF is encountered.
 	 */
 	public boolean isYywrap ()
 	{
@@ -169,7 +168,7 @@ public class LexerDoc extends TreeDoc
 	/**
 	 * Set if yywrap function should be called when EOF is encountered.
 	 *
-	 * @param    yywrap if yywrap function should be called when EOF is encountered.
+	 * @param   yywrap  if yywrap function should be called when EOF is encountered.
 	 */
 	public void setYywrap (boolean yywrap)
 	{

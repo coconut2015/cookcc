@@ -20,7 +20,7 @@ import org.yuanheng.cookcc.lexer.Lexer;
 /**
  * Utility class that computes the full table.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class FullTable
 {

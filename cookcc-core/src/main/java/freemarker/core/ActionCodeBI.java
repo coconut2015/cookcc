@@ -40,7 +40,7 @@ import freemarker.template.TemplateModelException;
  * <p>
  * The target must be a beans-wrapped string.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class ActionCodeBI extends BuiltIn
 {
@@ -98,8 +98,8 @@ public class ActionCodeBI extends BuiltIn
 	 * <p>
 	 * This piece code was written by gloomyturkey on mitbbs.
 	 *
-	 * @param    input the user action code.
-	 * @return the splitted strings
+	 * @param   input   the user action code.
+	 * @return  the splitted strings
 	 */
 	public static String[] parseActionCode (String input)
 	{

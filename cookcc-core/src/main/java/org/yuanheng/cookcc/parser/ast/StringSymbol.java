@@ -1,7 +1,7 @@
 package org.yuanheng.cookcc.parser.ast;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class StringSymbol extends AbstractSymbol
 {

@@ -53,8 +53,8 @@ import java.lang.annotation.RetentionPolicy;
  * String toString ();
  * </pre>
  *
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface TreeRule

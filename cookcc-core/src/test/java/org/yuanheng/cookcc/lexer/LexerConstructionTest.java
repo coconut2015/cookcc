@@ -43,7 +43,7 @@ import org.yuanheng.cookcc.input.xml.XmlParser;
  * patterns that can never match, states that do not cover all characters,
  * backup, and errors in patterns.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class LexerConstructionTest
 {

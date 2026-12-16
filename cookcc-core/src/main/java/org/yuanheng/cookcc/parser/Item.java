@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.parser;
 import java.util.Comparator;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 class Item
 {

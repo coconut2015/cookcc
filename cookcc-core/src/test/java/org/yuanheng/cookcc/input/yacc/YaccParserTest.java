@@ -40,7 +40,7 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 /**
  * Checks how {@link YaccParser} reads actions and type tags.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class YaccParserTest
 {

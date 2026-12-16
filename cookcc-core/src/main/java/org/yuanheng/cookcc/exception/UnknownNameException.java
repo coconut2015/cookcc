@@ -18,7 +18,7 @@ package org.yuanheng.cookcc.exception;
 import java.text.MessageFormat;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class UnknownNameException extends ParserException
 {

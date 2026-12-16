@@ -22,8 +22,8 @@ import cookxml.core.DecodeEngine;
 import cookxml.core.interfaces.Creator;
 
 /**
- * @author	Heng Yuan
- * @since	0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 class IgnoreCreator implements Creator
 {

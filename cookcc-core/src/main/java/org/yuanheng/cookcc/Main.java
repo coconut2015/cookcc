@@ -31,7 +31,7 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class Main
 {
@@ -596,8 +596,7 @@ public class Main
 	 * Errors are printed even with <code>-quiet</code>.  A stack trace is printed only for an
 	 * unexpected error, which is a bug in CookCC, not for a mistake in the input or the options.
 	 *
-	 * @param	args
-	 *			the command line arguments.
+	 * @param   args    the command line arguments.
 	 */
 	public static void main (String[] args)
 	{
@@ -641,11 +640,10 @@ public class Main
 	 * <p>
 	 * Each call has options of its own, so runs on different threads do not affect each other.
 	 *
-	 * @param	args
-	 *			the command line arguments.
-	 * @throws	FatalErrorException
-	 *			if CookCC cannot generate its output.  The message describes the error.
-	 * @since 1.0
+	 * @param   args                the command line arguments.
+	 * @throws  FatalErrorException if CookCC cannot generate its output.  The message describes the
+	 *                              error.
+	 * @since   1.0
 	 */
 	public static void run (String[] args)
 	{
@@ -758,10 +756,9 @@ public class Main
 	/**
 	 * Stops CookCC with an error caused by an exception.
 	 *
-	 * @param	ex
-	 *			the cause.
-	 * @throws	FatalErrorException
-	 *			always.  {@link #main(String[])} prints it and exits with code 1.
+	 * @param   ex                  the cause.
+	 * @throws  FatalErrorException always.  {@link #main(String[])} prints it and exits with code
+	 *                              1.
 	 */
 	public static void error (Exception ex)
 	{
@@ -771,10 +768,9 @@ public class Main
 	/**
 	 * Stops CookCC with an error message.
 	 *
-	 * @param	msg
-	 *			the error message.
-	 * @throws	FatalErrorException
-	 *			always.  {@link #main(String[])} prints it and exits with code 1.
+	 * @param   msg                 the error message.
+	 * @throws  FatalErrorException always.  {@link #main(String[])} prints it and exits with code
+	 *                              1.
 	 */
 	public static void error (String msg)
 	{
@@ -884,7 +880,7 @@ public class Main
 	/**
 	 * Gets the output languages CookCC supports.
 	 *
-	 * @return	the names of the output languages, sorted.
+	 * @return  the names of the output languages, sorted.
 	 */
 	public static String[] getLanguages ()
 	{

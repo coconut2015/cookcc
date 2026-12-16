@@ -21,8 +21,8 @@ import java.util.Arrays;
 import org.yuanheng.cookcc.util.TokenParser;
 
 /**
- * @author Heng Yuan
- * @since 0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 public class IgnoreDoc extends TreeDoc
 {

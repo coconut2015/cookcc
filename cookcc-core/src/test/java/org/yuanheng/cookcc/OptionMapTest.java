@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class OptionMapTest
 {

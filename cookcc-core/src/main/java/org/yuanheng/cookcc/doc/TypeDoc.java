@@ -21,7 +21,7 @@ import java.text.MessageFormat;
 import org.yuanheng.cookcc.util.TokenParser;
 
 /**
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TypeDoc extends TreeDoc
 {

@@ -48,7 +48,7 @@ import freemarker.template.*;
  * <code>((Integer)yyGetValue (1))</code>, or the expression unchanged if the
  * symbol has no type.
  *
- * @author Heng Yuan
+ * @author  Heng Yuan
  */
 public class TypeBI extends BuiltIn
 {
@@ -121,8 +121,8 @@ public class TypeBI extends BuiltIn
 	 * <p>
 	 * This piece code was written by gloomyturkey on mitbbs.
 	 *
-	 * @param    input the user action code.
-	 * @return the splitted strings
+	 * @param   input   the user action code.
+	 * @return  the splitted strings
 	 */
 	public static String[] parseActionCode (String input)
 	{

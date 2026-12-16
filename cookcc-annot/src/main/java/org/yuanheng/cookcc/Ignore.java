@@ -31,8 +31,8 @@ import java.lang.annotation.RetentionPolicy;
  * and applying a filter predicate can be used equivalently
  * to ignore terminals, but it still lacks the capability of dealing
  *
- * @author Heng Yuan
- * @since 0.4
+ * @author  Heng Yuan
+ * @since   0.4
  */
 @Retention (value = RetentionPolicy.SOURCE)
 public @interface Ignore
@@ -49,7 +49,7 @@ public @interface Ignore
 	 * same language for different purposes, since typically these tokens would have
 	 * to be ignore at the lexer level.
 	 *
-	 * @return	a list of terminals to be ignored by the parser.
+	 * @return  a list of terminals to be ignored by the parser.
 	 */
 	String list () default "";
 
@@ -68,7 +68,7 @@ public @interface Ignore
 	 * handled, we basically group these ignored terminals with the next non-ignored
 	 * terminal to be processed.
 	 *
-	 * @return	a list of terminals to be ignored by the parser, but captured for later processing.
+	 * @return  a list of terminals to be ignored by the parser, but captured for later processing.
 	 */
 	String capture () default "";
 }

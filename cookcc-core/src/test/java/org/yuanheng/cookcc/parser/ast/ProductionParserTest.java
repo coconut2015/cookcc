@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.yuanheng.cookcc.exception.ParserException;
 
 /**
- * @author	Heng Yuan
+ * @author  Heng Yuan
  */
 public class ProductionParserTest
 {

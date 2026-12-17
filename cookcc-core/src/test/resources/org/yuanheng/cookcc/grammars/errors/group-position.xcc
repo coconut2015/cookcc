@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: LexerException: Error on line 6: pattern: (?<key>[a-z]+)=(?<value>[0-9]+), the position of group key is not fixed.  Each end of a group must be at a fixed distance from the start or the end of the match. -->
+<!-- expect: LexerException: Error on line 6: pattern: (?<name>[a-z]+)(?<id>[a-z0-9]+), cannot tell where group name ends.  The end of a group must be at a fixed distance from the start or the end of the match, or be where a character comes that cannot be in the text before it. -->
 <cookcc>
 	<lexer>
 		<rule>
-			<pattern><![CDATA[(?<key>[a-z]+)=(?<value>[0-9]+)]]></pattern>
+			<pattern><![CDATA[(?<name>[a-z]+)(?<id>[a-z0-9]+)]]></pattern>
 			<action>return 1;</action>
 		</rule>
 	</lexer>

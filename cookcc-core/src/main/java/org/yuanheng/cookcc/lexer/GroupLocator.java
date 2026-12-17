@@ -15,37 +15,60 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
+import org.yuanheng.cookcc.doc.GroupPosition;
 import org.yuanheng.cookcc.doc.PatternGroup;
 import org.yuanheng.cookcc.exception.LexerException;
 
 /**
  * Works out where the named groups of a pattern are in the matched text.
- * The DFA only tells where the whole match ends, so each end of a group has
- * to be at a fixed distance from the start or from the end of the match.
+ * <p>
+ * The DFA only tells where the whole match ends.  The pattern is therefore
+ * split into the items that follow each other, and the position between two
+ * items is found in one of these ways:
+ * <ul>
+ * <li>It is a fixed distance from the start or the end of the match.</li>
+ * <li>It is a fixed distance after another position that is known.</li>
+ * <li>The characters that can follow it cannot be in the items between it and
+ * an earlier position that is known.  Then it is at the first of these
+ * characters, which the generated lexer scans for.</li>
+ * </ul>
+ * Each of these has only one possible result, so it does not matter how the
+ * match is divided between the items.
  *
  * @author  Heng Yuan
  * @since   1.0.0
  */
 class GroupLocator
 {
-    /** the distance is not fixed */
+    /** the length is not fixed */
     private final static int VARIABLE = -1;
 
+    private final CCL m_ccl;
     private final long m_lineNumber;
     private final String m_input;
-    private final List<PatternGroup> m_groups = new ArrayList<PatternGroup> ();
+    private final boolean m_nocase;
 
     /**
+     * The index of the first item of each group, and the index after its last
+     * item.  The groups are in the order that they start.
+     */
+    private final Map<String, int[]> m_ranges = new LinkedHashMap<String, int[]> ();
+    private final List<Pattern> m_items = new ArrayList<Pattern> ();
+
+    /**
+     * @param   ccl         the character set of the lexer.
      * @param   lineNumber  the line number of the pattern, for error messages.
      * @param   input       the text of the pattern, for error messages.
+     * @param   nocase      whether the pattern ignores case.
      */
-    GroupLocator (long lineNumber, String input)
+    GroupLocator (CCL ccl, long lineNumber, String input, boolean nocase)
     {
+        m_ccl = ccl;
         m_lineNumber = lineNumber;
         m_input = input;
+        m_nocase = nocase;
     }
 
     /**
@@ -53,78 +76,241 @@ class GroupLocator
      *
      * @param   pattern the pattern, without its trailing context.
      * @return  the groups, in the order that they start.
-     * @throws  LexerException  if the position of a group is not fixed, or
+     * @throws  LexerException  if the position of a group cannot be found, or
      *                          if two groups have the same name.
      */
     List<PatternGroup> locate (Pattern pattern)
     {
-        locate (pattern, 0, 0);
-        return m_groups;
+        if (!pattern.hasSubExpression ())
+        {
+            return Collections.emptyList ();
+        }
+        addItems (pattern);
+        GroupPosition[] positions = getFixedPositions ();
+        for (int[] range : m_ranges.values ())
+        {
+            if (positions[range[0]] == null || positions[range[1]] == null)
+            {
+                findPositions (positions);
+                break;
+            }
+        }
+        List<PatternGroup> groups = new ArrayList<PatternGroup> ();
+        for (Map.Entry<String, int[]> entry : m_ranges.entrySet ())
+        {
+            String name = entry.getKey ();
+            int[] range = entry.getValue ();
+            groups.add (new PatternGroup (name,
+                                          getPosition (positions, range[0], "start", name),
+                                          getPosition (positions, range[1], "end", name)));
+        }
+        return groups;
+    }
+
+    private GroupPosition getPosition (GroupPosition[] positions, int index, String side, String name)
+    {
+        if (positions[index] == null)
+        {
+            throw error ("cannot tell where group " + name + " " + side + "s.  The " + side + " of a group must be at a"
+                         + " fixed distance from the start or the end of the match, or be where a character comes that"
+                         + " cannot be in the text before it");
+        }
+        return positions[index];
     }
 
     /**
-     * Finds the named groups in a part of the pattern.
+     * Splits a pattern into items, and finds which items are in each group.
      *
-     * @param   pattern the part of the pattern.
-     * @param   before  the length of the text before it, or VARIABLE.
-     * @param   after   the length of the text after it, or VARIABLE.
+     * @param   pattern the pattern.
      */
-    private void locate (Pattern pattern, int before, int after)
+    private void addItems (Pattern pattern)
     {
-        if (!pattern.hasSubExpression ())
-        {
-            return;
-        }
         if (pattern instanceof GroupPattern)
         {
             GroupPattern group = (GroupPattern)pattern;
-            addGroup (group, before, after);
-            locate (group.getPattern (), before, after);
-        }
-        else if (pattern instanceof ChainPattern)
-        {
-            List<Pattern> patterns = ((ChainPattern)pattern).getPatterns ();
-            int[] afters = new int[patterns.size ()];
-            for (int i = patterns.size () - 1; i >= 0; --i)
-            {
-                afters[i] = after;
-                after = add (after, patterns.get (i).getLength ());
-            }
-            for (int i = 0; i < afters.length; ++i)
-            {
-                locate (patterns.get (i), before, afters[i]);
-                before = add (before, patterns.get (i).getLength ());
-            }
-        }
-        else
-        {
-            throw error ("named groups cannot be used inside |, *, +, ? or {n}");
-        }
-    }
-
-    private void addGroup (GroupPattern group, int before, int after)
-    {
-        for (PatternGroup other : m_groups)
-        {
-            if (other.getName ().equals (group.getName ()))
+            int[] range = { m_items.size (), 0 };
+            if (m_ranges.put (group.getName (), range) != null)
             {
                 throw error ("duplicate group name " + group.getName ());
             }
+            addItems (group.getPattern ());
+            range[1] = m_items.size ();
         }
-        int length = group.getLength ();
-        int startFromEnd = add (after, length);
-        int endFromStart = add (before, length);
-        if ((before == VARIABLE && startFromEnd == VARIABLE) ||
-            (after == VARIABLE && endFromStart == VARIABLE))
+        else if (pattern instanceof ChainPattern)
         {
-            throw error ("the position of group " + group.getName () + " is not fixed.  Each end of a group must be"
-                         + " at a fixed distance from the start or the end of the match");
+            for (Pattern item : ((ChainPattern)pattern).getPatterns ())
+            {
+                addItems (item);
+            }
         }
-        boolean startAtEnd = before == VARIABLE;
-        boolean endAtEnd = endFromStart == VARIABLE;
-        m_groups.add (new PatternGroup (group.getName (),
-                                        startAtEnd ? startFromEnd : before, startAtEnd,
-                                        endAtEnd ? after : endFromStart, endAtEnd));
+        else if (pattern.hasSubExpression ())
+        {
+            throw error ("named groups cannot be used inside |, *, +, ? or {n}");
+        }
+        else
+        {
+            m_items.add (pattern);
+        }
+    }
+
+    /**
+     * Finds the positions that are a fixed distance from the start or the end
+     * of the match.
+     *
+     * @return  the position before each item and the one after the last item.
+     *          The other positions are null.
+     */
+    private GroupPosition[] getFixedPositions ()
+    {
+        int size = m_items.size ();
+        GroupPosition[] positions = new GroupPosition[size + 1];
+        int length = 0;
+        for (int i = size; i >= 0 && length != VARIABLE; --i)
+        {
+            positions[i] = GroupPosition.atEnd (length);
+            length = i == 0 ? VARIABLE : add (length, m_items.get (i - 1).getLength ());
+        }
+        length = 0;
+        for (int i = 0; i <= size && length != VARIABLE; ++i)
+        {
+            positions[i] = GroupPosition.atStart (length);
+            length = i == size ? VARIABLE : add (length, m_items.get (i).getLength ());
+        }
+        return positions;
+    }
+
+    /**
+     * Finds the other positions from the ones before them, with as few scans
+     * as possible.
+     *
+     * @param   positions   the positions to fill in.  The ones that cannot be
+     *                      found stay null.
+     */
+    private void findPositions (GroupPosition[] positions)
+    {
+        int size = m_items.size ();
+        NFAFactory factory = new NFAFactory (m_ccl, false);
+        BitSet[] chars = new BitSet[size];
+        // the characters that can follow each position
+        BitSet[] follows = new BitSet[size + 1];
+        follows[size] = new BitSet ();
+        for (int i = size - 1; i >= 0; --i)
+        {
+            NFA start = factory.createNFA ();
+            start.nocase = m_nocase;
+            NFA end = m_items.get (i).constructNFA (factory, start);
+            chars[i] = new BitSet ();
+            addChars (start, chars[i], false, new HashSet<NFA> ());
+            follows[i] = new BitSet ();
+            Set<NFA> visited = new HashSet<NFA> ();
+            addChars (start, follows[i], true, visited);
+            if (visited.contains (end))
+            {
+                // the item can be empty
+                follows[i].or (follows[i + 1]);
+            }
+        }
+        for (int i = 1; i < size; ++i)
+        {
+            if (positions[i] != null)
+            {
+                continue;
+            }
+            GroupPosition best = null;
+            int length = 0;
+            BitSet between = new BitSet ();
+            for (int j = i - 1; j >= 0; --j)
+            {
+                length = add (m_items.get (j).getLength (), length);
+                between.or (chars[j]);
+                if (positions[j] == null)
+                {
+                    continue;
+                }
+                GroupPosition position = null;
+                if (length != VARIABLE)
+                {
+                    position = positions[j].skip (length);
+                }
+                else if (!between.intersects (follows[i]))
+                {
+                    position = positions[j].scan (toRanges (follows[i]));
+                }
+                if (position != null &&
+                    (best == null || position.getScans ().size () < best.getScans ().size ()))
+                {
+                    best = position;
+                }
+            }
+            positions[i] = best;
+        }
+    }
+
+    /**
+     * Collects the characters of an NFA.  The end of the input is not one of
+     * them, because it adds nothing to the matched text.
+     *
+     * @param   start   the state to start from.
+     * @param   chars   the set to add the characters to.
+     * @param   first   whether to collect only the characters that can come
+     *                  first.
+     * @param   visited the states that were reached.
+     */
+    private void addChars (NFA start, BitSet chars, boolean first, Set<NFA> visited)
+    {
+        ArrayDeque<NFA> states = new ArrayDeque<NFA> ();
+        states.add (start);
+        while (!states.isEmpty ())
+        {
+            NFA nfa = states.remove ();
+            if (!visited.add (nfa))
+            {
+                continue;
+            }
+            boolean isChar = true;
+            if (nfa.thisChar == NFA.ISCCL)
+            {
+                for (int i = 0; i < m_ccl.MAX_SYMBOL; ++i)
+                {
+                    if (nfa.charSet[i])
+                    {
+                        chars.set (i);
+                    }
+                }
+            }
+            else if (nfa.thisChar >= 0 && nfa.thisChar < m_ccl.MAX_SYMBOL)
+            {
+                chars.set (nfa.thisChar);
+            }
+            else
+            {
+                isChar = false;
+            }
+            if (first && isChar)
+            {
+                continue;
+            }
+            if (nfa.next != null)
+            {
+                states.add (nfa.next);
+            }
+            if (nfa.next2 != null)
+            {
+                states.add (nfa.next2);
+            }
+        }
+    }
+
+    private static String toRanges (BitSet chars)
+    {
+        StringBuilder builder = new StringBuilder ();
+        for (int i = chars.nextSetBit (0); i >= 0;)
+        {
+            int end = chars.nextClearBit (i);
+            builder.append ((char)i).append ((char)(end - 1));
+            i = chars.nextSetBit (end);
+        }
+        return builder.toString ();
     }
 
     private static int add (int length1, int length2)

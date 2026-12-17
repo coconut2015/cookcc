@@ -23,6 +23,8 @@
 <#macro cc_state e><#if premul><#if e?contains(" ")>(${e})<#else>${e}</#if> * ${premulWidth}<#else>${e}</#if></#macro>
 <#-- state number of a stored state, for debug output -->
 <#macro cc_stateNum e><#if premul>${e} / ${premulWidth}<#else>${e}</#if></#macro>
+<#-- one end of a named group, as a distance from the start of the token -->
+<#macro groupPosition p><#list p.scans as s>yyGroupScan (</#list><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}<#list p.scans as s>, "${s.chars?j_string}")<#if s.skip != 0> + ${s.skip}</#if></#list></#macro>
 <#-- lexer DFA transition from state on ch into cc_toState; mask applies & 0xff for byte input -->
 <#macro cc_transition indent state ch mask>
 <#if premul && lexer.table == "full">
@@ -651,7 +653,7 @@ ${generated}
 				<#list p.groups as g>
 				if ("${g.name}".equals (name))
 				{
-					return yyGroupText (<#if g.startFromEnd>_yyGroupLength - </#if>${g.start}, <#if g.endFromEnd>_yyGroupLength - </#if>${g.end});
+					return yyGroupText (<@groupPosition g.start/>, <@groupPosition g.end/>);
 				}
 				</#list>
 				break;
@@ -667,6 +669,26 @@ ${generated}
 		return new String (_yyBuffer, _yyTextStart + start, end - start);
 	}
 
+	<#if lexer.groupScans>
+	// finds the first character in ranges, which has the first and the last
+	// character of each range, or the end of the token
+	private int yyGroupScan (int pos, String ranges)
+	{
+		for (; pos < _yyGroupLength; ++pos)
+		{
+			int ch = _yyBuffer[_yyTextStart + pos]<#if !unicode> & 0xff</#if>;
+			for (int i = 0; i < ranges.length (); i += 2)
+			{
+				if (ch >= ranges.charAt (i) && ch <= ranges.charAt (i + 1))
+				{
+					return pos;
+				}
+			}
+		}
+		return pos;
+	}
+
+	</#if>
 </#if>
 	/**
 	 * Get the current text token's length.  Actions specified in the CookCC file

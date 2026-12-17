@@ -142,14 +142,22 @@ If the pattern that matched has no group with the name, ``yyText ("name")``
 throws an ``IllegalArgumentException``. A later ``yyLess ()`` does not move
 the groups.
 
-A DFA only finds where the whole match ends, so CookCC has to know where the
-groups are when it generates the lexer. This limits where they can be used:
+A DFA only finds where the whole match ends, so CookCC works out how to find
+the groups when it generates the lexer. This limits where they can be used:
 
-- Each end of a group must be at a fixed distance from the start or the end
-  of the match. ``"#"(?<n>[0-9]+)";"`` works, because there is exactly one
-  character on each side of the group.
-  ``(?<key>[a-z]+)=(?<value>[0-9]+)`` does not, because the position of the
-  ``=`` can vary.
+- Each end of a group must be in a place that CookCC can find:
+
+  - At a fixed distance from the start or the end of the match. In
+    ``"#"(?<n>[0-9]+)";"``, there is exactly one character on each side of the
+    group.
+  - Where a character comes that cannot be in the text before it. In
+    ``(?<key>[a-z]+)=(?<value>[0-9]+)``, ``key`` ends at the first ``=``,
+    because ``[a-z]+`` cannot contain one. ``yyText ("key")`` searches for it
+    in the matched text. ``value`` starts right after the ``=``.
+
+  ``(?<name>[a-z]+)(?<id>[a-z0-9]+)`` does not work, because a letter can be in
+  either group. ``(?<key>.+)=(?<value>.+)`` does not work either, because there
+  can be more than one ``=``. Use ``[^=\n]+`` for the key instead.
 - A group cannot be inside ``|``, ``*``, ``+``, ``?`` or ``{n}``, or in the
   trailing context. It can contain any of the operators except trailing
   context, and it can contain other groups.

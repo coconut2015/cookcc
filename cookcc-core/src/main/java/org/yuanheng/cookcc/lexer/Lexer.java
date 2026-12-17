@@ -299,7 +299,7 @@ public class Lexer
                             int caseValue = incCaseCounter ();
                             pattern.setCaseValue (caseValue);
 
-                            LexerPattern lp = m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern ());
+                            LexerPattern lp = m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern (), pattern.isNocase ());
                             nfa = lp.constructNFA (m_nfaFactory, caseValue, pattern.getLineNumber (), pattern.isNocase ());
                             if (lp.isBol ())
                                 pattern.setBOL (true);

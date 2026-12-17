@@ -69,6 +69,12 @@ public class NamedGroupTest
                                          lexer.newInstance ().lex ("less12"), name);
                 Assertions.assertEquals (GeneratedCode.list ("CHAR: ", "END:ing"),
                                          lexer.newInstance ().lex (" ending"), name);
+                Assertions.assertEquals (GeneratedCode.list ("SET:ab:12:px", "SET:c::", "SET:d:3:"),
+                                         lexer.newInstance ().lex ("%ab = 12px;%c=;%d =3;"), name);
+                Assertions.assertEquals (GeneratedCode.list ("WORD:ab:c\"d", "WORD:ef:\\"),
+                                         lexer.newInstance ().lex ("&ab\"c\"d;&ef\\\\;"), name);
+                Assertions.assertEquals (GeneratedCode.list ("NOCASE:12:aXb", "NOCASE:3:"),
+                                         lexer.newInstance ().lex ("!12XaXb!3x"), name);
                 Assertions.assertEquals (GeneratedCode.list ("bad:The matched pattern has no group named none.",
                                                              "BAD:The matched pattern has no group named none."),
                                          lexer.newInstance ().lex ("badBAD"), name);

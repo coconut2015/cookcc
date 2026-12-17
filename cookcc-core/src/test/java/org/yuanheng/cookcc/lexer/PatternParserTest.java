@@ -18,6 +18,7 @@ package org.yuanheng.cookcc.lexer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import org.yuanheng.cookcc.doc.GroupPosition;
 import org.yuanheng.cookcc.doc.PatternGroup;
 import org.yuanheng.cookcc.exception.LexerException;
 
@@ -157,15 +158,34 @@ public class PatternParserTest
         Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
     }
 
+    private static void append (StringBuilder builder, GroupPosition position)
+    {
+        builder.append (position.isFromEnd () ? " -" : " ").append (position.getOffset ());
+        for (GroupPosition.Scan scan : position.getScans ())
+        {
+            builder.append ('[').append (scan.getChars ()).append (']');
+            if (scan.getSkip () > 0)
+            {
+                builder.append (scan.getSkip ());
+            }
+        }
+    }
+
     private static String groups (String text) throws Exception
     {
-        LexerPattern pattern = new PatternParser (null, CCL.getByteCCL ()).parse (0, 1, text);
+        return groups (text, false);
+    }
+
+    private static String groups (String text, boolean nocase) throws Exception
+    {
+        LexerPattern pattern = new PatternParser (null, CCL.getByteCCL ()).parse (0, 1, text, nocase);
         StringBuilder builder = new StringBuilder ();
         for (PatternGroup group : pattern.getGroups ())
         {
-            builder.append (group.getName ())
-                   .append (group.isStartFromEnd () ? " -" : " ").append (group.getStart ())
-                   .append (group.isEndFromEnd () ? " -" : " ").append (group.getEnd ()).append (';');
+            builder.append (group.getName ());
+            append (builder, group.getStart ());
+            append (builder, group.getEnd ());
+            builder.append (';');
         }
         return builder.toString ();
     }
@@ -191,6 +211,58 @@ public class PatternParserTest
         Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)/cd"));
         Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)$"));
         Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)<<EOF>>"));
+    }
+
+    /**
+     * Checks groups that the lexer has to search for.  Brackets hold the
+     * first and the last character of each range to look for, followed by the
+     * distance to add.
+     */
+    @Test
+    public void testScannedGroups () throws Exception
+    {
+        Assertions.assertEquals ("k 0 0[==];v 0[==]1 -0;", groups ("(?<k>[a-z]+)=(?<v>[0-9]+)"));
+        Assertions.assertEquals ("a 0 0[,,];b 0[,,]1 0[;;];c 0[;;]1 -0;",
+                                 groups ("(?<a>[a-z]+),(?<b>[0-9]*);(?<c>.+)"));
+        // the text between the groups can vary too
+        Assertions.assertEquals ("k 0 0[  ==];v 0[09] -0;", groups ("(?<k>[a-z]+)[ ]*=[ ]*(?<v>[0-9]+)"));
+        // the part after the group can be empty
+        Assertions.assertEquals ("a 0 0[09];b 0[09] -0;", groups ("(?<a>[a-z]+)(?<b>[0-9]*)"));
+        // only the end of a+b? is certain, not where the b is
+        Assertions.assertEquals ("x 0 0[cc];", groups ("(?<x>a+b?a*)c+"));
+        Assertions.assertEquals ("x 0 0[==];", groups ("(?<x>(ab|c)+)=d*"));
+        Assertions.assertEquals ("x 0 0[==];y 0[==]1 0[==]3;", groups ("(?<x>a*)=(?<y>bc)d*"));
+        // a fixed distance is used when there is one
+        Assertions.assertEquals ("x -1 -0;", groups ("a*b*(?<x>c)"));
+        Assertions.assertEquals ("k 0 0[==];", groups ("(?<k>a+)=b*/c"));
+    }
+
+    private static void checkNotLocated (String msg, String text, boolean nocase) throws Exception
+    {
+        LexerException ex = Assertions.assertThrows (LexerException.class, () -> groups (text, nocase), text);
+        Assertions.assertTrue (ex.toString ().contains (msg), ex.toString ());
+    }
+
+    @Test
+    public void testNotLocatedGroups () throws Exception
+    {
+        checkNotLocated ("where group a ends", "(?<a>[a-z]+)(?<b>[a-z0-9]+)", false);
+        checkNotLocated ("where group a ends", "(?<a>.+)=(?<b>.+)", false);
+        checkNotLocated ("where group b starts", "a*[ab]?(?<b>b+)", false);
+        // what follows can start with a character of the group, after a part that can be empty
+        checkNotLocated ("where group a ends", "(?<a>a+)=?a+", false);
+    }
+
+    /**
+     * Checks that nocase is taken into account, both in the group and in what
+     * follows it.
+     */
+    @Test
+    public void testNocaseGroups () throws Exception
+    {
+        Assertions.assertEquals ("a 0 0[XX];", groups ("(?<a>[a-z]+)X[0-9]*", false));
+        checkNotLocated ("where group a ends", "(?<a>[a-z]+)X[0-9]*", true);
+        Assertions.assertEquals ("a 0 0[XXxx];", groups ("(?<a>[0-9]+)x[0-9]*", true));
     }
 
     /**

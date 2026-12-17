@@ -206,6 +206,18 @@ public class GeneratedParserTest
         }
     }
 
+    /**
+     * Tokens declared with escapes, such as {@code '\\\\'}, are the same tokens
+     * as the characters, with the precedence of their declaration.
+     */
+    @Test
+    public void testEscapedTokens () throws Exception
+    {
+        GeneratedCode parser = parser ("escapes.xcc");
+        Assertions.assertEquals (0, parser.parse ("x\\x'x\\x\nxAx\n"));
+        Assertions.assertEquals (list ("((x\\(x'x))\\x)", "(xAx)"), parser.getOut ());
+    }
+
     @Test
     public void testErrorRecovery () throws Exception
     {

@@ -15,6 +15,8 @@
  */
 package org.yuanheng.cookcc.doc;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +36,7 @@ public class TokensDocTest
     }
 
     @Test
-    public void testAddTokens ()
+    public void testAddTokens () throws Exception
     {
         TokensDoc tokensDoc = new TokensDoc ();
         tokensDoc.addTokens ("abc");
@@ -43,5 +45,18 @@ public class TokensDocTest
         Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123" }, tokensDoc.getTokens ());
         tokensDoc.addTokens ("abc \\x12 \\123 ");
         Assertions.assertArrayEquals (new String[]{ "abc", "abc", "def", "'<'", "'>'", "123", "abc", "\\x12", "\\123" }, tokensDoc.getTokens ());
+    }
+
+    /**
+     * An error in the list is reported, and the tokens already there stay.
+     */
+    @Test
+    public void testAddBadTokens () throws Exception
+    {
+        TokensDoc tokensDoc = new TokensDoc ();
+        tokensDoc.addTokens ("abc '\\n'");
+        IOException ex = Assertions.assertThrows (IOException.class, () -> tokensDoc.addTokens ("def #"));
+        Assertions.assertEquals ("Invalid character: #", ex.getMessage ());
+        Assertions.assertArrayEquals (new String[]{ "abc", "'\\n'" }, tokensDoc.getTokens ());
     }
 }

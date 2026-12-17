@@ -15,6 +15,7 @@
  */
 package org.yuanheng.cookcc.input.ap;
 
+import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
 
@@ -62,7 +63,16 @@ class EnumVisitor
                 m_tokens.add (m_doc);
             }
             String token = childElem.getSimpleName ().toString ();
-            m_doc.addTokens (token);
+            try
+            {
+                m_doc.addTokens (token);
+            }
+            catch (IOException ex)
+            {
+                // a Java name that is not a token name, such as one with a $
+                m_parent.error ("Invalid token name " + token + ": " + ex.getMessage (), new SourceLocation (childElem));
+                continue;
+            }
             TokenName tokenName = childElem.getAnnotation (TokenName.class);
             if (tokenName != null)
             {

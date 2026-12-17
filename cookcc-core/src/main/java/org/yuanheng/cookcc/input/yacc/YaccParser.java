@@ -462,7 +462,7 @@ public class YaccParser extends YaccLexer
 	}
 
 	@Rule (lhs = "section1Header", rhs = "section1 SEPARATOR")
-	void parseSection1End ()
+	void parseSection1End () throws IOException
 	{
 		if (m_ignoreList != null)
 		{

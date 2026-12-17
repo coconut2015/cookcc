@@ -53,5 +53,9 @@ apt_error_lines BadToken.java 21 27 33
 # the same with a token enum in another class
 apt_error BadTokenClass.java "BadTokenClass.java:6: error: Unknown token NUMBR."
 
+# a Java name that cannot be a token name, and an error in a list of tokens
+apt_error BadTokenName.java 'BadTokenName.java:10: error: Invalid token name PLUS$: Invalid character: $'
+apt_error BadIgnore.java "BadIgnore.java:19: error: Invalid character: #"
+
 rm -f Lexer.java Parser.java
 rm -f *.class

@@ -3,7 +3,7 @@
 source ../../bin/settings.sh
 
 rm -f output
-# Natural order (E1, E2, ..., E6), so the output matches test.output
+# Natural order (E1, E2, ..., E9), so the output matches test.output
 # regardless of the locale's sort order.
 for v in $(ls *.y | sort -V)
 do

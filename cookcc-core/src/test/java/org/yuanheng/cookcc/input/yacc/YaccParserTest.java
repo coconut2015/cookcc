@@ -37,6 +37,7 @@ import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.doc.TypeDoc;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
+import org.yuanheng.cookcc.parser.Parser;
 
 /**
  * Checks how {@link YaccParser} reads actions and type tags.
@@ -312,5 +313,39 @@ public class YaccParserTest
         File file = new File (m_folder, "missing.y");
         FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
         Assertions.assertEquals (file.getPath () + " (No such file or directory)", ex.getMessage ());
+    }
+
+    /**
+     * Character tokens can be written as escapes in every directive that
+     * lists tokens.
+     */
+    @Test
+    public void testEscapedCharacters () throws Exception
+    {
+        String text = "%token A '\\n' B\n"
+            + "%left '\\\\' '\\''\n"
+            + "%left <Integer> '\\x41'\n"
+            + "%type <String> '\\n' s\n"
+            + "%ignore '\\t' '\\40'\n"
+            + "%capture '\\t'\n"
+            + "%%\n"
+            + "s : A '\\n' B | s '\\\\' s | s '\\'' s | s 'A' s ;\n"
+            + "%%\n";
+        Document doc = YaccParser.parse (write ("escapes.y", text));
+        TokensDoc[] tokens = doc.getTokens ();
+        Assertions.assertEquals (3, tokens.length);
+        Assertions.assertArrayEquals (new String[]{ "A", "'\\n'", "B" }, tokens[0].getTokens ());
+        Assertions.assertArrayEquals (new String[]{ "'\\\\'", "'\\''" }, tokens[1].getTokens ());
+        Assertions.assertEquals ("left", tokens[1].getType ());
+        Assertions.assertArrayEquals (new String[]{ "'\\x41'" }, tokens[2].getTokens ());
+        Assertions.assertEquals ("((Integer){0})", getTypeFormat (doc, "'\\x41'"));
+        Assertions.assertEquals ("((String){0})", getTypeFormat (doc, "'\\n'"));
+        Assertions.assertEquals ("((String){0})", getTypeFormat (doc, "s"));
+
+        Parser parser = Parser.getParser (doc, new OptionMap ());
+        Assertions.assertArrayEquals (new int[]{ '\t', ' ' }, parser.getIgnoreList ());
+        Assertions.assertArrayEquals (new int[]{ '\t' }, parser.getCaptureList ());
+        // the precedence of the escaped characters leaves no conflict
+        Assertions.assertEquals (0, parser.getShiftConflict ());
     }
 }

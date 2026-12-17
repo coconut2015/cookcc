@@ -1,3 +1,18 @@
+/*
+ * Copyright (c) 2015-2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.yuanheng.cookcc.util;
 
 import java.util.ArrayList;
@@ -22,15 +37,20 @@ public class TerminalUtils
     {
         try
         {
-            if (name.startsWith ("'"))
+            if (name.length () > 2 && name.startsWith ("'") && name.endsWith ("'"))
             {
+                // without the quotes, since a short escape such as \x1 would read the closing one
+                String str = name.substring (1, name.length () - 1);
                 int[] pos = new int[1];
-                pos[0] = 1;
-                char ch = CCL.esc (name, pos);
-                if (name.length () == (pos[0] + 1) && name.charAt (pos[0]) == '\'')
+                char ch = CCL.esc (str, pos);
+                if (str.length () == pos[0])
                 {
+                    // 0 is the end of the input, and values above 255 are the named tokens
+                    if (ch == 0 || ch > INIT_MAX_TERMINALS)
+                    {
+                        throw new ParserException (lineNumber, "terminal " + name + " is out of range");
+                    }
                     value[0] = ch;
-                    ++pos[0];
 
                     if (symbolMap.get ((int)ch) == null)
                         symbolMap.put ((int)ch, name);

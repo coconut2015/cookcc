@@ -91,7 +91,8 @@ The document root.
 ~~~~~~~~~~~~
 
 A list of token names separated by white space. Single-character tokens are
-written in quotes, such as ``'+'``.
+written in quotes, such as ``'+'``. The character can be an escape, such as
+``'\n'``, ``'\''``, ``'\\'`` or ``'\x41'``.
 
 Tokens in one ``<tokens>`` element share a precedence level, and each later
 ``<tokens>`` element has a higher precedence than the ones before it. The

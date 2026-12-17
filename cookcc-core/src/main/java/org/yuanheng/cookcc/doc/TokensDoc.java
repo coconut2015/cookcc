@@ -79,28 +79,32 @@ public class TokensDoc extends TreeDoc
         m_names.put (token, name);
     }
 
-    public void addTokens (String token)
+    /**
+     * Adds the tokens in a list to the ones already here.
+     *
+     * @param   token       the list of tokens.
+     * @throws  IOException if there is an error in the list.
+     */
+    public void addTokens (String token) throws IOException
     {
         if (token == null || (token = token.trim ()).length () == 0)
+        {
             return;
-        try
-        {
-            String[] tokensA = TokenParser.parseString (token);
-            if (tokensA == null || tokensA.length == 0)
-                return;
-            if (m_tokens == null)
-            {
-                m_tokens = tokensA;
-                return;
-            }
-            String[] newA = new String[m_tokens.length + tokensA.length];
-            System.arraycopy (m_tokens, 0, newA, 0, m_tokens.length);
-            System.arraycopy (tokensA, 0, newA, m_tokens.length, tokensA.length);
-            m_tokens = newA;
         }
-        catch (IOException ex)
+        String[] tokensA = TokenParser.parseString (token);
+        if (tokensA.length == 0)
         {
+            return;
         }
+        if (m_tokens == null)
+        {
+            m_tokens = tokensA;
+            return;
+        }
+        String[] newA = new String[m_tokens.length + tokensA.length];
+        System.arraycopy (m_tokens, 0, newA, 0, m_tokens.length);
+        System.arraycopy (tokensA, 0, newA, m_tokens.length, tokensA.length);
+        m_tokens = newA;
     }
 
     public int getLineNumber ()

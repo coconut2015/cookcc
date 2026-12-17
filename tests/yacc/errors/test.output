@@ -16,3 +16,5 @@ E7.y :
 error: [9]: unclosed type.
 E8.y :
 error: [7]: invalid character: #
+E9.y :
+error: Error: terminal '\0' is out of range.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,65 +44,55 @@ public class IgnoreDoc extends TreeDoc
         return m_capture;
     }
 
-    public void setList (String token)
+    /**
+     * Sets the tokens that the parser skips.
+     *
+     * @param   token       the list of tokens.
+     * @throws  IOException if there is an error in the list.
+     */
+    public void setList (String token) throws IOException
     {
         if (token == null || (token = token.trim ()).length () == 0)
         {
             throw new RuntimeException ("Ignore list cannot be empty.");
         }
-        try
+        String[] tokensA = TokenParser.parseString (token);
+        if (tokensA.length == 0)
         {
-            String[] tokensA = TokenParser.parseString (token);
-            if (tokensA == null || tokensA.length == 0)
-            {
-                throw new RuntimeException ("Ignore list cannot be empty.");
-            }
-
-            if (m_list == null)
-            {
-                Arrays.sort (tokensA);
-                m_list = tokensA;
-                return;
-            }
-            else
-            {
-                throw new RuntimeException ("Multiple ignore lists.");
-            }
+            throw new RuntimeException ("Ignore list cannot be empty.");
         }
-        catch (IOException ex)
+        if (m_list != null)
         {
+            throw new RuntimeException ("Multiple ignore lists.");
         }
+        Arrays.sort (tokensA);
+        m_list = tokensA;
     }
 
-    public void setCapture (String token)
+    /**
+     * Sets the skipped tokens that are kept with the next token.
+     *
+     * @param   token       the list of tokens.
+     * @throws  IOException if there is an error in the list.
+     */
+    public void setCapture (String token) throws IOException
     {
         if (token == null || (token = token.trim ()).length () == 0)
         {
             return;
         }
 
-        try
+        String[] tokensA = TokenParser.parseString (token);
+        if (tokensA.length == 0)
         {
-            String[] tokensA = TokenParser.parseString (token);
-            if (tokensA == null || tokensA.length == 0)
-            {
-                return;
-            }
-
-            if (m_capture == null)
-            {
-                Arrays.sort (tokensA);
-                m_capture = tokensA;
-                return;
-            }
-            else
-            {
-                throw new RuntimeException ("Multiple capture lists.");
-            }
+            return;
         }
-        catch (IOException ex)
+        if (m_capture != null)
         {
+            throw new RuntimeException ("Multiple capture lists.");
         }
+        Arrays.sort (tokensA);
+        m_capture = tokensA;
     }
 
     public long getLineNumber ()

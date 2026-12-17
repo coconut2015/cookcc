@@ -16,6 +16,7 @@
 
 package org.yuanheng.cookcc.input.ap;
 
+import java.io.IOException;
 import java.util.*;
 
 import javax.lang.model.SourceVersion;
@@ -366,7 +367,7 @@ class ClassVisitor
         //String grammar = m_parent.getJavaDoc (method);
     }
 
-    private void parseIgnore (Ignore ignore, ExecutableElement method)
+    private void parseIgnore (Ignore ignore, ExecutableElement method) throws IOException
     {
         if (ignore == null)
             return;
@@ -531,7 +532,7 @@ class ClassVisitor
         return buffer.toString ();
     }
 
-    public void visit (CookCCOption option, TypeElement typeElem)
+    public void visit (CookCCOption option, TypeElement typeElem) throws IOException
     {
         m_option = option;
         m_classLocation = new SourceLocation (typeElem);
@@ -591,7 +592,7 @@ class ClassVisitor
         m_parent.log ("}");
     }
 
-    public void visitMethod (ExecutableElement method)
+    public void visitMethod (ExecutableElement method) throws IOException
     {
         m_currentLocation = new SourceLocation (method);
         parseLexs (method.getAnnotation (Lexs.class), method);

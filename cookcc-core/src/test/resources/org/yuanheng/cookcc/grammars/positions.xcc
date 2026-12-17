@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer that records the position of each token.  "#name;" includes the file
+	with that name in the folder "dir", and "#end;" leaves the current file
+	before its end.  Everything after the ";" stays on the same line, so a token
+	can start in an included file and end in the file that included it.
+	LexerPositionTest turns line mode on and off.
+-->
+<cookcc>
+	<lexer position="true" yywrap="true">
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>token (); return 1;</action>
+		</rule>
+		<rule>
+			<pattern>#end;</pattern>
+			<action>
+				token ();
+				if (yyInputStackSize () &gt; 0)
+				{
+					getInput ().close ();
+					yyPopInput ();
+				}
+			</action>
+		</rule>
+		<rule>
+			<pattern>#[a-z0-9]+;</pattern>
+			<action>
+				token ();
+				String name = yyText ().substring (1, yyLength () - 1);
+				yyPushInput (open (new File (dir, name).getPath ()), name);
+				// the start of the token is still available
+				starts.add (yyInputName () + ":" + yyLine () + ":" + yyColumn ());
+			</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["<"[^>]*">"]]></pattern>
+			<action>token ();</action>
+		</rule>
+		<rule>
+			<pattern>"@"(.|\n){3}</pattern>
+			<action>
+				// back to one or two characters
+				yyLess (1 + (yyText ().charAt (1) == '\n' ? 1 : 0));
+				token ();
+			</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+/\n[a-z]</pattern>
+			<pattern>"%%"/(\n)*[0-9]</pattern>
+			<pattern>[0-9]+$</pattern>
+			<action>token (); return 2;</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]+</pattern>
+			<pattern>.|\n</pattern>
+			<action>token ();</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>token (); return 0;</action>
+		</rule>
+	</lexer>
+	<code name="fileheader">import java.io.File;</code>
+	<code>
+		/** the recorded tokens: name, line, column, offset, end line, end column, end offset, text */
+		public final java.util.List&lt;Object[]&gt; tokens = new java.util.ArrayList&lt;Object[]&gt; ();
+		public final java.util.List&lt;String&gt; starts = new java.util.ArrayList&lt;String&gt; ();
+		public File dir;
+
+		private void token ()
+		{
+			String text = yyText ();
+			tokens.add (new Object[] { yyInputName (), yyLine (), yyColumn (), yyOffset (),
+				yyEndLine (), yyEndColumn (), yyEndOffset (), text == null ? "" : text });
+		}
+
+		protected boolean yyWrap () throws IOException
+		{
+			if (yyInputStackSize () &gt; 0)
+			{
+				getInput ().close ();
+				yyPopInput ();
+				return false;
+			}
+			return true;
+		}
+	</code>
+</cookcc>

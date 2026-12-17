@@ -153,6 +153,10 @@ options above override the table formats.
      - ``<lexer linemode>``
      - ``@CookCCOption (lineMode)``
      -
+   * - Token positions
+     - ``<lexer position>``
+     - ``@CookCCOption (position)``
+     -
    * - Backup warnings
      - ``<lexer warnbackup>``
      - ``@CookCCOption (warnBackup)``

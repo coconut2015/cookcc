@@ -1,0 +1,7 @@
+null:1:1 line 1 one
+null:1:5 line 1 two
+include.txt:1:1 line 3 in
+include.txt:3:3 line 5 "y
+include.txt:4:1 line 6 "
+include.txt:4:3 line 6 7three
+null:5:2 line 8 four

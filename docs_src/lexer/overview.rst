@@ -70,6 +70,9 @@ These methods of the generated class are available in lexer actions:
      - Change the lexer state; see `States`_.
    * - ``yyPushInput (stream)``, ``yyPopInput ()``, ``yyInputStackSize ()``
      - Switch to another input and back; see :ref:`java-input-stack`.
+   * - ``yyLine ()``, ``yyColumn ()``, ``yyOffset ()``
+     - Where the token starts, with the ``position`` option; see
+       :ref:`lexer-positions`.
    * - ``yyWrap ()``
      - Called at the end of each input when ``yywrap`` is on; see
        :ref:`java-yywrap`.
@@ -107,6 +110,60 @@ starting from ``1``. A ``\n`` belongs to the line that it ends.
    In earlier versions, a token ending in ``\n`` does not increase the line
    number, and ``^`` does not match after it, if its action returns. Call
    ``setBOL (true)`` in such an action to make ``^`` work there.
+
+.. _lexer-positions:
+
+Positions
+---------
+
+.. versionadded:: 1.0.0
+
+The lexer can keep track of where each token is in the input, for error
+messages, syntax trees and editors. Turn it on with ``position="true"`` on
+``<lexer>`` (XML) or ``@CookCCOption (position = true)`` (annotations). It is
+off by default, since it costs time for each token: in a benchmark with actions
+that do nothing, scanning took about 30% longer with the ``ecs`` and ``full``
+tables, and about 10% longer with ``compressed``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Method
+     - Description
+   * - ``yyLine ()``, ``yyColumn ()``
+     - The line and column of the first character of the token. Both start
+       at ``1``.
+   * - ``yyOffset ()``
+     - The number of bytes before the token in its input (characters in a
+       Unicode lexer).
+   * - ``yyEndLine ()``, ``yyEndColumn ()``, ``yyEndOffset ()``
+     - The position right after the last character of the token.
+   * - ``yyInputName ()``
+     - The name of the input that the token is from, or ``null``.
+
+For example, an error message with the position of an unexpected character:
+
+.. code-block:: java
+
+   throw new IOException ("line " + yyLine () + ", column " + yyColumn () +
+                          ": unexpected character " + yyText ());
+
+- A column is one byte, or one 16-bit character in a Unicode lexer. A tab is
+  one column.
+- Only ``\n`` ends a line. In a file with DOS line endings, the ``\r`` is the
+  last column of its line.
+- Characters that trailing context or ``yyLess (n)`` gives back are not part of
+  the token, so call ``yyLess (n)`` before the methods for the end.
+- The position is still available after ``yyLex ()`` returns, until the next
+  call.
+
+Each input has its own positions, starting from line ``1``. To tell the inputs
+apart, name them with ``setInput (stream, name)`` and
+``yyPushInput (stream, name)``. ``yyPopInput ()`` goes back to the name and
+position of the previous input. In an action that calls one of these, read the
+end of the token first. ``getLineNumber ()``, which is part of `Line mode`_,
+counts the lines of all inputs together instead.
 
 .. _lexer-trailing-context:
 

@@ -1,0 +1,69 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer position="true" yywrap="true">
+		<rule>
+			<pattern>#include\ [a-z.]+</pattern>
+			<action>
+				String name = yyText ().substring (9);
+				print ("INCLUDE");
+				yyPushInput (open (name), name);
+			</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>print ("WORD");</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+/\n</pattern>
+			<action>print ("LAST");</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+</pattern>
+			<action>print ("NUMBER");</action>
+		</rule>
+		<rule>
+			<pattern>\"[^"]*\"</pattern>
+			<action>print ("STRING");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["<<"(.|\n)]]></pattern>
+			<action>
+				yyLess (1);
+				print ("LESS");
+			</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\n]+</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>print ("OTHER");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>print ("EOF"); return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private void print (String type)
+	{
+		String name = yyInputName ();
+		System.out.println ((name == null ? "" : name + ": ") + yyLine () + ":" + yyColumn () + "-" +
+							yyEndLine () + ":" + yyEndColumn () + " " + type +
+							" [" + yyOffset () + "," + yyEndOffset () + ")");
+	}
+
+	protected boolean yyWrap () throws IOException
+	{
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+	]]></code>
+</cookcc>

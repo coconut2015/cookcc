@@ -198,6 +198,7 @@ class ClassVisitor
         {
             lexer = new LexerDoc ();
             lexer.setLineMode (m_option.lineMode ());
+            lexer.setPosition (m_option.position ());
             lexer.setTable (m_option.lexerTable ());
             lexer.setWarnBackup (m_option.warnBackup ());
             lexer.setYywrap (true);

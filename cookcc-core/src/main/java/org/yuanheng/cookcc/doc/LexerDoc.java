@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,6 +34,8 @@ public class LexerDoc extends TreeDoc
     private final HashMap<String, ShortcutDoc> m_shortcutMap = new HashMap<String, ShortcutDoc> ();
 
     private boolean m_lineMode;
+
+    private boolean m_position;
 
     private boolean m_bol;
 
@@ -109,6 +111,27 @@ public class LexerDoc extends TreeDoc
     public void setLineMode (boolean lineMode)
     {
         m_lineMode = lineMode;
+    }
+
+    /**
+     * Check if the lexer tracks the line, column and offset of each token.
+     *
+     * @return  whether or not the lexer tracks token positions.
+     */
+    public boolean isPosition ()
+    {
+        return m_position;
+    }
+
+    /**
+     * Set whether the lexer tracks the line, column and offset of each token.
+     * By default, this option is false.
+     *
+     * @param   position    whether or not to track token positions.
+     */
+    public void setPosition (boolean position)
+    {
+        m_position = position;
     }
 
     /**

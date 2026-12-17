@@ -1,5 +1,5 @@
 /*
- * CookCC Copyright (c) 2008-2013, Heng Yuan
+ * CookCC Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +38,15 @@ public @interface CookCCOption
      * @return  Whether or not uses line mode for the lexer
      */
     boolean lineMode () default false;
+
+    /**
+     * Whether or not the generated lexer keeps track of the line, column and
+     * offset of each token.  Default is false.
+     *
+     * @return  whether or not the lexer tracks the position of each token.
+     * @since   1.0.0
+     */
+    boolean position () default false;
 
     /**
      * The default lexer DFA table format.  Available options are "full", "ecs",

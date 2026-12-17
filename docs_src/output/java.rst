@@ -198,7 +198,8 @@ Input stack
 To read from another input for a while, such as a file named in an
 ``#include``, call ``yyPushInput (InputStream)``. ``yyPopInput ()`` returns to
 the previous input, and ``yyInputStackSize ()`` tells how many inputs are
-saved. See the `push input test
+saved. With the ``position`` option, inputs can have names; see
+:ref:`lexer-positions`. See the `push input test
 <https://github.com/coconut2015/cookcc/blob/master/tests/java/lexer/pushinput/pushinput.xcc>`__.
 
 .. _java-unicode:

@@ -30,14 +30,15 @@ The expected tokens are left out when there are more than five.
 To report errors in another way, replace the method. In a grammar written with
 annotations, override it. In XML, set ``parseerror="false"`` on ``<parser>``
 and define it in ``<code>``. Return ``true`` to stop the parser, or ``false``
-to recover as described below. For example, to put the line number in front of
-the message, with a line counter of your own:
+to recover as described below. For example, to put the line and column of the
+unexpected token in front of the message, with the :ref:`position option
+<lexer-positions>` of the lexer:
 
 .. code-block:: java
 
    protected boolean yyParseError (int terminal) throws IOException
    {
-       m_errors.add (m_lineNumber + ": " + yyGetErrorMessage (terminal));
+       m_errors.add (yyLine () + ":" + yyColumn () + ": " + yyGetErrorMessage (terminal));
        return isUnhandledTerminal (terminal);
    }
 

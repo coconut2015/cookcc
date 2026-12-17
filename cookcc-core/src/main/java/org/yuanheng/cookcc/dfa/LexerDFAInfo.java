@@ -205,6 +205,11 @@ public class LexerDFAInfo
         return m_lexerDoc.isLineMode ();
     }
 
+    public boolean isPosition ()
+    {
+        return m_lexerDoc.isPosition ();
+    }
+
     public boolean getBackup ()
     {
         return m_lexer.hasBackup ();

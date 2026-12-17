@@ -15,6 +15,7 @@
  */
 package org.yuanheng.cookcc.lexer;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.Set;
@@ -91,6 +92,40 @@ class NFA implements Comparable<NFA>
         while (n.next != null)
             n = n.next;
         return n;
+    }
+
+    /**
+     * Checks if any text that this NFA matches can have the character.
+     *
+     * @param   ch  the character to look for.
+     * @return  true if a state that can be reached from this one takes the character.
+     */
+    boolean canMatch (char ch)
+    {
+        IdentityHashMap<NFA, NFA> visited = new IdentityHashMap<NFA, NFA> ();
+        ArrayDeque<NFA> todo = new ArrayDeque<NFA> ();
+        todo.push (this);
+        while (!todo.isEmpty ())
+        {
+            NFA nfa = todo.pop ();
+            if (visited.put (nfa, nfa) != null)
+            {
+                continue;
+            }
+            if (nfa.thisChar == ch || (nfa.thisChar == ISCCL && nfa.charSet[ch]))
+            {
+                return true;
+            }
+            if (nfa.next != null)
+            {
+                todo.push (nfa.next);
+            }
+            if (nfa.next2 != null)
+            {
+                todo.push (nfa.next2);
+            }
+        }
+        return false;
     }
 
     private void recursiveUpdateMap (NFA nfa, IdentityHashMap<NFA, NFA> nfaMap)

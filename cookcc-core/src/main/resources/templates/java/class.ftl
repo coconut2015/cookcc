@@ -280,6 +280,41 @@ ${generated}
 	}
 </#if>
 
+<#if lexer?has_content && lexer.position>
+	// a position in an input
+<#if generated?has_content>
+	${generated}
+</#if>
+	private final static class YYPosition
+	{
+		int line = 1;
+		int column = 1;
+		int offset;
+		String name;	// the name of the input
+
+		// for an input that starts within the buffered characters
+		int distance;	// the number of characters before it, from the input before it
+		YYPosition next;
+
+		YYPosition (String name)
+		{
+			this.name = name;
+		}
+
+		void set (YYPosition position)
+		{
+			line = position.line;
+			column = position.column;
+			offset = position.offset;
+			if (name != position.name)
+			{
+				// it rarely changes, and storing a reference is slower
+				name = position.name;
+			}
+		}
+	}
+
+</#if>
 <#if parser?has_content>
 	// an internal class for lazy initiation
 <#if generated?has_content>
@@ -405,6 +440,20 @@ ${generated}
 
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
+<#if lexer.position>
+
+	// where the current token starts
+	private final YYPosition _yyStart = new YYPosition (null);
+	// where the current token ends, which is where the next one starts.  It
+	// is out of date while _yyTokenOpen is true.
+	private final YYPosition _yyEnd = new YYPosition (null);
+	// the inputs that start within the buffered characters, or null
+	private YYPosition _yyNextInput;
+	// whether the action may still change the length of the current token
+	private boolean _yyTokenOpen;
+	// whether the pattern of the current token can match a '\n'
+	private boolean _yyTokenNewLine;
+</#if>
 
 <#if lexer.bol>
 	// we need to track beginning of line (BOL) status
@@ -444,6 +493,24 @@ ${generated}
 	 */
 	public void setInput (Reader reader)
 	{
+<#if lexer.position>
+		setInput (reader, null);
+	}
+
+	/**
+	 * Set the current input and its name.  Positions start at line 1, column 1
+	 * again after the characters that are still in the buffer.
+	 *
+	 * @param	reader
+	 *			the new input.
+	 * @param	name
+	 *			the name that yyInputName () returns, such as a file name, or null.
+	 */
+	public void setInput (Reader reader, String name)
+	{
+		yyEndToken ();
+		yyAddInput (new YYPosition (name));
+</#if>
 		_yyIs = reader;
 	}
 
@@ -466,8 +533,30 @@ ${generated}
 	 */
 	public void yyPushInput (Reader is)
 	{
+<#if lexer.position>
+		yyPushInput (is, null);
+	}
+
+	/**
+	 * Switch the current input to the new input.  The old input and already
+	 * buffered characters are pushed onto the stack.
+	 * <p>
+	 * Positions start at line 1, column 1 in the new input.  yyPopInput () goes
+	 * back to the position in the old input.
+	 *
+	 * @param	is
+	 * 			the new input
+	 * @param	name
+	 *			the name that yyInputName () returns, such as a file name, or null.
+	 */
+	public void yyPushInput (Reader is, String name)
+	{
+</#if>
 <#if lexer.bol || lexer.lineMode>
 		yySaveNewLine ();
+</#if>
+<#if lexer.position>
+		yyEndToken ();
 </#if>
 		int len = _yyBufferEnd - _yyMatchStart;
 		char[] leftOver = new char[len];
@@ -480,6 +569,14 @@ ${generated}
 		Object[] states = new Object[4];
 		states[0] = _yyIs;
 		states[1] = leftOver;
+<#if lexer.position>
+		YYPosition position = new YYPosition (null);
+		position.set (_yyEnd);
+		position.next = _yyNextInput;
+		states[2] = position;
+		_yyEnd.set (new YYPosition (name));
+		_yyNextInput = null;
+</#if>
 
 		if (_yyInputStack == null)
 			_yyInputStack = new Stack<Object[]> ();
@@ -506,6 +603,10 @@ ${generated}
 		yySaveNewLine ();
 </#if>
 		Object[] states = _yyInputStack.pop ();
+<#if lexer.position>
+		yyEndToken ();
+		yyAddInput ((YYPosition)states[2]);
+</#if>
 		_yyIs = (Reader)states[0];
 		char[] leftOver = (char[])states[1];
 
@@ -555,6 +656,24 @@ ${generated}
 	 */
 	public void setInput (InputStream is)
 	{
+<#if lexer.position>
+		setInput (is, null);
+	}
+
+	/**
+	 * Set the current input and its name.  Positions start at line 1, column 1
+	 * again after the characters that are still in the buffer.
+	 *
+	 * @param	is
+	 *			the new input.
+	 * @param	name
+	 *			the name that yyInputName () returns, such as a file name, or null.
+	 */
+	public void setInput (InputStream is, String name)
+	{
+		yyEndToken ();
+		yyAddInput (new YYPosition (name));
+</#if>
 		_yyIs = is;
 	}
 
@@ -577,8 +696,30 @@ ${generated}
 	 */
 	public void yyPushInput (InputStream is)
 	{
+<#if lexer.position>
+		yyPushInput (is, null);
+	}
+
+	/**
+	 * Switch the current input to the new input.  The old input and already
+	 * buffered characters are pushed onto the stack.
+	 * <p>
+	 * Positions start at line 1, column 1 in the new input.  yyPopInput () goes
+	 * back to the position in the old input.
+	 *
+	 * @param	is
+	 * 			the new input
+	 * @param	name
+	 *			the name that yyInputName () returns, such as a file name, or null.
+	 */
+	public void yyPushInput (InputStream is, String name)
+	{
+</#if>
 <#if lexer.bol || lexer.lineMode>
 		yySaveNewLine ();
+</#if>
+<#if lexer.position>
+		yyEndToken ();
 </#if>
 		int len = _yyBufferEnd - _yyMatchStart;
 		byte[] leftOver = new byte[len];
@@ -591,6 +732,14 @@ ${generated}
 		Object[] states = new Object[4];
 		states[0] = _yyIs;
 		states[1] = leftOver;
+<#if lexer.position>
+		YYPosition position = new YYPosition (null);
+		position.set (_yyEnd);
+		position.next = _yyNextInput;
+		states[2] = position;
+		_yyEnd.set (new YYPosition (name));
+		_yyNextInput = null;
+</#if>
 
 		if (_yyInputStack == null)
 			_yyInputStack = new Stack<Object[]> ();
@@ -617,6 +766,10 @@ ${generated}
 		yySaveNewLine ();
 </#if>
 		Object[] states = _yyInputStack.pop ();
+<#if lexer.position>
+		yyEndToken ();
+		yyAddInput ((YYPosition)states[2]);
+</#if>
 
 		_yyIs = (InputStream)states[0];
 		byte[] leftOver = (byte[])states[1];
@@ -669,6 +822,182 @@ ${generated}
 	{
 		return _yyInputStack == null ? 0 : _yyInputStack.size ();
 	}
+<#if lexer.position>
+
+	/**
+	 * Obtain the line that the current token starts on.  The first line of each
+	 * input is 1.
+	 *
+	 * @return	the line of the first character of the current token.
+	 */
+	public int yyLine ()
+	{
+		return _yyStart.line;
+	}
+
+	/**
+	 * Obtain the column that the current token starts at.  The first column of
+	 * each line is 1, and each <#if unicode>char<#else>byte</#if>, including a tab, is one column.
+	 *
+	 * @return	the column of the first character of the current token.
+	 */
+	public int yyColumn ()
+	{
+		return _yyStart.column;
+	}
+
+	/**
+	 * Obtain the offset of the current token: the number of <#if unicode>chars<#else>bytes</#if> before it
+	 * in its input.
+	 *
+	 * @return	the offset of the first character of the current token.
+	 */
+	public int yyOffset ()
+	{
+		return _yyStart.offset;
+	}
+
+	/**
+	 * Obtain the line right after the last character of the current token.
+	 *
+	 * @return	the line on which the current token ends.
+	 */
+	public int yyEndLine ()
+	{
+		yyFindEnd ();
+		return _yyEnd.line;
+	}
+
+	/**
+	 * Obtain the column right after the last character of the current token.
+	 *
+	 * @return	the column after the current token.
+	 */
+	public int yyEndColumn ()
+	{
+		yyFindEnd ();
+		return _yyEnd.column;
+	}
+
+	/**
+	 * Obtain the offset right after the last character of the current token.
+	 *
+	 * @return	the offset after the current token.
+	 */
+	public int yyEndOffset ()
+	{
+		yyFindEnd ();
+		return _yyEnd.offset;
+	}
+
+	/**
+	 * Obtain the name of the input that the current token starts in.
+	 *
+	 * @return	the name given to setInput () or yyPushInput (), or null if
+	 *			there was none.
+	 */
+	public String yyInputName ()
+	{
+		return _yyStart.name;
+	}
+
+	// Computes _yyEnd from the text of the current token.
+	private void yyFindEnd ()
+	{
+		if (_yyTokenOpen)
+		{
+			_yyEnd.set (_yyStart);
+			yyAdvance (_yyTextStart, _yyMatchStart, _yyTokenNewLine);
+		}
+	}
+
+	// Computes _yyEnd for the last time.  Called before the buffer changes and
+	// before the next token.
+	private void yyEndToken ()
+	{
+		if (_yyTokenOpen)
+		{
+			yyFindEnd ();
+			_yyTokenOpen = false;
+			yyEnterInputs (_yyMatchStart - _yyTextStart);
+		}
+	}
+
+	// Moves _yyEnd over the characters from start to end in the buffer.
+	private void yyAdvance (int start, int end, boolean newLine)
+	{
+		int inputStart = start;
+		for (YYPosition input = _yyNextInput; input != null; input = input.next)
+		{
+			inputStart += input.distance;
+			if (inputStart >= end)
+			{
+				break;
+			}
+			// the characters from here on are from another input
+			_yyEnd.set (input);
+			start = inputStart;
+			newLine = true;
+		}
+		_yyEnd.offset += end - start;
+		if (newLine)
+		{
+			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
+			for (int i = start; i < end; ++i)
+			{
+				if (buffer[i] == '\n')
+				{
+					++_yyEnd.line;
+					_yyEnd.column = 1;
+					start = i + 1;
+				}
+			}
+		}
+		_yyEnd.column += end - start;
+	}
+
+	// Removes the inputs that start within the next length characters, which
+	// yyAdvance () went over.  If one starts right after them, it is where the
+	// next token starts.
+	private void yyEnterInputs (int length)
+	{
+		while (_yyNextInput != null && _yyNextInput.distance <= length)
+		{
+			length -= _yyNextInput.distance;
+			if (length == 0)
+			{
+				_yyEnd.set (_yyNextInput);
+			}
+			_yyNextInput = _yyNextInput.next;
+		}
+		if (_yyNextInput != null)
+		{
+			_yyNextInput.distance -= length;
+		}
+	}
+
+	// Continues at the position after the characters that are still in the buffer.
+	private void yyAddInput (YYPosition position)
+	{
+		int distance = _yyBufferEnd - _yyMatchStart;
+		YYPosition last = null;
+		for (YYPosition input = _yyNextInput; input != null; input = input.next)
+		{
+			distance -= input.distance;
+			last = input;
+		}
+		position.distance = distance;
+		if (last == null)
+		{
+			_yyNextInput = position;
+		}
+		else
+		{
+			last.next = position;
+		}
+		yyEnterInputs (0);
+	}
+</#if>
 
 <#if lexer.bol>
 	/**
@@ -907,6 +1236,9 @@ ${generated}
 	// read more data from the input
 	protected boolean yyRefreshBuffer () throws IOException
 	{
+<#if lexer.position>
+		yyEndToken ();
+</#if>
 		if (_yyBuffer == null)
 		{
 			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize<#if lexer.eob> + 2</#if>];
@@ -979,6 +1311,12 @@ ${generated}
 <#if lexer.bol || lexer.lineMode>
 		yySaveNewLine ();
 </#if>
+<#if lexer.position>
+		// the characters dropped still count
+		yyEndToken ();
+		yyAdvance (_yyMatchStart, _yyBufferEnd, true);
+		yyEnterInputs (_yyBufferEnd - _yyMatchStart);
+</#if>
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
 <#if lexer.eob>
@@ -1003,6 +1341,9 @@ ${generated}
 			throw new IllegalArgumentException ("Cannot change lexer buffer size at this moment.");
 <#if lexer.bol || lexer.lineMode>
 		yySaveNewLine ();
+</#if>
+<#if lexer.position>
+		yyEndToken ();
 </#if>
 		_yyBufferSize = bufferSize;
 		_yyMatchStart = 0;
@@ -1065,6 +1406,13 @@ ${generated}
 		if (_yyInputStack != null)
 			_yyInputStack.clear ();
 
+<#if lexer.position>
+		_yyStart.set (new YYPosition (_yyEnd.name));
+		_yyEnd.set (_yyStart);
+		_yyNextInput = null;
+		_yyTokenOpen = false;
+
+</#if>
 <#if lexer.bol>
 		_yyIsNextBOL = true;
 		_yyBOL = true;
@@ -1222,6 +1570,11 @@ ${generated}
 		}
 
 </#if>
+<#if lexer.position>
+		// the action of the last token may have returned
+		yyEndToken ();
+
+</#if>
 <#if lexer.eob>
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] cc_ecs = cc_lexer.ecs;
@@ -1361,6 +1714,11 @@ ${generated}
 <#if lexer.bol || lexer.lineMode>
 				_yyTokenUnchecked = true;
 </#if>
+<#if lexer.position>
+				_yyStart.set (_yyEnd);
+				_yyTokenOpen = true;
+				_yyTokenNewLine = false;
+</#if>
 				switch (cc_accept[cc_matchedState])
 				{
 					case ${lexer.eobCase}:	// end of buffer, or a \0 in the input
@@ -1401,6 +1759,9 @@ ${generated}
 						_yyMatchStart -= ${p.trailLength};
 					</#if>
 				</#if>
+				<#if lexer.position && p.newLine>
+						_yyTokenNewLine = true;
+				</#if>
 				<#if p.groups?has_content>
 						_yyGroupCase = ${p.caseValue};
 						_yyGroupLength = _yyLength;
@@ -1413,6 +1774,9 @@ ${generated}
 			<#list i.patterns as p>
 					case ${p.caseValue}:	// ${p.pattern}
 					{
+				<#if lexer.position && p.newLine>
+						_yyTokenNewLine = true;
+				</#if>
 				<#if p.pattern == "<<EOF>>">
 						return 0;			// default EOF action
 				<#else>
@@ -1644,6 +2008,11 @@ ${generated}
 <#if lexer.bol || lexer.lineMode>
 			_yyTokenUnchecked = true;
 </#if>
+<#if lexer.position>
+			_yyStart.set (_yyEnd);
+			_yyTokenOpen = true;
+			_yyTokenNewLine = false;
+</#if>
 			switch (cc_accept[cc_matchedState])
 			{
 <#list lexer.cases as i>
@@ -1660,6 +2029,9 @@ ${generated}
 					_yyMatchStart -= ${p.trailLength};
 				</#if>
 			</#if>
+			<#if lexer.position && p.newLine>
+					_yyTokenNewLine = true;
+			</#if>
 			<#if p.groups?has_content>
 					_yyGroupCase = ${p.caseValue};
 					_yyGroupLength = _yyLength;
@@ -1672,6 +2044,9 @@ ${generated}
 		<#list i.patterns as p>
 				case ${p.caseValue}:	// ${p.pattern}
 				{
+			<#if lexer.position && p.newLine>
+					_yyTokenNewLine = true;
+			</#if>
 			<#if p.pattern == "<<EOF>>">
 					return 0;			// default EOF action
 			<#else>
@@ -1689,6 +2064,9 @@ ${generated}
 </#if>
 <#if lexer.bol || lexer.lineMode>
 			yyCheckNewLine ();
+</#if>
+<#if lexer.position>
+			yyEndToken ();
 </#if>
 		}
 	}

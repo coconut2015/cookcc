@@ -52,6 +52,56 @@ or with the method's return value for Java annotations. The values of the
 right-hand side symbols are ``$1``, ``$2``, ... or the method parameters
 listed in ``args``.
 
+.. _parser-positions:
+
+Positions
+---------
+
+.. versionadded:: 1.0.0
+
+With the :ref:`position option <lexer-positions>` of the lexer, the parser
+keeps the position of every symbol. An action can read where the symbols of its
+rule start and end, where ``1`` is the first symbol of the right-hand side and
+``0`` is the whole rule:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Method
+     - Description
+   * - ``yyGetLine (n)``, ``yyGetColumn (n)``, ``yyGetOffset (n)``
+     - The position of the first character.
+   * - ``yyGetEndLine (n)``, ``yyGetEndColumn (n)``, ``yyGetEndOffset (n)``
+     - The position right after the last character.
+   * - ``yyGetInputName (n)``
+     - The name of the input that the symbol starts in, or ``null``.
+
+For example, an error message with the position of the operator:
+
+.. code-block:: xml
+
+   <rhs>expr '/' expr</rhs>
+   <action>
+       if ($3 == 0)
+           throw new ArithmeticException ("line " + yyGetLine (2) + ", column " +
+                                          yyGetColumn (2) + ": division by zero");
+       $$ = $1 / $3;
+   </action>
+
+- A symbol that matched nothing is an empty spot right after the symbol before
+  it. A rule starts at its first symbol that is not empty.
+- The :ref:`error token <parser-error-token>` covers the text that the parser
+  gave up on: the symbols it removed and the tokens it skipped.
+- If a symbol starts in one input and ends in another, its end is a position in
+  the second one.
+- Use these methods instead of ``yyLine ()`` and the others of the lexer, which
+  are for the last token read. That is often the one after the rule.
+
+The default :ref:`error message <parser-error-messages>` starts with the
+position, and the nodes of the :doc:`extended grammar <extended-grammar>` keep
+theirs.
+
 .. _parser-precedence:
 
 Precedence and associativity

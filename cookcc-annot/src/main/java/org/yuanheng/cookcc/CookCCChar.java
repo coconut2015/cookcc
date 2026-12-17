@@ -368,7 +368,9 @@ public abstract class CookCCChar
     /**
      * Get a message for a syntax error, such as "syntax error: unexpected ')',
      * expecting NUMBER or '('".  Call this function from {@link #yyParseError(int)}.
-     * The expected tokens are left out if there are more than five.
+     * The expected tokens are left out if there are more than five.  With the
+     * position option, the message starts with the position of the token, such as
+     * "line 3, column 14: ".
      *
      * @param   terminal    the terminal that caused the error.
      * @return  the message.
@@ -405,6 +407,107 @@ public abstract class CookCCChar
      * @return  the object value associated with symbol.
      */
     protected Object yyGetValue (int arg)
+    {
+        return null;
+    }
+
+    /**
+     * Get the line that a symbol of the rule starts on.
+     * <p>
+     * A symbol that matched nothing is at the end of the symbol before it.  The
+     * whole rule starts at its first symbol that is not empty.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the line of the first character of the symbol.
+     * @since   1.0.0
+     */
+    protected int yyGetLine (int arg)
+    {
+        return 0;
+    }
+
+    /**
+     * Get the column that a symbol of the rule starts at.  See {@link #yyGetLine(int)}.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the column of the first character of the symbol.
+     * @since   1.0.0
+     */
+    protected int yyGetColumn (int arg)
+    {
+        return 0;
+    }
+
+    /**
+     * Get the offset of a symbol of the rule in its input.  See {@link #yyGetLine(int)}.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the offset of the first character of the symbol.
+     * @since   1.0.0
+     */
+    protected int yyGetOffset (int arg)
+    {
+        return 0;
+    }
+
+    /**
+     * Get the line right after the last character of a symbol of the rule.  See {@link #yyGetLine(int)}.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the line on which the symbol ends.
+     * @since   1.0.0
+     */
+    protected int yyGetEndLine (int arg)
+    {
+        return 0;
+    }
+
+    /**
+     * Get the column right after the last character of a symbol of the rule.  See {@link #yyGetLine(int)}.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the column after the symbol.
+     * @since   1.0.0
+     */
+    protected int yyGetEndColumn (int arg)
+    {
+        return 0;
+    }
+
+    /**
+     * Get the offset right after the last character of a symbol of the rule.  See {@link #yyGetLine(int)}.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the offset after the symbol.
+     * @since   1.0.0
+     */
+    protected int yyGetEndOffset (int arg)
+    {
+        return 0;
+    }
+
+    /**
+     * Get the name of the input that a symbol of the rule starts in.  See {@link #yyGetLine(int)}.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @return  the name given to setInput () or yyPushInput (), or null if there was none.
+     * @since   1.0.0
+     */
+    protected String yyGetInputName (int arg)
     {
         return null;
     }

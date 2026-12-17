@@ -33,6 +33,12 @@ The `extended grammar tests
 have more examples. The examples here are in XML; the same operators work in
 the ``rhs`` of ``@Rule`` and in yacc input.
 
+With the :ref:`position option <parser-positions>`, these objects also know
+where their text is in the input: ``getLine ()``, ``getColumn ()``,
+``getOffset ()``, ``getEndLine ()``, ``getEndColumn ()``, ``getEndOffset ()``
+and ``getInputName ()``. The line is ``0`` in an object that the parser did not
+create. To give it a position, call ``setPosition``.
+
 Optional: ``?``
 ---------------
 

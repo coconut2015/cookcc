@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A list of declarations for ParserPositionTest, such as
+	"public static x = (1 + 2) * y;".  Each rule records the position of its
+	symbols and of the whole rule.  The value of each symbol is its text without
+	white space, so the test can compare it with the input at the position.
+-->
+<cookcc>
+	<tokens>PUBLIC STATIC NAME</tokens>
+	<tokens type="left">'+'</tokens>
+	<tokens type="left">'*'</tokens>
+	<lexer position="true">
+		<rule>
+			<pattern>public</pattern>
+			<action>_yyValue = yyText (); return PUBLIC;</action>
+		</rule>
+		<rule>
+			<pattern>static</pattern>
+			<action>_yyValue = yyText (); return STATIC;</action>
+		</rule>
+		<rule>
+			<pattern>[a-z0-9]+</pattern>
+			<action>_yyValue = yyText (); return NAME;</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\n]+</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>_yyValue = yyText (); return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program" parseerror="false">
+		<type format="((String){0})">PUBLIC STATIC NAME program decl public static expr '+' '*' '=' ';' '(' ')'</type>
+		<grammar rule="program">
+			<rhs></rhs>
+			<action>$$ = rule ("program");</action>
+
+			<rhs>program decl</rhs>
+			<action>$$ = rule ("program", $1, $2);</action>
+		</grammar>
+		<grammar rule="decl">
+			<rhs>public static NAME '=' expr ';'</rhs>
+			<action>$$ = rule ("decl", $1, $2, $3, $4, $5, $6);</action>
+
+			<rhs>error ';'</rhs>
+			<action>rule ("error", null, $2); $$ = null;</action>
+		</grammar>
+		<grammar rule="public">
+			<rhs></rhs>
+			<action>$$ = rule ("public");</action>
+
+			<rhs>PUBLIC</rhs>
+			<action>$$ = rule ("public", $1);</action>
+		</grammar>
+		<grammar rule="static">
+			<rhs></rhs>
+			<action>$$ = rule ("static");</action>
+
+			<rhs>STATIC</rhs>
+			<action>$$ = rule ("static", $1);</action>
+		</grammar>
+		<grammar rule="expr">
+			<rhs>NAME</rhs>
+			<action>$$ = rule ("expr", $1);</action>
+
+			<rhs>expr '+' expr</rhs>
+			<action>$$ = rule ("expr", $1, $2, $3);</action>
+
+			<rhs>expr '*' expr</rhs>
+			<action>$$ = rule ("expr", $1, $2, $3);</action>
+
+			<rhs>'(' expr ')'</rhs>
+			<action>$$ = rule ("expr", $1, $2, $3);</action>
+		</grammar>
+	</parser>
+	<code>
+		/** for each symbol of each rule: name, line, column, offset, end line, end column, end offset, rule, text */
+		public final java.util.List&lt;Object[]&gt; symbols = new java.util.ArrayList&lt;Object[]&gt; ();
+		public final java.util.List&lt;String&gt; errors = new java.util.ArrayList&lt;String&gt; ();
+
+		private String rule (String name, String... values)
+		{
+			String text = "";
+			for (int i = 1; i &lt;= values.length; ++i)
+			{
+				add (i, name + " " + i, values[i - 1]);
+				text += values[i - 1];
+			}
+			add (0, name, text);
+			return text;
+		}
+
+		private void add (int i, String name, String text)
+		{
+			symbols.add (new Object[] { yyGetInputName (i), yyGetLine (i), yyGetColumn (i), yyGetOffset (i),
+				yyGetEndLine (i), yyGetEndColumn (i), yyGetEndOffset (i), name, text });
+		}
+
+		protected boolean yyParseError (int terminal)
+		{
+			errors.add (yyGetErrorMessage (terminal));
+			return isUnhandledTerminal (terminal);
+		}
+	</code>
+</cookcc>

@@ -1,0 +1,32 @@
+assign 1:1@0 to 4:6@29
+name 1:1@0 to 1:2@1
+more names 1:2@1 to 2:3@8 @1 : [,, b, ,, c]
+= 2:4@9 to 2:5@10
+numbers 2:6@11 to 3:4@18 @2 : [1, 2, 3]
+marks null
+marks 3:4@18 to 3:4@18
+pair 3:6@20 to 4:3@26 @4 : [k, :, 1]
+choice x
+stmt 1:1@0 to 4:7@30
+assign 6:1@32 to 7:4@53
+name 6:1@32 to 6:2@33
+more names 6:2@33 to 6:2@33 @1 : []
+= 6:3@34 to 6:4@35
+numbers 6:5@36 to 6:6@37 @2 : [4]
+marks 6:7@38 to 6:10@41 @3 : [!, !]
+marks 6:7@38 to 6:10@41
+pair 6:12@43 to 6:15@46 @4 : [k, :, 2]
+choice 6:17@48 to 7:4@53 @5 : [(, y, )]
+stmt 6:1@32 to 7:5@54
+line 8, column 7: syntax error: unexpected ')', expecting '!', '[' or NUMBER
+error 8:1@55 to 9:3@65
+assign 10:1@67 to 10:14@80
+name 10:1@67 to 10:2@68
+more names 10:2@68 to 10:2@68 @1 : []
+= 10:3@69 to 10:4@70
+numbers 10:5@71 to 10:6@72 @2 : [8]
+marks null
+marks 10:6@72 to 10:6@72
+pair 10:8@74 to 10:11@77 @4 : [k, :, 3]
+choice z
+stmt 10:1@67 to 10:15@81

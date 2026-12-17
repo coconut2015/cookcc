@@ -40,10 +40,10 @@ public @interface CookCCOption
     boolean lineMode () default false;
 
     /**
-     * Whether or not the generated lexer keeps track of the line, column and
-     * offset of each token.  Default is false.
+     * Whether or not the generated lexer and parser keep track of the line,
+     * column and offset of each token and grammar symbol.  Default is false.
      *
-     * @return  whether or not the lexer tracks the position of each token.
+     * @return  whether or not the lexer and parser track positions.
      * @since   1.0.0
      */
     boolean position () default false;

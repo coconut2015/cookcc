@@ -42,6 +42,7 @@ class PatternParser extends PatternScanner
 		LQUOTE,
 		RQUOTE,
 		LPAREN,
+		LGROUP,
 		RPAREN,
 		DOT,
 
@@ -115,9 +116,22 @@ class PatternParser extends PatternScanner
 
 			if (trailPattern.hasSubExpression ())
 			{
-				throw new NestedSubExpressionException (m_lineNumber, m_input);
+				throw new LexerException (m_lineNumber, m_input, "named groups cannot be used in the trailing context");
 			}
 		}
+	}
+
+	/**
+	 * Parses a pattern that does not ignore case.
+	 *
+	 * @param    precedence the precedence of the lexer pattern
+	 * @param    lineNumber the line number of the pattern
+	 * @param    text the text form of the regular expression
+	 * @return The lexer pattern
+	 */
+	public LexerPattern parse (int precedence, long lineNumber, String text) throws IOException
+	{
+		return parse (precedence, lineNumber, text, false);
 	}
 
 	/**
@@ -128,11 +142,12 @@ class PatternParser extends PatternScanner
 	 * @param    lineNumber the line number in which this regular expression was at.  It
 	 * is used in error reports.
 	 * @param    text the text form of the regular expression
+	 * @param    nocase whether the pattern ignores case
 	 * @return The lexer pattern which is the parse tree format of the
 	 * regular expression.  It can be used to construct the
 	 * NFA.
 	 */
-	public LexerPattern parse (int precedence, long lineNumber, String text) throws IOException
+	public LexerPattern parse (int precedence, long lineNumber, String text, boolean nocase) throws IOException
 	{
 		m_lineNumber = lineNumber;
 		m_input = text;
@@ -144,6 +159,7 @@ class PatternParser extends PatternScanner
 		}
 		LexerPattern p = m_pattern;
 		p.setPrecedence (precedence);
+		p.setGroups (new GroupLocator (m_ccl, lineNumber, text, nocase).locate (p.getPattern ()));
 		reset ();
 		return p;
 	}
@@ -188,6 +204,21 @@ class PatternParser extends PatternScanner
 	})
 	void scanSymbol ()
 	{
+	}
+
+	@Lex (pattern = "'(?<'[a-zA-Z][a-zA-Z0-9]*'>'", token = "LGROUP")
+	String scanGroupStart ()
+	{
+		String text = yyText ();
+		return text.substring (3, text.length () - 1);    // remove (?< and >
+	}
+
+	@Lex (pattern = "'(?<'[a-zA-Z0-9_$][^>]*'>'")
+	void scanBadGroupName ()
+	{
+		String text = yyText ();
+		throw new LexerException (m_lineNumber, m_input, "invalid group name " + text.substring (3, text.length () - 1)
+								  + ".  A name is a letter followed by letters and digits");
 	}
 
 	@Lex (pattern = "'['")
@@ -478,6 +509,12 @@ class PatternParser extends PatternScanner
 	ChainPattern parseParenPattern (ChainPattern pattern)
 	{
 		return pattern;
+	}
+
+	@Rule (lhs = "Pattern", rhs = "LGROUP Patterns RPAREN", args = "1 2")
+	Pattern parseGroupPattern (String name, ChainPattern pattern)
+	{
+		return new GroupPattern (name, pattern);
 	}
 
 	@Rule (lhs = "Pattern", rhs = "LQUOTE Patterns RQUOTE", args = "2")

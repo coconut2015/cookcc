@@ -1,0 +1,7 @@
+include "a b.h"
+\x1F \x7
+$abc ${def}
+start: (+12) (-)
+size=12 w  = 3
+word
+~end

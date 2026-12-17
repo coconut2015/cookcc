@@ -1,5 +1,5 @@
 /*
- * CookCC Copyright (c) 2008-2015, Heng Yuan
+ * CookCC Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -93,6 +93,23 @@ public abstract class CookCCChar
      * @return  the current text token.
      */
     public String yyText ()
+    {
+        return null;
+    }
+
+    /**
+     * Get the text that a named group, <code>(?&lt;name&gt;r)</code>, matched
+     * in the current token.
+     * <p>
+     * This function is only available if a pattern has a named group.
+     *
+     * @param   name    the name of the group.
+     * @return  the text of the group, which can be empty.
+     * @throws  IllegalArgumentException if the pattern that matched has no
+     *                                  group with the name.
+     * @since   1.0.0
+     */
+    public String yyText (String name)
     {
         return null;
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 package org.yuanheng.cookcc.lexer;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author  Heng Yuan
@@ -24,7 +25,6 @@ class ChainPattern implements Pattern
 {
     private final ArrayList<Pattern> m_patterns = new ArrayList<Pattern> ();
 
-    private int m_subExpId;
     private int m_length;
 
     public ChainPattern (Pattern pattern)
@@ -33,14 +33,9 @@ class ChainPattern implements Pattern
         m_length = pattern.getLength ();
     }
 
-    public void setSubExpId (int id)
+    public List<Pattern> getPatterns ()
     {
-        m_subExpId = id;
-    }
-
-    public int getSubExpId ()
-    {
-        return m_subExpId;
+        return m_patterns;
     }
 
     public int size ()
@@ -97,6 +92,13 @@ class ChainPattern implements Pattern
 
     public boolean hasSubExpression ()
     {
-        return m_subExpId > 0;
+        for (Pattern pattern : m_patterns)
+        {
+            if (pattern.hasSubExpression ())
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

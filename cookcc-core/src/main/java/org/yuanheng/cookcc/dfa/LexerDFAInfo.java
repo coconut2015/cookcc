@@ -223,6 +223,50 @@ public class LexerDFAInfo
         return rules.toArray (new RuleDoc[rules.size ()]);
     }
 
+    /**
+     * Checks if any pattern has named groups.
+     *
+     * @return  true if the lexer needs the code for named groups.
+     */
+    public boolean getGroups ()
+    {
+        for (RuleDoc rule : getCases ())
+        {
+            for (PatternDoc pattern : rule.getPatterns ())
+            {
+                if (!pattern.getGroups ().isEmpty ())
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks if any named group has to be searched for in the matched text.
+     *
+     * @return  true if the lexer needs the code for the search.
+     */
+    public boolean getGroupScans ()
+    {
+        for (RuleDoc rule : getCases ())
+        {
+            for (PatternDoc pattern : rule.getPatterns ())
+            {
+                for (PatternGroup group : pattern.getGroups ())
+                {
+                    if (!group.getStart ().getScans ().isEmpty () ||
+                        !group.getEnd ().getScans ().isEmpty ())
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public String getTable ()
     {
         return m_lexerDoc.getTable ();

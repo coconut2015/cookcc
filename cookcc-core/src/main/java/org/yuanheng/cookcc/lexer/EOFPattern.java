@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,8 @@ class EOFPattern implements Pattern
 
     public int getLength ()
     {
-        return 1;
+        // the end of the input adds nothing to the matched text
+        return 0;
     }
 
     public NFA constructNFA (NFAFactory factory, NFA start)

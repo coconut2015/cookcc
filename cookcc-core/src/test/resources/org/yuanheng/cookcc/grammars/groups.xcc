@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer-only grammar for the named group tests.
+-->
+<cookcc>
+	<lexer>
+		<state name="INITIAL">
+			<!-- fixed start, the end depends on the match length -->
+			<rule>
+				<pattern><![CDATA[\\x(?<hex>[0-9a-f]{1,2})]]></pattern>
+				<action>out.add ("HEX:" + yyText ("hex"));</action>
+			</rule>
+			<!-- fixed text on both sides; the group can be empty -->
+			<rule>
+				<pattern><![CDATA[\"(?<str>[^"\n]*)\"]]></pattern>
+				<action>out.add ("STR:" + yyText ("str") + ":" + yyLength ());</action>
+			</rule>
+			<!-- two patterns with the same group name in different places -->
+			<rule>
+				<pattern><![CDATA["#"(?<num>[0-9]+)]]></pattern>
+				<pattern><![CDATA[(?<num>[0-9]+)"%"]]></pattern>
+				<action>out.add ("NUM:" + yyText ("num"));</action>
+			</rule>
+			<!-- nested groups, and the start counted from the end of the match -->
+			<rule>
+				<pattern><![CDATA["<"(?<tag>(?<first>[a-z])[a-z]*)(?<close>"/>")]]></pattern>
+				<action>out.add ("TAG:" + yyText ("tag") + ":" + yyText ("first") + ":" + yyText ("close"));</action>
+			</rule>
+			<!-- trailing context is not part of the match -->
+			<rule>
+				<pattern><![CDATA["@"(?<label>[a-z]+)/":"]]></pattern>
+				<action>out.add ("LABEL:" + yyText ("label"));</action>
+			</rule>
+			<!-- the end of the input as trailing context takes nothing off the match -->
+			<rule>
+				<pattern><![CDATA["~"(?<last>[a-z]+)/<<EOF>>]]></pattern>
+				<action>out.add ("LAST:" + yyText ("last") + ":" + yyLength ());</action>
+			</rule>
+			<!-- yyLess () does not move the groups -->
+			<rule>
+				<pattern><![CDATA[less(?<rest>[0-9]+)]]></pattern>
+				<action>yyLess (4); out.add ("LESS:" + yyText () + ":" + yyText ("rest"));</action>
+			</rule>
+			<!-- the end of the input is not part of the matched text -->
+			<rule>
+				<pattern><![CDATA[end(?<tail>[a-z]*)<<EOF>>]]></pattern>
+				<action>out.add ("END:" + yyText ("tail")); return 0;</action>
+			</rule>
+			<!-- groups that are searched for in the matched text -->
+			<rule>
+				<pattern><![CDATA["%"(?<key>[a-z]+)[ ]*=[ ]*(?<value>[0-9]*)(?<unit>[^0-9; \n]*)";"]]></pattern>
+				<action>out.add ("SET:" + yyText ("key") + ":" + yyText ("value") + ":" + yyText ("unit"));</action>
+			</rule>
+			<!-- the characters to search for need escapes in the generated code -->
+			<rule>
+				<pattern><![CDATA["&"(?<word>[a-z]+)["\\\xe9](?<rest>[^;]*)";"]]></pattern>
+				<action>out.add ("WORD:" + yyText ("word") + ":" + yyText ("rest"));</action>
+			</rule>
+			<rule>
+				<pattern nocase="true"><![CDATA["!"(?<digits>[0-9]+)x(?<tail>[a-z]*)]]></pattern>
+				<action>out.add ("NOCASE:" + yyText ("digits") + ":" + yyText ("tail"));</action>
+			</rule>
+			<!-- an unknown name, in a pattern with groups and in one without -->
+			<rule>
+				<pattern><![CDATA[b(?<a>a)d]]></pattern>
+				<pattern>BAD</pattern>
+				<action>
+					try
+					{
+						yyText ("none");
+					}
+					catch (IllegalArgumentException ex)
+					{
+						out.add (yyText () + ":" + ex.getMessage ());
+					}
+				</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<action>out.add ("CHAR:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>return 0;</action>
+			</rule>
+		</state>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

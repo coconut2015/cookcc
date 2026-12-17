@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: (?<a_b>x), invalid group name a_b.  A name is a letter followed by letters and digits. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[(?<a_b>x)]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

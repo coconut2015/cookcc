@@ -57,6 +57,9 @@ These methods of the generated class are available in lexer actions:
      - Description
    * - ``yyText ()``
      - The matched text. ``null`` for a match of ``<<EOF>>`` alone.
+   * - ``yyText ("name")``
+     - The text matched by the named group ``name``; see
+       :ref:`lexer-named-groups`.
    * - ``yyLength ()``
      - The length of the matched text.
    * - ``yyLess (n)``
@@ -110,6 +113,59 @@ parts have variable length is not supported.
 Because ``/`` is the trailing context operator, match a literal slash with
 ``[/]``, ``\/`` or ``"/"``.
 
+.. _lexer-named-groups:
+
+Named groups
+------------
+
+.. versionadded:: 1.0
+
+``(?<name>r)`` matches the same text as ``r``, and lets the action read that
+part of the match with ``yyText ("name")``. Java, JavaScript, .NET and Perl
+use the same syntax. For example, this rule reads the digits of an escape
+such as ``\x2a``, without the ``\x``:
+
+.. code-block:: java
+
+   @Lex (pattern = "'\\\\x'(?<hex>[a-fA-F0-9]{1,2})", token = "CHAR")
+   protected Character parseHex ()
+   {
+       return (char)Integer.parseInt (yyText ("hex"), 16);
+   }
+
+In XML grammars, write ``<`` as ``&lt;`` or put the pattern in a CDATA
+section.
+
+A name is a letter followed by letters and digits. The patterns of one rule
+can use the same name in different places, so that they can share an action.
+If the pattern that matched has no group with the name, ``yyText ("name")``
+throws an ``IllegalArgumentException``. A later ``yyLess ()`` does not move
+the groups.
+
+A DFA only finds where the whole match ends, so CookCC works out how to find
+the groups when it generates the lexer. This limits where they can be used:
+
+- Each end of a group must be in a place that CookCC can find:
+
+  - At a fixed distance from the start or the end of the match. In
+    ``"#"(?<n>[0-9]+)";"``, there is exactly one character on each side of the
+    group.
+  - Where a character comes that cannot be in the text before it. In
+    ``(?<key>[a-z]+)=(?<value>[0-9]+)``, ``key`` ends at the first ``=``,
+    because ``[a-z]+`` cannot contain one. ``yyText ("key")`` searches for it
+    in the matched text. ``value`` starts right after the ``=``.
+
+  ``(?<name>[a-z]+)(?<id>[a-z0-9]+)`` does not work, because a letter can be in
+  either group. ``(?<key>.+)=(?<value>.+)`` does not work either, because there
+  can be more than one ``=``. Use ``[^=\n]+`` for the key instead.
+- A group cannot be inside ``|``, ``*``, ``+``, ``?`` or ``{n}``, or in the
+  trailing context. It can contain any of the operators except trailing
+  context, and it can contain other groups.
+
+CookCC reports an error for a group that it cannot support. For those cases,
+use :ref:`lexer states <lexer-states>` to match the parts as separate tokens,
+or match the text again in the action with ``java.util.regex.Pattern``.
+
 Unicode
 -------
 
@@ -135,8 +191,3 @@ These flex features are not implemented:
      - Reject the current match and go on to the next best rule.
    * - Variable trailing context
      - Trailing context where both parts have variable length.
-   * - Capture groups
-     - Extracting parts of a match, as in Perl-style regular expressions.
-
-Some of these can be worked around by matching the text again with
-``java.util.regex.Pattern`` inside the action.

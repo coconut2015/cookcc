@@ -1,0 +1,38 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc main="false">
+	<lexer linemode="true">
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>System.out.println ("word " + yyText () + " on line " + getLineNumber ()); return 2;</action>
+		</rule>
+		<rule>
+			<pattern>\n</pattern>
+			<action>System.out.println ("newline" + " on line " + getLineNumber ()); return 3;</action>
+		</rule>
+		<rule>
+			<pattern>[ ]+</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>echo ();</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>System.out.println ("EOF" + " on line " + getLineNumber ()); return 0;</action>
+		</rule>
+	</lexer>
+	<code name="default"><![CDATA[
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		java.io.InputStream is = new java.io.FileInputStream (args[0]);
+		lexer.setInput (is);
+		while (lexer.yyLex () != 0)
+		{
+		}
+		is.close ();
+	}
+	]]></code>
+</cookcc>

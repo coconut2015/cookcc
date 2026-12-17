@@ -414,6 +414,12 @@ ${generated}
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
 </#if>
+<#if lexer.bol || lexer.lineMode>
+	// whether yyCheckNewLine () is still to be called for the last token
+	private boolean _yyTokenUnchecked;
+	// whether the last token ended with a '\n' in a buffer that is now gone
+	private boolean _yyNewLineSaved;
+</#if>
 </#if>
 
 <#if lexer?has_content>
@@ -460,6 +466,9 @@ ${generated}
 	 */
 	public void yyPushInput (Reader is)
 	{
+<#if lexer.bol || lexer.lineMode>
+		yySaveNewLine ();
+</#if>
 		int len = _yyBufferEnd - _yyMatchStart;
 		char[] leftOver = new char[len];
 		if (len > 0)
@@ -493,6 +502,9 @@ ${generated}
 	 */
 	public void yyPopInput ()
 	{
+<#if lexer.bol || lexer.lineMode>
+		yySaveNewLine ();
+</#if>
 		Object[] states = _yyInputStack.pop ();
 		_yyIs = (Reader)states[0];
 		char[] leftOver = (char[])states[1];
@@ -565,6 +577,9 @@ ${generated}
 	 */
 	public void yyPushInput (InputStream is)
 	{
+<#if lexer.bol || lexer.lineMode>
+		yySaveNewLine ();
+</#if>
 		int len = _yyBufferEnd - _yyMatchStart;
 		byte[] leftOver = new byte[len];
 		if (len > 0)
@@ -598,6 +613,9 @@ ${generated}
 	 */
 	public void yyPopInput ()
 	{
+<#if lexer.bol || lexer.lineMode>
+		yySaveNewLine ();
+</#if>
 		Object[] states = _yyInputStack.pop ();
 
 		_yyIs = (InputStream)states[0];
@@ -850,6 +868,42 @@ ${generated}
 	}
 	</#if>
 
+<#if lexer.bol || lexer.lineMode>
+	// Checks whether the last token ended with a '\n'.  This is done after its
+	// action, since the action may put the '\n' back into the buffer.  If the
+	// action returned, it is done at the start of the next yyLex () call.
+	private void yyCheckNewLine ()
+	{
+		// use _yyBuffer since an action may have replaced it
+		if (_yyNewLineSaved || (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n'))
+		{
+	<#if lexer.bol>
+			_yyIsNextBOL = true;
+	</#if>
+	<#if lexer.lineMode>
+			// if the token is empty, the '\n' is from the token before it
+			if (_yyNewLineSaved || _yyMatchStart != _yyTextStart)
+			{
+				++_yyLineNumber;
+			}
+	</#if>
+		}
+		_yyTokenUnchecked = false;
+		_yyNewLineSaved = false;
+	}
+
+	// Called before the buffer is replaced, to remember for yyCheckNewLine ()
+	// that the last token ended with a '\n'.
+	private void yySaveNewLine ()
+	{
+		if (_yyTokenUnchecked && _yyMatchStart > 0 && _yyMatchStart != _yyTextStart &&
+			_yyBuffer[_yyMatchStart - 1] == '\n')
+		{
+			_yyNewLineSaved = true;
+		}
+	}
+
+</#if>
 	// read more data from the input
 	protected boolean yyRefreshBuffer () throws IOException
 	{
@@ -922,6 +976,9 @@ ${generated}
 	 */
 	public void yyResetBuffer ()
 	{
+<#if lexer.bol || lexer.lineMode>
+		yySaveNewLine ();
+</#if>
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
 <#if lexer.eob>
@@ -944,6 +1001,9 @@ ${generated}
 	{
 		if (_yyBufferEnd > _yyMatchStart)
 			throw new IllegalArgumentException ("Cannot change lexer buffer size at this moment.");
+<#if lexer.bol || lexer.lineMode>
+		yySaveNewLine ();
+</#if>
 		_yyBufferSize = bufferSize;
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
@@ -1011,6 +1071,10 @@ ${generated}
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
+</#if>
+<#if lexer.bol || lexer.lineMode>
+		_yyTokenUnchecked = false;
+		_yyNewLineSaved = false;
 </#if>
 </#if>
 	}
@@ -1150,6 +1214,14 @@ ${generated}
 	${code.lexerprolog}
 </#if>
 
+<#if lexer.bol || lexer.lineMode>
+		if (_yyTokenUnchecked)
+		{
+			// the action of the last token returned
+			yyCheckNewLine ();
+		}
+
+</#if>
 <#if lexer.eob>
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] cc_ecs = cc_lexer.ecs;
@@ -1286,6 +1358,9 @@ ${generated}
 				}
 </#if>
 
+<#if lexer.bol || lexer.lineMode>
+				_yyTokenUnchecked = true;
+</#if>
 				switch (cc_accept[cc_matchedState])
 				{
 					case ${lexer.eobCase}:	// end of buffer, or a \0 in the input
@@ -1566,6 +1641,9 @@ ${generated}
 			debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
 </#if>
 
+<#if lexer.bol || lexer.lineMode>
+			_yyTokenUnchecked = true;
+</#if>
 			switch (cc_accept[cc_matchedState])
 			{
 <#list lexer.cases as i>
@@ -1610,18 +1688,7 @@ ${generated}
 
 </#if>
 <#if lexer.bol || lexer.lineMode>
-			// check BOL here since '\n' may be unput back into the stream buffer
-
-			// specifically used _yyBuffer since it could be changed by user
-			if (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n')
-			{
-	<#if lexer.bol>
-				_yyIsNextBOL = true;
-	</#if>
-	<#if lexer.lineMode>
-				++_yyLineNumber;
-	</#if>
-			}
+			yyCheckNewLine ();
 </#if>
 		}
 	}

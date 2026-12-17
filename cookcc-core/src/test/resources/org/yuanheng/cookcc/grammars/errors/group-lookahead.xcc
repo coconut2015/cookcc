@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: foo(?=bar), lookahead, (?=r), is not supported.  Use trailing context, r/s, at the end of the pattern. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>foo(?=bar)</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

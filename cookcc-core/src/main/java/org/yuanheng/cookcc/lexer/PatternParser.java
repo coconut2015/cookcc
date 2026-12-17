@@ -43,6 +43,7 @@ class PatternParser extends PatternScanner
 		RQUOTE,
 		LPAREN,
 		LGROUP,
+		LFLAGS,
 		RPAREN,
 		DOT,
 
@@ -72,6 +73,10 @@ class PatternParser extends PatternScanner
 
 	private StringBuffer m_cclBuffer;
 	private boolean m_bol;
+	/** Whether . matches \n too. */
+	private boolean m_dotAll;
+	/** The value of m_dotAll outside each open parenthesis. */
+	private final ArrayList<Boolean> m_dotAllStack = new ArrayList<Boolean> ();
 	private LexerPattern m_pattern;
 
 	/** Names of the shortcuts being expanded, one per pushed input. */
@@ -170,6 +175,8 @@ class PatternParser extends PatternScanner
 		super.reset ();
 		m_pattern = null;
 		m_bol = false;
+		m_dotAll = false;
+		m_dotAllStack.clear ();
 	}
 
 	////////////////////////////////////////////////////////////////////////
@@ -189,14 +196,11 @@ class PatternParser extends PatternScanner
 	}
 
 	@Lexs (patterns = {
-		@Lex (pattern = "'.'", token = "DOT"),
 		@Lex (pattern = "'*'", token = "STAR"),
 		@Lex (pattern = "'+'", token = "PLUS"),
 		@Lex (pattern = "'|'", token = "OR"),
 		@Lex (pattern = "'?'", token = "QUESTION"),
 		@Lex (pattern = "'$'", token = "DOLLAR"),
-		@Lex (pattern = "'('", token = "LPAREN"),
-		@Lex (pattern = "')'", token = "RPAREN"),
 		@Lex (pattern = "'/'", token = "SLASH"),
 		@Lex (pattern = "'{+}'", token = "CCADD"),
 		@Lex (pattern = "'{-}'", token = "CCMINUS"),
@@ -206,9 +210,69 @@ class PatternParser extends PatternScanner
 	{
 	}
 
+	@Lex (pattern = "'.'", token = "DOT")
+	boolean[] scanDot ()
+	{
+		return m_dotAll ? m_ccl.ALL : m_ccl.ANY;
+	}
+
+	@Lex (pattern = "'('", token = "LPAREN")
+	void scanLeftParen ()
+	{
+		m_dotAllStack.add (m_dotAll);
+	}
+
+	@Lex (pattern = "')'", token = "RPAREN")
+	void scanRightParen ()
+	{
+		if (!m_dotAllStack.isEmpty ())
+		{
+			m_dotAll = m_dotAllStack.remove (m_dotAllStack.size () - 1);
+		}
+	}
+
+	/**
+	 * The start of a group with flags, such as (?i:, (?s-i: or just (?:.
+	 *
+	 * @return	whether the group ignores case, or null if it is the same as
+	 *			outside the group.
+	 */
+	@Lex (pattern = "'(?'[is]*('-'[is]*)?':'", token = "LFLAGS")
+	Boolean scanFlagsStart ()
+	{
+		m_dotAllStack.add (m_dotAll);
+
+		Boolean nocase = null;
+		Boolean on = Boolean.TRUE;
+		for (char ch : yyText ().toCharArray ())
+		{
+			if (ch == '-')
+			{
+				on = Boolean.FALSE;
+			}
+			else if (ch == 'i')
+			{
+				nocase = on;
+			}
+			else if (ch == 's')
+			{
+				m_dotAll = on;
+			}
+		}
+		return nocase;
+	}
+
+	@Lex (pattern = "'(?#'[^)]*')'")
+	void scanComment ()
+	{
+		// a ^ after the comment still means the beginning of a line
+		setBOL (isBOL ());
+	}
+
 	@Lex (pattern = "'(?<'[a-zA-Z][a-zA-Z0-9]*'>'", token = "LGROUP")
 	String scanGroupStart ()
 	{
+		m_dotAllStack.add (m_dotAll);
 		String text = yyText ();
 		return text.substring (3, text.length () - 1);    // remove (?< and >
 	}
@@ -219,6 +283,61 @@ class PatternParser extends PatternScanner
 		String text = yyText ();
 		throw new LexerException (m_lineNumber, m_input, "invalid group name " + text.substring (3, text.length () - 1)
 								  + ".  A name is a letter followed by letters and digits");
+	}
+
+	// Other groups that start with (?.  A DFA cannot match most of them.
+	@Lexs (patterns = {
+		@Lex (pattern = "'(?'"),
+		@Lex (pattern = "'(?'(.|\\n)"),
+		@Lex (pattern = "'(?<'[=!]"),
+		@Lex (pattern = "'(?P<'"),
+		@Lex (pattern = "'(?'[a-zA-Z\\-]+[:)]")
+	})
+	void scanUnsupportedGroup ()
+	{
+		String text = yyText ();
+		String msg = text + " is not supported";
+		if (text.startsWith ("(?#"))
+		{
+			msg = "the comment (?# has no closing )";
+		}
+		else if (text.equals ("(?="))
+		{
+			msg = "lookahead, (?=r), is not supported.  Use trailing context, r/s, at the end of the pattern";
+		}
+		else if (text.equals ("(?!"))
+		{
+			msg = "negative lookahead, (?!r), is not supported";
+		}
+		else if (text.equals ("(?<=") || text.equals ("(?<!"))
+		{
+			msg = "lookbehind, " + text + "r), is not supported";
+		}
+		else if (text.equals ("(?>"))
+		{
+			msg = "atomic groups, (?>r), are not supported";
+		}
+		else if (text.equals ("(?("))
+		{
+			msg = "conditional patterns, (?(...)r|s), are not supported";
+		}
+		else if (text.equals ("(?R)"))
+		{
+			msg = "recursion, (?R), is not supported";
+		}
+		else if (text.equals ("(?<") || text.equals ("(?P<"))
+		{
+			msg = "invalid named group.  Write (?<name>r), where the name is a letter followed by letters and digits";
+		}
+		else if (text.matches ("[(][?][is-]+[)]"))
+		{
+			msg = text + " is not supported.  Write " + text.substring (0, text.length () - 1) + ":r) to set flags for r";
+		}
+		else if (text.endsWith (":"))
+		{
+			msg = "unknown flag in " + text + "r).  The flags are i and s";
+		}
+		throw new LexerException (m_lineNumber, m_input, msg);
 	}
 
 	@Lex (pattern = "'['")
@@ -517,6 +636,12 @@ class PatternParser extends PatternScanner
 		return new GroupPattern (name, pattern);
 	}
 
+	@Rule (lhs = "Pattern", rhs = "LFLAGS Patterns RPAREN", args = "1 2")
+	Pattern parseFlagsPattern (Boolean nocase, ChainPattern pattern)
+	{
+		return nocase == null ? pattern : new NocasePattern (pattern, nocase);
+	}
+
 	@Rule (lhs = "Pattern", rhs = "LQUOTE Patterns RQUOTE", args = "2")
 	ChainPattern parseQuotePattern (Pattern pattern)
 	{
@@ -529,10 +654,10 @@ class PatternParser extends PatternScanner
 		return new CharPattern (ch);
 	}
 
-	@Rule (lhs = "Pattern", rhs = "DOT")
-	Pattern parseDotPattern ()
+	@Rule (lhs = "Pattern", rhs = "DOT", args = "1")
+	Pattern parseDotPattern (boolean[] ccl)
 	{
-		return new CCLPattern (m_ccl.ANY);
+		return new CCLPattern (ccl);
 	}
 
 	@Rule (lhs = "Pattern", rhs = "Pattern STAR", args = "1")

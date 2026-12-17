@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -127,10 +127,14 @@ public class ParserDFAInfo
             return m_rules;
         ArrayList<Production> rules = m_parser.getRules ();
 
-        // plus 1 since our reduce states cannot be 0 (0 indicates no shifts or reduces)
+        // plus 1 since our reduce states cannot be 0 (0 indicates no shifts or reduces).
+        // The index is the id, since the rules that the extended grammar operators
+        // add are at the end of the list, but not last in the order of the ids.
         m_rules = new int[rules.size () + 1];
-        for (int i = 0; i < rules.size (); ++i)
-            m_rules[i + 1] = rules.get (i).size ();
+        for (Production rule : rules)
+        {
+            m_rules[rule.getId ()] = rule.size ();
+        }
 
         return m_rules;
     }
@@ -142,10 +146,14 @@ public class ParserDFAInfo
 
         ArrayList<Production> rules = m_parser.getRules ();
         int[] groups = m_parser.getSymbolGroups ();
-        // plus 1 since our reduce states cannot be 0 (0 indicates no shifts or reduces)
+        // plus 1 since our reduce states cannot be 0 (0 indicates no shifts or reduces).
+        // The index is the id, since the rules that the extended grammar operators
+        // add are at the end of the list, but not last in the order of the ids.
         m_lhs = new int[rules.size () + 1];
-        for (int i = 0; i < rules.size (); ++i)
-            m_lhs[i + 1] = groups[rules.get (i).getSymbol ()];
+        for (Production rule : rules)
+        {
+            m_lhs[rule.getId ()] = groups[rule.getSymbol ()];
+        }
 
         return m_lhs;
     }

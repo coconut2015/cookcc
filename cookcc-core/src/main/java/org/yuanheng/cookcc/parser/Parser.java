@@ -1624,6 +1624,7 @@ public class Parser implements SymbolLibrary
                     throw new ParserException (lineNumber, "Unknown terminal in capture list: " + name);
                 m_captureList[i] = token.value;
             }
+            ++i;
         }
         Arrays.sort (m_captureList);
 

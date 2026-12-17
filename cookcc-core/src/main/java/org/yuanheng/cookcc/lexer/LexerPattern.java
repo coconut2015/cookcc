@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,12 +15,18 @@
  */
 package org.yuanheng.cookcc.lexer;
 
+import java.util.Collections;
+import java.util.List;
+
+import org.yuanheng.cookcc.doc.PatternGroup;
+
 class LexerPattern
 {
     private final boolean m_bol;
     private final ChainPattern m_pattern;
     private final ChainPattern m_trailPattern;
     private int m_precedence;
+    private List<PatternGroup> m_groups = Collections.emptyList ();
 
     public LexerPattern (ChainPattern pattern, ChainPattern trailPattern, boolean bol, boolean eol)
     {
@@ -63,6 +69,16 @@ class LexerPattern
     public void setPrecedence (int precedence)
     {
         m_precedence = precedence;
+    }
+
+    public List<PatternGroup> getGroups ()
+    {
+        return m_groups;
+    }
+
+    public void setGroups (List<PatternGroup> groups)
+    {
+        m_groups = groups;
     }
 
     public boolean isBol ()

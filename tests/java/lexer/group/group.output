@@ -1,0 +1,10 @@
+include [a b.h]
+hex [1F]
+hex [7]
+variable [abc]
+variable [def]
+label [start]
+number [+12] [+]
+number [-] [-]
+word: The matched pattern has no group named name.
+last [end] 4

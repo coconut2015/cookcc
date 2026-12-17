@@ -42,6 +42,7 @@ class PatternParser extends PatternScanner
 		LQUOTE,
 		RQUOTE,
 		LPAREN,
+		LGROUP,
 		RPAREN,
 		DOT,
 
@@ -115,7 +116,7 @@ class PatternParser extends PatternScanner
 
 			if (trailPattern.hasSubExpression ())
 			{
-				throw new NestedSubExpressionException (m_lineNumber, m_input);
+				throw new LexerException (m_lineNumber, m_input, "named groups cannot be used in the trailing context");
 			}
 		}
 	}
@@ -144,6 +145,7 @@ class PatternParser extends PatternScanner
 		}
 		LexerPattern p = m_pattern;
 		p.setPrecedence (precedence);
+		p.setGroups (new GroupLocator (lineNumber, text).locate (p.getPattern ()));
 		reset ();
 		return p;
 	}
@@ -188,6 +190,21 @@ class PatternParser extends PatternScanner
 	})
 	void scanSymbol ()
 	{
+	}
+
+	@Lex (pattern = "'(?<'[a-zA-Z][a-zA-Z0-9]*'>'", token = "LGROUP")
+	String scanGroupStart ()
+	{
+		String text = yyText ();
+		return text.substring (3, text.length () - 1);    // remove (?< and >
+	}
+
+	@Lex (pattern = "'(?<'[a-zA-Z0-9_$][^>]*'>'")
+	void scanBadGroupName ()
+	{
+		String text = yyText ();
+		throw new LexerException (m_lineNumber, m_input, "invalid group name " + text.substring (3, text.length () - 1)
+								  + ".  A name is a letter followed by letters and digits");
 	}
 
 	@Lex (pattern = "'['")
@@ -478,6 +495,12 @@ class PatternParser extends PatternScanner
 	ChainPattern parseParenPattern (ChainPattern pattern)
 	{
 		return pattern;
+	}
+
+	@Rule (lhs = "Pattern", rhs = "LGROUP Patterns RPAREN", args = "1 2")
+	Pattern parseGroupPattern (String name, ChainPattern pattern)
+	{
+		return new GroupPattern (name, pattern);
 	}
 
 	@Rule (lhs = "Pattern", rhs = "LQUOTE Patterns RQUOTE", args = "2")

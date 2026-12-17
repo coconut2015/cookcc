@@ -18,6 +18,8 @@ package org.yuanheng.cookcc.lexer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import org.yuanheng.cookcc.doc.PatternGroup;
+
 /**
  * @author  Heng Yuan
  */
@@ -107,5 +109,54 @@ public class PatternParserTest
         Assertions.assertEquals ("(\\\"ab\\\")", pattern.toString ());
         pattern = parser.parse (0, 1, "'\\s\\t'");
         Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
+    }
+
+    private static String groups (String text) throws Exception
+    {
+        LexerPattern pattern = new PatternParser (null, CCL.getByteCCL ()).parse (0, 1, text);
+        StringBuilder builder = new StringBuilder ();
+        for (PatternGroup group : pattern.getGroups ())
+        {
+            builder.append (group.getName ())
+                   .append (group.isStartFromEnd () ? " -" : " ").append (group.getStart ())
+                   .append (group.isEndFromEnd () ? " -" : " ").append (group.getEnd ()).append (';');
+        }
+        return builder.toString ();
+    }
+
+    /**
+     * Checks where the named groups are.  A distance with a minus sign is
+     * from the end of the match.
+     */
+    @Test
+    public void testNamedGroups () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        Assertions.assertEquals ("(a(?<x>b*)c)", parser.parse (0, 1, "a(?<x>b*)c").toString ());
+
+        Assertions.assertEquals ("", groups ("a(b)c"));
+        Assertions.assertEquals ("x 0 -0;", groups ("(?<x>a*)"));
+        Assertions.assertEquals ("x 1 3;", groups ("a(?<x>bc)d*"));
+        Assertions.assertEquals ("x -3 -1;", groups ("a*(?<x>bc)d"));
+        Assertions.assertEquals ("x 1 -2;", groups ("a(?<x>b*)cd"));
+        Assertions.assertEquals ("x 2 3;", groups ("a(b(?<x>c))d*"));
+        Assertions.assertEquals ("x 1 -0;y 2 3;", groups ("a(?<x>b(?<y>c)d*)"));
+        Assertions.assertEquals ("x 2 4;", groups ("(ab|cd)(?<x>ef|gh)i*"));
+        Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)/cd"));
+        Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)$"));
+        Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)<<EOF>>"));
+    }
+
+    /**
+     * Checks that text that looks like a group, but is in quotes or in a
+     * character class, is not one.
+     */
+    @Test
+    public void testNotGroups () throws Exception
+    {
+        Assertions.assertEquals ("", groups ("\"(?<x>\"a"));
+        Assertions.assertEquals ("", groups ("'(?<x>'a"));
+        Assertions.assertEquals ("", groups ("[(?<x>]a"));
+        Assertions.assertEquals ("", groups ("\\(\\?<x>a"));
     }
 }

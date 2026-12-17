@@ -1,0 +1,59 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc main="true">
+	<lexer table="compressed">
+		<shortcut name="ws">[ \t]</shortcut>
+		<state name="INITIAL">
+			<rule>
+				<pattern><![CDATA[include" \""(?<file>[^"\n]+)\"]]></pattern>
+				<action>System.out.println ("include [" + yyText ("file") + "]");</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[\\x(?<hex>[0-9a-fA-F]{1,2})]]></pattern>
+				<action>System.out.println ("hex [" + yyText ("hex") + "]");</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA["$"(?<name>[a-z]+)]]></pattern>
+				<pattern><![CDATA["${"(?<name>[a-z]+)"}"]]></pattern>
+				<action>System.out.println ("variable [" + yyText ("name") + "]");</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[^(?<label>[a-z]+)/":"]]></pattern>
+				<action>System.out.println ("label [" + yyText ("label") + "]");</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA["("(?<all>(?<sign>[+\-])[0-9]*)")"]]></pattern>
+				<action>System.out.println ("number [" + yyText ("all") + "] [" + yyText ("sign") + "]");</action>
+			</rule>
+			<rule>
+				<pattern>{ws}+|:|\n</pattern>
+				<action>/* ignore */</action>
+			</rule>
+			<rule>
+				<pattern>[a-z]+</pattern>
+				<action>
+					try
+					{
+						yyText ("name");
+					}
+					catch (IllegalArgumentException ex)
+					{
+						System.out.println (yyText () + ": " + ex.getMessage ());
+					}
+				</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA["~"(?<last>[a-z]+)/<<EOF>>]]></pattern>
+				<action>System.out.println ("last [" + yyText ("last") + "] " + yyLength ());</action>
+			</rule>
+			<rule>
+				<pattern>.</pattern>
+				<action>System.out.println ("other [" + yyText () + "]");</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>return 0;</action>
+			</rule>
+		</state>
+	</lexer>
+</cookcc>

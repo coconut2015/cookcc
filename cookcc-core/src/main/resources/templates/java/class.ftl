@@ -319,6 +319,12 @@ ${generated}
 
 	private int _yyTextStart;
 	private int _yyLength;
+<#if lexer.groups>
+	// the pattern that matched the token, if it has named groups, or 0
+	private int _yyGroupCase;
+	// the token length when it was matched, which yyLess () does not change
+	private int _yyGroupLength;
+</#if>
 
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
@@ -623,6 +629,45 @@ ${generated}
 		return new String (_yyBuffer, _yyTextStart, _yyMatchStart - _yyTextStart);
 	}
 
+<#if lexer.groups>
+	/**
+	 * Get the text that a named group, (?&lt;name&gt;r), matched in the current
+	 * token.
+	 *
+	 * @param	name
+	 *			the name of the group.
+	 * @return	the text of the group, which can be empty.
+	 * @throws	IllegalArgumentException
+	 *			if the pattern that matched has no group with the name.
+	 */
+	public String yyText (String name)
+	{
+		switch (_yyGroupCase)
+		{
+	<#list lexer.cases as i>
+		<#list i.patterns as p>
+			<#if p.groups?has_content>
+			case ${p.caseValue}:	// ${p.pattern}
+				<#list p.groups as g>
+				if ("${g.name}".equals (name))
+				{
+					return yyGroupText (<#if g.startFromEnd>_yyGroupLength - </#if>${g.start}, <#if g.endFromEnd>_yyGroupLength - </#if>${g.end});
+				}
+				</#list>
+				break;
+			</#if>
+		</#list>
+	</#list>
+		}
+		throw new IllegalArgumentException ("The matched pattern has no group named " + name + ".");
+	}
+
+	private String yyGroupText (int start, int end)
+	{
+		return new String (_yyBuffer, _yyTextStart + start, end - start);
+	}
+
+</#if>
 	/**
 	 * Get the current text token's length.  Actions specified in the CookCC file
 	 * can directly access the variable _yyLength.
@@ -854,6 +899,9 @@ ${generated}
 		_yyBaseState = 0;
 		_yyTextStart = 0;
 		_yyLength = 0;
+<#if lexer.groups>
+		_yyGroupCase = 0;
+</#if>
 
 		if (_yyLexerStack != null)
 			_yyLexerStack.clear ();
@@ -1130,6 +1178,9 @@ ${generated}
 				_yyTextStart = _yyMatchStart;
 				_yyMatchStart += matchedLength;
 				_yyLength = matchedLength;
+<#if lexer.groups>
+				_yyGroupCase = 0;
+</#if>
 
 <#if debug>
 				if (cc_accept[cc_matchedState] != ${lexer.eobCase})
@@ -1177,6 +1228,10 @@ ${generated}
 						_yyLength -= ${p.trailLength};
 						_yyMatchStart -= ${p.trailLength};
 					</#if>
+				</#if>
+				<#if p.groups?has_content>
+						_yyGroupCase = ${p.caseValue};
+						_yyGroupLength = _yyLength;
 				</#if>
 						${i.action}
 					}
@@ -1406,6 +1461,9 @@ ${generated}
 			_yyTextStart = _yyMatchStart;
 			_yyMatchStart += matchedLength;
 			_yyLength = matchedLength;
+<#if lexer.groups>
+			_yyGroupCase = 0;
+</#if>
 
 <#if debug>
 			debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
@@ -1426,6 +1484,10 @@ ${generated}
 					_yyLength -= ${p.trailLength};
 					_yyMatchStart -= ${p.trailLength};
 				</#if>
+			</#if>
+			<#if p.groups?has_content>
+					_yyGroupCase = ${p.caseValue};
+					_yyGroupLength = _yyLength;
 			</#if>
 					${i.action}
 				}

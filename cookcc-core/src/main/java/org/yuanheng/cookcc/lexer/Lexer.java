@@ -305,6 +305,7 @@ public class Lexer
                                 pattern.setBOL (true);
                             if (nfa.trailContext != 0)
                                 pattern.setTrailContext (nfa.trailContext);
+                            pattern.setGroups (lp.getGroups ());
                             pattern.setProperty (PROP_NFA, nfa);
                         }
                         else

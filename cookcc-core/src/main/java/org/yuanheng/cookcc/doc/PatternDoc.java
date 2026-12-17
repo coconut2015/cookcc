@@ -15,6 +15,8 @@
  */
 package org.yuanheng.cookcc.doc;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -36,6 +38,7 @@ public class PatternDoc extends TreeDoc
     private int m_caseValue = -1;            // special value indicating no case value set, since we do get case 0.
     private boolean m_internal;
     private int m_trailContext;
+    private List<PatternGroup> m_groups = Collections.emptyList ();
     private long m_lineNumber;
     private int m_precedence;
 
@@ -142,6 +145,28 @@ public class PatternDoc extends TreeDoc
     public int getTrailLength ()
     {
         return m_trailContext >> 2;
+    }
+
+    /**
+     * This is an internal function which is called after processing the pattern
+     * to set its named groups.
+     *
+     * @param   groups  the named groups of the pattern.
+     */
+    public void setGroups (List<PatternGroup> groups)
+    {
+        m_groups = groups;
+    }
+
+    /**
+     * Gets the named groups of the pattern.  They are only known after the
+     * lexer has processed the pattern.
+     *
+     * @return  the named groups, or an empty list if there are none.
+     */
+    public List<PatternGroup> getGroups ()
+    {
+        return m_groups;
     }
 
     public long getLineNumber ()

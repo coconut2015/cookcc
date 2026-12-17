@@ -59,6 +59,9 @@ Patterns
      - An escape sequence; see `Escape sequences`_.
    * - ``(r)``
      - ``r``; parentheses group patterns.
+   * - ``(?<name>r)``
+     - ``r``, as a named group. ``yyText ("name")`` returns the text it
+       matched. See :ref:`lexer-named-groups`. (Since 1.0.)
    * - ``rs``
      - ``r`` followed by ``s``.
    * - ``r|s``

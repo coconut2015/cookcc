@@ -15,14 +15,9 @@
  */
 package org.yuanheng.cookcc.codegen.java;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
-import java.io.StringWriter;
-import java.io.Writer;
+import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.codegen.TemplateCoverage;
@@ -35,7 +30,6 @@ import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 import freemarker.core.JavaStringResourceBI;
-import freemarker.template.Template;
 
 /**
  * @author  Heng Yuan
@@ -49,25 +43,6 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
     public static String OPTION_GENERICS = "-generics";
     public static String OPTION_EXTEND = "-extend";
     public static String OPTION_NOGENERATED = "-nogenerated";
-
-    private static class Resources
-    {
-        private final static Properties defaults = new Properties ();
-        private static Template template;
-
-        static
-        {
-            try
-            {
-                defaults.load (Resources.class.getResourceAsStream (DEFAULTS_URI));
-                template = getTemplate (TEMPLATE_URI);
-            }
-            catch (Exception ex)
-            {
-                ex.printStackTrace ();
-            }
-        }
-    }
 
     private final OutputDirectoryOption m_outputDirectoryOption = new OutputDirectoryOption ();
 
@@ -199,8 +174,8 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
             return;
 
         Map<String, Object> map = new HashMap<String, Object> ();
-        for (Object key : Resources.defaults.keySet ())
-            map.put (key.toString (), Resources.defaults.getProperty (key.toString ()));
+        for (Object key : JavaResources.defaults.keySet ())
+            map.put (key.toString (), JavaResources.defaults.getProperty (key.toString ()));
 
         // check if user specifically set the main function flag
         if (doc.getMain () != null)
@@ -249,7 +224,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
         JavaStringResourceBI.reset ();
         try
         {
-            TemplateCoverage.process (Resources.template, map, sw);
+            TemplateCoverage.process (JavaResources.template, map, sw);
         }
         finally
         {
@@ -271,7 +246,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
     public void generateOutput (Document doc) throws Exception
     {
         String cl = m_classOption.getClassName ();
-        String className = cl == null ? Resources.defaults.getProperty ("ccclass") : cl;
+        String className = cl == null ? JavaResources.defaults.getProperty ("ccclass") : cl;
         String packageName = getPackageName (className);
         className = getClassName (className);
 

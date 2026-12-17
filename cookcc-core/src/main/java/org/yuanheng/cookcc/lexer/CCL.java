@@ -26,16 +26,6 @@ import org.yuanheng.cookcc.exception.LexerException;
  */
 public class CCL
 {
-    private static class ByteCCL
-    {
-        private final static CCL s_instance = new CCL (255);
-    }
-
-    private static class CharacterCCL
-    {
-        private final static CCL s_instance = new CCL (Character.MAX_VALUE);
-    }
-
     public static CCL getByteCCL ()
     {
         return ByteCCL.s_instance;
@@ -72,7 +62,7 @@ public class CCL
 
     private final HashMap<String, boolean[]> m_posixCCL;
 
-    private CCL (int maxSymbol)
+    CCL (int maxSymbol)
     {
         MAX_SYMBOL = maxSymbol + 1;
         EOF = MAX_SYMBOL;

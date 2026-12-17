@@ -411,7 +411,7 @@ report_template_coverage ()
 	local classes=target/template-coverage-tool
 	rm -rf "$classes"
 	mkdir -p "$classes"
-	"$JAVA_HOME/bin/javac" -nowarn -d "$classes" tests/bin/TemplateCoverageJaCoCoReport.java
+	"$JAVA_HOME/bin/javac" -nowarn -d "$classes" tests/bin/*.java
 	"$JAVA_HOME/bin/java" -cp "$classes" TemplateCoverageJaCoCoReport target/template-coverage \
 		target/jacoco-generated target/site/jacoco-generated \
 		target/site/jacoco-generated/template.txt target/site/jacoco-generated/template.md \

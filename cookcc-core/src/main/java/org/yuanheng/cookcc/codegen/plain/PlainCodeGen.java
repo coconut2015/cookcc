@@ -26,24 +26,12 @@ import org.yuanheng.cookcc.codegen.options.OutputOption;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 
-import freemarker.template.Template;
-
 /**
  * @author  Heng Yuan
  */
 public class PlainCodeGen extends TemplatedCodeGen implements CodeGen
 {
     public final static String TEMPLATE_URI = "templates/plain/plain.ftl";
-
-    private static class Resources
-    {
-        private static Template template;
-
-        static
-        {
-            template = getTemplate (TEMPLATE_URI);
-        }
-    }
 
     private final OutputOption m_outputOption = new OutputOption ();
 
@@ -73,7 +61,7 @@ public class PlainCodeGen extends TemplatedCodeGen implements CodeGen
             writer = new StringWriter ();
         }
         setup (map, doc);
-        TemplateCoverage.process (Resources.template, map, writer);
+        TemplateCoverage.process (PlainResources.template, map, writer);
         writer.close ();
         if (bufferFirst)
         {

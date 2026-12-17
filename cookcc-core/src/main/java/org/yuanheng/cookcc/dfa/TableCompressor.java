@@ -32,52 +32,6 @@ class TableCompressor
     /** A state whose default chain is already this deep is not used as a template. */
     final static int MAX_CHAIN_DEPTH = 3;
 
-    private static class ErrorVector implements Comparable<ErrorVector>
-    {
-        private short[] m_error;
-
-        public ErrorVector (DFARow row, short defaultValue)
-        {
-            m_error = row.getStates ().clone ();
-
-            // Like flex's templates, the error vector holds the default value on every
-            // column that is not an error. Columns where the row differs from the default
-            // are stored in the row itself, which is probed first, so they never reach
-            // the error vector.
-            for (int i = 0; i < m_error.length; ++i)
-            {
-                if (m_error[i] != 0)
-                {
-                    m_error[i] = defaultValue;
-                }
-            }
-        }
-
-        public short[] getError ()
-        {
-            return m_error;
-        }
-
-        public void setError (short[] error)
-        {
-            m_error = error;
-        }
-
-        @Override
-        public int compareTo (ErrorVector other)
-        {
-            int size = m_error.length;
-            for (int i = 0; i < size; ++i)
-            {
-                if (m_error[i] != other.m_error[i])
-                {
-                    return m_error[i] - other.m_error[i];
-                }
-            }
-            return 0;
-        }
-    }
-
     private final DFATable m_dfa;
     private final DFATable m_dfaCopy;
 

@@ -17,8 +17,6 @@ package freemarker.core;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,8 +24,8 @@ import org.yuanheng.cookcc.doc.RhsDoc;
 import org.yuanheng.cookcc.parser.Production;
 
 import freemarker.ext.beans.BeanModel;
-import freemarker.ext.beans.MapModel;
-import freemarker.template.*;
+import freemarker.template.TemplateException;
+import freemarker.template.TemplateModel;
 
 /**
  * The <code>?type</code> FreeMarker built-in, which casts a value reference
@@ -66,43 +64,6 @@ public class TypeBI extends BuiltIn
             throw new UnexpectedTypeException (target, model, "bean", new Class[] { BeanModel.class }, env);
         BeanModel seq = (BeanModel)model;
         return new TypeBuilder (seq);
-    }
-
-    /**
-     * The method returned by <code>?type</code>.  See the class description
-     * for its arguments.
-     */
-    @SuppressWarnings ("rawtypes")
-    private class TypeBuilder implements TemplateMethodModelEx
-    {
-        /** The production of the rule whose action is being generated. */
-        private final Production m_production;
-
-        private TypeBuilder (BeanModel str)
-        {
-            super ();
-            m_production = (Production)((RhsDoc)str.getWrappedObject ()).getProperty ("Production");
-        }
-
-        @Override
-        @SuppressWarnings ("unchecked")
-        public TemplateModel exec (List args) throws TemplateModelException
-        {
-            String t = ((SimpleScalar)args.get (0)).getAsString ();
-            int sym;
-            if ("$".equals (t))
-                sym = m_production.getSymbol ();
-            else
-                sym = m_production.getProduction ()[Integer.parseInt (t) - 1];
-
-            MessageFormat format = ((Map<Integer, MessageFormat>)((MapModel)args.get (1)).getWrappedObject ()).get (sym);
-
-            if (format == null)
-                return (SimpleScalar)args.get (2);
-
-            String text = ((SimpleScalar)args.get (2)).getAsString ();
-            return new SimpleScalar (format.format (new Object[]{text}));
-        }
     }
 
     /**

@@ -48,7 +48,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 public class TaskTest
 {
-    private static final String COOKCC_PATH = "cookcc.jar";
+    static final String COOKCC_PATH = "cookcc.jar";
     private static final String PROCESSOR = "org.yuanheng.cookcc.input.ap.CookCCProcessor";
 
     @TempDir
@@ -66,49 +66,6 @@ public class TaskTest
         File file = new File (tmp, name);
         Assertions.assertTrue (file.createNewFile (), "Unable to create file " + file);
         return file;
-    }
-
-    /**
-     * A task that records the commands instead of executing them.
-     */
-    private static class RecordingTask extends Task
-    {
-        final List<String> executables = new ArrayList<String> ();
-        final List<List<String>> commands = new ArrayList<List<String>> ();
-        boolean fail;
-
-        @Override
-        protected String getCookCCPath ()
-        {
-            return COOKCC_PATH;
-        }
-
-        @Override
-        protected boolean executeCmd (Commandline cmd)
-        {
-            executables.add (new File (cmd.getExecutable ()).getName ());
-            commands.add (Arrays.asList (cmd.getArguments ()));
-            // executeCmd returns true on failure.
-            return fail;
-        }
-    }
-
-    /**
-     * A task that records the messages it logs.
-     */
-    private static class LoggingTask extends Task
-    {
-        final List<String> errors = new ArrayList<String> ();
-        final List<String> warnings = new ArrayList<String> ();
-
-        @Override
-        public void log (String msg, int msgLevel)
-        {
-            if (msgLevel == Project.MSG_ERR)
-                errors.add (msg);
-            else if (msgLevel == Project.MSG_WARN)
-                warnings.add (msg);
-        }
     }
 
     private static Task.Option option (String name, String value)
@@ -497,21 +454,6 @@ public class TaskTest
     {
         Assertions.assertTrue (file.getParentFile ().isDirectory () || file.getParentFile ().mkdirs ());
         Files.write (file.toPath (), text.getBytes (StandardCharsets.UTF_8));
-    }
-
-    /**
-     * A task that runs javac with the real CookCC annotation processor, which
-     * Maven puts on the class path of the tests.
-     */
-    private static class JavacTask extends Task
-    {
-        @Override
-        protected String getCookCCPath ()
-        {
-            // Surefire starts the tests with a manifest-only jar, so
-            // java.class.path does not have the test class path.
-            return System.getProperty ("surefire.test.class.path", System.getProperty ("java.class.path"));
-        }
     }
 
     /**

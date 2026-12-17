@@ -29,47 +29,11 @@ import java.util.List;
  */
 public class GroupPosition
 {
-    /**
-     * A search for the next character that is in a set, or for the end of the
-     * match if there is none, followed by a fixed distance.
-     */
-    public static class Scan
-    {
-        private final String m_chars;
-        private final int m_skip;
-
-        private Scan (String chars, int skip)
-        {
-            m_chars = chars;
-            m_skip = skip;
-        }
-
-        /**
-         * Gets the character set.
-         *
-         * @return  the first and the last character of each range in the set.
-         */
-        public String getChars ()
-        {
-            return m_chars;
-        }
-
-        /**
-         * Gets the distance to add after the search.
-         *
-         * @return  the number of characters.
-         */
-        public int getSkip ()
-        {
-            return m_skip;
-        }
-    }
-
     private final int m_offset;
     private final boolean m_fromEnd;
-    private final List<Scan> m_scans;
+    private final List<GroupScan> m_scans;
 
-    private GroupPosition (int offset, boolean fromEnd, List<Scan> scans)
+    private GroupPosition (int offset, boolean fromEnd, List<GroupScan> scans)
     {
         m_offset = offset;
         m_fromEnd = fromEnd;
@@ -84,7 +48,7 @@ public class GroupPosition
      */
     public static GroupPosition atStart (int offset)
     {
-        return new GroupPosition (offset, false, Collections.<Scan>emptyList ());
+        return new GroupPosition (offset, false, Collections.<GroupScan>emptyList ());
     }
 
     /**
@@ -95,7 +59,7 @@ public class GroupPosition
      */
     public static GroupPosition atEnd (int offset)
     {
-        return new GroupPosition (offset, true, Collections.<Scan>emptyList ());
+        return new GroupPosition (offset, true, Collections.<GroupScan>emptyList ());
     }
 
     /**
@@ -110,9 +74,9 @@ public class GroupPosition
         {
             return new GroupPosition (m_fromEnd ? m_offset - length : m_offset + length, m_fromEnd, m_scans);
         }
-        List<Scan> scans = new ArrayList<Scan> (m_scans);
-        Scan last = scans.remove (scans.size () - 1);
-        scans.add (new Scan (last.getChars (), last.getSkip () + length));
+        List<GroupScan> scans = new ArrayList<GroupScan> (m_scans);
+        GroupScan last = scans.remove (scans.size () - 1);
+        scans.add (new GroupScan (last.getChars (), last.getSkip () + length));
         return new GroupPosition (m_offset, m_fromEnd, scans);
     }
 
@@ -126,8 +90,8 @@ public class GroupPosition
      */
     public GroupPosition scan (String chars)
     {
-        List<Scan> scans = new ArrayList<Scan> (m_scans);
-        scans.add (new Scan (chars, 0));
+        List<GroupScan> scans = new ArrayList<GroupScan> (m_scans);
+        scans.add (new GroupScan (chars, 0));
         return new GroupPosition (m_offset, m_fromEnd, scans);
     }
 
@@ -141,7 +105,7 @@ public class GroupPosition
         return m_fromEnd;
     }
 
-    public List<Scan> getScans ()
+    public List<GroupScan> getScans ()
     {
         return m_scans;
     }

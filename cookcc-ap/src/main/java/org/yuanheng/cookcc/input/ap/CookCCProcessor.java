@@ -30,7 +30,6 @@ import javax.tools.*;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.codegen.TemplateCoverage;
-import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
@@ -46,31 +45,12 @@ import com.sun.source.tree.Tree;
 import com.sun.source.util.TreePath;
 import com.sun.source.util.Trees;
 
-import freemarker.template.Template;
-
 /**
  * @author  Heng Yuan
  */
 public class CookCCProcessor implements Processor
 {
     public final static String TEMPLATE_URI = "templates/javaap/javaap.ftl";
-
-    private static class Resources
-    {
-        private static Template template;
-
-        static
-        {
-            try
-            {
-                template = TemplatedCodeGen.getTemplate (TEMPLATE_URI);
-            }
-            catch (Exception ex)
-            {
-                ex.printStackTrace ();
-            }
-        }
-    }
 
     private static void addTokens (Document doc, Collection<TokensDoc> tokens)
     {
@@ -454,7 +434,7 @@ public class CookCCProcessor implements Processor
                 map.put ("child", inputClass);
                 if (doc.getLexer () != null)
                     map.put ("states", doc.getLexer ().getLexerStates ());
-                TemplateCoverage.process (Resources.template, map, sw);
+                TemplateCoverage.process (ProcessorResources.template, map, sw);
                 doc.addCode ("default", sw.toString ());
             }
             catch (Exception ex)

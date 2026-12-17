@@ -56,6 +56,8 @@ class GroupLocator
      */
     private final Map<String, int[]> m_ranges = new LinkedHashMap<String, int[]> ();
     private final List<Pattern> m_items = new ArrayList<Pattern> ();
+    /** whether each item ignores case */
+    private final BitSet m_nocaseItems = new BitSet ();
 
     /**
      * @param   ccl         the character set of the lexer.
@@ -85,7 +87,7 @@ class GroupLocator
         {
             return Collections.emptyList ();
         }
-        addItems (pattern);
+        addItems (pattern, m_nocase);
         GroupPosition[] positions = getFixedPositions ();
         for (int[] range : m_ranges.values ())
         {
@@ -122,8 +124,9 @@ class GroupLocator
      * Splits a pattern into items, and finds which items are in each group.
      *
      * @param   pattern the pattern.
+     * @param   nocase  whether the pattern ignores case.
      */
-    private void addItems (Pattern pattern)
+    private void addItems (Pattern pattern, boolean nocase)
     {
         if (pattern instanceof GroupPattern)
         {
@@ -133,15 +136,20 @@ class GroupLocator
             {
                 throw error ("duplicate group name " + group.getName ());
             }
-            addItems (group.getPattern ());
+            addItems (group.getPattern (), nocase);
             range[1] = m_items.size ();
         }
         else if (pattern instanceof ChainPattern)
         {
             for (Pattern item : ((ChainPattern)pattern).getPatterns ())
             {
-                addItems (item);
+                addItems (item, nocase);
             }
+        }
+        else if (pattern instanceof NocasePattern)
+        {
+            NocasePattern nocasePattern = (NocasePattern)pattern;
+            addItems (nocasePattern.getPattern (), nocasePattern.isNocase ());
         }
         else if (pattern.hasSubExpression ())
         {
@@ -149,6 +157,7 @@ class GroupLocator
         }
         else
         {
+            m_nocaseItems.set (m_items.size (), nocase);
             m_items.add (pattern);
         }
     }
@@ -197,7 +206,7 @@ class GroupLocator
         for (int i = size - 1; i >= 0; --i)
         {
             NFA start = factory.createNFA ();
-            start.nocase = m_nocase;
+            start.nocase = m_nocaseItems.get (i);
             NFA end = m_items.get (i).constructNFA (factory, start);
             chars[i] = new BitSet ();
             addChars (start, chars[i], false, new HashSet<NFA> ());

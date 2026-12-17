@@ -1,0 +1,56 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc main="true">
+	<lexer>
+		<!-- a shortcut follows the flags of the group that it is used in -->
+		<shortcut name="kw">select|from</shortcut>
+		<rule>
+			<pattern><![CDATA[0(?i:x[0-9a-f]+)]]></pattern>
+			<action>System.out.println ("hex [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[ab(?-i:cd)]]></pattern>
+			<action>System.out.println ("mixed [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[(?i:{kw})]]></pattern>
+			<action>System.out.println ("keyword [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["<<"...">>"]]></pattern>
+			<action>System.out.println ("line [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["<<"(?s:.{3})">>"]]></pattern>
+			<action>System.out.println ("any [" + yyText ().replace ("\n", "\\n") + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[(?:xy)+(?# one or more)z]]></pattern>
+			<action>System.out.println ("repeat [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[(?# at the start of a line)^"#"[a-z]+]]></pattern>
+			<action>System.out.println ("directive [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[(?i:e)/(?i:nd)]]></pattern>
+			<action>System.out.println ("trail [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["@"(?i:(?<name>[a-z]+))1]]></pattern>
+			<action>System.out.println ("name [" + yyText ("name") + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[[ \n]+]]></pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[.]]></pattern>
+			<action>System.out.println ("other [" + yyText () + "]");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

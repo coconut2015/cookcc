@@ -158,6 +158,71 @@ public class PatternParserTest
         Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
     }
 
+    /**
+     * Checks (?:r), (?i:r), (?s:r) and comments.
+     */
+    @Test
+    public void testFlags () throws Exception
+    {
+        Assertions.assertEquals ("(abc)", ccl ("a(?:b)c"));
+        Assertions.assertEquals ("(ab)*", ccl ("(?:ab)*"));
+        Assertions.assertEquals ("(a(?i:b)c)", ccl ("a(?i:b)c"));
+        Assertions.assertEquals ("(?i:(a(?-i:b)))", ccl ("(?i:a(?-i:b))"));
+        // a flag after the - wins, like in flex
+        Assertions.assertEquals ("(?-i:a)", ccl ("(?i-i:a)"));
+        Assertions.assertEquals ("a", ccl ("(?-:a)"));
+
+        // . matches a new line only inside (?s:r), shown as ALL
+        Assertions.assertEquals ("(ALL.)", ccl ("(?s:.)."));
+        Assertions.assertEquals ("(ALLALL(ALL|b))", ccl ("(?s:(.)(?:.)(.|bc*))").replace ("(bc*)", "b"));
+        Assertions.assertEquals ("(ALL.ALL)", ccl ("(?s:.(?-s:.).)"));
+        Assertions.assertEquals ("(?i:ALL)", ccl ("(?is:.)"));
+
+        Assertions.assertEquals ("(ab)", ccl ("a(?# a ( comment)b"));
+        Assertions.assertEquals ("a+", ccl ("a(?#)+"));
+        // not in quotes
+        Assertions.assertEquals (ccl ("\\(\\?#a\\)"), ccl ("\"(?#a)\""));
+    }
+
+    /**
+     * Checks that a comment does not hide the start of the line.
+     */
+    @Test
+    public void testCommentBeforeBOL () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        Assertions.assertTrue (parser.parse (0, 1, "(?#x)(?#y)^a").isBol ());
+        Assertions.assertFalse (parser.parse (0, 1, "b(?#x)^a").isBol ());
+    }
+
+    @Test
+    public void testUnsupportedGroups () throws Exception
+    {
+        String[][] errors =
+        {
+            { "a(?=b)", "lookahead, (?=r), is not supported.  Use trailing context" },
+            { "(?!a)b", "negative lookahead, (?!r), is not supported" },
+            { "(?<=a)b", "lookbehind, (?<=r), is not supported" },
+            { "(?<!a)b", "lookbehind, (?<!r), is not supported" },
+            { "(?>a)", "atomic groups, (?>r), are not supported" },
+            { "a(?R)", "recursion, (?R), is not supported" },
+            { "(?(1)a|b)", "conditional patterns" },
+            { "(?1)", "(?1 is not supported" },
+            { "(?|a)", "(?| is not supported" },
+            { "(?P<n>a)", "invalid named group" },
+            { "(?<na", "invalid named group" },
+            { "(?i)a", "(?i) is not supported.  Write (?i:r)" },
+            { "(?x:a)", "unknown flag in (?x:r).  The flags are i and s" },
+            { "a(?#b", "the comment (?# has no closing )" },
+            { "a(?", "(? is not supported" },
+        };
+        for (String[] error : errors)
+        {
+            LexerException ex = Assertions.assertThrows (LexerException.class, () -> ccl (error[0]), error[0]);
+            Assertions.assertTrue (ex.toString ().contains (error[1]), ex.toString ());
+        }
+    }
+
     private static void append (StringBuilder builder, GroupPosition position)
     {
         builder.append (position.isFromEnd () ? " -" : " ").append (position.getOffset ());
@@ -263,6 +328,10 @@ public class PatternParserTest
         Assertions.assertEquals ("a 0 0[XX];", groups ("(?<a>[a-z]+)X[0-9]*", false));
         checkNotLocated ("where group a ends", "(?<a>[a-z]+)X[0-9]*", true);
         Assertions.assertEquals ("a 0 0[XXxx];", groups ("(?<a>[0-9]+)x[0-9]*", true));
+        Assertions.assertEquals ("a 0 0[XX];", groups ("(?<a>[a-z]+)(?:X)[0-9]*", false));
+        checkNotLocated ("where group a ends", "(?<a>[a-z]+)(?i:X)[0-9]*", false);
+        Assertions.assertEquals ("a 0 0[XXxx];", groups ("(?i:(?<a>[0-9]+)x)[0-9]*", false));
+        Assertions.assertEquals ("a 0 0[XX];", groups ("(?<a>(?-i:[a-z])+)(?-i:X)[0-9]*", true));
     }
 
     /**

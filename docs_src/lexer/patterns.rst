@@ -65,6 +65,12 @@ Patterns
    * - ``(?<name>r)``
      - ``r``, as a named group. ``yyText ("name")`` returns the text it
        matched. See :ref:`lexer-named-groups`. (Since 1.0.)
+   * - ``(?:r)``
+     - The same as ``(r)``. (Since 1.0.)
+   * - ``(?i:r)``, ``(?s:r)``
+     - ``r``, with flags that apply only to ``r``; see `Flags`_. (Since 1.0.)
+   * - ``(?# text)``
+     - A comment, which is ignored. It ends at the first ``)``. (Since 1.0.)
    * - ``rs``
      - ``r`` followed by ``s``.
    * - ``r|s``
@@ -81,6 +87,35 @@ Patterns
    * - ``<<EOF>>``
      - The end of the input. If the pattern is only ``<<EOF>>``,
        ``yyText ()`` returns ``null``.
+
+Flags
+-----
+
+.. versionadded:: 1.0
+
+``(?i:r)`` turns a flag on for ``r``, and ``(?-i:r)`` turns it off. Like in
+flex, flags can be combined: ``(?is:r)`` turns on both, and ``(?i-s:r)`` turns
+on ``i`` and turns off ``s``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 90
+
+   * - Flag
+     - Meaning
+   * - ``i``
+     - Ignore case. For example, ``0(?i:x[0-9a-f]+)`` matches ``0x1F`` and
+       ``0X1f``. The ``nocase`` attribute of a pattern does the same for the
+       whole pattern, and ``(?-i:r)`` turns it off for a part.
+   * - ``s``
+     - ``.`` also matches ``\n``.
+
+The flags of a group also apply to the groups and the shortcuts inside it.
+
+The flag ``x`` of flex is not supported. Neither are the lookahead, lookbehind
+and other ``(?`` groups of Perl-style regular expressions; CookCC reports an
+error that names them. Instead of a lookahead at the end of a pattern, use
+:ref:`trailing context <lexer-trailing-context>`.
 
 Escape sequences
 ----------------

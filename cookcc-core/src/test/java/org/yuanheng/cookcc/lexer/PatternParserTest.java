@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import org.yuanheng.cookcc.doc.GroupPosition;
+import org.yuanheng.cookcc.doc.GroupScan;
 import org.yuanheng.cookcc.doc.PatternGroup;
 import org.yuanheng.cookcc.exception.LexerException;
 
@@ -226,7 +227,7 @@ public class PatternParserTest
     private static void append (StringBuilder builder, GroupPosition position)
     {
         builder.append (position.isFromEnd () ? " -" : " ").append (position.getOffset ());
-        for (GroupPosition.Scan scan : position.getScans ())
+        for (GroupScan scan : position.getScans ())
         {
             builder.append ('[').append (scan.getChars ()).append (']');
             if (scan.getSkip () > 0)

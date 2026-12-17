@@ -13,22 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
+import java.io.*;
 import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.*;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -60,48 +47,8 @@ import org.w3c.dom.NodeList;
  */
 public class TemplateCoverageJaCoCoReport
 {
-    /** one marker hit: the marker's template line and the output line */
-    private static class Hit
-    {
-        final int templateLine;
-        final int outputLine;
-
-        Hit (int templateLine, int outputLine)
-        {
-            this.templateLine = templateLine;
-            this.outputLine = outputLine;
-        }
-    }
-
-    /** one template run */
-    private static class Run
-    {
-        String template;
-        String hash;
-        final List<Hit> hits = new ArrayList<Hit> ();
-    }
-
-    /** the coverage of one template */
-    private static class TemplateInfo
-    {
-        final String name;
-        int[] markers = new int[0];
-        final TreeSet<Integer> generated = new TreeSet<Integer> ();
-        final TreeSet<Integer> withCode = new TreeSet<Integer> ();
-        final TreeSet<Integer> executed = new TreeSet<Integer> ();
-        int runs;
-        int mappedFiles;
-        List<String> source;
-        String path;
-
-        TemplateInfo (String name)
-        {
-            this.name = name;
-        }
-    }
-
     private final Map<String, TemplateInfo> m_templates = new TreeMap<String, TemplateInfo> ();
-    private final Map<String, Run> m_runsByHash = new HashMap<String, Run> ();
+    private final Map<String, TemplateRun> m_runsByHash = new HashMap<String, TemplateRun> ();
 
     public static void main (String[] args) throws Exception
     {
@@ -203,7 +150,7 @@ public class TemplateCoverageJaCoCoReport
             {
                 continue;
             }
-            Run run = new Run ();
+            TemplateRun run = new TemplateRun ();
             int[] markers = null;
             for (String line : readLines (file))
             {
@@ -227,7 +174,7 @@ public class TemplateCoverageJaCoCoReport
                 else if (line.startsWith ("hit "))
                 {
                     String[] parts = line.split (" ");
-                    run.hits.add (new Hit (Integer.parseInt (parts[1]), Integer.parseInt (parts[2])));
+                    run.hits.add (new TemplateHit (Integer.parseInt (parts[1]), Integer.parseInt (parts[2])));
                 }
             }
             if (run.template == null)
@@ -240,7 +187,7 @@ public class TemplateCoverageJaCoCoReport
             {
                 info.markers = markers;
             }
-            for (Hit hit : run.hits)
+            for (TemplateHit hit : run.hits)
             {
                 info.generated.add (hit.templateLine);
             }
@@ -310,7 +257,7 @@ public class TemplateCoverageJaCoCoReport
                     {
                         continue;
                     }
-                    Run run = m_runsByHash.get (hash (readText (file)));
+                    TemplateRun run = m_runsByHash.get (hash (readText (file)));
                     if (run == null)
                     {
                         continue;
@@ -344,10 +291,10 @@ public class TemplateCoverageJaCoCoReport
      * Finds the marker that ran last before an output line: the region
      * that produced the line.
      */
-    private static int findRegion (Run run, int outputLine)
+    private static int findRegion (TemplateRun run, int outputLine)
     {
         int region = -1;
-        for (Hit hit : run.hits)
+        for (TemplateHit hit : run.hits)
         {
             if (hit.outputLine < 0)
             {

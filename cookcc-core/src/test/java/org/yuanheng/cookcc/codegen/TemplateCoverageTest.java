@@ -15,17 +15,9 @@
  */
 package org.yuanheng.cookcc.codegen;
 
-import java.io.File;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.StringReader;
-import java.io.StringWriter;
+import java.io.*;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -66,7 +58,7 @@ public class TemplateCoverageTest
     @Test
     public void testAddMarkers ()
     {
-        TemplateCoverage.MarkedSource marked = TemplateCoverage.addMarkers (TEMPLATE);
+        MarkedSource marked = TemplateCoverage.addMarkers (TEMPLATE);
         // start, macro line, if, the </#if> that ends line 8, else, /if, list,
         // nested if, nested /if, /list; not the commented-out <#if never>
         Assertions.assertEquals ("[0, 1, 7, 8, 9, 11, 12, 13, 15, 16]",

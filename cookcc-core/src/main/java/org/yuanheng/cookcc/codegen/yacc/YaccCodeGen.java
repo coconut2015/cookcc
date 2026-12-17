@@ -20,28 +20,15 @@ import java.io.OutputStreamWriter;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import freemarker.template.Template;
 
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.codegen.TemplateCoverage;
 import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.options.OutputOption;
-import org.yuanheng.cookcc.doc.Document;
-import org.yuanheng.cookcc.doc.GrammarDoc;
-import org.yuanheng.cookcc.doc.IgnoreDoc;
-import org.yuanheng.cookcc.doc.ParserDoc;
-import org.yuanheng.cookcc.doc.RhsDoc;
-import org.yuanheng.cookcc.doc.TokensDoc;
-import org.yuanheng.cookcc.doc.TypeDoc;
+import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.parser.Parser;
 
@@ -53,77 +40,6 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
     public final static String TEMPLATE_URI = "templates/yacc/yacc.ftl";
 
     private final static Pattern CAST_FORMAT_PATTERN = Pattern.compile ("^\\(\\(([^)]+)\\)\\{0\\}\\)$");
-
-    private static class Resources
-    {
-        private static Template template;
-
-        static
-        {
-            template = getTemplate (TEMPLATE_URI);
-        }
-    }
-
-    /**
-     * Template view model for one grammar rule.
-     *
-     * @author  Heng Yuan
-     */
-    public static class GrammarView
-    {
-        private final String m_rule;
-        private final List<RhsView> m_rhs;
-
-        public GrammarView (String rule, List<RhsView> rhs)
-        {
-            m_rule = rule;
-            m_rhs = rhs;
-        }
-
-        public String getRule ()
-        {
-            return m_rule;
-        }
-
-        public List<RhsView> getRhs ()
-        {
-            return m_rhs;
-        }
-    }
-
-    /**
-     * Template view model for one right-hand side of a grammar rule.
-     *
-     * @author  Heng Yuan
-     */
-    public static class RhsView
-    {
-        private final String m_terms;
-        private final String m_precedence;
-        private final String m_action;
-
-        public RhsView (String terms, String precedence, String action)
-        {
-            m_terms = terms;
-            m_precedence = precedence;
-            m_action = action;
-        }
-
-        public String getTerms ()
-        {
-            return m_terms;
-        }
-
-        public String getPrecedence ()
-        {
-            return m_precedence;
-        }
-
-        public String getAction ()
-        {
-            return m_action;
-        }
-    }
 
     private final OutputOption m_outputOption = new OutputOption ();
 
@@ -156,7 +72,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
             writer = new StringWriter ();
         }
         Map<String, Object> map = buildModel (doc);
-        TemplateCoverage.process (Resources.template, map, writer);
+        TemplateCoverage.process (YaccResources.template, map, writer);
         writer.close ();
         if (bufferFirst)
         {

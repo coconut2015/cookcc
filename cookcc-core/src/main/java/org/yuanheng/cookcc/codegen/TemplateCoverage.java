@@ -15,14 +15,7 @@
  */
 package org.yuanheng.cookcc.codegen;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.Reader;
-import java.io.Writer;
+import java.io.*;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -33,13 +26,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import freemarker.core.Environment;
-import freemarker.template.SimpleScalar;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateMethodModelEx;
-import freemarker.template.TemplateModelException;
-import freemarker.template.TemplateNumberModel;
 
 /**
  * Records which parts of the FreeMarker templates a code generation run
@@ -71,127 +60,9 @@ public class TemplateCoverage
     private final static Pattern s_directive = Pattern.compile (
         "</?#(if|elseif|else|list|items|sep|switch|case|default|on|macro|function|attempt|recover)\\b");
 
-    private final static ThreadLocal<Recorder> s_recorder = new ThreadLocal<Recorder> ();
+    final static ThreadLocal<TemplateRecorder> s_recorder = new ThreadLocal<TemplateRecorder> ();
 
     private final static Map<String, int[]> s_markers = new HashMap<String, int[]> ();
-
-    /**
-     * The template source with markers, and the template lines of the
-     * markers.
-     */
-    public static class MarkedSource
-    {
-        private final String m_source;
-        private final int[] m_markers;
-
-        MarkedSource (String source, int[] markers)
-        {
-            m_source = source;
-            m_markers = markers;
-        }
-
-        public String getSource ()
-        {
-            return m_source;
-        }
-
-        /**
-         * Gets the template lines of the markers.  0 is the marker at the
-         * start of the template, any other value is the line of the
-         * directive that the marker follows.
-         *
-         * @return  the marker lines in ascending order.
-         */
-        public int[] getMarkers ()
-        {
-            return m_markers;
-        }
-    }
-
-    /**
-     * Counts the output lines and keeps the output text of one run.
-     */
-    private static class CountingWriter extends Writer
-    {
-        private final Writer m_out;
-        private final StringBuilder m_text = new StringBuilder ();
-        private int m_line = 1;
-
-        CountingWriter (Writer out)
-        {
-            m_out = out;
-        }
-
-        @Override
-        public void write (char[] buffer, int offset, int length) throws IOException
-        {
-            for (int i = offset; i < offset + length; ++i)
-            {
-                if (buffer[i] == '\n')
-                {
-                    ++m_line;
-                }
-            }
-            m_text.append (buffer, offset, length);
-            m_out.write (buffer, offset, length);
-        }
-
-        @Override
-        public void flush () throws IOException
-        {
-            m_out.flush ();
-        }
-
-        @Override
-        public void close () throws IOException
-        {
-            m_out.close ();
-        }
-    }
-
-    /**
-     * The markers that one run has passed.
-     */
-    private static class Recorder
-    {
-        private final CountingWriter m_writer;
-        private final StringBuilder m_hits = new StringBuilder ();
-
-        Recorder (CountingWriter writer)
-        {
-            m_writer = writer;
-        }
-
-        void hit (int templateLine)
-        {
-            int outputLine = -1;
-            Environment env = Environment.getCurrentEnvironment ();
-            // output captured elsewhere (for example in a variable) has no line
-            if (env != null && env.getOut () == m_writer)
-            {
-                outputLine = m_writer.m_line;
-            }
-            m_hits.append ("hit ").append (templateLine).append (' ').append (outputLine).append ('\n');
-        }
-    }
-
-    /**
-     * The FreeMarker method that a marker calls.
-     */
-    private static class MarkMethod implements TemplateMethodModelEx
-    {
-        @Override
-        public Object exec (List arguments) throws TemplateModelException
-        {
-            Recorder recorder = s_recorder.get ();
-            if (recorder != null && arguments.size () == 1
-                && arguments.get (0) instanceof TemplateNumberModel)
-            {
-                recorder.hit (((TemplateNumberModel)arguments.get (0)).getAsNumber ().intValue ());
-            }
-            return new SimpleScalar ("");
-        }
-    }
 
     /**
      * Gets the output directory.
@@ -386,8 +257,8 @@ public class TemplateCoverage
             return;
         }
         CountingWriter writer = new CountingWriter (out);
-        Recorder recorder = new Recorder (writer);
-        Recorder previous = s_recorder.get ();
+        TemplateRecorder recorder = new TemplateRecorder (writer);
+        TemplateRecorder previous = s_recorder.get ();
         s_recorder.set (recorder);
         try
         {
@@ -401,7 +272,7 @@ public class TemplateCoverage
         write (dir, template, writer.m_text.toString (), recorder);
     }
 
-    private static void write (File dir, Template template, String text, Recorder recorder)
+    private static void write (File dir, Template template, String text, TemplateRecorder recorder)
         throws IOException
     {
         if (!dir.isDirectory () && !dir.mkdirs ())

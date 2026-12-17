@@ -15,53 +15,14 @@
  */
 package org.yuanheng.cookcc;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import org.yuanheng.cookcc.interfaces.OptionHandler;
 
 /**
  * @author  Heng Yuan
  */
 public class OptionMapTest
 {
-    /** Records the values passed to it. */
-    private static class RecordingHandler implements OptionHandler
-    {
-        final String m_option;
-        final boolean m_requireArguments;
-        final List<String> m_values = new ArrayList<String> ();
-
-        RecordingHandler (String option, boolean requireArguments)
-        {
-            m_option = option;
-            m_requireArguments = requireArguments;
-        }
-
-        public String getOption ()
-        {
-            return m_option;
-        }
-
-        public boolean requireArguments ()
-        {
-            return m_requireArguments;
-        }
-
-        public void handleOption (String value)
-        {
-            m_values.add (value);
-        }
-
-        public String toString ()
-        {
-            return m_option + "\thelp for " + m_option;
-        }
-    }
-
     @Test
     public void testFlagOption () throws Exception
     {

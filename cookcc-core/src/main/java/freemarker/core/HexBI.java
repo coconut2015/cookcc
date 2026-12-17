@@ -15,9 +15,9 @@
  */
 package freemarker.core;
 
-import java.util.List;
-
-import freemarker.template.*;
+import freemarker.template.TemplateException;
+import freemarker.template.TemplateModel;
+import freemarker.template.TemplateNumberModel;
 
 /**
  * The <code>?hex</code> FreeMarker built-in, which formats a number in
@@ -49,41 +49,4 @@ public class HexBI extends BuiltIn
         return new Hexanizer (nModel.getAsNumber ().intValue ());
     }
 
-    /**
-     * The method returned by <code>?hex</code>.  It takes one argument, the
-     * minimum number of digits, and returns the formatted string.
-     */
-    @SuppressWarnings ("rawtypes")
-    private class Hexanizer implements TemplateMethodModelEx
-    {
-        /** The number to format. */
-        int value;
-
-        Hexanizer (int value)
-        {
-            super ();
-            this.value = value;
-        }
-
-        public TemplateModel exec (List args) throws TemplateModelException
-        {
-            if (args.size () != 1)
-                throw new TemplateModelException ("number?hex(...) requires exactly 1 argument");
-
-            Object obj = args.get (0);
-            if (!(obj instanceof TemplateNumberModel))
-                throw new TemplateModelException ("Parameter to ?hex(...) must be a number.");
-
-            String strValue = Integer.toHexString (value);
-            int minLength = ((TemplateNumberModel)obj).getAsNumber ().intValue ();
-            int numLeadingZeros = minLength - strValue.length ();
-            String prependStr = "";
-            while (numLeadingZeros > 0)
-            {
-                prependStr += "0";
-                numLeadingZeros--;
-            }
-            return new SimpleScalar (prependStr + strValue);
-        }
-    }
 }

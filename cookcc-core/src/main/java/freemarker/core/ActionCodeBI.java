@@ -16,15 +16,12 @@
 package freemarker.core;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import freemarker.ext.beans.StringModel;
 import freemarker.template.TemplateException;
-import freemarker.template.TemplateMethodModelEx;
 import freemarker.template.TemplateModel;
-import freemarker.template.TemplateModelException;
 
 /**
  * The <code>?actioncode</code> FreeMarker built-in, which splits a parser
@@ -58,28 +55,6 @@ public class ActionCodeBI extends BuiltIn
             throw new UnexpectedTypeException (target, model, "string", new Class[] { StringModel.class }, env);
         StringModel seq = (StringModel)model;
         return new ActionCodeBuilder (seq);
-    }
-
-    /**
-     * The method returned by <code>?actioncode</code>.  Calling it, with no
-     * arguments, returns the split action code as a sequence of strings.
-     */
-    private class ActionCodeBuilder implements TemplateMethodModelEx
-    {
-        /** The action code to split. */
-        private final StringModel m_str;
-
-        private ActionCodeBuilder (StringModel str)
-        {
-            super ();
-            m_str = str;
-        }
-
-        @SuppressWarnings ("rawtypes")
-        public TemplateModel exec (List args) throws TemplateModelException
-        {
-            return new StringArraySequence (parseActionCode (m_str.getAsString ()));
-        }
     }
 
     /**

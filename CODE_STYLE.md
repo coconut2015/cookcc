@@ -144,6 +144,10 @@ package org.yuanheng.cookcc.example;
 - Generic instantiation spells out the type arguments, no diamond:
   `new HashMap<String, GrammarDoc> ()`.
 - Use `@Override` on overriding methods.
+- **One class per file.** Avoid nested classes, since a class is easier to find by its file name. Put a
+  helper class in its own file with package scope, and give it a name that is clear in the whole
+  package. Anonymous classes are fine. Exceptions are generated code, the `Token` enum of a grammar,
+  and nested classes that are already part of the public API, such as `Task.Option`.
 - Make fields `final` when they are assigned only in the constructor.
 - Generated output (templates, codegen) must stay free of runtime dependencies.
 

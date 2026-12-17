@@ -63,6 +63,10 @@ it, so ``javac`` fails, and with it the Maven plugin or Ant task that runs it:
            ^
    1 error
 
+Conflicts in the grammar are reported in the same way, as ``javac`` warnings
+on a ``@Rule``; see :ref:`parser-conflicts`. ``-Aquiet`` turns them off. With
+``-Werror``, ``javac`` fails if there are any.
+
 .. note::
 
    CookCC 0.4.3 and earlier print such errors without failing ``javac``, and

@@ -103,11 +103,23 @@ the dangling ``else`` without precedence:
    warning: shift/reduce conflict on ELSE, resolved as a shift
    warning:     shift:  stmt : IF X THEN stmt . ELSE stmt  (line 56)
    warning:     reduce: stmt : IF X THEN stmt .  (line 54)
+   warning:     example with two meanings: IF X THEN IF X THEN stmt . ELSE stmt
+   warning:         shift:  IF X THEN [stmt: IF X THEN stmt . ELSE stmt]
+   warning:         reduce: IF X THEN [stmt: IF X THEN stmt .] ELSE stmt
+   warning:     hint: to shift without this warning, give ELSE a higher precedence than the rule to reduce
 
 The dot shows how much of a rule the parser has read when it sees the token.
 Here, the parser has read ``IF X THEN stmt``, and the next token is ``ELSE``.
 It can either continue with the rule on line 56, or finish the rule on line
 54. It continues, so the ``ELSE`` belongs to the nearest ``IF``.
+
+The example is an input that the grammar can read in two ways, so the grammar
+is ambiguous. The lines below it show both ways: ``[stmt: ...]`` is the part
+that is read as a ``stmt``. In the first one, the ``ELSE`` belongs to the
+second ``IF``; in the other one, to the first.
+
+The hint is shown when a precedence solves the problem; see
+:ref:`parser-precedence`.
 
 In a reduce/reduce conflict, the parser has read the end of two or more
 rules. It uses the one that comes first in the grammar:
@@ -118,6 +130,15 @@ rules. It uses the one that comes first in the grammar:
    warning: reduce/reduce conflict on ',', resolved with the earlier rule
    warning:     used:   type : ID .  (line 15)
    warning:     unused: name : ID .  (line 17)
+   warning:     no example with two meanings found; an example for each choice:
+   warning:         used:   [type: ID .] ',' INT
+   warning:         unused: [name: ID .] ',' STRING
+
+Here, CookCC did not find an input with two meanings, so it shows an input for
+each rule. Often the grammar is not ambiguous, but the parser needs more than
+one token to decide. A precedence does not help in this case: change the
+grammar so that the parser can decide later. CookCC limits the time it spends
+on the search, so it can also miss an input with two meanings.
 
 Conflicts between the same rules are described together, so there can be fewer
 descriptions than conflicts. When there are many, only the first ones are
@@ -125,6 +146,9 @@ shown; the :ref:`analysis file <parser-analysis>` has all of them.
 
 .. versionchanged:: 1.0
    Earlier versions show only the number of conflicts.
+
+For a grammar written with annotations, ``javac`` reports each conflict as a
+warning on the ``@Rule`` that is not used.
 
 Table formats
 -------------

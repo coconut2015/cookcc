@@ -1172,7 +1172,7 @@ public class Parser implements SymbolLibrary
                     {
                         // unresolved conflict: shift by default, as yacc does.
                         reason = ", due to shift/reduce conflict";
-                        m_conflictReport.addShiftReduce (_DFAStates.get (i), m_usedSymbols[j], reduceState);
+                        m_conflictReport.addShiftReduce (i, m_usedSymbols[j], reduceState);
                         reduceState = null;
                         ++m_shiftConflict;
                     }
@@ -1185,6 +1185,7 @@ public class Parser implements SymbolLibrary
                     {
                         // we go for the shift
                         reason = ", due to precedence";
+                        m_conflictReport.addNoReduce (i, j);
                         reduceState = null;
                     }
                     else if (shiftPrecedence.type == Token.LEFT)
@@ -1194,6 +1195,7 @@ public class Parser implements SymbolLibrary
                     else if (shiftPrecedence.type == Token.RIGHT)
                     {
                         reason = ", due to right associativity";
+                        m_conflictReport.addNoReduce (i, j);
                         reduceState = null;
                     }
                     else
@@ -1201,6 +1203,7 @@ public class Parser implements SymbolLibrary
                         // %nonassoc at the same level: neither shift nor
                         // reduce, the input is a syntax error (as in yacc).
                         reason = ", due to non-associativity";
+                        m_conflictReport.addNoReduce (i, j);
                         reduceState = null;
                         column[j] = 0;
                     }
@@ -1209,7 +1212,7 @@ public class Parser implements SymbolLibrary
                     column[j] = (short)-reduceState.getId ();
                 if (reduces.size () > 1)
                 {
-                    m_conflictReport.addReduceReduce (m_usedSymbols[j], reduces, column[j]);
+                    m_conflictReport.addReduceReduce (i, m_usedSymbols[j], reduces, column[j]);
                 }
 
                 if (m_out != null)
@@ -1245,16 +1248,16 @@ public class Parser implements SymbolLibrary
         if (m_shiftConflict > 0 || m_reduceConflict > 0)
         {
             Main.warn ("shift/reduce conflicts: " + m_shiftConflict + ", reduce/reduce conflicts: " + m_reduceConflict);
-            for (String line : m_conflictReport.describe (false))
+            m_conflictReport.warn ();
+            if (m_out != null)
             {
-                Main.warn (line);
+                verboseSection ("conflicts");
+                for (String line : m_conflictReport.describe (true))
+                {
+                    verbose (line);
+                }
+                verbose ("");
             }
-            verboseSection ("conflicts");
-            for (String line : m_conflictReport.describe (true))
-            {
-                verbose (line);
-            }
-            verbose ("");
         }
         verbose ("shift/reduce conflicts: " + m_shiftConflict + ", reduce/reduce conflicts: " + m_reduceConflict);
     }
@@ -1324,6 +1327,31 @@ public class Parser implements SymbolLibrary
     ConflictReport getConflictReport ()
     {
         return m_conflictReport;
+    }
+
+    /**
+     * Gets the tokens that a non-terminal can start with.
+     */
+    TokenSet getFirst (int nonTerminal)
+    {
+        return m_firstSetVal.get (nonTerminal);
+    }
+
+    boolean isTerminal (int symbol)
+    {
+        return symbol <= m_maxTerminal;
+    }
+
+    /**
+     * Gets the precedence of a terminal.
+     *
+     * @param   terminal    the terminal value.
+     * @return  the token with the precedence.  Its level is 0 if the terminal has none.
+     */
+    Token getPrecedence (int terminal)
+    {
+        Token token = m_terminalMap.get (terminal);
+        return token == null ? Token.DEFAULT : token;
     }
 
     /**

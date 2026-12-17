@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -26,11 +27,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.yuanheng.cookcc.Main;
 import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.exception.ParserException;
 import org.yuanheng.cookcc.input.xml.XmlParser;
 import org.yuanheng.cookcc.input.yacc.YaccParser;
+import org.yuanheng.cookcc.interfaces.WarningHandler;
 
 /**
  * Tests the LALR (1) parser construction on small grammars written in yacc
@@ -278,7 +281,11 @@ public class ParserConstructionTest
         checkReport (build ("S : 'i' S\n | 'i' S 'e' S\n | 'x' ;"),
                      "shift/reduce conflict on 'e', resolved as a shift",
                      "\tshift:  S : 'i' S . 'e' S  (line 4)",
-                     "\treduce: S : 'i' S .  (line 3)");
+                     "\treduce: S : 'i' S .  (line 3)",
+                     "\texample with two meanings: 'i' 'i' S . 'e' S",
+                     "\t\tshift:  'i' [S: 'i' S . 'e' S]",
+                     "\t\treduce: 'i' [S: 'i' S .] 'e' S",
+                     "\thint: to shift without this warning, give 'e' a higher precedence than the rule to reduce");
         // no conflict, or one that precedence resolves, is not reported
         checkReport (build ("%left '+'", "E : E '+' E | 'a' ;"));
     }
@@ -294,7 +301,11 @@ public class ParserConstructionTest
                      "\tshift:  E : E . '+' E  (line 3)",
                      "\tshift:  E : E . '*' E  (line 4)",
                      "\treduce: E : E '+' E .  (line 3)",
-                     "\treduce: E : E '*' E .  (line 4)");
+                     "\treduce: E : E '*' E .  (line 4)",
+                     "\texample with two meanings: E '*' E . '*' E",
+                     "\t\tshift:  E '*' [E: E . '*' E]",
+                     "\t\treduce: [E: E '*' E .] '*' E",
+                     "\thint: declare the precedence and associativity of '*', '+'");
     }
 
     @Test
@@ -303,7 +314,10 @@ public class ParserConstructionTest
         checkReport (build ("S : A | B ;\nA : 'a' ;\nB : 'a' ;"),
                      "reduce/reduce conflict on the end of input, resolved with the earlier rule",
                      "\tused:   A : 'a' .  (line 4)",
-                     "\tunused: B : 'a' .  (line 5)");
+                     "\tunused: B : 'a' .  (line 5)",
+                     "\texample with two meanings: 'a' .",
+                     "\t\tused:   [A: 'a' .]",
+                     "\t\tunused: [B: 'a' .]");
     }
 
     @Test
@@ -317,9 +331,124 @@ public class ParserConstructionTest
                      "shift/reduce conflict on 'b', resolved as a shift",
                      "\tshift:  S : 'a' . 'b'  (line 3)",
                      "\treduce: A : 'a' .  (line 4)",
+                     "\texample with two meanings: 'a' . 'b'",
+                     "\t\tshift:  'a' . 'b'",
+                     "\t\treduce: [A: 'a' .] 'b'",
                      "reduce/reduce conflict on 'b', resolved as a shift",
                      "\tunused: A : 'a' .  (line 4)",
-                     "\tunused: B : 'a' .  (line 5)");
+                     "\tunused: B : 'a' .  (line 5)",
+                     "\texample with two meanings: 'a' . 'b'",
+                     "\t\tunused: [A: 'a' .] 'b'",
+                     "\t\tunused: [B: 'a' .] 'b'");
+    }
+
+    @Test
+    public void testExampleWithoutAmbiguity () throws Exception
+    {
+        // the grammar needs two tokens of lookahead, but it is not ambiguous
+        checkReport (build ("S : A 'x' 'c' | B 'x' 'd' ;\nA : 'a' ;\nB : 'a' ;"),
+                     "reduce/reduce conflict on 'x', resolved with the earlier rule",
+                     "\tused:   A : 'a' .  (line 4)",
+                     "\tunused: B : 'a' .  (line 5)",
+                     "\tno example with two meanings found; an example for each choice:",
+                     "\t\tused:   [A: 'a' .] 'x' 'c'",
+                     "\t\tunused: [B: 'a' .] 'x' 'd'");
+    }
+
+    @Test
+    public void testExampleGoesBackBeforeTheRule () throws Exception
+    {
+        // the two readings only meet in S, outside of the rules in conflict
+        checkReport (build ("%token ID", "S : E ';' | D ';' ;\nE : ID | E '(' E ')' ;\nD : T ID | T '(' ID ')' ;\nT : ID ;"),
+                     "reduce/reduce conflict on '(', resolved with the earlier rule",
+                     "\tused:   E : ID .  (line 4)",
+                     "\tunused: T : ID .  (line 6)",
+                     "\texample with two meanings: ID . '(' ID ')' ';'",
+                     "\t\tused:   [E: [E: ID .] '(' [E: ID] ')'] ';'",
+                     "\t\tunused: [D: [T: ID .] '(' ID ')'] ';'");
+    }
+
+    @Test
+    public void testExampleFollowsPrecedence () throws Exception
+    {
+        // an example does not use what precedence rules out, and the hint
+        // leaves out the operator that has a precedence
+        List<String> lines = build ("%left '+'", "E : E '+' E | E '*' E | 'a' ;").getConflictReport ().describe (false);
+        Assertions.assertTrue (lines.contains ("\texample with two meanings: E '+' E . '*' E"), lines.toString ());
+        Assertions.assertTrue (lines.contains ("\thint: declare the precedence and associativity of '*'"), lines.toString ());
+    }
+
+    @Test
+    public void testLongExample () throws Exception
+    {
+        // a longer example in a grammar with many other symbols to try
+        List<String> lines = build ("%token IF WHILE ELSE ID",
+                                    "list : list S | ;\n" +
+                                    "S : IF '(' E ')' S | IF '(' E ')' S ELSE S | WHILE '(' E ')' S | '{' list '}' | E ';' | ID '=' E ';' | ';' ;\n" +
+                                    "E : E '+' T | E '-' T | T ;\nT : T '*' F | T '/' F | F ;\nF : ID | '(' E ')' | '-' F | F '[' E ']' ;").getConflictReport ().describe (false);
+        Assertions.assertTrue (lines.contains ("\texample with two meanings: IF '(' E ')' IF '(' E ')' S . ELSE S"), lines.toString ());
+    }
+
+    @Test
+    public void testExampleForSameRule () throws Exception
+    {
+        // both readings look the same, so the rules in it are not shown
+        checkReport (build ("S : 'a' | 'a' ;"),
+                     "reduce/reduce conflict on the end of input, resolved with the earlier rule",
+                     "\tused:   S : 'a' .  (line 3)",
+                     "\tunused: S : 'a' .  (line 3)",
+                     "\texample with two meanings: 'a' .");
+    }
+
+    @Test
+    public void testEmptyRuleHasNoHint () throws Exception
+    {
+        checkReport (build ("%token A", "S : x y ;\nx : A | ;\ny : A | ;"),
+                     "shift/reduce conflict on A, resolved as a shift",
+                     "\tshift:  x : . A  (line 4)",
+                     "\treduce: x : /* empty */  (line 4)",
+                     "\texample with two meanings: . A",
+                     "\t\tshift:  [x: . A] [y: /* empty */]",
+                     "\t\treduce: [x: /* empty */ .] [y: A]");
+    }
+
+    /**
+     * Follows the hint for an optional end, and checks that it resolves the
+     * conflict.  testPrecedenceResolvesConflicts does it for operators.
+     */
+    @Test
+    public void testHintResolvesConflict () throws Exception
+    {
+        Parser parser = build ("%nonassoc 'i'\n%nonassoc 'j'\n%nonassoc 'e'", "S : 'j' S | 'j' S 'e' S | 'x' ;");
+        Assertions.assertEquals (0, parser.getShiftConflict ());
+        checkReport (parser);
+    }
+
+    @Test
+    public void testWarningHandler () throws Exception
+    {
+        final List<String> warnings = new ArrayList<String> ();
+        Main.setWarningHandler (new WarningHandler ()
+        {
+            @Override
+            public void warn (String message, long lineNumber)
+            {
+                warnings.add (lineNumber + ": " + message.substring (0, message.indexOf ('\n')));
+            }
+        });
+        try
+        {
+            // the line of the rule that is not used
+            build ("S : 'i' S\n | 'i' S 'e' S\n | 'x' ;");
+            build ("S : A | B ;\nA : 'a' ;\nB : 'a' ;");
+        }
+        finally
+        {
+            Main.setWarningHandler (null);
+        }
+        Assertions.assertEquals (Arrays.asList ("3: shift/reduce conflict on 'e', resolved as a shift",
+                                                "5: reduce/reduce conflict on the end of input, resolved with the earlier rule"),
+                                 warnings);
     }
 
     @Test
@@ -330,7 +459,10 @@ public class ParserConstructionTest
         checkReport (parser,
                      "reduce/reduce conflict on the end of input, resolved with the earlier rule",
                      "\tused:   A* : /* empty */  (line 5)",
-                     "\tunused: B? : /* empty */  (line 5)");
+                     "\tunused: B? : /* empty */  (line 5)",
+                     "\texample with two meanings: .",
+                     "\t\tused:   [A*: /* empty */ .]",
+                     "\t\tunused: [B?: /* empty */ .]");
     }
 
     @Test
@@ -347,9 +479,9 @@ public class ParserConstructionTest
         }
         ConflictReport report = build (rules + " ;" + more).getConflictReport ();
         List<String> lines = report.describe (false);
-        Assertions.assertEquals (ConflictReport.MAX_CONFLICTS * 3 + 1, lines.size ());
+        Assertions.assertEquals (ConflictReport.MAX_CONFLICTS * 6 + 1, lines.size ());
         Assertions.assertEquals ("2 more not shown.  Use -analysis to write all of them to a file.", lines.get (lines.size () - 1));
-        Assertions.assertEquals (12 * 3, report.describe (true).size ());
+        Assertions.assertEquals (12 * 6, report.describe (true).size ());
 
         // 7 operators: 5 tokens, 5 rules to shift and 5 to reduce are listed
         StringBuilder operators = new StringBuilder ("E : 'a'");
@@ -359,11 +491,11 @@ public class ParserConstructionTest
         }
         report = build ("", operators + " ;").getConflictReport ();
         lines = report.describe (false);
-        Assertions.assertEquals (1 + 6 + 6, lines.size ());
+        Assertions.assertEquals (1 + 6 + 6 + 4, lines.size ());
         Assertions.assertTrue (lines.get (0).contains (" and 2 more, resolved as a shift"), lines.get (0));
         Assertions.assertEquals ("\tshift:  2 more", lines.get (6));
         Assertions.assertEquals ("\treduce: 2 more", lines.get (12));
-        Assertions.assertEquals (1 + 7 + 7, report.describe (true).size ());
+        Assertions.assertEquals (1 + 7 + 7 + 4, report.describe (true).size ());
     }
 
     @Test

@@ -1,0 +1,40 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer position="true" linemode="true" yywrap="true">
+		<rule>
+			<pattern>^#include\ [a-z.]+\n</pattern>
+			<action>
+				String name = yyText ().substring (9, yyLength () - 1);
+				yyPushInput (open (name), name);
+			</action>
+		</rule>
+		<rule>
+			<pattern>[^ \n]+</pattern>
+			<action>
+				System.out.println (yyInputName () + ":" + yyLine () + ":" + yyColumn () +
+									" line " + getLineNumber () + " " + yyText ());
+			</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	protected boolean yyWrap () throws IOException
+	{
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+	]]></code>
+</cookcc>

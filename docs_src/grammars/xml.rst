@@ -153,6 +153,10 @@ Contains the shortcuts and rules of the lexer. All attributes are optional.
    * - ``linemode``
      - ``false``
      - Match one line at a time; see :ref:`lexer-line-mode`.
+   * - ``position``
+     - ``false``
+     - Track the line, column and offset of each token; see
+       :ref:`lexer-positions`.
    * - ``bol``
      - ``false``
      - Track the beginning-of-line state even when no pattern uses ``^``.

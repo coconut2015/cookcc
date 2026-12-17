@@ -126,6 +126,100 @@ public abstract class CookCCChar
     }
 
     /**
+     * Get the line that the current token starts on.  The first line of each
+     * input is 1.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the line of the first character of the current token.
+     * @since   1.0.0
+     */
+    public int yyLine ()
+    {
+        return 0;
+    }
+
+    /**
+     * Get the column that the current token starts at.  The first column of each
+     * line is 1, and each {@code char}, including a tab, is one column.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the column of the first character of the current token.
+     * @since   1.0.0
+     */
+    public int yyColumn ()
+    {
+        return 0;
+    }
+
+    /**
+     * Get the offset of the current token: the number of {@code char}s before it
+     * in its input.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the offset of the first character of the current token.
+     * @since   1.0.0
+     */
+    public int yyOffset ()
+    {
+        return 0;
+    }
+
+    /**
+     * Get the line right after the last character of the current token.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the line on which the current token ends.
+     * @since   1.0.0
+     */
+    public int yyEndLine ()
+    {
+        return 0;
+    }
+
+    /**
+     * Get the column right after the last character of the current token.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the column after the current token.
+     * @since   1.0.0
+     */
+    public int yyEndColumn ()
+    {
+        return 0;
+    }
+
+    /**
+     * Get the offset right after the last character of the current token.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the offset after the current token.
+     * @since   1.0.0
+     */
+    public int yyEndOffset ()
+    {
+        return 0;
+    }
+
+    /**
+     * Get the name of the input that the current token starts in.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @return  the name given to setInput () or yyPushInput (), or null if there was none.
+     * @since   1.0.0
+     */
+    public String yyInputName ()
+    {
+        return null;
+    }
+
+    /**
      * Call this function to start the scanning of the input.
      *
      * @return  a token or status value.
@@ -404,6 +498,21 @@ public abstract class CookCCChar
     }
 
     /**
+     * Set the current input and its name.  Positions start at line 1, column 1
+     * again after the characters that are still in the buffer.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   reader  the new input.
+     * @param   name    the name that {@link #yyInputName()} returns, such as a file
+     *                  name, or null.
+     * @since   1.0.0
+     */
+    public void setInput (Reader reader, String name)
+    {
+    }
+
+    /**
      * Obtain the current input.
      *
      * @return  the current input
@@ -420,6 +529,24 @@ public abstract class CookCCChar
      * @param   reader  the new input
      */
     public void yyPushInput (Reader reader)
+    {
+    }
+
+    /**
+     * Switch the current input to the new input.  The old input and already
+     * buffered characters are pushed onto the stack.
+     * <p>
+     * Positions start at line 1, column 1 in the new input.  yyPopInput () goes
+     * back to the position in the old input.
+     * <p>
+     * This function is only available with the position option.
+     *
+     * @param   reader  the new input.
+     * @param   name    the name that {@link #yyInputName()} returns, such as a file
+     *                  name, or null.
+     * @since   1.0.0
+     */
+    public void yyPushInput (Reader reader, String name)
     {
     }
 }

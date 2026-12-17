@@ -26,18 +26,14 @@ CookCC turns each use of an operator into helper rules, shown below with
 names like ``@1``. The values of lists and groups are collected in
 ``ASTNode`` and ``ASTListNode`` objects from the small ``cookcc-rt`` runtime
 library, which then has to be on the class path of the generated parser (see
-:doc:`../getting-started/installation`).
+:doc:`../getting-started/installation`). :doc:`ast-nodes` explains how to use
+them. The actions below are simplified: the real constructors also take the
+symbol and the rule of the node.
 
 The `extended grammar tests
 <https://github.com/coconut2015/cookcc/tree/master/tests/java/parser/ext>`__
 have more examples. The examples here are in XML; the same operators work in
 the ``rhs`` of ``@Rule`` and in yacc input.
-
-With the :ref:`position option <parser-positions>`, these objects also know
-where their text is in the input: ``getLine ()``, ``getColumn ()``,
-``getOffset ()``, ``getEndLine ()``, ``getEndColumn ()``, ``getEndOffset ()``
-and ``getInputName ()``. The line is ``0`` in an object that the parser did not
-create. To give it a position, call ``setPosition``.
 
 Optional: ``?``
 ---------------
@@ -173,6 +169,9 @@ is the same as
        <rhs>C</rhs>
        <action>$$ = $1;</action>
    </grammar>
+
+An alternative with several symbols, as in ``(B | C D)``, has their values in
+an ``ASTNode``.
 
 An alternative cannot be empty. To make the choice optional, combine it with
 ``?``. Here ``A`` can be followed by ``B D``, ``C D`` or just ``D``:

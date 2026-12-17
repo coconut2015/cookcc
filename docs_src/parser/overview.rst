@@ -99,8 +99,7 @@ For example, an error message with the position of the operator:
   are for the last token read. That is often the one after the rule.
 
 The default :ref:`error message <parser-error-messages>` starts with the
-position, and the nodes of the :doc:`extended grammar <extended-grammar>` keep
-theirs.
+position, and the :doc:`nodes <ast-nodes>` of the extended grammar keep theirs.
 
 .. _parser-precedence:
 

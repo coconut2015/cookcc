@@ -36,4 +36,12 @@ OK: a+d:abc0123xyz789@a+d@
 
 OK: a-u+Q:abcQQQQxyz@a-u+Q@
 
+OK: sign-last:+-+@sign-last@
+
+OK: sign-first:-+-@sign-first@
+
+OK: range-:ab-c@range-@
+
+OK: not-:a+b@not-@
+
 ALL OK.

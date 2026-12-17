@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import org.yuanheng.cookcc.doc.PatternGroup;
+import org.yuanheng.cookcc.exception.LexerException;
 
 /**
  * @author  Heng Yuan
@@ -88,6 +89,51 @@ public class PatternParserTest
         //Assert.assertEquals ("[A-Za-z]", pattern.toString ());
         pattern = parser.parse (0, 1, "[a-zA-Z]");
         Assertions.assertEquals ("[A-Za-z]", pattern.toString ());
+    }
+
+    private static String ccl (String text) throws Exception
+    {
+        return new PatternParser (null, CCL.getByteCCL ()).parse (0, 1, text).toString ();
+    }
+
+    /**
+     * Compares a character class with one that escapes its literal -.
+     */
+    private static void checkHyphen (String expected, String text) throws Exception
+    {
+        Assertions.assertEquals (ccl (expected), ccl (text), text);
+    }
+
+    /**
+     * Like in flex, a - is literal at either end of a character class.
+     */
+    @Test
+    public void testCCLHyphen () throws Exception
+    {
+        checkHyphen ("[+\\-]", "[+-]");
+        checkHyphen ("[+\\-]", "[-+]");
+        checkHyphen ("[\\-]", "[-]");
+        checkHyphen ("[^a\\-]", "[^-a]");
+        checkHyphen ("[^a\\-]", "[^a-]");
+        checkHyphen ("[^\\-]", "[^-]");
+        checkHyphen ("[abc\\-]", "[a-c-]");
+        checkHyphen ("[abc\\-]", "[-a-c]");
+        checkHyphen ("[[:alpha:]\\-]", "[[:alpha:]-]");
+        checkHyphen ("[[:alpha:]\\-]", "[-[:alpha:]]");
+        // a - can also be the start or the end of a range
+        checkHyphen ("[+,\\-]", "[+--]");
+        checkHyphen ("[\\-.\\/]", "[--\\/]");
+        checkHyphen ("[abcxyz]", "[a-cx-z]");
+    }
+
+    @Test
+    public void testCCLBadHyphen () throws Exception
+    {
+        for (String text : new String[]{ "[a-z-9]", "[a-c-e]", "[[:alpha:]-z]", "[a-[:digit:]]" })
+        {
+            LexerException ex = Assertions.assertThrows (LexerException.class, () -> ccl (text), text);
+            Assertions.assertTrue (ex.toString ().contains ("a - must be between two characters"), ex.toString ());
+        }
     }
 
     @Test

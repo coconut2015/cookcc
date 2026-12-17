@@ -37,8 +37,12 @@ class CCLParser extends CCLScanner
 
 	private boolean m_notCCL;
 	private boolean[] m_cclSet;
-	private int m_rangeStart;
+	/** the last character if it can start a range, or -1 */
+	private int m_rangeStart = -1;
+	/** whether the last character is a - that is not the first one */
 	private boolean m_hasRange;
+	/** whether the set has no characters yet, so that a - is literal */
+	private boolean m_first = true;
 
 	public CCLParser (CCL ccl)
 	{
@@ -71,8 +75,22 @@ class CCLParser extends CCLScanner
 		super.reset ();
 		m_notCCL = false;
 		m_cclSet = null;
-		m_rangeStart = 0;
+		m_rangeStart = -1;
 		m_hasRange = false;
+		m_first = true;
+	}
+
+	/**
+	 * Checks that a - followed by something other than the closing ] comes
+	 * after a single character.  As in flex, it cannot follow a range or a
+	 * POSIX class.
+	 */
+	private void checkRange (boolean valid)
+	{
+		if (!valid)
+		{
+			throw new LexerException (m_lineNumber, m_input, "a - must be between two characters, or the first or the last character");
+		}
 	}
 
 	private void updateToChar (int ch)
@@ -83,17 +101,20 @@ class CCLParser extends CCLScanner
 		}
 		if (m_hasRange)
 		{
+			checkRange (m_rangeStart >= 0);
 			for (int i = m_rangeStart; i <= ch; ++i)
 			{
 				m_cclSet[i] = true;
 			}
 			m_hasRange = false;
+			m_rangeStart = -1;
 		}
 		else
 		{
 			m_cclSet[ch] = true;
+			m_rangeStart = ch;
 		}
-		m_rangeStart = ch;
+		m_first = false;
 	}
 
 	@Lex (pattern = "^'['")
@@ -111,6 +132,11 @@ class CCLParser extends CCLScanner
 	@Lex (pattern = "']'")
 	int scanCCLEnd ()
 	{
+		if (m_hasRange)
+		{
+			// the last character is a literal -
+			m_cclSet['-'] = true;
+		}
 		return 0;
 	}
 
@@ -167,13 +193,24 @@ class CCLParser extends CCLScanner
 		{
 			throw new InvalidPOSIXCharacterClassException (m_lineNumber, yyText ());
 		}
+		checkRange (!m_hasRange);
 		CCL.merge (m_cclSet, posixCCL);
+		m_rangeStart = -1;
+		m_first = false;
 	}
 
 	@Lex (pattern = "'-'")
 	void scanRange ()
 	{
-		m_hasRange = true;
+		if (m_first || m_hasRange)
+		{
+			// a literal -, or the end of a range such as +--
+			updateToChar ('-');
+		}
+		else
+		{
+			m_hasRange = true;
+		}
 	}
 
 	@Lex (pattern = ".|\\n")

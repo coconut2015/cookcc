@@ -29,6 +29,12 @@
 			<pattern>^"a+d:"([[:alpha:]]{+}[[:digit:]])+"@a+d@"\n</pattern>
 			<pattern>^"a-u+Q:"([[:alpha:]]{-}[[:upper:]]{+}[Q])+"@a-u+Q@"\n</pattern>
 
+			<!-- - is literal at either end of a class -->
+			<pattern>^"sign-last:"[+-]+@sign-last@\n</pattern>
+			<pattern>^"sign-first:"[-+]+@sign-first@\n</pattern>
+			<pattern>^"range-:"[a-c-]+@range-@\n</pattern>
+			<pattern>^"not-:"[^-]+@not-@\n</pattern>
+
 			<action>ok (yyText ());</action>
 		</rule>
 		<rule>

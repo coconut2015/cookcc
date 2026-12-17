@@ -1135,12 +1135,22 @@ public class Parser implements SymbolLibrary
 
             // force default reduce on any productions with error tokens
             Production defaultReduceState = hasDefaultReduce (_DFAStates.get (i));
-            if (defaultReduceState != null && (defaultReduce || defaultReduceState.isErrorCorrecting ()))
+            // The start rule only accepts the end of the input.
+            if (defaultReduceState != null && defaultReduceState.getId () != 1 &&
+                (defaultReduce || defaultReduceState.isErrorCorrecting ()))
             {
                 short id = (short)-defaultReduceState.getId ();
                 for (int j = 0; j < column.length; ++j)
-                    if (column[j] == 0)
+                {
+                    // Error recovery removes states until one can shift the error
+                    // token.  A reduction on that token would end the recovery too
+                    // early, and the parser could repeat the same error forever.
+                    if (column[j] == 0 &&
+                        (m_usedSymbols[j] != ERROR || defaultReduceState.isErrorCorrecting ()))
+                    {
                         column[j] = id;
+                    }
+                }
             }
 
             for (int j = 0; j < m_usedTerminalCount; ++j)

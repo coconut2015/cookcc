@@ -33,6 +33,9 @@ Patterns
    * - ``[abj-oZ]``
      - A character class with a range: ``a``, ``b``, any letter from ``j``
        through ``o``, or ``Z``.
+   * - ``[+-]`` or ``[-+]``
+     - A character class with a literal ``-``, which must be the first or the
+       last character. ``\-`` works in any position.
    * - ``[^A-Z]``
      - A negated character class: any character except an uppercase letter.
    * - ``[^A-Z\n]``

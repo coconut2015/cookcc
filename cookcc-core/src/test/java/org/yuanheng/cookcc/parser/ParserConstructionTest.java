@@ -17,9 +17,10 @@ package org.yuanheng.cookcc.parser;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -43,16 +44,6 @@ public class ParserConstructionTest
     @TempDir
     public File m_folder;
 
-    private File newFile (String name) throws IOException
-    {
-        File file = new File (m_folder, name);
-        if (!file.createNewFile ())
-        {
-            throw new IOException ("Unable to create file " + file);
-        }
-        return file;
-    }
-
     /**
      * Builds the parser for a yacc grammar.
      *
@@ -62,7 +53,7 @@ public class ParserConstructionTest
      */
     private Parser build (String declarations, String rules) throws Exception
     {
-        File file = newFile ("grammar.y");
+        File file = File.createTempFile ("grammar", ".y", m_folder);
         Writer writer = new OutputStreamWriter (new FileOutputStream (file), "UTF-8");
         writer.write (declarations + "\n%%\n" + rules + "\n%%\n");
         writer.close ();
@@ -274,6 +265,105 @@ public class ParserConstructionTest
     {
         Parser parser = build ("S : A | B ; A : 'a' ; B : 'a' ;");
         Assertions.assertEquals (1, parser.getReduceConflict ());
+    }
+
+    private static void checkReport (Parser parser, String... lines)
+    {
+        Assertions.assertEquals (Arrays.asList (lines), parser.getConflictReport ().describe (false));
+    }
+
+    @Test
+    public void testShiftReduceReport () throws Exception
+    {
+        checkReport (build ("S : 'i' S\n | 'i' S 'e' S\n | 'x' ;"),
+                     "shift/reduce conflict on 'e', resolved as a shift",
+                     "\tshift:  S : 'i' S . 'e' S  (line 4)",
+                     "\treduce: S : 'i' S .  (line 3)");
+        // no conflict, or one that precedence resolves, is not reported
+        checkReport (build ("%left '+'", "E : E '+' E | 'a' ;"));
+    }
+
+    @Test
+    public void testReportMergesConflicts () throws Exception
+    {
+        // 4 conflicts: 2 rules on 2 tokens
+        Parser parser = build ("E : E '+' E\n | E '*' E\n | 'a' ;");
+        Assertions.assertEquals (4, parser.getShiftConflict ());
+        checkReport (parser,
+                     "shift/reduce conflict on '*', '+', resolved as a shift",
+                     "\tshift:  E : E . '+' E  (line 3)",
+                     "\tshift:  E : E . '*' E  (line 4)",
+                     "\treduce: E : E '+' E .  (line 3)",
+                     "\treduce: E : E '*' E .  (line 4)");
+    }
+
+    @Test
+    public void testReduceReduceReport () throws Exception
+    {
+        checkReport (build ("S : A | B ;\nA : 'a' ;\nB : 'a' ;"),
+                     "reduce/reduce conflict on the end of input, resolved with the earlier rule",
+                     "\tused:   A : 'a' .  (line 4)",
+                     "\tunused: B : 'a' .  (line 5)");
+    }
+
+    @Test
+    public void testReduceReduceWithShiftReport () throws Exception
+    {
+        // on 'b', the parser can shift, or reduce A or B
+        Parser parser = build ("", "S : A 'b' | B 'b' | 'a' 'b' ;\nA : 'a' ;\nB : 'a' ;");
+        Assertions.assertEquals (1, parser.getShiftConflict ());
+        Assertions.assertEquals (1, parser.getReduceConflict ());
+        checkReport (parser,
+                     "shift/reduce conflict on 'b', resolved as a shift",
+                     "\tshift:  S : 'a' . 'b'  (line 3)",
+                     "\treduce: A : 'a' .  (line 4)",
+                     "reduce/reduce conflict on 'b', resolved as a shift",
+                     "\tunused: A : 'a' .  (line 4)",
+                     "\tunused: B : 'a' .  (line 5)");
+    }
+
+    @Test
+    public void testReportShowsExtendedGrammarAsWritten () throws Exception
+    {
+        // an empty E is an empty A* or an empty B?
+        Parser parser = buildXml ("<tokens>A B</tokens>", "<grammar rule=\"E\"><rhs>A*</rhs><rhs>B?</rhs></grammar>");
+        checkReport (parser,
+                     "reduce/reduce conflict on the end of input, resolved with the earlier rule",
+                     "\tused:   A* : /* empty */  (line 5)",
+                     "\tunused: B? : /* empty */  (line 5)");
+    }
+
+    @Test
+    public void testReportIsLimited () throws Exception
+    {
+        StringBuilder rules = new StringBuilder ("S : 'z'");
+        StringBuilder more = new StringBuilder ();
+        for (int i = 0; i < 12; ++i)
+        {
+            char ch = (char)('a' + i);
+            rules.append (" | A").append (i).append (" | B").append (i);
+            more.append ("\nA").append (i).append (" : '").append (ch).append ("' ;");
+            more.append ("\nB").append (i).append (" : '").append (ch).append ("' ;");
+        }
+        ConflictReport report = build (rules + " ;" + more).getConflictReport ();
+        List<String> lines = report.describe (false);
+        Assertions.assertEquals (ConflictReport.MAX_CONFLICTS * 3 + 1, lines.size ());
+        Assertions.assertEquals ("2 more not shown.  Use -analysis to write all of them to a file.", lines.get (lines.size () - 1));
+        Assertions.assertEquals (12 * 3, report.describe (true).size ());
+
+        // 7 operators: 5 tokens, 5 rules to shift and 5 to reduce are listed
+        StringBuilder operators = new StringBuilder ("E : 'a'");
+        for (char ch : "+-*/%^&".toCharArray ())
+        {
+            operators.append (" | E '").append (ch).append ("' E");
+        }
+        report = build ("", operators + " ;").getConflictReport ();
+        lines = report.describe (false);
+        Assertions.assertEquals (1 + 6 + 6, lines.size ());
+        Assertions.assertTrue (lines.get (0).contains (" and 2 more, resolved as a shift"), lines.get (0));
+        Assertions.assertEquals ("\tshift:  2 more", lines.get (6));
+        Assertions.assertEquals ("\treduce: 2 more", lines.get (12));
+        Assertions.assertEquals (1 + 7 + 7, report.describe (true).size ());
     }
 
     @Test

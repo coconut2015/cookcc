@@ -74,8 +74,8 @@ associativity:
   the two are equal, ``left`` associativity reduces, ``right`` shifts, and
   ``nonassoc`` makes it a syntax error.
 - When the token or the production has no precedence, the conflict is not
-  resolved. As in yacc, the parser shifts, and CookCC counts the conflict in
-  its ``shift/reduce conflicts`` warning.
+  resolved. As in yacc, the parser shifts, and CookCC warns about it; see
+  :ref:`parser-conflicts`.
 
 The classic dangling ``else`` is handled this way, by giving the ``if``
 production without ``else`` a lower precedence than the ``ELSE`` token:
@@ -87,6 +87,44 @@ production without ``else`` a lower precedence than the ``ELSE`` token:
    ...
    <rhs precedence="IFX">IF '(' expr ')' stmt</rhs>
    <rhs>IF '(' expr ')' stmt ELSE stmt</rhs>
+
+.. _parser-conflicts:
+
+Conflict warnings
+-----------------
+
+CookCC warns about the conflicts that precedence does not resolve. The first
+line has the number of conflicts, and the lines after it describe them. For
+the dangling ``else`` without precedence:
+
+.. code-block:: text
+
+   warning: shift/reduce conflicts: 1, reduce/reduce conflicts: 0
+   warning: shift/reduce conflict on ELSE, resolved as a shift
+   warning:     shift:  stmt : IF X THEN stmt . ELSE stmt  (line 56)
+   warning:     reduce: stmt : IF X THEN stmt .  (line 54)
+
+The dot shows how much of a rule the parser has read when it sees the token.
+Here, the parser has read ``IF X THEN stmt``, and the next token is ``ELSE``.
+It can either continue with the rule on line 56, or finish the rule on line
+54. It continues, so the ``ELSE`` belongs to the nearest ``IF``.
+
+In a reduce/reduce conflict, the parser has read the end of two or more
+rules. It uses the one that comes first in the grammar:
+
+.. code-block:: text
+
+   warning: shift/reduce conflicts: 0, reduce/reduce conflicts: 1
+   warning: reduce/reduce conflict on ',', resolved with the earlier rule
+   warning:     used:   type : ID .  (line 15)
+   warning:     unused: name : ID .  (line 17)
+
+Conflicts between the same rules are described together, so there can be fewer
+descriptions than conflicts. When there are many, only the first ones are
+shown; the :ref:`analysis file <parser-analysis>` has all of them.
+
+.. versionchanged:: 1.0
+   Earlier versions show only the number of conflicts.
 
 Table formats
 -------------
@@ -110,7 +148,7 @@ Analysis output
 ---------------
 
 With the ``-analysis`` option, CookCC writes a description of the parser's
-symbols, states and items, with the number of
+symbols, states and items, with a description of all the
 shift/reduce and reduce/reduce conflicts, to `cookcc_parser_analysis.txt
 <https://github.com/coconut2015/cookcc/blob/master/tests/java/parser/calc/cookcc_parser_analysis.txt>`__
 in the current directory. It helps to track down conflicts in a grammar.

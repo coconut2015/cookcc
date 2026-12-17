@@ -1,12 +1,22 @@
 G1.y :
 G2.y :
 warning: shift/reduce conflicts: 0, reduce/reduce conflicts: 1
+warning: reduce/reduce conflict on ',', resolved with the earlier rule
+warning: 	used:   type : ID .  (line 15)
+warning: 	unused: name : ID .  (line 17)
 G3.y :
 warning: shift/reduce conflicts: 0, reduce/reduce conflicts: 1
+warning: reduce/reduce conflict on COMMA, resolved with the earlier rule
+warning: 	used:   type : ID .  (line 16)
+warning: 	unused: name : ID .  (line 18)
 G4.y :
 G5.y :
 G6.y :
 warning: shift/reduce conflicts: 4, reduce/reduce conflicts: 0
+warning: shift/reduce conflict on 'a', num, resolved as a shift
+warning: 	shift:  T : . 'a'  (line 13)
+warning: 	shift:  n : . num  (line 14)
+warning: 	reduce: n : /* empty */  (line 14)
 G7.y :
 G8.y :
 G9.y :

@@ -97,6 +97,8 @@ public class Parser implements SymbolLibrary
     private final Map<String, Integer> m_nonTerminals = new HashMap<String, Integer> ();
     private final ArrayList<Production> m_productions = new ArrayList<Production> ();
     private final Map<Integer, String> m_symbolMap = new TreeMap<Integer, String> ();
+    /** how the user wrote the internal symbols, such as A+ */
+    private final Map<Integer, String> m_internalNames = new HashMap<Integer, String> ();
     // for a given symbol, its productions
     private final Map<Integer, Production[]> m_productionMap = new HashMap<Integer, Production[]> ();
 
@@ -116,6 +118,7 @@ public class Parser implements SymbolLibrary
 
     private int m_reduceConflict;
     private int m_shiftConflict;
+    private final ConflictReport m_conflictReport = new ConflictReport (this);
 
     private PrintStream m_out;
 
@@ -347,6 +350,7 @@ public class Parser implements SymbolLibrary
         long lineNumber = singleRule.lineNumber;
         int lhs = singleRule.lhs.getValue (this, lineNumber);
         Production production = new Production (lhs, singleRule.caseValue);
+        production.setLineNumber ((int)lineNumber);
         singleRule.getRhsDoc ().setProperty (PROP_PRODUCTION, production);
         int[] prod = new int[singleRule.rhs.length];
         int i = 0;
@@ -354,6 +358,10 @@ public class Parser implements SymbolLibrary
         {
             int v = s.getValue (this, lineNumber);
             prod[i++] = v;
+            if (s.isInternal ())
+            {
+                m_internalNames.put (v, s.toString ());
+            }
             if (v <= m_maxTerminal)
             {
                 production.setPrecedence (m_terminalMap.get (v));
@@ -1077,8 +1085,8 @@ public class Parser implements SymbolLibrary
     }
 
     //
-    // check if an item contain reduced item,
-    // also check for reduce/reduce conflicts;
+    // get the productions that an item set can reduce on a symbol,
+    // the earliest first.
     //
     // A reduce/reduce conflict is if two reduce's share the same
     // lookahead
@@ -1086,7 +1094,7 @@ public class Parser implements SymbolLibrary
     // A shift/reduce conflict is if the shift's name token
     // is the same as the reduce's lookahead
     //
-    Production hasReduce (ItemSet itemSet, int symbol)
+    private Set<Production> getReduces (ItemSet itemSet, int symbol)
     {
         Set<Production> reduceSet = new TreeSet<Production> ();
 
@@ -1098,19 +1106,7 @@ public class Parser implements SymbolLibrary
                     reduceSet.add (item.getProduction ());
             }
         }
-
-        if (reduceSet.size () > 0)
-        {
-            if (reduceSet.size () > 1)
-            {
-                ++m_reduceConflict;
-                verbose ("\treduce/reduce conflict");
-            }
-            // pick the earlier rule to reduce
-            //return*(reduceSet.begin ());
-            return reduceSet.iterator ().next ();
-        }
-        return null;
+        return reduceSet;
     }
 
     public boolean getDefaultReduce ()
@@ -1149,7 +1145,14 @@ public class Parser implements SymbolLibrary
 
             for (int j = 0; j < m_usedTerminalCount; ++j)
             {
-                Production reduceState = hasReduce (_DFAStates.get (i), m_usedSymbols[j]);
+                Set<Production> reduces = getReduces (_DFAStates.get (i), m_usedSymbols[j]);
+                // pick the earlier rule to reduce
+                Production reduceState = reduces.isEmpty () ? null : reduces.iterator ().next ();
+                if (reduces.size () > 1)
+                {
+                    ++m_reduceConflict;
+                    verbose ("\treduce/reduce conflict");
+                }
                 String reason = "";
 
                 if (reduceState != null && column[j] > 0)
@@ -1169,6 +1172,7 @@ public class Parser implements SymbolLibrary
                     {
                         // unresolved conflict: shift by default, as yacc does.
                         reason = ", due to shift/reduce conflict";
+                        m_conflictReport.addShiftReduce (_DFAStates.get (i), m_usedSymbols[j], reduceState);
                         reduceState = null;
                         ++m_shiftConflict;
                     }
@@ -1203,6 +1207,10 @@ public class Parser implements SymbolLibrary
                 }
                 if (reduceState != null)
                     column[j] = (short)-reduceState.getId ();
+                if (reduces.size () > 1)
+                {
+                    m_conflictReport.addReduceReduce (m_usedSymbols[j], reduces, column[j]);
+                }
 
                 if (m_out != null)
                 {
@@ -1235,7 +1243,19 @@ public class Parser implements SymbolLibrary
             }
         }
         if (m_shiftConflict > 0 || m_reduceConflict > 0)
+        {
             Main.warn ("shift/reduce conflicts: " + m_shiftConflict + ", reduce/reduce conflicts: " + m_reduceConflict);
+            for (String line : m_conflictReport.describe (false))
+            {
+                Main.warn (line);
+            }
+            verboseSection ("conflicts");
+            for (String line : m_conflictReport.describe (true))
+            {
+                verbose (line);
+            }
+            verbose ("");
+        }
         verbose ("shift/reduce conflicts: " + m_shiftConflict + ", reduce/reduce conflicts: " + m_reduceConflict);
     }
 
@@ -1299,6 +1319,23 @@ public class Parser implements SymbolLibrary
     public int[] getReverseECS ()
     {
         return m_reverseECS;
+    }
+
+    ConflictReport getConflictReport ()
+    {
+        return m_conflictReport;
+    }
+
+    /**
+     * Gets the name of a symbol for messages.
+     *
+     * @param   symbol  the symbol value.
+     * @return  the name.  For a symbol that CookCC made up, it is what the user wrote, such as A+.
+     */
+    String getDisplayName (int symbol)
+    {
+        String name = m_internalNames.get (symbol);
+        return name == null ? m_symbolMap.get (symbol) : name;
     }
 
     // debugging function

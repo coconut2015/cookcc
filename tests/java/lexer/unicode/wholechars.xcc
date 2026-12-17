@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<cookcc unicode="true" main="false">
+	<code name="fileheader"><![CDATA[
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+]]></code>
+
+	<lexer>
+		<rule>
+			<pattern nocase="true">\u{10400}</pattern>
+			<action>print ("NOCASE", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[a.b]]></pattern>
+			<action>print ("DOT", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[[\u{1f600}-\u{1f64f}]+]]></pattern>
+			<action>print ("FACES", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[[^\0-\uffff]]]></pattern>
+			<action>print ("ABOVE", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[q./x+]]></pattern>
+			<action>print ("HEAD", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[z+/.y]]></pattern>
+			<action>print ("TAIL", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["%"(?<key>[a-z]+)=(?<ch>.)(?<tail>[0-9]*)]]></pattern>
+			<action>print ("GROUPS", yyText ("key") + "|" + yyText ("ch") + "|" + yyText ("tail"));</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA["{"(?<key>[a-z]+)(?<ch>.)"}"]]></pattern>
+			<action>print ("LAST", yyText ("key") + "|" + yyText ("ch"));</action>
+		</rule>
+		<rule>
+			<pattern>\u000a</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>print ("OTHER", yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private static void print (String name, String text)
+	{
+		StringBuilder builder = new StringBuilder (name);
+		builder.append (':');
+		for (int i = 0; i < text.length (); ++i)
+		{
+			builder.append (' ').append (Integer.toHexString (text.charAt (i)));
+		}
+		System.out.println (builder);
+	}
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		lexer.setInput (new InputStreamReader (new FileInputStream (args[0]), "UTF-8"));
+		lexer.yyLex ();
+	}
+]]></code>
+</cookcc>

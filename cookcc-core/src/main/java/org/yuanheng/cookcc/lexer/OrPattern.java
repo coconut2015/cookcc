@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,9 +40,7 @@ class OrPattern implements Pattern
 
     public static ChainPattern getOrPattern (CCL ccl, ChainPattern p1, ChainPattern p2)
     {
-        if (p1.getLength () == 1 &&
-            p2.getLength () == 1 &&
-            p1.size () == 1 &&
+        if (p1.size () == 1 &&
             p2.size () == 1)
         {
             Pattern pattern1 = p1.getFirstPattern ();
@@ -64,23 +62,26 @@ class OrPattern implements Pattern
     private final ChainPattern m_left;
     private final ChainPattern m_right;
 
-    private int m_length;
+    private final int m_length;
+    private final int m_charCount;
 
     private OrPattern (ChainPattern left, ChainPattern right)
     {
         m_left = left;
         m_right = right;
 
-        int len = m_left.getLength ();
-        if (len == -1 || len != m_right.getLength ())
-            m_length = -1;
-        else
-            m_length = len;
+        m_length = m_left.getLength () == m_right.getLength () ? m_left.getLength () : -1;
+        m_charCount = m_left.getCharCount () == m_right.getCharCount () ? m_left.getCharCount () : -1;
     }
 
     public int getLength ()
     {
         return m_length;
+    }
+
+    public int getCharCount ()
+    {
+        return m_charCount;
     }
 
     @Override

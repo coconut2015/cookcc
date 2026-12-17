@@ -26,11 +26,13 @@ public class GroupScan
 {
     private final String m_chars;
     private final int m_skip;
+    private final boolean m_wholeChars;
 
-    GroupScan (String chars, int skip)
+    GroupScan (String chars, int skip, boolean wholeChars)
     {
         m_chars = chars;
         m_skip = skip;
+        m_wholeChars = wholeChars;
     }
 
     /**
@@ -46,10 +48,22 @@ public class GroupScan
     /**
      * Gets the distance to add after the search.
      *
-     * @return  the number of characters.
+     * @return  the number of bytes or <code>char</code>s, or the number of
+     *          whole characters if {@link #isWholeChars()} is true.
      */
     public int getSkip ()
     {
         return m_skip;
+    }
+
+    /**
+     * Checks if the distance is in whole characters, which can be one or two
+     * <code>char</code>s each.
+     *
+     * @return  true if the distance is in whole characters.
+     */
+    public boolean isWholeChars ()
+    {
+        return m_wholeChars;
     }
 }

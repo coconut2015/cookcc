@@ -38,6 +38,7 @@ public class PatternDoc extends TreeDoc
     private int m_caseValue = -1;            // special value indicating no case value set, since we do get case 0.
     private boolean m_internal;
     private int m_trailContext;
+    private boolean m_trailWholeChars;
     private boolean m_newLine;
     private List<PatternGroup> m_groups = Collections.emptyList ();
     private long m_lineNumber;
@@ -146,6 +147,28 @@ public class PatternDoc extends TreeDoc
     public int getTrailLength ()
     {
         return m_trailContext >> 2;
+    }
+
+    /**
+     * This is an internal function which is called after processing the pattern
+     * to tell what its trail length counts.
+     *
+     * @param   wholeChars  whether the trail length is in whole characters.
+     */
+    public void setTrailWholeChars (boolean wholeChars)
+    {
+        m_trailWholeChars = wholeChars;
+    }
+
+    /**
+     * Checks if the trail length is in whole characters, which can be one or
+     * two <code>char</code>s each.
+     *
+     * @return  true if the trail length is in whole characters.
+     */
+    public boolean isTrailWholeChars ()
+    {
+        return m_trailWholeChars;
     }
 
     /**

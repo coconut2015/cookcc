@@ -57,8 +57,24 @@ class LexerPattern
             return 0;
         if (m_pattern.getLength () > 0)
             return NFA.getTrailContext (m_pattern.getLength (), true, false);
-        else
+        if (!isTrailWholeChars ())
             return NFA.getTrailContext (m_trailPattern.getLength (), false, true);
+        if (m_pattern.getCharCount () > 0)
+            return NFA.getTrailContext (m_pattern.getCharCount (), true, false);
+        return NFA.getTrailContext (m_trailPattern.getCharCount (), false, true);
+    }
+
+    /**
+     * Checks if the length in the trailing context is in whole characters,
+     * which can be one or two <code>char</code>s each.
+     *
+     * @return  true if neither part has a fixed number of <code>char</code>s,
+     *          but one has a fixed number of characters.
+     */
+    public boolean isTrailWholeChars ()
+    {
+        return m_trailPattern != null && m_pattern.getLength () <= 0 && m_trailPattern.getLength () < 0 &&
+               (m_pattern.getCharCount () > 0 || m_trailPattern.getCharCount () >= 0);
     }
 
     public int getPrecedence ()

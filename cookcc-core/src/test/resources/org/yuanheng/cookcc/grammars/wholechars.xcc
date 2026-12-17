@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer-only grammar for the tests of characters above U+FFFF, which are two
+	chars each.
+-->
+<cookcc unicode="true">
+	<lexer>
+		<!-- . matches one character, even when it is two chars -->
+		<rule>
+			<pattern>a.b</pattern>
+			<action>out.add ("ADB:" + yyLength ());</action>
+		</rule>
+		<rule>
+			<pattern>"&lt;"[^&lt;&gt;]{2}"&gt;"</pattern>
+			<action>out.add ("TWO:" + yyText ());</action>
+		</rule>
+		<!-- classes and ranges above U+FFFF -->
+		<rule>
+			<pattern>[\u{1f600}-\u{1f60e}&#x1F6B2;]+</pattern>
+			<action>out.add ("FACE:" + yyText ());</action>
+		</rule>
+		<!-- a code point, two escapes, the character itself and a backslash before it -->
+		<rule>
+			<pattern>\u{1f680}+</pattern>
+			<action>out.add ("ROCKET:" + yyLength ());</action>
+		</rule>
+		<rule>
+			<pattern>\ud83d\udea2+</pattern>
+			<action>out.add ("SHIP:" + yyLength ());</action>
+		</rule>
+		<rule>
+			<pattern>&#128663;+</pattern>
+			<action>out.add ("CAR:" + yyLength ());</action>
+		</rule>
+		<rule>
+			<pattern>"=\&#128663;"</pattern>
+			<action>out.add ("ESCAPED:" + yyLength ());</action>
+		</rule>
+		<!-- each half spelled out -->
+		<rule>
+			<pattern>"&amp;"\ud83d[\ude00-\ude4f]</pattern>
+			<action>out.add ("SPELLED:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>"!"[\ud800-\udfff]</pattern>
+			<action>out.add ("HALF:" + yyLength ());</action>
+		</rule>
+		<!-- no halves in a range that goes above U+FFFF -->
+		<rule>
+			<pattern>"~"[\0-\u{10ffff}]</pattern>
+			<action>out.add ("ANY:" + yyLength ());</action>
+		</rule>
+		<rule>
+			<pattern>"$"[[:^alpha:]]{-}[0-9]</pattern>
+			<action>out.add ("NOTALPHA:" + yyText ());</action>
+		</rule>
+		<!-- escapes that javac would read in the comments of the generated code -->
+		<rule>
+			<pattern>"#"[\u000a\u000D]</pattern>
+			<pattern>\\\\\u{23}</pattern>
+			<action>out.add ("ESCAPES:" + yyLength ());</action>
+		</rule>
+		<!-- trailing context with a fixed number of characters, but not of chars -->
+		<rule>
+			<pattern>q./x+</pattern>
+			<action>out.add ("HEAD:" + yyText () + ":" + yyLength ());</action>
+		</rule>
+		<rule>
+			<pattern>z+/.y</pattern>
+			<action>out.add ("TAIL:" + yyText () + ":" + yyLength ());</action>
+		</rule>
+		<!-- groups at a number of characters from the start, from the end and from a search -->
+		<rule>
+			<pattern>"("(?&lt;one&gt;.)(?&lt;rest&gt;[a-z]*)")"</pattern>
+			<action>out.add ("START:" + yyText ("one") + ":" + yyText ("rest"));</action>
+		</rule>
+		<rule>
+			<pattern>"{"(?&lt;name&gt;[a-z]+)(?&lt;last&gt;.)"}"</pattern>
+			<action>out.add ("END:" + yyText ("name") + ":" + yyText ("last"));</action>
+		</rule>
+		<rule>
+			<pattern>"%"(?&lt;key&gt;[a-z]+)=(?&lt;ch&gt;.)(?&lt;tail&gt;[0-9]*)</pattern>
+			<action>out.add ("SCAN:" + yyText ("key") + ":" + yyText ("ch") + ":" + yyText ("tail"));</action>
+		</rule>
+		<rule>
+			<pattern>"@"(?&lt;text&gt;[^@;]+);</pattern>
+			<action>out.add ("UNTIL:" + yyText ("text"));</action>
+		</rule>
+		<rule>
+			<pattern nocase="true">\u{10400}</pattern>
+			<action>out.add ("NOCASE:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true">"_"[a-z]</pattern>
+			<action>out.add ("ASCII:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>out.add ("CHAR:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

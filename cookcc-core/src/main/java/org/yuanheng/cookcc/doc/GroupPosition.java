@@ -31,53 +31,69 @@ public class GroupPosition
 {
     private final int m_offset;
     private final boolean m_fromEnd;
+    private final boolean m_wholeChars;
     private final List<GroupScan> m_scans;
 
-    private GroupPosition (int offset, boolean fromEnd, List<GroupScan> scans)
+    private GroupPosition (int offset, boolean fromEnd, boolean wholeChars, List<GroupScan> scans)
     {
         m_offset = offset;
         m_fromEnd = fromEnd;
+        m_wholeChars = wholeChars;
         m_scans = scans;
     }
 
     /**
      * Creates a position from the start of the match.
      *
-     * @param   offset  the distance from the start.
+     * @param   offset      the distance from the start.
+     * @param   wholeChars  whether the distance is in whole characters, not
+     *                      in bytes or <code>char</code>s.
      * @return  the position.
      */
-    public static GroupPosition atStart (int offset)
+    public static GroupPosition atStart (int offset, boolean wholeChars)
     {
-        return new GroupPosition (offset, false, Collections.<GroupScan>emptyList ());
+        return new GroupPosition (offset, false, wholeChars, Collections.<GroupScan>emptyList ());
     }
 
     /**
      * Creates a position from the end of the match.
      *
-     * @param   offset  the distance back from the end.
+     * @param   offset      the distance back from the end.
+     * @param   wholeChars  whether the distance is in whole characters, not
+     *                      in bytes or <code>char</code>s.
      * @return  the position.
      */
-    public static GroupPosition atEnd (int offset)
+    public static GroupPosition atEnd (int offset, boolean wholeChars)
     {
-        return new GroupPosition (offset, true, Collections.<GroupScan>emptyList ());
+        return new GroupPosition (offset, true, wholeChars, Collections.<GroupScan>emptyList ());
     }
 
     /**
      * Creates the position a fixed distance after this one.
      *
-     * @param   length  the distance.
-     * @return  the new position.
+     * @param   length      the distance.
+     * @param   wholeChars  whether the distance is in whole characters, not
+     *                      in bytes or <code>char</code>s.
+     * @return  the new position, or null if the distances cannot be added up.
      */
-    public GroupPosition skip (int length)
+    public GroupPosition skip (int length, boolean wholeChars)
     {
         if (m_scans.isEmpty ())
         {
-            return new GroupPosition (m_fromEnd ? m_offset - length : m_offset + length, m_fromEnd, m_scans);
+            if (m_offset != 0 && m_wholeChars != wholeChars)
+            {
+                return null;
+            }
+            return new GroupPosition (m_fromEnd ? m_offset - length : m_offset + length, m_fromEnd, wholeChars, m_scans);
         }
         List<GroupScan> scans = new ArrayList<GroupScan> (m_scans);
         GroupScan last = scans.remove (scans.size () - 1);
-        scans.add (new GroupScan (last.getChars (), last.getSkip () + length));
-        return new GroupPosition (m_offset, m_fromEnd, scans);
+        if (last.getSkip () != 0 && last.isWholeChars () != wholeChars)
+        {
+            return null;
+        }
+        scans.add (new GroupScan (last.getChars (), last.getSkip () + length, wholeChars));
+        return new GroupPosition (m_offset, m_fromEnd, m_wholeChars, scans);
     }
 
     /**
@@ -91,8 +107,8 @@ public class GroupPosition
     public GroupPosition scan (String chars)
     {
         List<GroupScan> scans = new ArrayList<GroupScan> (m_scans);
-        scans.add (new GroupScan (chars, 0));
-        return new GroupPosition (m_offset, m_fromEnd, scans);
+        scans.add (new GroupScan (chars, 0, false));
+        return new GroupPosition (m_offset, m_fromEnd, m_wholeChars, scans);
     }
 
     public int getOffset ()
@@ -103,6 +119,17 @@ public class GroupPosition
     public boolean isFromEnd ()
     {
         return m_fromEnd;
+    }
+
+    /**
+     * Checks if the offset is in whole characters, which can be one or two
+     * <code>char</code>s each.
+     *
+     * @return  true if the offset is in whole characters.
+     */
+    public boolean isWholeChars ()
+    {
+        return m_wholeChars;
     }
 
     public List<GroupScan> getScans ()

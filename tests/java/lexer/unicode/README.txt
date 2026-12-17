@@ -5,6 +5,9 @@ unicode-*.xcc	character mode (unicode="true") with Latin-1, Greek, CJK,
 		above 255, and an XML character reference in a pattern, for
 		all three tables.  The full table has 65537 columns, so
 		each row is longer than one class file string constant.
+wholechars.xcc	characters above U+FFFF as whole characters: ., classes, negated
+		classes, nocase, trailing context and named groups, for all
+		three tables and both end-of-buffer checks.
 bytes-*.xcc	byte mode with bytes 0x80 to 0xff, for all three tables.
 include.xcc	-unicode on the command line, yyPushInput / yyPopInput with
 		a Reader, and the generated main () and open ().  It and
@@ -14,4 +17,4 @@ linemode.xcc	character mode in line mode.
 
 The grammars use escapes and XML character references so that they stay
 ASCII.  The inputs are UTF-8 (test.input, include.input, include.txt,
-linemode.input) or raw bytes (bytes.input).
+linemode.input, wholechars.input) or raw bytes (bytes.input).

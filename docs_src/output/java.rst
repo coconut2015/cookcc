@@ -207,13 +207,14 @@ saved. With the ``position`` option, inputs can have names; see
 Unicode
 ~~~~~~~
 
-With the ``unicode`` option, CookCC generates tables for 16-bit characters
+With the ``unicode`` option, CookCC generates tables for Java ``char``\ s
 and the lexer reads characters instead of bytes. Deciding how the input is
 encoded is left to you; :doc:`../reference/encoding-detection` lists some
 approaches. Pass a ``Reader`` for the right charset to ``setInput (Reader)``.
 When no input is set, the lexer reads ``System.in`` as UTF-8, and the
 generated ``main`` opens the file named on its command line as UTF-8,
-whatever the platform's default charset is.
+whatever the platform's default charset is. :ref:`lexer-unicode` describes how
+patterns match characters above ``\uffff``.
 
 .. _java-performance:
 

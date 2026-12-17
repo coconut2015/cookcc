@@ -31,6 +31,11 @@ class EOFPattern implements Pattern
         return 0;
     }
 
+    public int getCharCount ()
+    {
+        return 0;
+    }
+
     public NFA constructNFA (NFAFactory factory, NFA start)
     {
         factory.setNFA (start, factory.getCCL ().EOF, null);

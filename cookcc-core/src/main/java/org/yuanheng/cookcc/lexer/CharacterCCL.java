@@ -23,5 +23,5 @@ package org.yuanheng.cookcc.lexer;
  */
 class CharacterCCL
 {
-    final static CCL s_instance = new CCL (Character.MAX_VALUE);
+    final static CCL s_instance = new CCL (Character.MAX_VALUE, Character.MAX_CODE_POINT);
 }

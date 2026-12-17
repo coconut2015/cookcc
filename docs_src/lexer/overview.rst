@@ -150,7 +150,7 @@ For example, an error message with the position of an unexpected character:
    throw new IOException ("line " + yyLine () + ", column " + yyColumn () +
                           ": unexpected character " + yyText ());
 
-- A column is one byte, or one 16-bit character in a Unicode lexer. A tab is
+- A column is one byte, or one ``char`` in a Unicode lexer. A tab is
   one column.
 - Only ``\n`` ends a line. In a file with DOS line endings, the ``\r`` is the
   last column of its line.
@@ -227,6 +227,9 @@ the groups when it generates the lexer. This limits where they can be used:
   ``(?<name>[a-z]+)(?<id>[a-z0-9]+)`` does not work, because a letter can be in
   either group. ``(?<key>.+)=(?<value>.+)`` does not work either, because there
   can be more than one ``=``. Use ``[^=\n]+`` for the key instead.
+
+  The search compares ``char``\ s, so it cannot tell characters above ``\uffff``
+  apart if their surrogate pairs start with the same half.
 - A group cannot be inside ``|``, ``*``, ``+``, ``?`` or ``{n}``, or in the
   trailing context. It can contain any of the operators except trailing
   context, and it can contain other groups.
@@ -235,13 +238,34 @@ CookCC reports an error for a group that it cannot support. For those cases,
 use :ref:`lexer states <lexer-states>` to match the parts as separate tokens,
 or match the text again in the action with ``java.util.regex.Pattern``.
 
+.. _lexer-unicode:
+
 Unicode
 -------
 
 By default the lexer reads bytes. Set ``unicode="true"`` on ``<cookcc>``
 (XML), ``@CookCCOption (unicode = true)`` (annotations) or the ``-unicode``
-option to generate tables for 16-bit characters. See also
+option to read Java ``char``\ s instead. This is also the way to match UTF-8
+text: Java decodes the input, and the patterns match characters. See also
 :doc:`../reference/encoding-detection`.
+
+A character above ``\uffff``, such as an emoji, is two ``char``\ s in Java, a
+surrogate pair. Since 1.0, patterns match it as one character:
+
+- ``.``, ``[^a]`` and ``[[:^digit:]]`` match all of it. So do ranges, such as
+  ``[\u{1f600}-\u{1f64f}]``, and ``nocase``.
+- ``\u{1f600}``, the character itself and the pair ``\ud83d\ude00`` mean the
+  same, except that a pair of escapes inside ``[]`` is two separate halves.
+- In trailing context, ``r`` or ``s`` has a fixed length if it has a fixed number
+  of characters, as in ``a./x+``.
+- ``yyLength ()``, ``yyLess (n)``, columns and offsets still count ``char``\ s, like
+  the methods of ``String``.
+
+Half of a surrogate pair is not a character, so ``.`` and ``[^a]`` do not match
+one that is on its own. Java never creates one when it decodes UTF-8. To handle
+them anyway, add a rule with the pattern ``[\ud800-\udfff]``; otherwise the
+default rule prints them. Patterns that spell out the halves, such as
+``[\ud800-\udbff][\udc00-\udfff]``, still work.
 
 Not supported
 -------------

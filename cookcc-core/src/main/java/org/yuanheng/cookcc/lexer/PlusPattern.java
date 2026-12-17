@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +28,11 @@ class PlusPattern implements Pattern
     }
 
     public int getLength ()
+    {
+        return -1;
+    }
+
+    public int getCharCount ()
     {
         return -1;
     }

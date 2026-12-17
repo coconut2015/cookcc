@@ -23,5 +23,5 @@ package org.yuanheng.cookcc.lexer;
  */
 class ByteCCL
 {
-    final static CCL s_instance = new CCL (255);
+    final static CCL s_instance = new CCL (255, 255);
 }

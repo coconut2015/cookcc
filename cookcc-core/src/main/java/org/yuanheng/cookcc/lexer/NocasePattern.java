@@ -50,6 +50,12 @@ class NocasePattern implements Pattern
     }
 
     @Override
+    public int getCharCount ()
+    {
+        return m_pattern.getCharCount ();
+    }
+
+    @Override
     public NFA constructNFA (NFAFactory factory, NFA start)
     {
         // the states created from start copy its setting

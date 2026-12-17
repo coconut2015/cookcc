@@ -154,7 +154,7 @@ class NFA implements Comparable<NFA>
             buffer.append ("EOF ");
         else if (thisChar >= 0)
         {
-            String str = CCL.toString ((char)thisChar);
+            String str = CCL.toString (thisChar);
             if (str.length () == 1)
                 buffer.append ('\'').append (str).append ("' ");
             else

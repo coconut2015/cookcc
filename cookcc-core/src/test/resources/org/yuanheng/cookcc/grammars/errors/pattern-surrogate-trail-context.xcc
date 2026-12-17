@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: VariableTrailContextException: Error on line 6: variable head and tail trail context used: \ud83d[\ude00-\ude4f].+/[^a]+. -->
+<cookcc unicode="true">
+	<lexer>
+		<rule>
+			<pattern><![CDATA[\ud83d[\ude00-\ude4f].+/[^a]+]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

@@ -40,6 +40,14 @@ public class CCL
     public final int MAX_SYMBOL;
     public final int EOF;
 
+    /**
+     * The number of characters.  A Unicode lexer reads <code>char</code>s, so
+     * its symbols end at U+FFFF, but the sets have the characters up to
+     * U+10FFFF.  {@link NFAFactory} turns the ones above U+FFFF into surrogate
+     * pairs.
+     */
+    public final int CHAR_COUNT;
+
     public final boolean[] EMPTY;
     public final boolean[] ANY;
     public final boolean[] ALL;
@@ -62,12 +70,13 @@ public class CCL
 
     private final HashMap<String, boolean[]> m_posixCCL;
 
-    CCL (int maxSymbol)
+    CCL (int maxSymbol, int maxChar)
     {
         MAX_SYMBOL = maxSymbol + 1;
         EOF = MAX_SYMBOL;
+        CHAR_COUNT = maxChar + 1;
 
-        EMPTY = new boolean[MAX_SYMBOL + 1];
+        EMPTY = new boolean[CHAR_COUNT + 1];
         ALL = negate (EMPTY.clone ());
 
         ANY = parseCCL ("[^\\n]");
@@ -102,17 +111,15 @@ public class CCL
         m_posixCCL.put ("[:xdigit:]", XDIGIT);
         m_posixCCL.put ("[:space:]", SPACE);
         m_posixCCL.put ("[:word:]", WORD);
-
-        String[] keys = new String[m_posixCCL.size ()];
-        m_posixCCL.keySet ().toArray (keys);
-        for (String key : keys)
-        {
-            m_posixCCL.put ("[:^" + key.substring (2), CCL.subtract (ANY.clone (), m_posixCCL.get (key)));
-        }
     }
 
     public boolean[] getPosixCCL (String name)
     {
+        if (name.startsWith ("[:^"))
+        {
+            boolean[] ccl = m_posixCCL.get ("[:" + name.substring (3));
+            return ccl == null ? null : subtract (ANY.clone (), ccl);
+        }
         return m_posixCCL.get (name);
     }
 
@@ -309,7 +316,7 @@ public class CCL
         int[] escPos = new int[1];
         int pos = 0;
 
-        boolean[] map = new boolean[MAX_SYMBOL + 1];
+        boolean[] map = new boolean[CHAR_COUNT + 1];
 
         pos++;                        // skip past the [
         boolean negative = input.charAt (pos) == '^';
@@ -363,8 +370,7 @@ public class CCL
             throw new CCLException (input);            // give error
 
         if (negative)
-            for (int i = 0; i < MAX_SYMBOL; ++i)    // don't count EOF
-                map[i] = !map[i];                    // invert all bits except EOF
+            negate (map);
 
         return map;
     }
@@ -383,14 +389,32 @@ public class CCL
         return c1;
     }
 
+    /**
+     * Changes a set to the characters that are not in it.  The halves of
+     * surrogate pairs are not characters, so the new set has none of them.
+     *
+     * @param   c   the set.
+     * @return  the same set.
+     */
     public static boolean[] negate (boolean[] c)
     {
         for (int i = 0; i < (c.length - 1); ++i)    // does not count EOF
-            c[i] = !c[i];
+            c[i] = !c[i] && !isSurrogate (i);
         return c;
     }
 
-    static String toString (char c)
+    /**
+     * Checks if a value is half of a surrogate pair.
+     *
+     * @param   ch  the value.
+     * @return  true if it is from U+D800 to U+DFFF.
+     */
+    static boolean isSurrogate (int ch)
+    {
+        return ch >= Character.MIN_SURROGATE && ch <= Character.MAX_SURROGATE;
+    }
+
+    static String toString (int c)
     {
         int j = -1;
         switch (c)
@@ -430,9 +454,12 @@ public class CCL
             return "\\" + (char)j;
 
         if (c >= 32 && c < 127)
-            return Character.toString (c);
+            return Character.toString ((char)c);
 
-        return "\\u" + Integer.toHexString ((c & 0xffff));
+        if (c > Character.MAX_VALUE)
+            return "\\u{" + Integer.toHexString (c) + "}";
+
+        return "\\u" + Integer.toHexString (c);
     }
 
     private String printCCL (boolean[] ccl)
@@ -441,32 +468,32 @@ public class CCL
         int cont = 0;
         int i;
 
-        for (i = 0; i < MAX_SYMBOL; i++)        // don't count EOF
+        for (i = 0; i < ccl.length - 1; i++)    // don't count EOF
         {
             if (ccl[i])
             {
                 if (cont == 0)
-                    s += toString ((char)i);
+                    s += toString (i);
                 ++cont;
             }
             else
             {
                 if (cont == 2)
-                    s += toString ((char)(i - 1));
+                    s += toString (i - 1);
                 else if (cont > 2)
                 {
                     s += '-';
-                    s += toString ((char)(i - 1));
+                    s += toString (i - 1);
                 }
                 cont = 0;
             }
         }
         if (cont == 2)
-            s += toString ((char)(i - 1));
+            s += toString (i - 1);
         else if (cont > 2)
         {
             s += '-';
-            s += toString ((char)(i - 1));
+            s += toString (i - 1);
         }
         return s;
     }
@@ -488,7 +515,14 @@ public class CCL
         String s1 = printCCL (ccl);
         String s2 = printCCL (neg);
 
-        if (s1.length () < s2.length ())
+        // [^...] cannot have the halves of surrogate pairs
+        boolean surrogate = false;
+        for (int i = Character.MIN_SURROGATE; i <= Character.MAX_SURROGATE && i < ccl.length - 1; ++i)
+        {
+            surrogate |= ccl[i];
+        }
+
+        if (surrogate || s1.length () < s2.length ())
             return "[" + s1 + "]";
         else
         {

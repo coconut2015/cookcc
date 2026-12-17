@@ -7,7 +7,8 @@ for you. Detecting an encoding is mostly guesswork, but these sources of
 information help:
 
 - A `byte order mark (BOM) <https://en.wikipedia.org/wiki/Byte_order_mark>`__
-  at the start of the input is the most reliable sign.
+  at the start of the input is the most reliable sign. The lexer does not skip
+  it; :ref:`java-unicode` shows how to remove it from the input stream.
 - XML documents can declare their `encoding
   <https://www.w3.org/TR/xml/#charencoding>`__.
 - HTML has an `encoding sniffing algorithm

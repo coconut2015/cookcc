@@ -2195,6 +2195,31 @@ ${generated}
 		}
 	}
 
+<#if parser.recovery && parser.namedTokens?has_content>
+	/**
+	 * Get the name of a token for error messages.
+	 *
+	 * @param	token
+	 *			the value of the token.  0 is the end of the input.
+	 * @return	the readable name if the grammar gives one, or the same as
+	 *			getSymbolName (int).
+	 */
+	protected String yyGetTokenName (int token)
+	{
+		switch (token)
+		{
+			case 0:
+				return "end of input";
+	<#list parser.namedTokens as t>
+			case ${t.value?c}:
+				return "${t.readableName?j_string}";
+	</#list>
+			default:
+				return getSymbolName (token);
+		}
+	}
+
+</#if>
 	/**
 	 * Get the debugging string that represent the current parsing stack.
 	 *
@@ -2864,6 +2889,36 @@ ${generated}
 <#else>
 		StringBuffer buffer = new StringBuffer ("syntax error: unexpected ");
 </#if>
+<#if parser.namedTokens?has_content>
+		if (terminal < 0 || terminal > ${parser.maxTerminal})
+			buffer.append ("token ").append (terminal);
+		else
+			buffer.append (yyGetTokenName (terminal));
+
+		int[] tokens = yyGetExpectedTokens ();
+		String[] names = new String[tokens.length];
+		int count = 0;
+		// the end of the input goes last
+		int start = tokens.length > 0 && tokens[0] == 0 ? 1 : 0;
+		for (int i = 0; i < tokens.length; ++i)
+		{
+			String name = yyGetTokenName (tokens[(start + i) % tokens.length]);
+			// list a name that several tokens share once
+			int j = 0;
+			while (j < count && !names[j].equals (name))
+				++j;
+			if (j == count)
+				names[count++] = name;
+		}
+		if (count <= 5)
+		{
+			for (int i = 0; i < count; ++i)
+			{
+				buffer.append (i == 0 ? ", expecting " : i == count - 1 ? " or " : ", ");
+				buffer.append (names[i]);
+			}
+		}
+<#else>
 		if (terminal == 0)
 			buffer.append ("end of input");
 		else if (terminal < 0 || terminal > ${parser.maxTerminal})
@@ -2883,6 +2938,7 @@ ${generated}
 				buffer.append (token == 0 ? "end of input" : getSymbolName (token));
 			}
 		}
+</#if>
 		return buffer.toString ();
 	}
 

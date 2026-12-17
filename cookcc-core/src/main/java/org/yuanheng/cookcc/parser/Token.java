@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,17 +30,21 @@ public class Token
     public final int level;
     public final int value;
     public final int type;
+    /** the name that syntax error messages show, or null if the token does not have one */
+    public final String readableName;
 
     public Token (String name, int level, int value, int type)
     {
+        this.readableName = null;
         this.name = name;
         this.level = level;
         this.value = value;
         this.type = type;
     }
 
-    public Token (String name, int level, int value, String type)
+    public Token (String name, int level, int value, String type, String readableName)
     {
+        this.readableName = readableName;
         this.name = name;
         this.level = level;
         this.value = value;
@@ -60,5 +64,10 @@ public class Token
     public int getValue ()
     {
         return value;
+    }
+
+    public String getReadableName ()
+    {
+        return readableName;
     }
 }

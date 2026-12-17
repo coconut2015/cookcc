@@ -60,14 +60,56 @@ These methods help to write messages:
    parser reduced a rule before it found the error, which is more likely with
    :ref:`default reduce <parser-default-reduce>`.
 ``getSymbolName (int)``
-   Returns the name of a token, such as ``NUMBER`` or ``'+'``. Override it to
-   show other names in the messages.
+   Returns the name of a token in the grammar, such as ``NUMBER`` or ``'+'``.
+   Override it to show other names in both the messages and the debug output.
+``yyGetTokenName (int)``
+   Returns the name that the messages show for a token, or ``end of input`` for
+   ``0``. It is only generated if the grammar has :ref:`readable token names
+   <parser-token-names>`. Override it to show other names, such as
+   translations.
 ``isUnhandledTerminal (int)``
    Returns whether the grammar does not use the token at all.
 
 .. versionchanged:: 1.0
    Earlier versions do not print a message, and do not have
-   ``yyGetErrorMessage`` and ``yyGetExpectedTokens``.
+   ``yyGetErrorMessage``, ``yyGetExpectedTokens`` and ``yyGetTokenName``.
+
+.. _parser-token-names:
+
+Readable token names
+~~~~~~~~~~~~~~~~~~~~
+
+The messages show tokens by their names in the grammar, such as ``LE``. To
+show the users of your parser something they know, give the tokens readable
+names:
+
+.. code-block:: java
+
+   // annotations
+   @TokenName ("number") INTEGER,
+   @TokenName ("'<='") LE,
+
+.. code-block:: xml
+
+   <!-- XML -->
+   <tokens><![CDATA[INTEGER "number" LE "'<='"]]></tokens>
+
+.. code-block:: text
+
+   /* yacc */
+   %token INTEGER "number" LE "'<='"
+
+A message then reads:
+
+.. code-block:: text
+
+   syntax error: unexpected '<=', expecting number or '('
+
+Names are optional, and each token has at most one. A name is shown exactly as
+it is written, so it has its own quotes if you want them. Characters such as
+``'+'`` can have names too. A name that several tokens share is listed once,
+which is useful for tokens that look the same to the user, such as integers
+and decimals. The grammar rules, warnings and debug output keep the real names.
 
 .. _parser-error-token:
 

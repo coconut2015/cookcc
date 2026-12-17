@@ -90,11 +90,12 @@ public class TerminalUtils
                     throw new ParserException (tokensDoc.getLineNumber (), "Duplicate token " + name + " specified.");
 
                 checkValue[0] = 0;
+                String readableName = tokensDoc.getName (name);
                 name = checkTerminalName (tokensDoc.getLineNumber (), name, checkValue, true, symbolMap);
                 int v = checkValue[0];
                 if (v == 0)
                     v = ++maxTerminalValue;
-                Token token = new Token (name, level, v, tokensDoc.getType ());
+                Token token = new Token (name, level, v, tokensDoc.getType (), readableName);
                 terminals.put (name, token);
                 terminalMap.put (v, token);
 

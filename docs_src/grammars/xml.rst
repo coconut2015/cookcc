@@ -99,6 +99,19 @@ Tokens in one ``<tokens>`` element share a precedence level, and each later
 ``nonassoc`` (the default). The first ``<tokens>`` element has no precedence
 unless its type is ``left`` or ``right``, so it is the place for plain tokens.
 
+A string after a token is its :ref:`readable name <parser-token-names>`, which
+syntax error messages show instead of the token:
+
+.. code-block:: xml
+
+   <tokens>INTEGER "number" VARIABLE "variable name" WHILE</tokens>
+   <tokens type="left"><![CDATA[LE "'<='" GE "'>='"]]></tokens>
+
+In the string, write ``\"`` for a double quote and ``\\`` for a backslash.
+
+.. versionadded:: 1.0
+   Readable names. Earlier versions reject them.
+
 ``<code>``
 ~~~~~~~~~~
 

@@ -27,6 +27,7 @@ import org.yuanheng.cookcc.codegen.options.OutputOption;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.interfaces.CodeGen;
+import org.yuanheng.cookcc.util.TokenNames;
 
 /**
  * @author  Heng Yuan
@@ -59,6 +60,12 @@ public class XmlCodeGen implements CodeGen
                     p.print ("\t\t");
                 }
                 p.print (ts[i]);
+                String name = tokens.getName (ts[i]);
+                if (name != null)
+                {
+                    // the list is in a CDATA section, which a name must not end
+                    p.print (" " + TokenNames.quote (name).replace ("]]>", "]]]]><![CDATA[>"));
+                }
             }
             p.println ();
             p.println ("\t]]></tokens>");

@@ -31,6 +31,7 @@ import org.yuanheng.cookcc.codegen.options.OutputOption;
 import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.parser.Parser;
+import org.yuanheng.cookcc.util.TokenNames;
 
 /**
  * @author  Heng Yuan
@@ -253,9 +254,23 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
             {
                 directive = "%nonassoc";
             }
-            lines.add (joinDirective (directive, tokens));
+            lines.add (joinDirective (directive, addNames (tokensDoc, tokens)));
         }
         return lines;
+    }
+
+    /**
+     * Adds the readable names to the tokens, as bison strings.
+     */
+    private static String[] addNames (TokensDoc tokensDoc, String[] tokens)
+    {
+        String[] named = new String[tokens.length];
+        for (int i = 0; i < tokens.length; ++i)
+        {
+            String name = tokensDoc.getName (tokens[i]);
+            named[i] = name == null ? tokens[i] : tokens[i] + " " + TokenNames.quote (name);
+        }
+        return named;
     }
 
     private static String joinDirective (String directive, String[] tokens)

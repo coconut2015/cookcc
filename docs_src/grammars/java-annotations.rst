@@ -83,6 +83,9 @@ Annotations at a glance
    * - ``@TokenGroup``
      - Enum constant
      - Starts a new precedence level and sets its associativity.
+   * - ``@TokenName``
+     - Enum constant
+     - Gives the token a readable name for syntax error messages.
    * - ``@Shortcut``, ``@Shortcuts``
      - Method
      - Names reusable pattern fragments.
@@ -174,6 +177,17 @@ tokens.
        @TokenGroup (type = TokenType.LEFT)
        UMINUS
    }
+
+``@TokenName`` gives one constant a :ref:`readable name <parser-token-names>`,
+which syntax error messages show instead of the constant:
+
+.. code-block:: java
+
+   @TokenName ("number") INTEGER,
+   @TokenName ("variable name") VARIABLE,
+
+.. versionadded:: 1.0
+   ``@TokenName``.
 
 A static import of ``TokenType`` lets you write ``LEFT`` instead of
 ``TokenType.LEFT``.

@@ -50,6 +50,22 @@ action such as ``{ s = "}"; c = '{'; }`` is read whole.
 A character that the yacc reader does not understand, outside of code and
 actions, is an error.
 
+Token names
+-----------
+
+As in bison, a string after a token in ``%token``, ``%left``, ``%right`` or
+``%nonassoc`` is its :ref:`readable name <parser-token-names>`, which syntax
+error messages show instead of the token:
+
+.. code-block:: text
+
+   %token INTEGER "number" VARIABLE "variable name" WHILE
+   %left LE "'<='" GE "'>='"
+
+In the string, write ``\"`` for a double quote and ``\\`` for a backslash.
+
+.. versionadded:: 1.0
+
 .. _yacc-differences:
 
 Differences from yacc and bison
@@ -82,6 +98,13 @@ does internally:
      ;
    T :   { /* embedded action */ }
      ;
+
+Strings are only names
+~~~~~~~~~~~~~~~~~~~~~~
+
+In bison, the string of a token can stand for it in the rules, and two tokens
+cannot have the same string. In CookCC, the rules use the token itself, and
+tokens can share a name.
 
 ``%token`` declares non-associative tokens
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

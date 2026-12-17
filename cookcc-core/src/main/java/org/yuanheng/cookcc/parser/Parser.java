@@ -893,6 +893,24 @@ public class Parser implements SymbolLibrary
         return m_tokens;
     }
 
+    /**
+     * For output purpose.
+     *
+     * @return  the tokens, characters included, that have a readable name, by value.
+     */
+    public Collection<Token> getNamedTokens ()
+    {
+        TreeMap<Integer, Token> tokens = new TreeMap<Integer, Token> ();
+        for (Token token : m_terminalMap.values ())
+        {
+            if (token.getReadableName () != null)
+            {
+                tokens.put (token.getValue (), token);
+            }
+        }
+        return tokens.values ();
+    }
+
     //
     // simpler version of closure, without the need of doing
     // any first computations

@@ -33,6 +33,7 @@ import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.GrammarDoc;
+import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.doc.TypeDoc;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
@@ -181,6 +182,48 @@ public class YaccParserTest
         File file = write ("invalid.y", text);
         FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
         Assertions.assertEquals ("[3]: invalid character: #", ex.getMessage ());
+    }
+
+    /**
+     * A string after a token in its declaration is its readable name, as in bison.
+     */
+    @Test
+    public void testTokenNames () throws Exception
+    {
+        String text = "%token INTEGER \"number\" VARIABLE\n"
+            + "%left <String> LE /* comment */ \"'<='\" '\"' \"a \\\"quote\\\" \u00e9\"\n"
+            + "%%\n"
+            + "a : INTEGER ;\n";
+        Document doc = YaccParser.parse (write ("names.y", text));
+        TokensDoc tokens = doc.getTokens ()[0];
+        Assertions.assertArrayEquals (new String[]{ "INTEGER", "VARIABLE" }, tokens.getTokens ());
+        Assertions.assertEquals ("number", tokens.getName ("INTEGER"));
+        Assertions.assertNull (tokens.getName ("VARIABLE"));
+        tokens = doc.getTokens ()[1];
+        Assertions.assertArrayEquals (new String[]{ "LE", "'\"'" }, tokens.getTokens ());
+        Assertions.assertEquals ("'<='", tokens.getName ("LE"));
+        Assertions.assertEquals ("a \"quote\" \u00e9", tokens.getName ("'\"'"));
+        Assertions.assertEquals ("((String){0})", getTypeFormat (doc, "LE"));
+    }
+
+    private void checkError (String message, String text) throws Exception
+    {
+        File file = write ("error.y", text);
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file), text);
+        Assertions.assertEquals (message, ex.getMessage ());
+    }
+
+    @Test
+    public void testTokenNameErrors () throws Exception
+    {
+        checkError ("[2]: no token before token name \"a\".", "%token A\n%left \"a\" B\n%%\na : A ;\n");
+        checkError ("[2]: token A has two names.", "%token A \"a\"\n\"b\"\n%%\na : A ;\n");
+        checkError ("[1]: the name of a token is empty.", "%token A \"\"\n%%\na : A ;\n");
+        checkError ("[1]: unknown escape sequence \\n in token name \"\\n\", use \\\\ for a backslash.",
+                    "%token A \"\\n\"\n%%\na : A ;\n");
+        checkError ("[1]: missing \" at the end of token name \"a", "%token A \"a\n%%\na : A ;\n");
+        checkError ("[2]: token name \"a\" is only allowed in %token, %left, %right and %nonassoc.",
+                    "%token A\n%ignore A \"a\"\n%%\na : A ;\n");
     }
 
     /**

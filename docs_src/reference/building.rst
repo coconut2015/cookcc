@@ -39,8 +39,11 @@ to list the commands.
    * - ``test``
      - Runs the integration tests in ``tests/`` against the jars in
        ``dist/``, so run ``package`` first. ``make.sh`` only: the tests are
-       bash scripts for Linux and macOS. Add ``--coverage`` for coverage
-       reports (see `Coverage reports`_).
+       bash scripts for Linux and macOS. Several test directories run at
+       once, as many as there are CPUs; ``--jobs N`` changes that number, and
+       ``--jobs 1`` runs them one after another. All of them run even if some
+       fail, and the failed ones are listed at the end. Add ``--coverage`` for
+       coverage reports (see `Coverage reports`_).
    * - ``docs``
      - Builds this documentation in ``docs_src/_build/html``. Open
        ``index.html`` there.

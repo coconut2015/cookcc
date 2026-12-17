@@ -25,6 +25,8 @@ Options for package and full:
   --skip-tests  Do not run the unit tests.
 
 Options for test:
+  --jobs N      Run N tests at once (default: the number of CPUs).  With 1,
+                the tests run one after another.
   --coverage    Record JaCoCo code coverage of CookCC while the tests run, and
                 write the report to target/site/jacoco-it.  Also record
                 coverage of the generated lexers and parsers that the tests
@@ -45,6 +47,7 @@ Examples:
   ./make.sh package
   ./make.sh package --skip-tests
   ./make.sh package && ./make.sh test
+  ./make.sh test --jobs 4
   ./make.sh full -o
 
 Requirements: JDK 8+ and Maven 3.9.0+ for package; Python 3.13+ with the
@@ -61,6 +64,12 @@ native_path ()
 	else
 		echo "$1"
 	fi
+}
+
+# Prints the number of CPUs.
+cpu_count ()
+{
+	nproc 2> /dev/null || getconf _NPROCESSORS_ONLN 2> /dev/null || echo 1
 }
 
 error ()
@@ -139,7 +148,7 @@ run_tests ()
 	fi
 
 	echo "Running tests/ with $cookcc"
-	(cd tests && COOKCC=$cookcc COOKCC_RT=$cookcc_rt ./test.sh)
+	(cd tests && COOKCC=$cookcc COOKCC_RT=$cookcc_rt COOKCC_TEST_JOBS=$jobs ./test.sh)
 
 	if [ "$coverage" = 1 ]; then
 		report_coverage "$exec"
@@ -188,13 +197,26 @@ report_coverage ()
 	echo "Coverage report: target/site/jacoco-it/index.html (XML: target/site/jacoco-it/jacoco.xml)"
 }
 
+# Writes the JaCoCo report of one test run.  report_generated_coverage runs
+# this in separate bash processes.
+generated_report ()
+{
+	local id=$1
+	local d="target/jacoco-generated/$id"
+	mkdir -p "target/site/jacoco-generated/$id"
+	"$JAVA_HOME/bin/java" -jar target/jacoco/org.jacoco.cli-nodeps.jar report "$d/jacoco.exec" \
+		--classfiles "$d/classes" --sourcefiles "$d/src" --name "$id" \
+		--xml "target/site/jacoco-generated/$id/jacoco.xml" \
+		--html "target/site/jacoco-generated/$id" > /dev/null
+}
+
 # Writes one JaCoCo report per test run for the generated lexers and parsers
 # under target/site/jacoco-generated/<test>/, and a summary listing generated
-# methods that no test executes.
+# methods that no test executes.  The reports are written $jobs at a time.
 report_generated_coverage ()
 {
 	local exec_file d id has_class xml
-	local xml_files=()
+	local ids=() xml_files=()
 	while IFS= read -r exec_file; do
 		if [ -z "$exec_file" ]; then
 			continue
@@ -209,15 +231,15 @@ report_generated_coverage ()
 			echo "warning: skipping generated coverage for $id (no .class files in $d/classes)" >&2
 			continue
 		fi
-		mkdir -p "target/site/jacoco-generated/$id"
-		"$JAVA_HOME/bin/java" -jar target/jacoco/org.jacoco.cli-nodeps.jar report "$d/jacoco.exec" \
-			--classfiles "$d/classes" --sourcefiles "$d/src" --name "$id" \
-			--xml "target/site/jacoco-generated/$id/jacoco.xml" \
-			--html "target/site/jacoco-generated/$id" > /dev/null
+		ids+=("$id")
 		xml_files+=("target/site/jacoco-generated/$id/jacoco.xml")
 	done < <(find target/jacoco-generated -name jacoco.exec | sort)
 
 	mkdir -p target/site/jacoco-generated
+	if [ ${#ids[@]} -gt 0 ]; then
+		export -f generated_report
+		printf '%s\0' "${ids[@]}" | xargs -0 -n 1 -P "$jobs" bash -c 'generated_report "$1"' generated_report
+	fi
 	{
 		for xml in ${xml_files[@]+"${xml_files[@]}"}; do
 			id="${xml#target/site/jacoco-generated/}"
@@ -462,12 +484,18 @@ case "$command" in
 		;;
 	test)
 		coverage=0
-		for arg in "$@"; do
-			case "$arg" in
+		jobs=$(cpu_count)
+		while [ $# -gt 0 ]; do
+			case "$1" in
 				--coverage)	coverage=1 ;;
-				*)			error "unknown option for test: $arg" ;;
+				--jobs)		shift; jobs=${1:-} ;;
+				*)			error "unknown option for test: $1" ;;
 			esac
+			[ $# -eq 0 ] || shift
 		done
+		case "$jobs" in
+			""|0*|*[!0-9]*)	error "--jobs needs a positive number." ;;
+		esac
 		run_tests
 		;;
 	docs)

@@ -50,6 +50,8 @@ The MSI machine (`C:\workspace\cookcc`) has JDK 8 and Maven 3.10.1 for these com
 - `make.cmd package` (Windows) / `./make.sh package`: compile, unit tests, javadoc, jars in `dist/`.
 - `./make.sh test`: integration tests in `tests/` against `dist/`; run `package` first. Bash only,
   so on Windows run it from Git Bash or WSL, or rely on CI.
+  It runs as many test directories at once as there are CPUs (`--jobs N` changes that), so a test
+  must write only to its own directory.
 - `./make.sh docs`: Sphinx docs, needs Python 3.13+ and `docs_src/requirements.txt`.
 - CI (`.github/workflows/ci.yml`) runs `package` and `test --coverage` on JDK 8.
 

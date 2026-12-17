@@ -1,0 +1,10 @@
+# a=1
+!include
+b=22 - #
+!stop
+c=33
+!drop x
+y z=4
+e=5
+
+f=6

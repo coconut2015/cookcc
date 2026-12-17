@@ -111,8 +111,6 @@ ${indent}cc_toState = cc_next[${state} + 1 + (${ch}<#if mask && !unicode> & 0xff
 ${indent}cc_toState = cc_next[${state} + cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
 <#elseif lexer.table == "full">
 ${indent}cc_toState = cc_next[${state}][${ch}<#if mask && !unicode> & 0xff</#if>];
-<#elseif lexer.table == "ecs">
-${indent}cc_toState = cc_next[${state}][cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
 <#else>
 ${indent}symbol = cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>];
 	<#if !lexer.dfa.default?has_content>
@@ -238,7 +236,7 @@ ${generated}
 <#if premul && lexer.table == "ecs">
 <@longintarray lexer.premulEcs/>
 		private final static char[] ecs = <@intarray lexer.premulEcs/>;
-<#elseif lexer.table == "ecs" || lexer.table == "compressed">
+<#elseif lexer.table == "compressed">
 <@longintarray lexer.ecs/>
 		private final static char[] ecs = <@intarray lexer.ecs/>;
 </#if>
@@ -265,7 +263,7 @@ ${generated}
 			}
 			return next;
 		}
-<#elseif lexer.table == "full" || lexer.table == "ecs">
+<#elseif lexer.table == "full">
 		private final static char[][] next = {<#list lexer.dfa.table as i><#if i_index &gt; 0>,</#if><@intarray i/></#list>};
 </#if>
 <#if lexer.table == "compressed">
@@ -1504,7 +1502,7 @@ ${generated}
 </#if>
 <#if premul>
 		${premulType}[] cc_next = cc_lexer.next;
-<#elseif lexer.table == "ecs" || lexer.table == "full">
+<#elseif lexer.table == "full">
 		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
@@ -1633,7 +1631,7 @@ ${generated}
 </#if>
 <#if premul>
 		${premulType}[] cc_next = cc_lexer.next;
-<#elseif lexer.table == "ecs" || lexer.table == "full">
+<#elseif lexer.table == "full">
 		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
@@ -1851,7 +1849,7 @@ ${generated}
 </#if>
 <#if premul>
 		${premulType}[] cc_next = cc_lexer.next;
-<#elseif lexer.table == "ecs" || lexer.table == "full">
+<#elseif lexer.table == "full">
 		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
@@ -1919,8 +1917,6 @@ ${generated}
 					cc_toState = cc_next[cc_matchedState + cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
 <#elseif lexer.table == "full">
 					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
-<#elseif lexer.table == "ecs">
-					cc_toState = cc_next[cc_matchedState][cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
 <#else>
 					int symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
 					cc_toState = cc_matchedState;
@@ -2002,8 +1998,6 @@ ${generated}
 						cc_toState = cc_next[cc_matchedState + cc_ecs[${lexer.eof}]];
 <#elseif lexer.table == "full">
 						cc_toState = cc_next[cc_matchedState][${lexer.eof}];
-<#elseif lexer.table == "ecs">
-						cc_toState = cc_next[cc_matchedState][cc_ecs[${lexer.eof}]];
 <#elseif lexer.table == "compressed">
 						int symbol = cc_ecs[${lexer.eof}];
 	<#if !lexer.dfa.default?has_content>
@@ -2503,14 +2497,10 @@ ${generated}
 </#if>
 				<#else>
 					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					<#if p.termCount == 1>
-					ast.add (yyGetValue (2));
-					<#else>
 					for (int i = 1; i < ${p.termCount}; ++i)
 					{
 						ast.add (yyGetValue (i + 1));
 					}
-					</#if>
 <#if positions>
 <@cc_astPosition/>
 </#if>
@@ -2536,14 +2526,10 @@ ${generated}
 					</#if>
 				<#else>
 					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					<#if p.termCount == 1>
-					((org.yuanheng.cookcc.ASTListNode)_yyValue).add (yyGetValue (2));
-					<#else>
 					for (int i = 1; i < ${p.termCount}; ++i)
 					{
 						ast.add (yyGetValue (i + 1));
 					}
-					</#if>
 				</#if>
 <#if positions>
 <@cc_astPosition/>

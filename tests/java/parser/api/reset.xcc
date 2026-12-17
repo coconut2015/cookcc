@@ -1,0 +1,56 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc main="false">
+	<tokens>NUMBER</tokens>
+	<lexer>
+		<rule>
+			<pattern>[0-9]+</pattern>
+			<action>_yyValue = Integer.valueOf (yyText ()); return NUMBER;</action>
+		</rule>
+		<rule>
+			<pattern>[+;]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs></rhs>
+			<rhs>program stmt</rhs>
+			<action>++count;</action>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>sum ';'</rhs>
+			<action>System.out.println (count + ": " + $1 + ", captured " + getCapturedTerminals (1));</action>
+			<rhs>error ';'</rhs>
+			<action>System.out.println (count + ": error");</action>
+		</grammar>
+		<grammar rule="sum">
+			<rhs>NUMBER</rhs>
+			<action>$$ = $1;</action>
+			<rhs>sum '+' NUMBER</rhs>
+			<action>$$ = (Integer)$1 + (Integer)$3;</action>
+		</grammar>
+	</parser>
+	<code name="parserprolog">int count = 1;</code>
+	<code name="default"><![CDATA[
+	public static void main (String[] args) throws Exception
+	{
+		Lexer parser = new Lexer ();
+		parser.setInput (open (args[0]));
+		System.out.println ("returned " + parser.yyParse ());
+
+		// the input ended in a statement, which must not matter to the next one
+		parser.reset ();
+		parser.setInput (open (args[0]));
+		System.out.println ("returned " + parser.yyParse ());
+	}
+	]]></code>
+</cookcc>

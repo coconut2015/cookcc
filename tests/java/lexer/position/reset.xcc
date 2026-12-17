@@ -1,0 +1,70 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc main="false">
+	<!-- There is no rule for the other characters, so that the default rule  -->
+	<!-- echoes them.  It matches line breaks, which the positions count.     -->
+	<lexer position="true" linemode="true" yywrap="true">
+		<rule>
+			<pattern>^#</pattern>
+			<action>print ("HASH");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[(?<key>[a-z]+)=(?<value>[0-9]+)]]></pattern>
+			<action>print ("SET " + yyText ("key") + " to " + yyText ("value"));</action>
+		</rule>
+		<rule>
+			<pattern>"!include"</pattern>
+			<action>print ("INCLUDE"); yyPushInput (open ("include.txt"));</action>
+		</rule>
+		<rule>
+			<pattern>"!drop"</pattern>
+			<action>print ("DROP"); yyResetBuffer ();</action>
+		</rule>
+		<rule>
+			<pattern>"!stop"</pattern>
+			<action>print ("STOP"); return 1;</action>
+		</rule>
+	</lexer>
+
+	<code name="default"><![CDATA[
+	private void print (String text)
+	{
+		System.out.println ("<" + yyInputName () + ":" + yyLine () + ":" + yyColumn () + "@" + yyOffset () +
+							" line " + getLineNumber () + " " + text + ">");
+	}
+
+	protected boolean yyWrap () throws IOException
+	{
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		lexer.setInput (open (args[0]), args[0]);
+		System.out.println ("== returned " + lexer.yyLex ());
+
+		// everything starts again, on the same lexer
+		lexer.reset ();
+		lexer.setBufferSize (16);
+		lexer.setInput (open (args[0]), "again");
+		System.out.println ("== returned " + lexer.yyLex ());
+
+		// the buffer size cannot change while there are characters in the buffer
+		try
+		{
+			lexer.setBufferSize (32);
+		}
+		catch (IllegalArgumentException ex)
+		{
+			System.out.println ("== " + ex.getMessage ());
+		}
+		System.out.println ("== returned " + lexer.yyLex ());
+	}
+	]]></code>
+</cookcc>

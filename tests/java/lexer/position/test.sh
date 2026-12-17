@@ -22,3 +22,6 @@ testposition position.xcc -eob off -lexertable ecs
 testposition position.xcc -eob on -lexertable full
 testposition position.xcc -eob on -lexertable compressed -unicode
 testposition linemode.xcc -eob off
+testposition reset.xcc -eob off
+testposition reset.xcc -eob on
+testposition reset.xcc -eob on -lexertable full -unicode

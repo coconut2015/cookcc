@@ -35,8 +35,8 @@ used symbol count = 13
 11	expr	:	 function
 
 ----------- First Sets ----------
-FIRST(@start) = [';' IDENTIFIER]
-FIRST(program) = [';' IDENTIFIER]
+FIRST(@start) = [';' IDENTIFIER], epsilon
+FIRST(program) = [';' IDENTIFIER], epsilon
 FIRST(stmt_list) = [';' IDENTIFIER], epsilon
 FIRST(stmt) = [';' IDENTIFIER]
 FIRST(function) = [IDENTIFIER]

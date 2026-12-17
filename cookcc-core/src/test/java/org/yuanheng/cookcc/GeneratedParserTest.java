@@ -191,6 +191,21 @@ public class GeneratedParserTest
         Assertions.assertEquals (9, ((Integer)parser.getField ("result")).intValue ());
     }
 
+    /**
+     * A symbol can be empty without an empty rule of its own, if all the
+     * symbols in one of its rules can be empty.
+     */
+    @Test
+    public void testEmptySymbols () throws Exception
+    {
+        for (String input : new String[] { ";;;", "mn;;n;", ";m;mn;", "n;n;;" })
+        {
+            GeneratedCode parser = parser ("empty.xcc");
+            Assertions.assertEquals (0, parser.parse (input), input);
+            Assertions.assertEquals (3, ((Integer)parser.getField ("statements")).intValue (), input);
+        }
+    }
+
     @Test
     public void testErrorRecovery () throws Exception
     {

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Statements in which the modifiers and the name are optional, so a statement
+	can be just ";".  No rule of "head" is empty, but all of its symbols can be.
+-->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>[a-z;]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs></rhs>
+			<action></action>
+			<rhs>program head ';'</rhs>
+			<action>++statements;</action>
+		</grammar>
+		<grammar rule="head">
+			<rhs>modifier name</rhs>
+			<action></action>
+		</grammar>
+		<grammar rule="modifier">
+			<rhs></rhs>
+			<action></action>
+			<rhs>'m'</rhs>
+			<action></action>
+		</grammar>
+		<grammar rule="name">
+			<rhs></rhs>
+			<action></action>
+			<rhs>'n'</rhs>
+			<action></action>
+		</grammar>
+	</parser>
+	<code>public int statements;</code>
+</cookcc>

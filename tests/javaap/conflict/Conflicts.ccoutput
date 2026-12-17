@@ -1,0 +1,19 @@
+warning: shift/reduce conflicts: 1, reduce/reduce conflicts: 2
+Conflicts.java:41: warning: reduce/reduce conflict on the end of input, ELSE, resolved with the earlier rule
+    @Rule (lhs = "name", rhs = "ID")
+    ^
+  	used:   call : ID .  (line 36)
+  	unused: name : ID .  (line 41)
+  	example with two meanings: ID .
+  		used:   [call: ID .]
+  		unused: [name: ID .]
+Conflicts.java:22: warning: shift/reduce conflict on ELSE, resolved as a shift
+    @Rule (lhs = "stmt", rhs = "IF ID THEN stmt")
+    ^
+  	shift:  stmt : IF ID THEN stmt . ELSE stmt  (line 28)
+  	reduce: stmt : IF ID THEN stmt .  (line 22)
+  	example with two meanings: IF ID THEN IF ID THEN stmt . ELSE stmt
+  		shift:  IF ID THEN [stmt: IF ID THEN stmt . ELSE stmt]
+  		reduce: IF ID THEN [stmt: IF ID THEN stmt .] ELSE stmt
+  	hint: to shift without this warning, give ELSE a higher precedence than the rule to reduce
+2 warnings

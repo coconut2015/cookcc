@@ -2,3 +2,7 @@ warning: shift/reduce conflicts: 1, reduce/reduce conflicts: 0
 warning: shift/reduce conflict on ELSE, resolved as a shift
 warning: 	shift:  stmt : IF X THEN stmt . ELSE stmt  (line 56)
 warning: 	reduce: stmt : IF X THEN stmt .  (line 54)
+warning: 	example with two meanings: IF X THEN IF X THEN stmt . ELSE stmt
+warning: 		shift:  IF X THEN [stmt: IF X THEN stmt . ELSE stmt]
+warning: 		reduce: IF X THEN [stmt: IF X THEN stmt .] ELSE stmt
+warning: 	hint: to shift without this warning, give ELSE a higher precedence than the rule to reduce

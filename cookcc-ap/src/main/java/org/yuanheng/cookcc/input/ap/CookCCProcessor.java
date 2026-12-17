@@ -38,6 +38,7 @@ import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.exception.CookCCException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
+import org.yuanheng.cookcc.interfaces.WarningHandler;
 
 import com.sun.source.tree.AnnotationTree;
 import com.sun.source.tree.CompilationUnitTree;
@@ -144,31 +145,37 @@ public class CookCCProcessor implements Processor
      */
     void error (String message, SourceLocation location)
     {
-        if (location.m_path != null && printMessage (message, location.m_path))
+        report (Diagnostic.Kind.ERROR, message, location);
+    }
+
+    private void report (Diagnostic.Kind kind, String message, SourceLocation location)
+    {
+        if (location.m_path != null && printMessage (kind, message, location.m_path))
         {
             return;
         }
         if (location.m_mirror == null)
         {
-            m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element);
+            m_messager.printMessage (kind, message, location.m_element);
         }
         else
         {
-            m_messager.printMessage (Diagnostic.Kind.ERROR, message, location.m_element, location.m_mirror);
+            m_messager.printMessage (kind, message, location.m_element, location.m_mirror);
         }
     }
 
     /**
-     * Reports an error on a node of the syntax tree through the compiler.
+     * Reports an error or a warning on a node of the syntax tree through the compiler.
      * <p>
      * javac has had {@code Trees.printMessage} since Java 6, but the Trees API that CookCC is
      * compiled against predates it, so it is called by reflection.
      *
-     * @param   message the error message.
+     * @param   kind    the kind of message.
+     * @param   message the message.
      * @param   path    the node.
-     * @return  true if the error was reported, false if the compiler cannot do it.
+     * @return  true if the message was reported, false if the compiler cannot do it.
      */
-    private boolean printMessage (String message, TreePath path)
+    private boolean printMessage (Diagnostic.Kind kind, String message, TreePath path)
     {
         Trees trees = getTrees ();
         if (trees == null)
@@ -178,7 +185,7 @@ public class CookCCProcessor implements Processor
         try
         {
             Method method = Trees.class.getMethod ("printMessage", Diagnostic.Kind.class, CharSequence.class, Tree.class, CompilationUnitTree.class);
-            method.invoke (trees, Diagnostic.Kind.ERROR, message, path.getLeaf (), path.getCompilationUnit ());
+            method.invoke (trees, kind, message, path.getLeaf (), path.getCompilationUnit ());
             return true;
         }
         catch (Exception ex)
@@ -639,6 +646,17 @@ public class CookCCProcessor implements Processor
             OptionMap options = codeGen.getOptions ();
             for (Document doc : docs)
             {
+                final ClassVisitor visitor = m_visitors.get (doc);
+                // show a warning about a rule on its annotation
+                Main.setWarningHandler (new WarningHandler ()
+                {
+                    @Override
+                    public void warn (String message, long lineNumber)
+                    {
+                        SourceLocation location = visitor.getLocation (lineNumber);
+                        report (Diagnostic.Kind.WARNING, message, location == null ? visitor.getLocation () : location);
+                    }
+                });
                 try
                 {
                     // setup the code generators with some options that are geared toward
@@ -662,7 +680,11 @@ public class CookCCProcessor implements Processor
                 }
                 catch (Exception ex)
                 {
-                    error (ex, m_visitors.get (doc));
+                    error (ex, visitor);
+                }
+                finally
+                {
+                    Main.setWarningHandler (null);
                 }
             }
             return true;

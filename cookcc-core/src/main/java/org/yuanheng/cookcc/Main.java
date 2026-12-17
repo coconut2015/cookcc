@@ -29,6 +29,7 @@ import org.yuanheng.cookcc.exception.EscapeSequenceException;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
+import org.yuanheng.cookcc.interfaces.WarningHandler;
 
 /**
  * @author  Heng Yuan
@@ -86,6 +87,7 @@ public class Main
     private String m_lang = s_codeGenDrivers.getProperty ("default");
     private CodeGen m_codeGen;
     private boolean m_quiet;
+    private WarningHandler m_warningHandler;
 
     private final OptionHandler m_helpOption = new OptionHandler ()
     {
@@ -848,6 +850,52 @@ public class Main
             return;
         }
         System.err.println ("warning: " + msg);
+    }
+
+    /**
+     * Reports a warning about a line of the grammar, unless <code>-quiet</code> is set.  It is
+     * printed to {@code System.err} if there is no handler for it.
+     *
+     * @param   lines       the lines of the warning.
+     * @param   lineNumber  the line number in the grammar.
+     * @since   1.0.0
+     */
+    public static void warn (List<String> lines, long lineNumber)
+    {
+        Main main = current ();
+        if (main.m_quiet)
+        {
+            return;
+        }
+        if (main.m_warningHandler == null)
+        {
+            for (String line : lines)
+            {
+                warn (line);
+            }
+            return;
+        }
+        StringBuilder message = new StringBuilder ();
+        for (String line : lines)
+        {
+            if (message.length () > 0)
+            {
+                message.append ('\n');
+            }
+            message.append (line);
+        }
+        main.m_warningHandler.warn (message.toString (), lineNumber);
+    }
+
+    /**
+     * Sets the handler for warnings about a line of the grammar, for the current run.
+     *
+     * @param   handler the handler, or null to print the warnings.
+     * @since   1.0.0
+     */
+    public static void setWarningHandler (WarningHandler handler)
+    {
+        current ().m_warningHandler = handler;
     }
 
     public static boolean isDebug (OptionMap options)

@@ -68,10 +68,11 @@ Windows.
 Conflicts in the grammar
 ------------------------
 
-The warning shows the rules of each conflict and their line numbers; see
-:ref:`parser-conflicts`. Most expression grammar conflicts are solved with
-:ref:`precedence and associativity <parser-precedence>`. An unresolved
-shift/reduce conflict is shifted, as in yacc.
+The warning shows the rules of each conflict and their line numbers, and
+usually an example input; see :ref:`parser-conflicts`. Most expression grammar
+conflicts are solved with :ref:`precedence and associativity
+<parser-precedence>`. An unresolved shift/reduce conflict is shifted, as in
+yacc.
 
 For the states in which a conflict occurs, run CookCC with ``-analysis`` and
 look for the lines marked ``due to shift/reduce conflict`` in

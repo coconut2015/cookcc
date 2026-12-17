@@ -4,11 +4,17 @@ warning: shift/reduce conflicts: 0, reduce/reduce conflicts: 1
 warning: reduce/reduce conflict on ',', resolved with the earlier rule
 warning: 	used:   type : ID .  (line 15)
 warning: 	unused: name : ID .  (line 17)
+warning: 	no example with two meanings found; an example for each choice:
+warning: 		used:   param_spec [return_spec: [type: ID .]] ','
+warning: 		unused: [name: ID .] ',' name_list
 G3.y :
 warning: shift/reduce conflicts: 0, reduce/reduce conflicts: 1
 warning: reduce/reduce conflict on COMMA, resolved with the earlier rule
 warning: 	used:   type : ID .  (line 16)
 warning: 	unused: name : ID .  (line 18)
+warning: 	no example with two meanings found; an example for each choice:
+warning: 		used:   param_spec [return_spec: [type: ID .]] COMMA
+warning: 		unused: [name: ID .] COMMA name_list
 G4.y :
 G5.y :
 G6.y :
@@ -17,6 +23,9 @@ warning: shift/reduce conflict on 'a', num, resolved as a shift
 warning: 	shift:  T : . 'a'  (line 13)
 warning: 	shift:  n : . num  (line 14)
 warning: 	reduce: n : /* empty */  (line 14)
+warning: 	example with two meanings: . 'a'
+warning: 		shift:  . 'a'
+warning: 		reduce: [n: /* empty */ .] 'a'
 G7.y :
 G8.y :
 G9.y :

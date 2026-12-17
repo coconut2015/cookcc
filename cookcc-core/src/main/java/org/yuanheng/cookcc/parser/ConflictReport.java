@@ -17,11 +17,14 @@ package org.yuanheng.cookcc.parser;
 
 import java.util.*;
 
+import org.yuanheng.cookcc.Main;
+
 /**
  * Describes the conflicts of a grammar that precedence does not resolve.
  * <p>
  * The same rules often conflict in several states and on several tokens, so
- * those conflicts are described together.
+ * those conflicts are described together.  If an input that shows the conflict
+ * is found, it is part of the description.
  *
  * @author  Heng Yuan
  * @since   1.0.0
@@ -33,27 +36,16 @@ class ConflictReport
     /** the most tokens, and the most rules of each kind, that are listed for a conflict in warnings */
     final static int MAX_ITEMS = 5;
 
+    /** the most states and tokens of a conflict for which an ambiguous input is searched */
+    private final static int MAX_PLACES = 3;
+
     private final static String EARLIER_RULE = "with the earlier rule";
-
-    /**
-     * Conflicts between the same rules.
-     */
-    private static class Conflict
-    {
-        private final Collection<Production> m_reduces;
-        private final String m_outcome;
-        private final Set<Integer> m_tokens = new LinkedHashSet<Integer> ();
-        private final Set<Item> m_shifts = new TreeSet<Item> (Item.getClosureComparator ());
-
-        Conflict (Collection<Production> reduces, String outcome)
-        {
-            m_reduces = reduces;
-            m_outcome = outcome;
-        }
-    }
 
     private final Parser m_parser;
     private final Map<String, Conflict> m_conflicts = new LinkedHashMap<String, Conflict> ();
+    /** for each state, the columns of the tokens on which precedence rules out a reduction */
+    private final Map<Integer, BitSet> m_noReduces = new HashMap<Integer, BitSet> ();
+    private List<Conflict> m_merged;
 
     ConflictReport (Parser parser)
     {
@@ -61,17 +53,35 @@ class ConflictReport
     }
 
     /**
+     * Adds a state that does not reduce on a token because of precedence.
+     *
+     * @param   state   the state.
+     * @param   column  the column of the token.
+     */
+    void addNoReduce (int state, int column)
+    {
+        BitSet columns = m_noReduces.get (state);
+        if (columns == null)
+        {
+            columns = new BitSet ();
+            m_noReduces.put (state, columns);
+        }
+        columns.set (column);
+    }
+
+    /**
      * Adds a conflict between shifting a token and reducing a rule.
      *
-     * @param   itemSet the state with the conflict.
+     * @param   state   the state with the conflict.
      * @param   token   the token.
      * @param   reduce  the rule.
      */
-    void addShiftReduce (ItemSet itemSet, int token, Production reduce)
+    void addShiftReduce (int state, int token, Production reduce)
     {
         Conflict conflict = getConflict (Collections.singleton (reduce), null);
         conflict.m_tokens.add (token);
-        for (Item item : itemSet.getItems ())
+        conflict.m_places.add (new ConflictPlace (state, token, null, reduce));
+        for (Item item : m_parser._DFAStates.get (state).getItems ())
         {
             int[] symbols = item.getProduction ().getProduction ();
             if (item.getPosition () < symbols.length && symbols[item.getPosition ()] == token)
@@ -84,15 +94,19 @@ class ConflictReport
     /**
      * Adds a conflict between reducing several rules.
      *
+     * @param   state   the state with the conflict.
      * @param   token   the token.
      * @param   reduces the rules, the earliest first.
      * @param   action  what the parser does on the token: positive for a shift, negative for
      *                  reducing the earliest rule, or 0 for a syntax error.
      */
-    void addReduceReduce (int token, Collection<Production> reduces, int action)
+    void addReduceReduce (int state, int token, Collection<Production> reduces, int action)
     {
         String outcome = action > 0 ? "as a shift" : action == 0 ? "as a syntax error" : EARLIER_RULE;
-        getConflict (reduces, outcome).m_tokens.add (token);
+        Conflict conflict = getConflict (reduces, outcome);
+        conflict.m_tokens.add (token);
+        Iterator<Production> iter = reduces.iterator ();
+        conflict.m_places.add (new ConflictPlace (state, token, iter.next (), iter.next ()));
     }
 
     private Conflict getConflict (Collection<Production> reduces, String outcome)
@@ -113,6 +127,37 @@ class ConflictReport
     }
 
     /**
+     * Reports the conflicts as warnings.
+     */
+    void warn ()
+    {
+        List<Conflict> conflicts = merge ();
+        for (int i = 0; i < conflicts.size () && i < MAX_CONFLICTS; ++i)
+        {
+            Conflict conflict = conflicts.get (i);
+            List<String> lines = new ArrayList<String> ();
+            describe (conflict, MAX_ITEMS, lines);
+            // the first rule that is not used
+            Iterator<Production> iter = conflict.m_reduces.iterator ();
+            Production production = iter.next ();
+            if (EARLIER_RULE.equals (conflict.m_outcome))
+            {
+                production = iter.next ();
+            }
+            Main.warn (lines, production.getLineNumber ());
+        }
+        if (conflicts.size () > MAX_CONFLICTS)
+        {
+            Main.warn (getNotShown (conflicts.size () - MAX_CONFLICTS));
+        }
+    }
+
+    private static String getNotShown (int count)
+    {
+        return count + " more not shown.  Use -analysis to write all of them to a file.";
+    }
+
+    /**
      * Describes the conflicts.
      *
      * @param   all whether to describe everything, instead of only what fits in a warning.
@@ -127,7 +172,7 @@ class ConflictReport
         {
             if (!all && count == MAX_CONFLICTS)
             {
-                lines.add ((conflicts.size () - count) + " more not shown.  Use -analysis to write all of them to a file.");
+                lines.add (getNotShown (conflicts.size () - count));
                 break;
             }
             ++count;
@@ -144,6 +189,10 @@ class ConflictReport
      */
     private List<Conflict> merge ()
     {
+        if (m_merged != null)
+        {
+            return m_merged;
+        }
         List<Conflict> merged = new ArrayList<Conflict> ();
         for (Conflict conflict : m_conflicts.values ())
         {
@@ -151,15 +200,192 @@ class ConflictReport
             if (same != null)
             {
                 same.m_reduces.addAll (conflict.m_reduces);
+                same.m_places.addAll (conflict.m_places);
                 continue;
             }
             // a copy, since the rules of more conflicts can be added to it
             Conflict copy = new Conflict (new TreeSet<Production> (conflict.m_reduces), conflict.m_outcome);
             copy.m_tokens.addAll (conflict.m_tokens);
             copy.m_shifts.addAll (conflict.m_shifts);
+            copy.m_places.addAll (conflict.m_places);
             merged.add (copy);
         }
+        if (!merged.isEmpty ())
+        {
+            ExampleFinder finder = new ExampleFinder (m_parser, m_noReduces);
+            for (Conflict conflict : merged)
+            {
+                addDetails (conflict, finder);
+            }
+        }
+        m_merged = merged;
         return merged;
+    }
+
+    /**
+     * Adds an example and a hint to a conflict.
+     */
+    private void addDetails (Conflict conflict, ExampleFinder finder)
+    {
+        String first = "\t\tunused: ";
+        String second = "\t\tunused: ";
+        if (conflict.m_outcome == null)
+        {
+            first = "\t\tshift:  ";
+            second = "\t\treduce: ";
+        }
+        else if (EARLIER_RULE.equals (conflict.m_outcome))
+        {
+            first = "\t\tused:   ";
+        }
+
+        List<String> details = conflict.m_details;
+        for (int i = 0; i < conflict.m_places.size () && i < MAX_PLACES; ++i)
+        {
+            ConflictPlace place = conflict.m_places.get (i);
+            ConflictExample example = finder.findAmbiguous (place.m_state, place.m_token, place.m_first, place.m_second);
+            if (example != null)
+            {
+                details.add ("\texample with two meanings: " + example.m_input);
+                // they are the same if the same rule is there twice
+                if (!example.m_trees[0].equals (example.m_trees[1]))
+                {
+                    details.add (first + example.m_trees[0]);
+                    details.add (second + example.m_trees[1]);
+                }
+                String hint = getHint (conflict);
+                if (hint != null)
+                {
+                    details.add ("\thint: " + hint);
+                }
+                return;
+            }
+        }
+
+        ConflictPlace place = conflict.m_places.get (0);
+        String input1 = finder.find (place.m_state, place.m_token, place.m_first);
+        String input2 = finder.find (place.m_state, place.m_token, place.m_second);
+        if (input1 != null && input2 != null)
+        {
+            details.add ("\tno example with two meanings found; an example for each choice:");
+            details.add (first + input1);
+            details.add (second + input2);
+        }
+    }
+
+    /**
+     * Gets a simple way to resolve an ambiguity.
+     *
+     * @param   conflict    the conflict.
+     * @return  the hint, or null if there is no simple way.
+     */
+    private String getHint (Conflict conflict)
+    {
+        if (conflict.m_outcome != null)
+        {
+            return null;
+        }
+        Set<Integer> operators = getOperators (conflict);
+        if (operators != null)
+        {
+            return "declare the precedence and associativity of " + getTokens (operators, MAX_ITEMS);
+        }
+
+        // an optional end, such as S : IF E S | IF E S ELSE S
+        for (Production production : conflict.m_reduces)
+        {
+            if (production.size () == 0 || !isStartOfShift (production, conflict.m_shifts))
+            {
+                return null;
+            }
+        }
+        return "to shift without this warning, give " + getTokens (conflict.m_tokens, MAX_ITEMS) +
+               " a higher precedence than the rule to reduce";
+    }
+
+    /**
+     * Gets the operators without precedence, if all the rules are for operators, such as
+     * E : E '+' E.
+     *
+     * @param   conflict    the conflict.
+     * @return  the tokens, or null if some of the rules are something else.
+     */
+    private Set<Integer> getOperators (Conflict conflict)
+    {
+        Set<Integer> tokens = new TreeSet<Integer> ();
+        for (int token : conflict.m_tokens)
+        {
+            if (m_parser.getPrecedence (token).level == 0)
+            {
+                tokens.add (token);
+            }
+        }
+        int symbol = conflict.m_reduces.iterator ().next ().getSymbol ();
+        for (Production production : conflict.m_reduces)
+        {
+            int[] symbols = production.getProduction ();
+            if (production.getSymbol () != symbol || symbols.length < 2 || symbols[symbols.length - 1] != symbol)
+            {
+                return null;
+            }
+            if (production.getPrecedence ().level == 0)
+            {
+                int terminal = getPrecedenceTerminal (production);
+                if (terminal < 0)
+                {
+                    return null;
+                }
+                tokens.add (terminal);
+            }
+        }
+        for (Item item : conflict.m_shifts)
+        {
+            Production production = item.getProduction ();
+            if (production.getSymbol () != symbol || item.getPosition () != 1 || production.getProduction ()[0] != symbol)
+            {
+                return null;
+            }
+        }
+        return tokens;
+    }
+
+    /**
+     * Gets the terminal that a rule without a precedence level gets its precedence from.
+     *
+     * @param   production  the rule.
+     * @return  the terminal, or -1 if there is none.
+     */
+    private int getPrecedenceTerminal (Production production)
+    {
+        if (production.getPrecedence () != Token.DEFAULT)
+        {
+            return production.getPrecedence ().value;
+        }
+        int[] symbols = production.getProduction ();
+        for (int i = symbols.length - 1; i >= 0; --i)
+        {
+            if (m_parser.isTerminal (symbols[i]))
+            {
+                return symbols[i];
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isStartOfShift (Production production, Set<Item> shifts)
+    {
+        int[] symbols = production.getProduction ();
+        for (Item item : shifts)
+        {
+            Production shift = item.getProduction ();
+            if (shift.getSymbol () == production.getSymbol () &&
+                item.getPosition () == symbols.length &&
+                Arrays.equals (symbols, Arrays.copyOf (shift.getProduction (), symbols.length)))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Conflict findSame (List<Conflict> conflicts, Conflict conflict)
@@ -189,6 +415,7 @@ class ConflictReport
                 lines.add ((used ? "\tused:   " : "\tunused: ") + getRule (production, production.size ()));
                 used = false;
             }
+            lines.addAll (conflict.m_details);
             return;
         }
 
@@ -215,6 +442,7 @@ class ConflictReport
             ++count;
             lines.add ("\treduce: " + getRule (production, production.size ()));
         }
+        lines.addAll (conflict.m_details);
     }
 
     private String getTokens (Set<Integer> tokens, int max)

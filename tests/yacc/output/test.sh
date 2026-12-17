@@ -2,21 +2,22 @@
 
 source ../../bin/settings.sh
 
-work="work"
+# Checks the grammars given as arguments, or all of them if there are none.
+if [ $# -eq 0 ]; then
+	set -- $(./parts.sh)
+fi
+
+# Several copies of this script can run at once, so each has its own folder.
+work=$(mktemp -d work.XXXXXX) || error cannot create a work folder
 trap 'rm -rf "$work"' EXIT
 
-while IFS= read -r grammar || [ -n "$grammar" ]
+for grammar in "$@"
 do
-	grammar="${grammar%$'\r'}"
-	case "$grammar" in
-		""|\#*) continue ;;
-	esac
-
 	echo "testing $grammar"
 	base=$(basename "$grammar")
 	name="${base%.xcc}"
 
-	rm -rf "$work"
+	rm -rf "$work/orig" "$work/yacc"
 	mkdir -p "$work/orig" "$work/yacc"
 
 	yacc_file="$work/${name}.y"
@@ -35,6 +36,4 @@ do
 	sed 's/  (line [0-9]*)$//' "$work/orig/cookcc_parser_analysis.txt" > "$work/orig/analysis.norm"
 	sed -e 's/cc_ebnf_\([0-9][0-9]*\)/@\1/g' -e 's/  (line [0-9]*)$//' "$work/yacc/cookcc_parser_analysis.txt" > "$work/yacc/analysis.norm"
 	diff -u "$work/orig/analysis.norm" "$work/yacc/analysis.norm" || testerror "$grammar"
-done < grammars.txt
-
-rm -rf "$work"
+done

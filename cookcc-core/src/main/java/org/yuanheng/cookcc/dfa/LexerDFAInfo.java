@@ -272,6 +272,46 @@ public class LexerDFAInfo
         return false;
     }
 
+    /**
+     * Checks if the place of any named group is a number of whole characters
+     * from another place.
+     *
+     * @return  true if the lexer needs the code to count whole characters.
+     */
+    public boolean getGroupWholeChars ()
+    {
+        for (RuleDoc rule : getCases ())
+        {
+            for (PatternDoc pattern : rule.getPatterns ())
+            {
+                for (PatternGroup group : pattern.getGroups ())
+                {
+                    if (hasWholeChars (group.getStart ()) || hasWholeChars (group.getEnd ()))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasWholeChars (GroupPosition position)
+    {
+        if (position.isWholeChars ())
+        {
+            return true;
+        }
+        for (GroupScan scan : position.getScans ())
+        {
+            if (scan.isWholeChars ())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public String getTable ()
     {
         return m_lexerDoc.getTable ();

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,23 @@ interface Pattern
 {
     public boolean hasSubExpression ();
 
+    /**
+     * Gets the length of the text that this pattern matches.
+     *
+     * @return  the number of bytes or <code>char</code>s, or -1 if it is not
+     *          fixed.
+     */
     public int getLength ();
+
+    /**
+     * Gets the number of whole characters in the text that this pattern
+     * matches.  In a Unicode lexer, a character above U+FFFF is one character
+     * but two <code>char</code>s.
+     *
+     * @return  the number of characters, or -1 if it is not fixed or if the
+     *          pattern can match half of a surrogate pair.
+     */
+    public int getCharCount ();
 
     /**
      * Construct NFAs for the existing pattern.

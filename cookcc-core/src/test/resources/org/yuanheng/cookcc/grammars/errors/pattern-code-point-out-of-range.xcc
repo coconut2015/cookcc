@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: \u{110000}, Character \u{110000} is out of range.. -->
+<cookcc unicode="true">
+	<lexer>
+		<rule>
+			<pattern><![CDATA[\u{110000}]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

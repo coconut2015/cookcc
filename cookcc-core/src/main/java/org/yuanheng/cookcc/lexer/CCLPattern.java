@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,15 +21,38 @@ package org.yuanheng.cookcc.lexer;
 public class CCLPattern implements Pattern
 {
     private final boolean[] m_charSet;
+    private final int m_length;
+    private final int m_charCount;
 
     public CCLPattern (boolean[] ccl)
     {
         m_charSet = ccl;
+
+        boolean one = false;
+        boolean two = false;
+        boolean surrogate = false;
+        // the last element is for the end of the input
+        for (int i = 0; i < ccl.length - 1; ++i)
+        {
+            if (ccl[i])
+            {
+                one |= i <= Character.MAX_VALUE;
+                two |= i > Character.MAX_VALUE;
+                surrogate |= CCL.isSurrogate (i);
+            }
+        }
+        m_length = !two ? 1 : one ? -1 : 2;
+        m_charCount = surrogate ? -1 : 1;
     }
 
     public int getLength ()
     {
-        return 1;
+        return m_length;
+    }
+
+    public int getCharCount ()
+    {
+        return m_charCount;
     }
 
     public boolean[] getCharSet ()
@@ -49,10 +72,7 @@ public class CCLPattern implements Pattern
 
     public NFA constructNFA (NFAFactory factory, NFA start)
     {
-        factory.setNFA (start, NFA.ISCCL, m_charSet);
-        NFA end = factory.createNFA (start);
-        start.next = end;
-        return end;
+        return factory.constructSet (start, m_charSet);
     }
 
     public boolean hasSubExpression ()

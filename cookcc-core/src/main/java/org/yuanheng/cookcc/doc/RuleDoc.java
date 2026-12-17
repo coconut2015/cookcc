@@ -25,29 +25,32 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class RuleDoc extends TreeDoc
 {
+    /** The internal pattern for surrogates that are not part of a pair. */
+    public final static String SURROGATE_PATTERN = "[\\ud800-\\udfff]";
+
     /**
      * There are two internal rules:
      * &lt;&lt;EOF&gt;&gt;
      * for dealing with unexpected end of the file and
      * .|\n
      * that covers all characters.  This two internal rules ensures that
-     * all inputs have some meaningful
+     * all inputs have some meaningful action.  In a Unicode lexer, they also
+     * cover the surrogates that are not part of a pair, which .|\n does not.
      *
      * @param   lexer   the parent LexerDoc
+     * @param   unicode whether the lexer reads Unicode characters
      * @return  a rule that covers the internal patterns.
      */
-    public static RuleDoc createInternalRule (LexerDoc lexer)
+    public static RuleDoc createInternalRule (LexerDoc lexer, boolean unicode)
     {
         RuleDoc rule = new RuleDoc (lexer);
         rule.setInternal ();
-        PatternDoc pattern = new PatternDoc (true);
-        pattern.setPattern (".|\\n");
-        pattern.setInternal ();
-        rule.addPattern (pattern);
-        pattern = new PatternDoc (true);
-        pattern.setPattern ("<<EOF>>");
-        pattern.setInternal ();
-        rule.addPattern (pattern);
+        rule.addInternalPattern (".|\\n");
+        if (unicode)
+        {
+            rule.addInternalPattern (SURROGATE_PATTERN);
+        }
+        rule.addInternalPattern ("<<EOF>>");
         return rule;
     }
 
@@ -84,6 +87,14 @@ public class RuleDoc extends TreeDoc
     public void addPattern (PatternDoc pattern)
     {
         m_patterns.add (pattern);
+    }
+
+    private void addInternalPattern (String text)
+    {
+        PatternDoc pattern = new PatternDoc (true);
+        pattern.setPattern (text);
+        pattern.setInternal ();
+        addPattern (pattern);
     }
 
     public PatternDoc[] getPatterns ()

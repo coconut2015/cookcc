@@ -23,26 +23,30 @@ class RepeatPattern implements Pattern
     private final Pattern m_pattern;
     private final Repeat m_repeat;
     private final int m_length;
+    private final int m_charCount;
 
     public RepeatPattern (Pattern pattern, Repeat repeat)
     {
         m_pattern = pattern;
         m_repeat = repeat;
 
-        if (m_pattern.getLength () > 0 &&
-            m_repeat.getMin () == m_repeat.getMax ())
-        {
-            m_length = m_pattern.getLength () * m_repeat.getMax ();
-        }
-        else
-        {
-            m_length = -1;
-        }
+        m_length = repeat (m_pattern.getLength ());
+        m_charCount = repeat (m_pattern.getCharCount ());
+    }
+
+    private int repeat (int length)
+    {
+        return length > 0 && m_repeat.getMin () == m_repeat.getMax () ? length * m_repeat.getMax () : -1;
     }
 
     public int getLength ()
     {
         return m_length;
+    }
+
+    public int getCharCount ()
+    {
+        return m_charCount;
     }
 
     public NFA constructNFA (NFAFactory factory, NFA start)

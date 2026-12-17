@@ -152,12 +152,18 @@ Escape sequences
      - The character with octal code ``123`` (up to 3 digits).
    * - ``\x2a``
      - The character with hexadecimal code ``2a`` (up to 2 digits).
-   * - ``*``
+   * - ``\u002a``
      - The Unicode character with hexadecimal code ``002a`` (exactly 4
        digits).
+   * - ``\u{1f600}``
+     - The Unicode character with hexadecimal code ``1f600`` (1 to 6
+       digits). (Since 1.0.)
 
 A backslash before any other character means that character itself, without
 its special meaning. For example, ``\*`` matches ``*``.
+
+In a byte lexer, a character above ``\xff`` is an error. See :ref:`lexer-unicode`
+for the characters above ``\uffff``.
 
 POSIX character classes
 -----------------------

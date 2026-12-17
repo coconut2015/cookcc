@@ -95,7 +95,7 @@ class CCLParser extends CCLScanner
 
 	private void updateToChar (int ch)
 	{
-		if (ch >= m_ccl.EOF)
+		if (ch >= m_ccl.CHAR_COUNT)
 		{
 			throw new LexerException (m_lineNumber, m_input, "Character " + yyText () + " is out of range.");
 		}
@@ -104,7 +104,12 @@ class CCLParser extends CCLScanner
 			checkRange (m_rangeStart >= 0);
 			for (int i = m_rangeStart; i <= ch; ++i)
 			{
-				m_cclSet[i] = true;
+				// a range of whole characters that goes above U+FFFF does not
+				// have the halves of surrogate pairs
+				if (ch <= Character.MAX_VALUE || !CCL.isSurrogate (i))
+				{
+					m_cclSet[i] = true;
+				}
 			}
 			m_hasRange = false;
 			m_rangeStart = -1;
@@ -159,6 +164,22 @@ class CCLParser extends CCLScanner
 	{
 		int ch = Integer.parseInt (yyText ().substring (2), 16);
 		updateToChar (ch);
+	}
+
+	@Lex (pattern = "'\\\\u{'[a-fA-F0-9]{1,6}'}'")
+	void scanCodePoint ()
+	{
+		String text = yyText ();
+		updateToChar (Integer.parseInt (text.substring (3, text.length () - 1), 16));
+	}
+
+	// A character above U+FFFF, which can have a backslash before it.  This
+	// scanner reads it as two chars.
+	@Lex (pattern = "'\\\\'?[\\ud800-\\udbff][\\udc00-\\udfff]")
+	void scanSupplementary ()
+	{
+		String text = yyText ();
+		updateToChar (text.codePointBefore (text.length ()));
 	}
 
 	// Invalid cases for escape characters

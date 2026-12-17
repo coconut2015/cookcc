@@ -32,6 +32,20 @@ do
 	clean
 done
 
+v=wholechars.xcc
+for table in ecs full compressed
+do
+	for eob in on off
+	do
+		echo testing $v with $table table, eob $eob
+
+		cookcc -lexertable $table -eob $eob $v
+		compile $v Lexer.java
+		run Lexer $v wholechars.input wholechars.output
+		clean
+	done
+done
+
 for v in bytes-*.xcc
 do
 	echo testing $v

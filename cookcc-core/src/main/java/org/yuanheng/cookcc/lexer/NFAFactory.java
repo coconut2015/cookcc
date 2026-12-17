@@ -15,9 +15,7 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author  Heng Yuan
@@ -71,26 +69,141 @@ class NFAFactory
         return nfa;
     }
 
+    /**
+     * Adds the states that match a character.
+     *
+     * @param   start   the state to start from.
+     * @param   ch      the character.
+     * @return  the end state.
+     */
+    public NFA constructChar (NFA start, int ch)
+    {
+        boolean hasPartners = start.nocase && getFoldGroups ().containsKey (getFoldKey (ch));
+        if (!hasPartners && ch < m_ccl.MAX_SYMBOL)
+        {
+            setNFA (start, ch, null);
+            start.next = createNFA (start);
+            return start.next;
+        }
+        boolean[] chars = m_ccl.EMPTY.clone ();
+        chars[ch] = true;
+        return constructSet (start, chars);
+    }
+
+    /**
+     * Adds the states that match any character in a set.  The characters above
+     * U+FFFF become surrogate pairs.
+     *
+     * @param   start   the state to start from.
+     * @param   chars   the character set.  It is not changed, since it can be
+     *                  shared with other patterns.
+     * @return  the end state.
+     */
+    public NFA constructSet (NFA start, boolean[] chars)
+    {
+        if (start.nocase)
+        {
+            chars = foldCase (chars);
+        }
+
+        // the characters that are one byte or char
+        boolean[] single = new boolean[m_ccl.MAX_SYMBOL + 1];
+        boolean hasSingle = false;
+        for (int i = 0; i < m_ccl.MAX_SYMBOL; ++i)
+        {
+            single[i] = chars[i];
+            hasSingle |= chars[i];
+        }
+        Map<BitSet, boolean[]> pairs = getPairs (chars);
+        if (pairs.isEmpty ())
+        {
+            setNFA (start, NFA.ISCCL, single);
+            start.next = createNFA (start);
+            return start.next;
+        }
+
+        NFA end = createNFA (start);
+        int branches = pairs.size () + (hasSingle ? 1 : 0);
+        if (hasSingle)
+        {
+            start.next = createNFA (start);
+            start.next2 = createNFA (start);
+            setNFA (start.next, NFA.ISCCL, single);
+            start.next.next = end;
+            start = start.next2;
+            --branches;
+        }
+        for (Map.Entry<BitSet, boolean[]> entry : pairs.entrySet ())
+        {
+            NFA high = start;
+            if (--branches > 0)
+            {
+                start.next = createNFA (start);
+                start.next2 = createNFA (start);
+                high = start.next;
+                start = start.next2;
+            }
+            boolean[] lowSet = new boolean[m_ccl.MAX_SYMBOL + 1];
+            BitSet bits = entry.getKey ();
+            for (int i = bits.nextSetBit (0); i >= 0; i = bits.nextSetBit (i + 1))
+            {
+                lowSet[Character.MIN_LOW_SURROGATE + i] = true;
+            }
+            NFA low = createNFA (high);
+            setNFA (high, NFA.ISCCL, entry.getValue ());
+            high.next = low;
+            setNFA (low, NFA.ISCCL, lowSet);
+            low.next = end;
+        }
+        return end;
+    }
+
+    /**
+     * Gets the surrogate pairs of the characters above U+FFFF in a set.
+     *
+     * @param   chars   the character set.
+     * @return  the first halves that go with each set of second halves.  The
+     *          second halves are numbered from 0.
+     */
+    private Map<BitSet, boolean[]> getPairs (boolean[] chars)
+    {
+        Map<BitSet, boolean[]> pairs = new LinkedHashMap<BitSet, boolean[]> ();
+        int count = Character.MAX_LOW_SURROGATE - Character.MIN_LOW_SURROGATE + 1;
+        for (int ch = Character.MIN_SUPPLEMENTARY_CODE_POINT; ch < m_ccl.CHAR_COUNT; ch += count)
+        {
+            BitSet bits = new BitSet ();
+            for (int i = 0; i < count; ++i)
+            {
+                if (chars[ch + i])
+                {
+                    bits.set (i);
+                }
+            }
+            if (bits.isEmpty ())
+            {
+                continue;
+            }
+            boolean[] highSet = pairs.get (bits);
+            if (highSet == null)
+            {
+                highSet = new boolean[m_ccl.MAX_SYMBOL + 1];
+                pairs.put (bits, highSet);
+            }
+            highSet[Character.toChars (ch)[0]] = true;
+        }
+        return pairs;
+    }
+
+    /**
+     * Sets the bytes or <code>char</code>s that lead out of a state.
+     *
+     * @param   nfa the state.
+     * @param   ch  the byte or <code>char</code>, the end of the input, or
+     *              {@link NFA#ISCCL} to use the set.
+     * @param   ccl the set, or null.
+     */
     public void setNFA (NFA nfa, int ch, boolean[] ccl)
     {
-        if (nfa.nocase && ch >= 0 && ch < m_ccl.MAX_SYMBOL)
-        {
-            int[] partners = getFoldGroups ().get (getFoldKey (ch));
-            if (partners != null)
-            {
-                // match the character and its case partners as a set
-                ccl = m_ccl.EMPTY.clone ();
-                for (int partner : partners)
-                {
-                    ccl[partner] = true;
-                }
-                ch = NFA.ISCCL;
-            }
-        }
-        else if (nfa.nocase && ch == NFA.ISCCL)
-        {
-            ccl = foldCase (ccl);
-        }
         nfa.thisChar = ch;
         nfa.charSet = ccl;
         if (ch >= 0)
@@ -134,16 +247,25 @@ class NFAFactory
             return m_foldGroups;
         }
         HashMap<Integer, ArrayList<Integer>> groups = new HashMap<Integer, ArrayList<Integer>> ();
-        for (int i = 0; i < m_ccl.MAX_SYMBOL; ++i)
+        for (int i = 0; i < m_ccl.CHAR_COUNT; ++i)
         {
-            Integer key = Integer.valueOf (getFoldKey (i));
+            int key = getFoldKey (i);
+            if (key == i)
+            {
+                // it is added with its first partner
+                continue;
+            }
             ArrayList<Integer> group = groups.get (key);
             if (group == null)
             {
                 group = new ArrayList<Integer> (2);
                 groups.put (key, group);
+                if (key < m_ccl.CHAR_COUNT && getFoldKey (key) == key)
+                {
+                    group.add (key);
+                }
             }
-            group.add (Integer.valueOf (i));
+            group.add (i);
         }
         m_foldGroups = new HashMap<Integer, int[]> ();
         for (Map.Entry<Integer, ArrayList<Integer>> entry : groups.entrySet ())
@@ -174,7 +296,7 @@ class NFAFactory
     {
         Map<Integer, int[]> foldGroups = getFoldGroups ();
         boolean[] folded = ccl.clone ();
-        for (int i = 0; i < m_ccl.MAX_SYMBOL; ++i)
+        for (int i = 0; i < m_ccl.CHAR_COUNT; ++i)
         {
             if (!ccl[i])
             {

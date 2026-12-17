@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,21 +20,26 @@ package org.yuanheng.cookcc.lexer;
  */
 class CharPattern implements Pattern
 {
-    private final char m_char;
+    private final int m_char;
 
-    public CharPattern (char ch)
+    public CharPattern (int ch)
     {
         m_char = ch;
     }
 
-    public char getChar ()
+    public int getChar ()
     {
         return m_char;
     }
 
     public int getLength ()
     {
-        return 1;
+        return Character.charCount (m_char);
+    }
+
+    public int getCharCount ()
+    {
+        return CCL.isSurrogate (m_char) ? -1 : 1;
     }
 
     @Override
@@ -44,7 +49,7 @@ class CharPattern implements Pattern
         {
             case '(':
             case ')':
-                return "\\" + m_char;
+                return "\\" + (char)m_char;
             default:
                 return CCL.toString (m_char);
         }
@@ -52,10 +57,7 @@ class CharPattern implements Pattern
 
     public NFA constructNFA (NFAFactory factory, NFA start)
     {
-        factory.setNFA (start, m_char, null);
-        NFA end = factory.createNFA (start);
-        start.next = end;
-        return end;
+        return factory.constructChar (start, m_char);
     }
 
     public boolean hasSubExpression ()

@@ -140,11 +140,12 @@ public class Lexer
         m_doc = doc;
         m_options = options;
         m_eob = Main.isEob (options, doc.getLexer ().getTable ());
-        CCL ccl = (doc.isUnicode () || Main.isUnicode (options)) ? CCL.getCharacterCCL () : CCL.getByteCCL ();
+        boolean unicode = doc.isUnicode () || Main.isUnicode (options);
+        CCL ccl = unicode ? CCL.getCharacterCCL () : CCL.getByteCCL ();
         m_nfaFactory = new NFAFactory (ccl, m_eob);
         m_patternParser = new PatternParser (this, getCCL ());
 
-        m_defaultRule = RuleDoc.createInternalRule (doc.getLexer ());
+        m_defaultRule = RuleDoc.createInternalRule (doc.getLexer (), unicode);
     }
 
     public Document getDocument ()
@@ -305,6 +306,7 @@ public class Lexer
                                 pattern.setBOL (true);
                             if (nfa.trailContext != 0)
                                 pattern.setTrailContext (nfa.trailContext);
+                            pattern.setTrailWholeChars (lp.isTrailWholeChars ());
                             pattern.setGroups (lp.getGroups ());
                             pattern.setNewLine (nfa.canMatch ('\n'));
                             pattern.setProperty (PROP_NFA, nfa);
@@ -403,7 +405,9 @@ public class Lexer
                                 break;
                         if (pattern.isInternal ())
                         {
-                            if (a < accepts.length)
+                            // patterns do not have to cover surrogates that
+                            // are not part of a pair
+                            if (a < accepts.length && !RuleDoc.SURROGATE_PATTERN.equals (pattern.getPattern ()))
                             {
                                 if (m_incompleteStates == null)
                                     m_incompleteStates = new HashSet<LexerStateDoc> ();

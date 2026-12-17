@@ -173,17 +173,35 @@ class GroupLocator
     {
         int size = m_items.size ();
         GroupPosition[] positions = new GroupPosition[size + 1];
+        // the distance in bytes or chars, and in whole characters
         int length = 0;
-        for (int i = size; i >= 0 && length != VARIABLE; --i)
+        int count = 0;
+        for (int i = size; i >= 0; --i)
         {
-            positions[i] = GroupPosition.atEnd (length);
-            length = i == 0 ? VARIABLE : add (length, m_items.get (i - 1).getLength ());
+            if (i < size)
+            {
+                length = add (length, m_items.get (i).getLength ());
+                count = add (count, m_items.get (i).getCharCount ());
+            }
+            if (length != VARIABLE || count != VARIABLE)
+            {
+                positions[i] = GroupPosition.atEnd (length != VARIABLE ? length : count, length == VARIABLE);
+            }
         }
         length = 0;
-        for (int i = 0; i <= size && length != VARIABLE; ++i)
+        count = 0;
+        for (int i = 0; i <= size; ++i)
         {
-            positions[i] = GroupPosition.atStart (length);
-            length = i == size ? VARIABLE : add (length, m_items.get (i).getLength ());
+            if (i > 0)
+            {
+                length = add (length, m_items.get (i - 1).getLength ());
+                count = add (count, m_items.get (i - 1).getCharCount ());
+            }
+            // a distance in chars is simpler, even if it is from the end
+            if (length != VARIABLE || (count != VARIABLE && (positions[i] == null || positions[i].isWholeChars ())))
+            {
+                positions[i] = GroupPosition.atStart (length != VARIABLE ? length : count, length == VARIABLE);
+            }
         }
         return positions;
     }
@@ -227,19 +245,21 @@ class GroupLocator
             }
             GroupPosition best = null;
             int length = 0;
+            int count = 0;
             BitSet between = new BitSet ();
             for (int j = i - 1; j >= 0; --j)
             {
                 length = add (m_items.get (j).getLength (), length);
+                count = add (m_items.get (j).getCharCount (), count);
                 between.or (chars[j]);
                 if (positions[j] == null)
                 {
                     continue;
                 }
                 GroupPosition position = null;
-                if (length != VARIABLE)
+                if (length != VARIABLE || count != VARIABLE)
                 {
-                    position = positions[j].skip (length);
+                    position = positions[j].skip (length != VARIABLE ? length : count, length == VARIABLE);
                 }
                 else if (!between.intersects (follows[i]))
                 {

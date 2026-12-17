@@ -100,21 +100,21 @@ class PatternParser extends PatternScanner
 	 * @throws	LexerException
 	 * 			if the character is outside the character set
 	 */
-	private Character checkChar (int ch, String text)
+	private Integer checkChar (int ch, String text)
 	{
-		if (ch >= m_ccl.EOF)
+		if (ch >= m_ccl.CHAR_COUNT)
 		{
 			throw new LexerException (m_lineNumber, m_input, "Character " + text + " is out of range.");
 		}
-		return (char)ch;
+		return ch;
 	}
 
 	private void validateLexerPattern (ChainPattern pattern, ChainPattern trailPattern)
 	{
 		if (trailPattern != null)
 		{
-			if (pattern.getLength () < 0 &&
-				trailPattern.getLength () < 0)
+			if (pattern.getLength () < 0 && pattern.getCharCount () < 0 &&
+				trailPattern.getLength () < 0 && trailPattern.getCharCount () < 0)
 			{
 				throw new VariableTrailContextException (m_lineNumber, m_input);
 			}
@@ -352,21 +352,47 @@ class PatternParser extends PatternScanner
 	}
 
 	@Lex (pattern = "'\\\\'([0-9]{1,3})", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
-	Character scanOct ()
+	Integer scanOct ()
 	{
 		return checkChar (CCL.parseOct (yyText (), m_lineNumber, m_input), yyText ());
 	}
 
 	@Lex (pattern = "'\\\\x'[a-fA-F0-9]{1,2}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
-	Character scanHex ()
+	Integer scanHex ()
 	{
-		return (char)Integer.parseInt (yyText ().substring (2), 16);
+		return Integer.parseInt (yyText ().substring (2), 16);
 	}
 
 	@Lex (pattern = "'\\\\u'[a-fA-F0-9]{4}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
-	Character scanUnicode ()
+	Integer scanUnicode ()
 	{
 		return checkChar (Integer.parseInt (yyText ().substring (2), 16), yyText ());
+	}
+
+	// a surrogate pair as two escapes is one character
+	@Lex (pattern = "'\\\\u'[dD][89abAB][a-fA-F0-9]{2}'\\\\u'[dD][c-fC-F][a-fA-F0-9]{2}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
+	Integer scanUnicodePair ()
+	{
+		String text = yyText ();
+		char high = (char)Integer.parseInt (text.substring (2, 6), 16);
+		char low = (char)Integer.parseInt (text.substring (8), 16);
+		return checkChar (Character.toCodePoint (high, low), text);
+	}
+
+	@Lex (pattern = "'\\\\u{'[a-fA-F0-9]{1,6}'}'", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
+	Integer scanCodePoint ()
+	{
+		String text = yyText ();
+		return checkChar (Integer.parseInt (text.substring (3, text.length () - 1), 16), text);
+	}
+
+	// A character above U+FFFF, which can have a backslash before it.  This
+	// scanner reads it as two chars.
+	@Lex (pattern = "'\\\\'?[\\ud800-\\udbff][\\udc00-\\udfff]", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
+	Integer scanSupplementary ()
+	{
+		String text = yyText ();
+		return checkChar (text.codePointBefore (text.length ()), text);
 	}
 
 	// Invalid cases for escape characters
@@ -380,9 +406,9 @@ class PatternParser extends PatternScanner
 	}
 
 	@Lex (pattern = "'\\\\'.", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
-	Character scanEscape ()
+	Integer scanEscape ()
 	{
-		return CCL.esc (yyText (), new int[1]);
+		return (int)CCL.esc (yyText (), new int[1]);
 	}
 
 	// This is the case where escape character is the last character in the pattern
@@ -471,7 +497,7 @@ class PatternParser extends PatternScanner
 	}
 
 	@Lex (pattern = ".|\\n", token = "CHAR")
-	Character scanChar ()
+	Integer scanChar ()
 	{
 		return checkChar (yyText ().charAt (0), yyText ());
 	}
@@ -534,7 +560,7 @@ class PatternParser extends PatternScanner
 	}
 
 	@Lex (pattern = ".|\\n", state = "SQUOTE, DQUOTE", token = "CHAR")
-	Character scanQuoteChar ()
+	Integer scanQuoteChar ()
 	{
 		return checkChar (yyText ().charAt (0), yyText ());
 	}
@@ -649,7 +675,7 @@ class PatternParser extends PatternScanner
 	}
 
 	@Rule (lhs = "Pattern", rhs = "CHAR", args = "1")
-	Pattern parseCharPattern (Character ch)
+	Pattern parseCharPattern (Integer ch)
 	{
 		return new CharPattern (ch);
 	}

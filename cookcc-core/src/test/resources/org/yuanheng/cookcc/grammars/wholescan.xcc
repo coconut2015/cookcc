@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Named groups in a Unicode lexer that counts whole characters only after a
+	search.
+-->
+<cookcc unicode="true">
+	<lexer>
+		<!-- one part has a fixed number of chars and the next a fixed number of
+			characters, so the end of the group takes a search -->
+		<rule>
+			<pattern>(?:ab|\u{10400})(?&lt;mark&gt;[c\u{10401}])y+</pattern>
+			<action>out.add ("MARK:" + yyText ("mark"));</action>
+		</rule>
+		<rule>
+			<pattern>"%"(?&lt;key&gt;[a-z]+)=(?&lt;ch&gt;.)(?&lt;tail&gt;[0-9]*)</pattern>
+			<action>out.add ("SCAN:" + yyText ("key") + ":" + yyText ("ch") + ":" + yyText ("tail"));</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

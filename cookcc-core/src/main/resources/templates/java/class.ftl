@@ -24,7 +24,9 @@
 <#-- state number of a stored state, for debug output -->
 <#macro cc_stateNum e><#if premul>${e} / ${premulWidth}<#else>${e}</#if></#macro>
 <#-- one end of a named group, as a distance from the start of the token -->
-<#macro groupPosition p><#list p.scans as s>yyGroupScan (</#list><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}<#list p.scans as s>, "${s.chars?j_string}")<#if s.skip != 0> + ${s.skip}</#if></#list></#macro>
+<#-- javac reads \u in comments too, so add a \ if what follows is not a code or is a line break -->
+<#function cc_comment text><#return text?replace("(?<!\\\\)((?:\\\\\\\\)*)\\\\u(?=\\{|000[aAdD])", "$1\\\\\\\\u", "r")></#function>
+<#macro groupPosition p><#list p.scans?reverse as s><#if s.wholeChars>yyMoveChars (</#if>yyGroupScan (</#list><#if p.wholeChars>yyMoveChars (<#if p.fromEnd>_yyGroupLength, -<#else>0, </#if>${p.offset})<#else><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}</#if><#list p.scans as s>, "${s.chars?j_string}")<#if s.wholeChars>, ${s.skip})<#elseif s.skip != 0> + ${s.skip}</#if></#list></#macro>
 <#-- whether the parser keeps the position of each symbol, which it gets from the lexer -->
 <#assign positions = (lexer?has_content && parser?has_content)?then(lexer.position, false)>
 <#-- sets the position of the node "ast" to that of the rule -->
@@ -1123,7 +1125,7 @@ ${generated}
 	<#list lexer.cases as i>
 		<#list i.patterns as p>
 			<#if p.groups?has_content>
-			case ${p.caseValue}:	// ${p.pattern}
+			case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 				<#list p.groups as g>
 				if ("${g.name}".equals (name))
 				{
@@ -1143,6 +1145,14 @@ ${generated}
 		return new String (_yyBuffer, _yyTextStart + start, end - start);
 	}
 
+	<#if lexer.groupWholeChars>
+	// moves by n characters, which can be one or two chars each
+	private int yyMoveChars (int pos, int n)
+	{
+		return Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyGroupLength, _yyTextStart + pos, n) - _yyTextStart;
+	}
+
+	</#if>
 	<#if lexer.groupScans>
 	// finds the first character in ranges, which has the first and the last
 	// character of each range, or the end of the token
@@ -1814,9 +1824,13 @@ ${generated}
 <#list lexer.cases as i>
 		<#if !i.internal>
 			<#list i.patterns as p>
-					case ${p.caseValue}:	// ${p.pattern}
+					case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 					{
-				<#if p.trailContext != 0 && p.trailContext != 3>
+				<#if p.trailWholeChars>
+						// the length is in characters, which can be one or two chars each
+						_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
+						_yyLength = _yyMatchStart - _yyTextStart;
+				<#elseif p.trailContext != 0 && p.trailContext != 3>
 					<#if (p.trailContext % 2) == 1>
 						_yyLength = ${p.trailLength};
 						_yyMatchStart = _yyTextStart + ${p.trailLength};
@@ -1838,7 +1852,7 @@ ${generated}
 			</#list>
 		<#else>
 			<#list i.patterns as p>
-					case ${p.caseValue}:	// ${p.pattern}
+					case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 					{
 				<#if lexer.position && p.newLine>
 						_yyTokenNewLine = true;
@@ -2080,9 +2094,13 @@ ${generated}
 <#list lexer.cases as i>
 	<#if !i.internal>
 		<#list i.patterns as p>
-				case ${p.caseValue}:	// ${p.pattern}
+				case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 				{
-			<#if p.trailContext != 0 && p.trailContext != 3>
+			<#if p.trailWholeChars>
+					// the length is in characters, which can be one or two chars each
+					_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
+					_yyLength = _yyMatchStart - _yyTextStart;
+			<#elseif p.trailContext != 0 && p.trailContext != 3>
 				<#if (p.trailContext % 2) == 1>
 					_yyLength = ${p.trailLength};
 					_yyMatchStart = _yyTextStart + ${p.trailLength};
@@ -2104,7 +2122,7 @@ ${generated}
 		</#list>
 	<#else>
 		<#list i.patterns as p>
-				case ${p.caseValue}:	// ${p.pattern}
+				case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 				{
 			<#if lexer.position && p.newLine>
 					_yyTokenNewLine = true;

@@ -51,6 +51,12 @@ class GroupPattern implements Pattern
     }
 
     @Override
+    public int getCharCount ()
+    {
+        return m_pattern.getCharCount ();
+    }
+
+    @Override
     public NFA constructNFA (NFAFactory factory, NFA start)
     {
         return m_pattern.constructNFA (factory, start);

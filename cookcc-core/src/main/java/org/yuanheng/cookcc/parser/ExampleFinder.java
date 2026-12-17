@@ -64,7 +64,7 @@ class ExampleFinder
     /**
      * A node of a parse tree.
      */
-    private static class Tree
+    static class Tree
     {
         private final int m_symbol;
         /** the right side of the rule, or null for a symbol of the input */
@@ -83,7 +83,7 @@ class ExampleFinder
     /**
      * An element of a parser stack.
      */
-    private static class Node
+    static class Node
     {
         private final Node m_below;
         private final int m_state;
@@ -103,7 +103,7 @@ class ExampleFinder
      * The parser stack of one choice: the first symbols of the path to the conflict, and the
      * elements added since.
      */
-    private static class Side
+    static class Side
     {
         /** the rule that this choice reduces, until that is done; null if it shifts */
         private final Production m_reduce;
@@ -126,7 +126,7 @@ class ExampleFinder
     /**
      * A step of the search.
      */
-    private static class Step implements Comparable<Step>
+    static class Step implements Comparable<Step>
     {
         private final int m_cost;
         private final int m_order;

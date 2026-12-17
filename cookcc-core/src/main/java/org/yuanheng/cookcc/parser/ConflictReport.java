@@ -44,7 +44,7 @@ class ConflictReport
     /**
      * Where the parser has a conflict.
      */
-    private static class Place
+    static class Place
     {
         private final int m_state;
         private final int m_token;
@@ -64,7 +64,7 @@ class ConflictReport
     /**
      * Conflicts between the same rules.
      */
-    private static class Conflict
+    static class Conflict
     {
         private final Collection<Production> m_reduces;
         private final String m_outcome;

@@ -115,6 +115,46 @@ public class MainTest
         Assertions.assertTrue (new File (dir, "Calc.java").isFile ());
     }
 
+    /**
+     * Runs a grammar with a conflict.
+     *
+     * @param   option  an extra option.
+     * @return  what is printed to System.err.
+     */
+    private String runConflict (String option) throws Exception
+    {
+        File file = writeFile ("conflict.y", "%%\nS : 'i' S | 'i' S 'e' S | 'x' ;\n%%\n");
+        PrintStream err = System.err;
+        ByteArrayOutputStream os = new ByteArrayOutputStream ();
+        System.setErr (new PrintStream (os, true, "UTF-8"));
+        try
+        {
+            Main.run (new String[]{ option, "-analysisdir", m_tempDir.getPath (), "-d", m_tempDir.getPath (), "-class", "Conflict", file.getPath () });
+        }
+        finally
+        {
+            System.setErr (err);
+        }
+        return os.toString ("UTF-8");
+    }
+
+    @Test
+    public void testConflictInAnalysis () throws Exception
+    {
+        String example = "\texample with two meanings: 'i' 'i' S . 'e' S";
+        Assertions.assertTrue (runConflict ("-analysis").contains (example));
+        File[] files = m_tempDir.listFiles ((dir, name) -> name.contains ("parser_analysis"));
+        Assertions.assertEquals (1, files.length);
+        String analysis = new String (Files.readAllBytes (files[0].toPath ()), "UTF-8");
+        Assertions.assertTrue (analysis.contains (example), analysis);
+    }
+
+    @Test
+    public void testQuietHidesConflicts () throws Exception
+    {
+        Assertions.assertEquals ("", runConflict ("-quiet"));
+    }
+
     @Test
     public void testUnknownLanguage ()
     {

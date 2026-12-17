@@ -412,6 +412,69 @@ public class ParserConstructionTest
                      "\t\treduce: [x: /* empty */ .] [y: A]");
     }
 
+    @Test
+    public void testExampleDoesNotUseRuledOutReduction () throws Exception
+    {
+        // T and E would both read 'n' '<' 'n' '<' 'n', but '<' is not associative
+        List<String> lines = build ("%nonassoc '<'", "S : A 'x' E | B 'x' T ;\nA : 'a' ;\nB : 'a' ;\n" +
+                                    "E : E '<' E | 'n' ;\nT : 'n' '<' 'n' '<' 'n' ;").getConflictReport ().describe (false);
+        Assertions.assertEquals ("\tno example with two meanings found; an example for each choice:", lines.get (3));
+    }
+
+    @Test
+    public void testExampleAtEndOfInput () throws Exception
+    {
+        // LALR (1) merges two states, which adds the conflict.  Each example has to be a complete input.
+        checkReport (build ("S : 'x' A 'c' | 'y' A | 'y' B 'd' | 'x' B ;\nA : 'a' ;\nB : 'a' ;"),
+                     "reduce/reduce conflict on the end of input, resolved with the earlier rule",
+                     "\tused:   A : 'a' .  (line 4)",
+                     "\tunused: B : 'a' .  (line 5)",
+                     "\tno example with two meanings found; an example for each choice:",
+                     "\t\tused:   'y' [A: 'a' .]",
+                     "\t\tunused: 'x' [B: 'a' .]");
+    }
+
+    @Test
+    public void testExampleSearchIsLimited () throws Exception
+    {
+        // the two readings never meet, however long the text in the brackets is
+        List<String> lines = build ("S : A X 'c' | B X 'd' ;\nA : 'a' ;\nB : 'a' ;\n" +
+                                    "X : '(' X ')' | '[' X ']' | '{' X '}' | 'x' ;").getConflictReport ().describe (false);
+        Assertions.assertEquals ("\tno example with two meanings found; an example for each choice:", lines.get (3));
+        Assertions.assertEquals (6, lines.size ());
+    }
+
+    @Test
+    public void testConflictWithoutExample () throws Exception
+    {
+        // after A or B is reduced, '<' is always a syntax error
+        checkReport (build ("%nonassoc '<'", "S : R '<' 'w' ;\nR : 'z' '<' P | 'z' '<' Q ;\n" +
+                            "P : A | P '<' 'v' ;\nQ : B | Q '<' 'v' ;\nA : 'a' ;\nB : 'a' ;"),
+                     "reduce/reduce conflict on '<', resolved with the earlier rule",
+                     "\tused:   A : 'a' .  (line 7)",
+                     "\tunused: B : 'a' .  (line 8)");
+    }
+
+    @Test
+    public void testReduceReduceWithSyntaxErrorReport () throws Exception
+    {
+        List<String> lines = build ("%nonassoc '<'", "E : E '<' E | G | 'a' ;\nG : E '<' E ;").getConflictReport ().describe (false);
+        Assertions.assertTrue (lines.contains ("reduce/reduce conflict on '<', resolved as a syntax error"), lines.toString ());
+    }
+
+    @Test
+    public void testRuleWithoutTerminalHasNoHint () throws Exception
+    {
+        // there is no operator that could get a precedence
+        checkReport (build ("S : S S | 'a' ;"),
+                     "shift/reduce conflict on 'a', resolved as a shift",
+                     "\tshift:  S : . 'a'  (line 3)",
+                     "\treduce: S : S S .  (line 3)",
+                     "\texample with two meanings: S S . 'a'",
+                     "\t\tshift:  S [S: S [S: . 'a']]",
+                     "\t\treduce: [S: S S .] [S: 'a']");
+    }
+
     /**
      * Follows the hint for an optional end, and checks that it resolves the
      * conflict.  testPrecedenceResolvesConflicts does it for operators.

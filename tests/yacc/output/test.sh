@@ -31,8 +31,10 @@ do
 	(cd "$work/orig" && "$java" $COOKCC_JVM_OPTS -jar "${COOKCC}" -analysis "../../../../$grammar" > /dev/null 2> err) || { cat "$work/orig/err"; testerror "$grammar"; }
 	(cd "$work/yacc" && "$java" $COOKCC_JVM_OPTS -jar "${COOKCC}" -analysis "../${name}.y" > /dev/null 2> err) || { cat "$work/yacc/err"; testerror "$grammar"; }
 
-	sed 's/cc_ebnf_\([0-9][0-9]*\)/@\1/g' "$work/yacc/cookcc_parser_analysis.txt" > "$work/yacc/analysis.norm"
-	diff -u "$work/orig/cookcc_parser_analysis.txt" "$work/yacc/analysis.norm" || testerror "$grammar"
+	# the rules are on different lines in the two files
+	sed 's/  (line [0-9]*)$//' "$work/orig/cookcc_parser_analysis.txt" > "$work/orig/analysis.norm"
+	sed -e 's/cc_ebnf_\([0-9][0-9]*\)/@\1/g' -e 's/  (line [0-9]*)$//' "$work/yacc/cookcc_parser_analysis.txt" > "$work/yacc/analysis.norm"
+	diff -u "$work/orig/analysis.norm" "$work/yacc/analysis.norm" || testerror "$grammar"
 done < grammars.txt
 
 rm -rf "$work"

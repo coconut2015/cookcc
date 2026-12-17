@@ -68,8 +68,11 @@ Windows.
 Conflicts in the grammar
 ------------------------
 
-Run CookCC with ``-analysis`` and look at ``cookcc_parser_analysis.txt``,
-which lists the conflicts and the states they occur in. Most expression
-grammar conflicts are solved with :ref:`precedence and associativity
-<parser-precedence>`. An unresolved shift/reduce conflict is shifted, as in
-yacc; the lines marked ``due to shift/reduce conflict`` show where.
+The warning shows the rules of each conflict and their line numbers; see
+:ref:`parser-conflicts`. Most expression grammar conflicts are solved with
+:ref:`precedence and associativity <parser-precedence>`. An unresolved
+shift/reduce conflict is shifted, as in yacc.
+
+For the states in which a conflict occurs, run CookCC with ``-analysis`` and
+look for the lines marked ``due to shift/reduce conflict`` in
+``cookcc_parser_analysis.txt``.

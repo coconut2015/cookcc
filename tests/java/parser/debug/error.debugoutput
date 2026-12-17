@@ -1,0 +1,53 @@
+lexer: 0, 3, 1: 1
+parser: 0 -> -2 on NUMBER, reduce program
+parser: 1 -> 3 on NUMBER, shift
+lexer: 0, 1, 3:  
+lexer: 0, 2, 2: +
+parser: 3 -> -6 on '+', reduce sum
+parser: 5 -> 7 on '+', shift
+lexer: 0, 1, 3:  
+lexer: 0, 3, 1: 2
+parser: 7 -> 9 on NUMBER, shift
+lexer: 0, 2, 2: ;
+parser: 9 -> -7 on ';', reduce sum
+parser: 5 -> 8 on ';', shift
+lexer: 0, 1, 3: 
+
+lexer: 0, 3, 1: 3
+parser: 8 -> -4 on NUMBER, reduce stmt
+parser: 4 -> -3 on NUMBER, reduce program
+parser: 1 -> 3 on NUMBER, shift
+lexer: 0, 1, 3:  
+lexer: 0, 2, 2: +
+parser: 3 -> -6 on '+', reduce sum
+parser: 5 -> 7 on '+', shift
+lexer: 0, 1, 3:  
+lexer: 0, 2, 2: +
+parser: 7 -> 0 on '+', error
+parser: fatal error
+syntax error: unexpected '+', expecting NUMBER
+parser: inject error token as lookahead
+parser: 7 -> 0 on error, error
+parser: 5 -> 0 on error, error
+parser: 1 -> 2 on error, shift
+parser: 2 -> 0 on '+', error
+lexer: 0, 1, 3:  
+lexer: 0, 3, 1: 4
+parser: 2 -> 0 on NUMBER, error
+lexer: 0, 2, 2: ;
+parser: 2 -> 6 on ';', shift
+lexer: 0, 1, 3: 
+
+lexer: 0, 3, 1: 5
+parser: 6 -> -5 on NUMBER, reduce stmt
+parser: 4 -> -3 on NUMBER, reduce program
+parser: 1 -> 3 on NUMBER, shift
+lexer: 0, 2, 2: ;
+parser: 3 -> -6 on ';', reduce sum
+parser: 5 -> 8 on ';', shift
+lexer: 0, 1, 3: 
+
+lexer: 0, 4, 4: null
+parser: 8 -> -4 on $, reduce stmt
+parser: 4 -> -3 on $, reduce program
+parser: 1 -> -1 on $, reduce @start

@@ -1,0 +1,34 @@
+<reset.input:1:1@0 line 1 HASH>
+ <reset.input:1:3@2 line 1 SET a to 1>
+
+<reset.input:2:1@6 line 2 INCLUDE>
+in
+
+  "y
+" 7
+<reset.input:3:1@15 line 6 SET b to 22>
+ - #
+<reset.input:4:1@24 line 7 STOP>
+== returned 1
+<again:1:1@0 line 1 HASH>
+ <again:1:3@2 line 1 SET a to 1>
+
+<again:2:1@6 line 2 INCLUDE>
+in
+
+  "y
+" 7
+<again:3:1@15 line 6 SET b to 22>
+ - #
+<again:4:1@24 line 7 STOP>
+== returned 1
+== Cannot change lexer buffer size at this moment.
+
+<again:5:1@30 line 8 SET c to 33>
+
+<again:6:1@35 line 9 DROP>
+5
+
+<again:10:1@54 line 11 SET f to 6>
+
+== returned 0

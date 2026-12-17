@@ -15,3 +15,16 @@ checkgenerated $v 'Lexer$Generated' Lexer.class 'Lexer$cc_lexer.class' 'Lexer$cc
 rm -f Lexer.java
 rm -f Lexer*.class
 rm -f output
+
+# the class for positions is also marked
+v=../position/position.xcc
+echo testing $v
+
+cookcc $v
+compile $v Lexer.java
+run3 Lexer $v ../position/position.input ../position/position.output
+checkgenerated $v 'Lexer$Generated' Lexer.class 'Lexer$YYPosition.class' 'Lexer$YYParserState.class'
+
+rm -f Lexer.java
+rm -f Lexer*.class
+rm -f output

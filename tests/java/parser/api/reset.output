@@ -1,0 +1,12 @@
+1: 3, captured null
+syntax error: unexpected '+', expecting NUMBER
+2: error
+3: 5, captured null
+syntax error: unexpected end of input, expecting NUMBER
+returned 1
+1: 3, captured null
+syntax error: unexpected '+', expecting NUMBER
+2: error
+3: 5, captured null
+syntax error: unexpected end of input, expecting NUMBER
+returned 1

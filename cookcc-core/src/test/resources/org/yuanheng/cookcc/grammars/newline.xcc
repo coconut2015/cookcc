@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer-only grammar for the tests of line numbers and ^ after a token that
+	ends in \n.  Each action records what it matched and the line number in the
+	"out" list, then returns a token unless "fallThrough" is set.
+-->
+<cookcc>
+	<lexer linemode="true" yywrap="true">
+		<state name="INITIAL">
+			<rule>
+				<pattern>^[a-z]+</pattern>
+				<action>add ("BOL:" + yyText ()); if (!fallThrough) { return 1; }</action>
+			</rule>
+			<rule>
+				<pattern>[a-z]+</pattern>
+				<action>add ("ID:" + yyText ()); if (!fallThrough) { return 1; }</action>
+			</rule>
+			<!-- Trailing context: the \n is matched, but not consumed. -->
+			<rule>
+				<pattern>[0-9]+/\n</pattern>
+				<action>add ("LAST:" + yyText ()); if (!fallThrough) { return 1; }</action>
+			</rule>
+			<!-- Scans the same text again in another state. -->
+			<rule>
+				<pattern>"!"</pattern>
+				<action>yyLess (0); begin (AGAIN); if (!fallThrough) { return 3; }</action>
+			</rule>
+			<rule>
+				<pattern>[ ;]*\n</pattern>
+				<action><![CDATA[
+					add ("NL");
+					if ("bol".equals (newLineAction))
+					{
+						setBOL (true);
+					}
+					else if ("less".equals (newLineAction))
+					{
+						yyLess (0);
+						begin (AGAIN);
+					}
+					else if ("push".equals (newLineAction) && yyInputStackSize () == 0)
+					{
+						push ("x\ny");
+						add ("PUSHED");
+					}
+					if (!fallThrough) { return 2; }
+				]]></action>
+			</rule>
+			<rule>
+				<pattern>.</pattern>
+				<action>/* ignore */</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>add ("EOF"); return 0;</action>
+			</rule>
+		</state>
+		<state name="AGAIN">
+			<rule>
+				<pattern>^"!"</pattern>
+				<action>add ("BOL:!"); begin (INITIAL); if (!fallThrough) { return 3; }</action>
+			</rule>
+			<rule>
+				<pattern>.</pattern>
+				<action>add ("AGAIN:" + yyText ()); begin (INITIAL); if (!fallThrough) { return 3; }</action>
+			</rule>
+			<rule>
+				<pattern>\n</pattern>
+				<action>add ("AGAIN:NL"); begin (INITIAL); if (!fallThrough) { return 3; }</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>add ("EOF"); return 0;</action>
+			</rule>
+		</state>
+	</lexer>
+	<code><![CDATA[
+		public final java.util.List<String> out = new java.util.ArrayList<String> ();
+		public boolean fallThrough;
+		public String newLineAction = "";
+
+		private void add (String text)
+		{
+			out.add (text + "@" + getLineNumber ());
+		}
+
+		private static java.io.InputStream stream (String text)
+		{
+			return new java.io.ByteArrayInputStream (text.getBytes ());
+		}
+
+		private void push (String text)
+		{
+			yyPushInput (stream (text));
+		}
+
+		protected boolean yyWrap () throws IOException
+		{
+			if (yyInputStackSize () > 0)
+			{
+				yyPopInput ();
+				return false;
+			}
+			return true;
+		}
+
+		public void scan () throws IOException
+		{
+			while (yyLex () != 0)
+			{
+			}
+		}
+
+		private void scanLine () throws IOException
+		{
+			while (yyLex () != 2)
+			{
+			}
+			// the line of the token that yyLex () returned
+			add ("RETURNED");
+		}
+
+		public void scanPush () throws IOException
+		{
+			scanLine ();
+			push ("x\ny");
+			scan ();
+		}
+
+		public void scanPop () throws IOException
+		{
+			push ("x\ny");
+			scanLine ();
+			yyPopInput ();
+			scan ();
+		}
+
+		public void scanSetInput () throws IOException
+		{
+			scanLine ();
+			setInput (stream ("x"));
+			scan ();
+		}
+
+		public void scanResetBuffer () throws IOException
+		{
+			scanLine ();
+			yyResetBuffer ();
+			setInput (stream ("x"));
+			scan ();
+		}
+
+		public void scanSetBufferSize () throws IOException
+		{
+			scanLine ();
+			setBufferSize (2);
+			setInput (stream ("xyz\nx"));
+			scan ();
+		}
+
+		public void scanReset () throws IOException
+		{
+			scanLine ();
+			reset ();
+			setInput (stream ("x\ny"));
+			scan ();
+		}
+	]]></code>
+</cookcc>

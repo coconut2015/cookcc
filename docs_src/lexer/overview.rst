@@ -100,6 +100,14 @@ them. Line mode costs one extra comparison per character, which rarely
 matters for interactive input. Turn it on with ``linemode="true"`` on
 ``<lexer>`` (XML) or ``@CookCCOption (lineMode = true)`` (annotations).
 
+In line mode, ``getLineNumber ()`` returns the line of the current token,
+starting from ``1``. A ``\n`` belongs to the line that it ends.
+
+.. versionchanged:: 1.0
+   In earlier versions, a token ending in ``\n`` does not increase the line
+   number, and ``^`` does not match after it, if its action returns. Call
+   ``setBOL (true)`` in such an action to make ``^`` work there.
+
 .. _lexer-trailing-context:
 
 Trailing context

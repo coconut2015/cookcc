@@ -25,6 +25,77 @@
 <#macro cc_stateNum e><#if premul>${e} / ${premulWidth}<#else>${e}</#if></#macro>
 <#-- one end of a named group, as a distance from the start of the token -->
 <#macro groupPosition p><#list p.scans as s>yyGroupScan (</#list><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}<#list p.scans as s>, "${s.chars?j_string}")<#if s.skip != 0> + ${s.skip}</#if></#list></#macro>
+<#-- local variables for the parser tables -->
+<#macro cc_parserTables>
+<#if parser.table == "ecs">
+		char[][] cc_next = cc_parser.next;
+<#else>
+		char[] cc_next = cc_parser.next;
+		char[] cc_check = cc_parser.check;
+		char[] cc_base = cc_parser.base;
+	<#if parser.dfa.default?has_content>
+		char[] cc_default = cc_parser.defaults;
+	</#if>
+	<#if parser.dfa.meta?has_content>
+		char[] cc_meta = cc_parser.meta;
+	</#if>
+	<#if parser.dfa.gotoDefault?has_content>
+		char[] cc_gotoDefault = cc_parser.gotoDefault;
+	</#if>
+</#if>
+</#macro>
+<#-- parser action from cc_fromState on cc_ch into cc_toState -->
+<#macro cc_parserAction>
+<#if parser.table == "ecs">
+			cc_toState = (short)cc_next[cc_fromState][cc_ch];
+<#else>
+	<#if !parser.dfa.default?has_content>
+			if (cc_check[cc_ch + cc_base[cc_fromState]] == cc_fromState)
+				cc_toState = (short)cc_next[cc_ch + cc_base[cc_fromState]];
+			else
+				cc_toState = 0;
+	<#elseif !parser.dfa.meta?has_content>
+			int cc_symbol = cc_ch;
+			cc_toState = cc_fromState;
+			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+			{
+				cc_toState = cc_default[cc_toState];
+				if (cc_toState >= ${parser.dfa.size})
+					cc_symbol = 0;
+			}
+			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
+	<#else>
+			int cc_symbol = cc_ch;
+			cc_toState = cc_fromState;
+			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+			{
+				cc_toState = cc_default[cc_toState];
+				if (cc_toState >= ${parser.dfa.size})
+					cc_symbol = cc_meta[cc_symbol];
+			}
+			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
+	</#if>
+</#if>
+</#macro>
+<#-- parser transition from cc_fromState on the left side of cc_ruleState into cc_toState -->
+<#macro cc_parserGoto>
+<#if parser.table == "ecs">
+				cc_toState = cc_next[cc_fromState][cc_lhs[cc_ruleState]];
+<#else>
+				cc_toState = cc_fromState + ${parser.dfa.baseAdd};
+				int cc_tmpCh = cc_lhs[cc_ruleState] - ${parser.dfa.usedTerminalCount};
+	<#if !parser.dfa.gotoDefault?has_content>
+				if (cc_check[cc_tmpCh + cc_base[cc_toState]] == cc_toState)
+					cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
+				else
+					cc_toState = 0;
+	<#else>
+				while (cc_check[cc_tmpCh + cc_base[cc_toState]] != cc_toState)
+					cc_toState = cc_gotoDefault[cc_toState - ${parser.dfa.baseAdd}];
+				cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
+	</#if>
+</#if>
+</#macro>
 <#-- lexer DFA transition from state on ch into cc_toState; mask applies & 0xff for byte input -->
 <#macro cc_transition indent state ch mask>
 <#if premul && lexer.table == "full">
@@ -291,6 +362,10 @@ ${generated}
 <#if parser.recovery>
 	// flag that indicates error
 	private boolean _yyInError;
+<#if parser.parseError>
+	// the last token that yyParseError () printed a message for
+	private YYParserState _yyErrorToken;
+</#if>
 </#if>
 	// internal track of the argument start
 	private int _yyArgStart;
@@ -1596,6 +1671,12 @@ ${generated}
 				return "$";
 			case 1:
 				return "error";
+			case '\n':
+				return "'\\n'";
+			case '\r':
+				return "'\\r'";
+			case '\t':
+				return "'\\t'";
 			case '\\':
 				return "'\\\\'";
 			default:
@@ -1661,22 +1742,7 @@ ${generated}
 
  </#if>
 		char[] cc_ecs = cc_parser.ecs;
-<#if parser.table == "ecs">
-		char[][] cc_next = cc_parser.next;
-<#else>
-		char[] cc_next = cc_parser.next;
-		char[] cc_check = cc_parser.check;
-		char[] cc_base = cc_parser.base;
-	<#if parser.dfa.default?has_content>
-		char[] cc_default = cc_parser.defaults;
-	</#if>
-	<#if parser.dfa.meta?has_content>
-		char[] cc_meta = cc_parser.meta;
-	</#if>
-	<#if parser.dfa.gotoDefault?has_content>
-		char[] cc_gotoDefault = cc_parser.gotoDefault;
-	</#if>
-</#if>
+<@cc_parserTables/>
 		char[] cc_rule = cc_parser.rule;
 		char[] cc_lhs = cc_parser.lhs;
 
@@ -1744,36 +1810,7 @@ ${generated}
 			}
 
 			cc_fromState = cc_stateStack.get (cc_stateStack.size () - 1).state;
-<#if parser.table == "ecs">
-			cc_toState = (short)cc_next[cc_fromState][cc_ch];
-<#else>
-	<#if !parser.dfa.default?has_content>
-			if (cc_check[cc_ch + cc_base[cc_fromState]] == cc_fromState)
-				cc_toState = (short)cc_next[cc_ch + cc_base[cc_fromState]];
-			else
-				cc_toState = 0;
-	<#elseif !parser.dfa.meta?has_content>
-			int cc_symbol = cc_ch;
-			cc_toState = cc_fromState;
-			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
-			{
-				cc_toState = cc_default[cc_toState];
-				if (cc_toState >= ${parser.dfa.size})
-					cc_symbol = 0;
-			}
-			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
-	<#else>
-			int cc_symbol = cc_ch;
-			cc_toState = cc_fromState;
-			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
-			{
-				cc_toState = cc_default[cc_toState];
-				if (cc_toState >= ${parser.dfa.size})
-					cc_symbol = cc_meta[cc_symbol];
-			}
-			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
-	</#if>
-</#if>
+<@cc_parserAction/>
 
 <#if debug>
 			debugParser (cc_fromState, cc_toState, cc_toState < 0 ? cc_parser.lhs[-cc_toState] : 0, cc_lookahead.token);
@@ -1851,22 +1888,7 @@ ${generated}
 				cc_toState = 0;			// reset the parser
 			else
 			{
-<#if parser.table == "ecs">
-				cc_toState = cc_next[cc_fromState][cc_lhs[cc_ruleState]];
-<#else>
-				cc_toState = cc_fromState + ${parser.dfa.baseAdd};
-				int cc_tmpCh = cc_lhs[cc_ruleState] - ${parser.dfa.usedTerminalCount};
-	<#if !parser.dfa.gotoDefault?has_content>
-				if (cc_check[cc_tmpCh + cc_base[cc_toState]] == cc_toState)
-					cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
-				else
-					cc_toState = 0;
-	<#else>
-				while (cc_check[cc_tmpCh + cc_base[cc_toState]] != cc_toState)
-					cc_toState = cc_gotoDefault[cc_toState - ${parser.dfa.baseAdd}];
-				cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
-	</#if>
-</#if>
+<@cc_parserGoto/>
 			}
 
 			_yyValue = null;
@@ -2054,11 +2076,129 @@ ${generated}
 		return terminal < 0 || terminal > ${parser.maxTerminal} || cc_parser.ecs[terminal] == 2;
 	}
 
+	/**
+	 * Check if the parser can continue with a token, by going through the
+	 * reductions on a copy of the parser states until it shifts the token.
+	 *
+	 * @param	cc_ch
+	 *			the column of the token in the parser table.
+	 * @return	true if the parser can shift the token, or accepts the input.
+	 */
+	private boolean yyIsExpected (char cc_ch)
+	{
+<@cc_parserTables/>
+		char[] cc_rule = cc_parser.rule;
+		char[] cc_lhs = cc_parser.lhs;
+
+		int top = _yyStateStack.size () - 1;
+		int[] states = new int[top + 16];
+		for (int i = 0; i <= top; ++i)
+			states[i] = _yyStateStack.get (i).state;
+
+		// the limit is for ambiguous grammars that can reduce forever
+		for (int steps = top + 10000; steps > 0; --steps)
+		{
+			int cc_fromState = states[top];
+			int cc_toState;
+<@cc_parserAction/>
+			if (cc_toState > 0)
+				return true;
+			if (cc_toState == 0)
+				return false;
+
+			int cc_ruleState = -cc_toState;
+			if (cc_ruleState == 1)		// accept
+				return cc_ch == 0;
+			top -= cc_rule[cc_ruleState];
+			cc_fromState = states[top];
+			{
+<@cc_parserGoto/>
+			}
+			++top;
+			if (top == states.length)
+			{
+				int[] newStates = new int[top * 2];
+				System.arraycopy (states, 0, newStates, 0, top);
+				states = newStates;
+			}
+			states[top] = cc_toState;
+		}
+		return false;
+	}
+
+	/**
+	 * Get the tokens that the parser can continue with.  Call this function from
+	 * yyParseError (int) to find out what was expected instead of the token that
+	 * caused the error.
+	 * <p>
+	 * Some tokens can be missing if the parser reduced a rule before it found the
+	 * error, which is more likely with the defaultreduce option.
+	 *
+	 * @return	the token values in ascending order.  0 is the end of the input.
+	 */
+	protected int[] yyGetExpectedTokens ()
+	{
+		int[] tokens = new int[${parser.maxTerminal} + 1];
+		int count = 0;
+		if (_yyStateStack.size () > 0)
+		{
+			for (int i = 0; i <= ${parser.maxTerminal}; ++i)
+			{
+				char ch = cc_parser.ecs[i];
+				// skip the error token, and tokens that the grammar does not use
+				if (ch == 1 || ch == 2<#if parser.ignoreList> || ch == 3</#if><#if parser.captureList> || ch == 4</#if>)
+					continue;
+				if (yyIsExpected (ch))
+					tokens[count++] = i;
+			}
+		}
+		int[] expected = new int[count];
+		System.arraycopy (tokens, 0, expected, 0, count);
+		return expected;
+	}
+
+	/**
+	 * Get a message for a syntax error, such as "syntax error: unexpected ')',
+	 * expecting NUMBER or '('".  Call this function from yyParseError (int).  The
+	 * expected tokens are left out if there are more than five.
+	 *
+	 * @param	terminal
+	 *			the terminal that caused the error.
+	 * @return	the message.
+	 */
+	protected String yyGetErrorMessage (int terminal)
+	{
+		StringBuffer buffer = new StringBuffer ("syntax error: unexpected ");
+		if (terminal == 0)
+			buffer.append ("end of input");
+		else if (terminal < 0 || terminal > ${parser.maxTerminal})
+			buffer.append ("token ").append (terminal);
+		else
+			buffer.append (getSymbolName (terminal));
+
+		int[] tokens = yyGetExpectedTokens ();
+		if (tokens.length > 0 && tokens.length <= 5)
+		{
+			// the end of the input goes last
+			int start = tokens[0] == 0 ? 1 : 0;
+			for (int i = 0; i < tokens.length; ++i)
+			{
+				int token = tokens[(start + i) % tokens.length];
+				buffer.append (i == 0 ? ", expecting " : i == tokens.length - 1 ? " or " : ", ");
+				buffer.append (token == 0 ? "end of input" : getSymbolName (token));
+			}
+		}
+		return buffer.toString ();
+	}
+
 <#if parser.parseError>
 	/**
 	 * This function reports error and return true if critical error occurred, or
 	 * false if the error has been successfully recovered.  IOException is an optional
 	 * choice of reporting error.
+	 * <p>
+	 * This version prints yyGetErrorMessage (int) to System.err.  Replace this
+	 * function to report errors in another way.
 	 *
 	 * @param	terminal
 	 *			the terminal that caused the error.
@@ -2073,6 +2213,12 @@ ${generated}
 <#if debug>
 		System.err.println ("parser: fatal error");
 </#if>
+		// after a rule such as "stmt : error", the same token can be an error again
+		if (_yyErrorToken != yyPeekLookahead ())
+		{
+			_yyErrorToken = yyPeekLookahead ();
+			System.err.println (yyGetErrorMessage (terminal));
+		}
 		if (isUnhandledTerminal (terminal))
 			return true;
 		return false;

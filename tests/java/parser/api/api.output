@@ -1,5 +1,6 @@
 set a = 1
 set x = 2
+syntax error: unexpected ';', expecting NUMBER
 stack: $ -3 error ';'
 recovered
 set c = 3

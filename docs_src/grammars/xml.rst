@@ -283,8 +283,9 @@ Contains the grammar. All attributes are optional.
        first syntax error. See :doc:`../parser/error-recovery`.
    * - ``parseerror``
      - ``true``
-     - Generate the default ``yyParseError ()`` method. Set it to ``false``
-       when you write your own.
+     - Generate the default ``yyParseError ()`` method, which prints an error
+       message. Set it to ``false`` when you write your own. See
+       :doc:`../parser/error-recovery`.
 
 .. _xml-ignore:
 

@@ -31,7 +31,8 @@ import org.yuanheng.cookcc.lexer.Lexer;
 
 /**
  * Tests that a Unicode lexer matches characters above U+FFFF, which are two
- * <code>char</code>s each, as whole characters (grammars/wholechars.xcc).
+ * <code>char</code>s each, as whole characters (grammars/wholechars.xcc and
+ * wholescan.xcc).
  *
  * @author  Heng Yuan
  * @since   1.0.0
@@ -76,6 +77,11 @@ public class WholeCharacterTest
         check ("\ud83d\udea2\ud83d\udea2", "SHIP:4");
         check ("\ud83d\ude97\ud83d\ude97", "CAR:4");
         check ("=\ud83d\ude97", "ESCAPED:3");
+        check ("^x^\ud83d\ude00^\ud83e\udc01^\ud800\udc00^\ud800\udfff",
+               "MIXED:^x", "MIXED:^\ud83d\ude00", "MIXED:^\ud83e\udc01", "MIXED:^\ud800\udc00", "MIXED:^\ud800\udfff");
+        // the halves of two characters in the set
+        check ("^\ud83d\udc01", "CHAR:^", "CHAR:\ud83d\udc01");
+        check ("^\ud83e\ude00", "CHAR:^", "CHAR:\ud83e\ude00");
         check ("&\ud83d\ude00", "SPELLED:&\ud83d\ude00");
 
         check ("~\u0000~\uffff~\ud83d\ude00~\udbff\udfff", "ANY:2", "ANY:2", "ANY:3", "ANY:3");
@@ -94,6 +100,16 @@ public class WholeCharacterTest
         check ("\ud801\udc00\ud801\udc28", "NOCASE:\ud801\udc00", "NOCASE:\ud801\udc28");
         check ("#\n\\\\#", "ESCAPES:2", "ESCAPES:3");
         check ("_a_A", "ASCII:_a", "ASCII:_A");
+    }
+
+    @Test
+    public void testGroupSearch () throws Exception
+    {
+        m_lexer = GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar ("wholescan.xcc")),
+                                          m_folder, "ScanLexer");
+        check ("abcyab\ud801\udc01yy\ud801\udc00cyy\ud801\udc00\ud801\udc01y",
+               "MARK:c", "MARK:\ud801\udc01", "MARK:c", "MARK:\ud801\udc01");
+        check ("%ab=\ud83d\ude0012%c=1", "SCAN:ab:\ud83d\ude00:12", "SCAN:c:1:");
     }
 
     @Test

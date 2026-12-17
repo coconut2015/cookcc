@@ -56,4 +56,27 @@ public class CCLTest
         Assertions.assertEquals ("[^A-Z]", ccl.toString (ccl.parseCCL ("[^A-Z]")));
         Assertions.assertEquals ("[^\\nA-Z]", ccl.toString (ccl.parseCCL ("[^A-Z\\n]")));
     }
+
+    private static void checkRange (String expected, int first, int last)
+    {
+        CCL ccl = CCL.getCharacterCCL ();
+        boolean[] chars = ccl.EMPTY.clone ();
+        for (int i = first; i <= last; ++i)
+        {
+            chars[i] = true;
+        }
+        Assertions.assertEquals (expected, ccl.toString (chars));
+    }
+
+    @Test
+    public void testWholeCharacters ()
+    {
+        checkRange ("[\\u{1f600}]", 0x1f600, 0x1f600);
+        checkRange ("[\\u{1f600}\\u{1f601}]", 0x1f600, 0x1f601);
+        checkRange ("[\\u{1f600}-\\u{1f64f}]", 0x1f600, 0x1f64f);
+        checkRange ("[\\u{10fffe}\\u{10ffff}]", 0x10fffe, 0x10ffff);
+        checkRange ("[\\ud83d]", 0xd83d, 0xd83d);
+        checkRange ("[\\ud800-\\udfff]", 0xd800, 0xdfff);
+        Assertions.assertNull (CCL.getCharacterCCL ().getPosixCCL ("[:^none:]"));
+    }
 }

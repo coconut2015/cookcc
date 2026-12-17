@@ -36,6 +36,11 @@
 			<pattern>"=\&#128663;"</pattern>
 			<action>out.add ("ESCAPED:" + yyLength ());</action>
 		</rule>
+		<!-- first halves that go with different second halves -->
+		<rule>
+			<pattern>"^"[x\u{1f600}\u{1f801}\u{10000}-\u{103ff}]</pattern>
+			<action>out.add ("MIXED:" + yyText ());</action>
+		</rule>
 		<!-- each half spelled out -->
 		<rule>
 			<pattern>"&amp;"\ud83d[\ude00-\ude4f]</pattern>

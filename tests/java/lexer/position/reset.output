@@ -29,6 +29,6 @@ in
 <again:6:1@35 line 9 DROP>
 5
 
-<again:10:1@54 line 11 SET f to 6>
+<again:10:1@54 line 13 SET f to 6>
 
 == returned 0

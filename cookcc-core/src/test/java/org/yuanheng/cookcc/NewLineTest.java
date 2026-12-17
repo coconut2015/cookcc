@@ -182,6 +182,15 @@ public class NewLineTest
     public void testReset () throws Exception
     {
         Assertions.assertEquals (list ("BOL:a@1", "NL@1", "RETURNED@1", "BOL:x@1", "NL@1", "BOL:y@2", "EOF@2"),
-                                 scan ("scanReset", false, "", "a\nb"));
+                                 scan ("scanReset", false, "", "a\nb\nc"));
+    }
+
+    @Test
+    public void testDroppedLines () throws Exception
+    {
+        // the lines that yyResetBuffer () drops count, but only after the current token
+        check ("drop", "a\nb\nc\nd", "BOL:a@1", "NL@1", "DROPPED@1", "EOF@4");
+        Assertions.assertEquals (list ("BOL:a@1", "NL@1", "RETURNED@1", "BOL:x@4", "EOF@4"),
+                                 scan ("scanResetBuffer", false, "", "a\nb\nc\nd"));
     }
 }

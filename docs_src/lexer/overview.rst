@@ -109,7 +109,8 @@ starting from ``1``. A ``\n`` belongs to the line that it ends.
 .. versionchanged:: 1.0
    In earlier versions, a token ending in ``\n`` does not increase the line
    number, and ``^`` does not match after it, if its action returns. Call
-   ``setBOL (true)`` in such an action to make ``^`` work there.
+   ``setBOL (true)`` in such an action to make ``^`` work there. The lines that
+   ``yyResetBuffer ()`` drops do not count either.
 
 .. _lexer-positions:
 

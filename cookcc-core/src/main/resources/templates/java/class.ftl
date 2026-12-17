@@ -512,6 +512,8 @@ ${generated}
 </#if>
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
+	// the number of '\n' dropped by yyResetBuffer (), counted after the current token
+	private int _yyDroppedLines;
 </#if>
 <#if lexer.bol || lexer.lineMode>
 	// whether yyCheckNewLine () is still to be called for the last token
@@ -1267,6 +1269,10 @@ ${generated}
 			}
 	</#if>
 		}
+	<#if lexer.lineMode>
+		_yyLineNumber += _yyDroppedLines;
+		_yyDroppedLines = 0;
+	</#if>
 		_yyTokenUnchecked = false;
 		_yyNewLineSaved = false;
 	}
@@ -1360,6 +1366,15 @@ ${generated}
 	{
 <#if lexer.bol || lexer.lineMode>
 		yySaveNewLine ();
+</#if>
+<#if lexer.lineMode>
+		for (int i = _yyMatchStart; i < _yyBufferEnd; ++i)
+		{
+			if (_yyBuffer[i] == '\n')
+			{
+				++_yyDroppedLines;
+			}
+		}
 </#if>
 <#if lexer.position>
 		// the characters dropped still count
@@ -1469,6 +1484,7 @@ ${generated}
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
+		_yyDroppedLines = 0;
 </#if>
 <#if lexer.bol || lexer.lineMode>
 		_yyTokenUnchecked = false;

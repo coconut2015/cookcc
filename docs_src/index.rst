@@ -92,6 +92,7 @@ the code that CookCC generates belongs to you.
 
    parser/overview
    parser/extended-grammar
+   parser/ast-nodes
    parser/error-recovery
 
 .. toctree::

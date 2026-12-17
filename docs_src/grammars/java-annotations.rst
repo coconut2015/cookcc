@@ -123,8 +123,8 @@ Marks the class that CookCC processes. All attributes are optional.
      - Match one line at a time; see :ref:`lexer-line-mode`.
    * - ``position``
      - ``false``
-     - Track the line, column and offset of each token; see
-       :ref:`lexer-positions`.
+     - Track the line, column and offset of each token and grammar symbol; see
+       :ref:`lexer-positions` and :ref:`parser-positions`.
    * - ``warnBackup``
      - ``false``
      - Warn about lexer states that need backing up; see

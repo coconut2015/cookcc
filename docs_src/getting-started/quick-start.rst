@@ -235,7 +235,7 @@ Where to go next
   <https://github.com/coconut2015/cookcc/tree/master/tests/javaap/calc>`__ is
   a larger version of this example with variables, ``if`` and ``while``.
 - To show the line and column in error messages, turn on the ``position``
-  option; see :ref:`lexer-positions`.
+  option; see :ref:`lexer-positions` and :ref:`parser-positions`.
 - The `tutorial slides
   <https://github.com/coconut2015/cookcc/blob/master/docs_src/CookCC.pdf>`__
   walk through CookCC with more examples.

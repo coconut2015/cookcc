@@ -121,6 +121,28 @@ public class ASTNodeTest
     }
 
     @Test
+    public void testPosition ()
+    {
+        ASTNode node = new ASTNode (1, "expr", 0);
+        Assertions.assertNull (node.getInputName ());
+        Assertions.assertEquals (0, node.getLine ());
+        Assertions.assertEquals (0, node.getColumn ());
+        Assertions.assertEquals (0, node.getOffset ());
+        Assertions.assertEquals (0, node.getEndLine ());
+        Assertions.assertEquals (0, node.getEndColumn ());
+        Assertions.assertEquals (0, node.getEndOffset ());
+
+        node.setPosition ("test.txt", 2, 3, 10, 4, 5, 20);
+        Assertions.assertEquals ("test.txt", node.getInputName ());
+        Assertions.assertEquals (2, node.getLine ());
+        Assertions.assertEquals (3, node.getColumn ());
+        Assertions.assertEquals (10, node.getOffset ());
+        Assertions.assertEquals (4, node.getEndLine ());
+        Assertions.assertEquals (5, node.getEndColumn ());
+        Assertions.assertEquals (20, node.getEndOffset ());
+    }
+
+    @Test
     public void testListNodeToString ()
     {
         ASTListNode node = new ASTListNode (2, "items", 4);

@@ -165,6 +165,9 @@ position of the previous input. In an action that calls one of these, read the
 end of the token first. ``getLineNumber ()``, which is part of `Line mode`_,
 counts the lines of all inputs together instead.
 
+A parser also keeps the position of each grammar symbol; see
+:ref:`parser-positions`.
+
 .. _lexer-trailing-context:
 
 Trailing context

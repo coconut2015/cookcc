@@ -1,0 +1,78 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<tokens>NAME NUMBER</tokens>
+	<lexer position="true">
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>_yyValue = yyText (); return NAME;</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+</pattern>
+			<action>_yyValue = yyText (); return NUMBER;</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\n]+</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>_yyValue = yyText (); return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs></rhs>
+			<rhs>program stmt</rhs>
+			<action></action>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>assign ';'</rhs>
+			<action>print ("stmt", 0);</action>
+
+			<rhs>error ';'</rhs>
+			<action>print ("error", 1);</action>
+		</grammar>
+		<grammar rule="assign">
+			<rhs>NAME (',' NAME)* '=' NUMBER+ ('!' '!')? '[' (NAME ':' NUMBER) ']' (NAME | '(' NAME ')')</rhs>
+			<action>
+				print ("assign", 0);
+				print ("name", 1);
+				print ("more names", $2);
+				print ("=", 3);
+				print ("numbers", $4);
+				print ("marks", $5);
+				print ("marks", 5);
+				print ("pair", $7);
+				print ("choice", $9);
+			</action>
+		</grammar>
+	</parser>
+
+	<code name="default"><![CDATA[
+	// to System.err, as the syntax errors
+	private void print (String text, int symbol)
+	{
+		System.err.println (text + " " + yyGetLine (symbol) + ":" + yyGetColumn (symbol) + "@" + yyGetOffset (symbol) +
+							" to " + yyGetEndLine (symbol) + ":" + yyGetEndColumn (symbol) + "@" + yyGetEndOffset (symbol));
+	}
+
+	private void print (String text, Object value)
+	{
+		if (value instanceof org.yuanheng.cookcc.AST)
+		{
+			org.yuanheng.cookcc.AST ast = (org.yuanheng.cookcc.AST)value;
+			System.err.println (text + " " + ast.getLine () + ":" + ast.getColumn () + "@" + ast.getOffset () +
+								" to " + ast.getEndLine () + ":" + ast.getEndColumn () + "@" + ast.getEndOffset () + " " + ast);
+		}
+		else
+		{
+			System.err.println (text + " " + value);
+		}
+	}
+	]]></code>
+</cookcc>

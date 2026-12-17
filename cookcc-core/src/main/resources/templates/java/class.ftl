@@ -25,6 +25,13 @@
 <#macro cc_stateNum e><#if premul>${e} / ${premulWidth}<#else>${e}</#if></#macro>
 <#-- one end of a named group, as a distance from the start of the token -->
 <#macro groupPosition p><#list p.scans as s>yyGroupScan (</#list><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}<#list p.scans as s>, "${s.chars?j_string}")<#if s.skip != 0> + ${s.skip}</#if></#list></#macro>
+<#-- whether the parser keeps the position of each symbol, which it gets from the lexer -->
+<#assign positions = (lexer?has_content && parser?has_content)?then(lexer.position, false)>
+<#-- sets the position of the node "ast" to that of the rule -->
+<#macro cc_astPosition>
+					ast.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
+									 yyGetEndLine (0), yyGetEndColumn (0), yyGetEndOffset (0));
+</#macro>
 <#-- local variables for the parser tables -->
 <#macro cc_parserTables>
 <#if parser.table == "ecs">
@@ -300,6 +307,15 @@ ${generated}
 		{
 			this.name = name;
 		}
+<#if positions>
+
+		YYPosition copy ()
+		{
+			YYPosition position = new YYPosition (null);
+			position.set (this);
+			return position;
+		}
+</#if>
 
 		void set (YYPosition position)
 		{
@@ -368,6 +384,12 @@ ${generated}
 <#if parser.captureList>
 		ArrayList<Object[]>	captureList;	// for storing captured terminals
 </#if>
+<#if positions>
+		// where the symbol starts and ends.  Both are the same object if the
+		// symbol is a rule that matched nothing.
+		YYPosition start;
+		YYPosition end;
+</#if>
 
 		YYParserState ()	// EOF token construction
 		{
@@ -383,6 +405,31 @@ ${generated}
 			this.value = value;
 			this.state = state;
 		}
+<#if positions>
+
+		// Makes the symbol, which starts and ends at the same place or before
+		// the other one, cover the text of the other one too.
+		void cover (YYParserState other, boolean before)
+		{
+			if (other.start == other.end)
+			{
+				return;
+			}
+			if (start == end)
+			{
+				start = other.start;
+				end = other.end;
+			}
+			else if (before)
+			{
+				start = other.start;
+			}
+			else
+			{
+				end = other.end;
+			}
+		}
+</#if>
 	}
 
 <#if parser.captureList>
@@ -404,6 +451,11 @@ ${generated}
 </#if>
 	// internal track of the argument start
 	private int _yyArgStart;
+<#if positions>
+	// where the rule being reduced starts and ends
+	private YYPosition _yyRuleStart;
+	private YYPosition _yyRuleEnd;
+</#if>
 </#if>
 	// for passing value from lexer to parser
 	private Object _yyValue;
@@ -2195,7 +2247,17 @@ ${generated}
 		ArrayList<YYParserState> cc_stateStack = _yyStateStack;
 
 		if (cc_stateStack.size () == 0)
+<#if positions>
+		{
+			YYParserState cc_first = new YYParserState ();
+			yyFindEnd ();
+			cc_first.start = _yyEnd.copy ();
+			cc_first.end = cc_first.start;
+			cc_stateStack.add (cc_first);
+		}
+<#else>
 			cc_stateStack.add (new YYParserState ());
+</#if>
 
 		int cc_toState;
 
@@ -2242,6 +2304,11 @@ ${generated}
 				}
 </#if>
 				cc_lookahead = new YYParserState (val, _yyValue);
+<#if positions>
+				yyFindEnd ();
+				cc_lookahead.start = _yyStart.copy ();
+				cc_lookahead.end = _yyEnd.copy ();
+</#if>
 <#if parser.captureList>
 				cc_lookahead.captureList = captureList;
 				captureList = null;
@@ -2285,7 +2352,11 @@ ${generated}
 						// so we need to reduce the stack until a state with reduceable
 						// action is found
 						if (_yyStateStack.size () > 1)
+<#if positions>
+							cc_lookahead.cover (_yyStateStack.remove (_yyStateStack.size () - 1), true);
+<#else>
 							_yyStateStack.remove (_yyStateStack.size () - 1);
+</#if>
 						else
 							return 1;	// can't do much we exit the parser
 					}
@@ -2294,6 +2365,13 @@ ${generated}
 						// this means that we need to dump the lookahead.
 						if (cc_ch == 0)		// can't do much with EOF;
 							return 1;
+<#if positions>
+						// the error token, if it is on top of the stack, covers it
+						if (cc_stateStack.get (cc_stateStack.size () - 1).token == 1)
+						{
+							cc_stateStack.get (cc_stateStack.size () - 1).cover (cc_lookahead, false);
+						}
+</#if>
 						cc_lookaheadStack.remove (cc_lookaheadStack.size () - 1);
 					}
 					continue;
@@ -2305,7 +2383,15 @@ ${generated}
 	<#if debug>
 					System.err.println ("parser: inject error token as lookahead");
 	</#if>
+<#if positions>
+					YYParserState cc_error = new YYParserState (1, _yyValue);
+					// it covers nothing yet
+					cc_error.start = cc_lookahead.start;
+					cc_error.end = cc_lookahead.start;
+					_yyLookaheadStack.add (cc_error);
+<#else>
 					_yyLookaheadStack.add (new YYParserState (1, _yyValue));
+</#if>
 					_yyInError = true;
 					continue;
 				}
@@ -2338,6 +2424,10 @@ ${generated}
 
 			_yyValue = null;
 
+<#if positions>
+			yyFindRule ();
+
+</#if>
 			switch (cc_ruleState)
 			{
 				case 1:					// accept
@@ -2366,6 +2456,9 @@ ${generated}
 						ast.add (yyGetValue (i + 1));
 					}
 					</#if>
+<#if positions>
+<@cc_astPosition/>
+</#if>
 					_yyValue = ast;
 					break;
 				}
@@ -2386,6 +2479,9 @@ ${generated}
 					{
 						ast.add (yyGetValue (i + 1));
 					}
+<#if positions>
+<@cc_astPosition/>
+</#if>
 					_yyValue = ast;
 					</#if>
 				</#if>
@@ -2398,7 +2494,13 @@ ${generated}
 				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
 				{
 				<#if p_index == 0>
+<#if positions>
+					org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+<@cc_astPosition/>
+					_yyValue = ast;
+<#else>
 					_yyValue = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+</#if>
 				<#else>
 					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
 					<#if p.termCount == 1>
@@ -2409,6 +2511,9 @@ ${generated}
 						ast.add (yyGetValue (i + 1));
 					}
 					</#if>
+<#if positions>
+<@cc_astPosition/>
+</#if>
 					_yyValue = ast;
 				</#if>
 					break;
@@ -2440,6 +2545,9 @@ ${generated}
 					}
 					</#if>
 				</#if>
+<#if positions>
+<@cc_astPosition/>
+</#if>
 					_yyValue = ast;
 					break;
 				}
@@ -2457,6 +2565,9 @@ ${generated}
 					{
 						ast.add (yyGetValue (i + 1));
 					}
+<#if positions>
+<@cc_astPosition/>
+</#if>
 					_yyValue = ast;
 					</#if>
 					break;
@@ -2469,12 +2580,134 @@ ${generated}
 			}
 
 			YYParserState cc_reduced = new YYParserState (-cc_ruleState, _yyValue, cc_toState);
+<#if positions>
+			cc_reduced.start = _yyRuleStart;
+			cc_reduced.end = _yyRuleEnd;
+</#if>
 			_yyValue = null;
 			cc_stateStack.subList (_yyArgStart + 1, cc_stateStack.size ()).clear ();
 			cc_stateStack.add (cc_reduced);
 		}
 	}
 
+<#if positions>
+	// Finds where the rule being reduced starts and ends.  The start is that of
+	// the first symbol that is not empty.  If there is none, the rule is the
+	// empty spot after the symbol before it.
+	private void yyFindRule ()
+	{
+		_yyRuleEnd = _yyStateStack.get (_yyStateStack.size () - 1).end;
+		_yyRuleStart = _yyRuleEnd;
+		for (int i = _yyArgStart + 1; i < _yyStateStack.size (); ++i)
+		{
+			YYParserState symbol = _yyStateStack.get (i);
+			if (symbol.start != symbol.end)
+			{
+				_yyRuleStart = symbol.start;
+				break;
+			}
+		}
+	}
+
+	private YYPosition yyGetStart (int arg)
+	{
+		return arg == 0 ? _yyRuleStart : _yyStateStack.get (_yyArgStart + arg).start;
+	}
+
+	private YYPosition yyGetEnd (int arg)
+	{
+		return arg == 0 ? _yyRuleEnd : _yyStateStack.get (_yyArgStart + arg).end;
+	}
+
+	/**
+	 * Get the line that a symbol of the rule starts on.
+	 * <p>
+	 * A symbol that matched nothing is at the end of the symbol before it.  The
+	 * whole rule starts at its first symbol that is not empty.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the line of the first character of the symbol.
+	 */
+	protected int yyGetLine (int arg)
+	{
+		return yyGetStart (arg).line;
+	}
+
+	/**
+	 * Get the column that a symbol of the rule starts at.  See yyGetLine (int) for the symbol.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the column of the first character of the symbol.
+	 */
+	protected int yyGetColumn (int arg)
+	{
+		return yyGetStart (arg).column;
+	}
+
+	/**
+	 * Get the offset of a symbol of the rule in its input.  See yyGetLine (int) for the symbol.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the offset of the first character of the symbol.
+	 */
+	protected int yyGetOffset (int arg)
+	{
+		return yyGetStart (arg).offset;
+	}
+
+	/**
+	 * Get the line right after the last character of a symbol of the rule.  See yyGetLine (int) for the symbol.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the line on which the symbol ends.
+	 */
+	protected int yyGetEndLine (int arg)
+	{
+		return yyGetEnd (arg).line;
+	}
+
+	/**
+	 * Get the column right after the last character of a symbol of the rule.  See yyGetLine (int) for the symbol.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the column after the symbol.
+	 */
+	protected int yyGetEndColumn (int arg)
+	{
+		return yyGetEnd (arg).column;
+	}
+
+	/**
+	 * Get the offset right after the last character of a symbol of the rule.  See yyGetLine (int) for the symbol.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the offset after the symbol.
+	 */
+	protected int yyGetEndOffset (int arg)
+	{
+		return yyGetEnd (arg).offset;
+	}
+
+	/**
+	 * Get the name of the input that a symbol of the rule starts in.  See yyGetLine (int) for the symbol.
+	 *
+	 * @param	arg
+	 *			the symbol position starting from 1, or 0 for the whole rule.
+	 * @return	the name given to setInput () or yyPushInput (), or null if
+	 *			there was none.
+	 */
+	protected String yyGetInputName (int arg)
+	{
+		return yyGetStart (arg).name;
+	}
+
+</#if>
 <#if parser.recovery>
 	/**
 	 * This function is used by the error handling grammars to check the immediate
@@ -2603,8 +2836,14 @@ ${generated}
 	}
 
 	/**
+<#if positions>
+	 * Get a message for a syntax error, such as "line 3, column 14: syntax error:
+	 * unexpected ')', expecting NUMBER or '('".  If the input has a name, it comes
+	 * first.  Call this function from yyParseError (int).  The
+<#else>
 	 * Get a message for a syntax error, such as "syntax error: unexpected ')',
 	 * expecting NUMBER or '('".  Call this function from yyParseError (int).  The
+</#if>
 	 * expected tokens are left out if there are more than five.
 	 *
 	 * @param	terminal
@@ -2613,7 +2852,16 @@ ${generated}
 	 */
 	protected String yyGetErrorMessage (int terminal)
 	{
+<#if positions>
+		StringBuffer buffer = new StringBuffer ();
+		YYPosition position = _yyLookaheadStack.isEmpty () ? _yyStart : yyPeekLookahead ().start;
+		if (position.name != null)
+			buffer.append (position.name).append (": ");
+		buffer.append ("line ").append (position.line).append (", column ").append (position.column);
+		buffer.append (": syntax error: unexpected ");
+<#else>
 		StringBuffer buffer = new StringBuffer ("syntax error: unexpected ");
+</#if>
 		if (terminal == 0)
 			buffer.append ("end of input");
 		else if (terminal < 0 || terminal > ${parser.maxTerminal})

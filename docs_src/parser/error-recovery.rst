@@ -15,6 +15,8 @@ off: the parser then stops at the first error and ``yyParse ()`` returns
 often all you need when corrupt input is simply rejected. There is no error
 message in this case.
 
+.. _parser-error-messages:
+
 Error messages
 --------------
 
@@ -27,18 +29,24 @@ The generated ``yyParseError (int)`` method prints a message to
 
 The expected tokens are left out when there are more than five.
 
+With the :ref:`position option <lexer-positions>` of the lexer, the message
+starts with the position of the unexpected token. If the input has a name, it
+comes first:
+
+.. code-block:: text
+
+   calc.txt: line 3, column 14: syntax error: unexpected end of input, expecting '(', '-' or NUMBER
+
 To report errors in another way, replace the method. In a grammar written with
 annotations, override it. In XML, set ``parseerror="false"`` on ``<parser>``
 and define it in ``<code>``. Return ``true`` to stop the parser, or ``false``
-to recover as described below. For example, to put the line and column of the
-unexpected token in front of the message, with the :ref:`position option
-<lexer-positions>` of the lexer:
+to recover as described below. For example, to collect the messages in a list:
 
 .. code-block:: java
 
    protected boolean yyParseError (int terminal) throws IOException
    {
-       m_errors.add (yyLine () + ":" + yyColumn () + ": " + yyGetErrorMessage (terminal));
+       m_errors.add (yyGetErrorMessage (terminal));
        return isUnhandledTerminal (terminal);
    }
 
@@ -60,6 +68,8 @@ These methods help to write messages:
 .. versionchanged:: 1.0
    Earlier versions do not print a message, and do not have
    ``yyGetErrorMessage`` and ``yyGetExpectedTokens``.
+
+.. _parser-error-token:
 
 How recovery works in Java
 --------------------------

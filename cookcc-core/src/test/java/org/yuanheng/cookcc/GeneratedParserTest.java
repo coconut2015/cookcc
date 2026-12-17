@@ -25,7 +25,6 @@ import java.lang.reflect.Method;
 import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
@@ -156,22 +155,9 @@ public class GeneratedParserTest
         Assertions.assertEquals (-1, calc ("-3 + 2"));
     }
 
-    /**
-     * With -defaultreduce, a generated parser can accept invalid input: on a
-     * syntax error it injects the error token, a default reduction reduces the
-     * start symbol with the error token as the lookahead, and yyParse returns 0.
-     * For example, "1 +" is accepted with result 1.  Skip the invalid input
-     * tests in that mode until this is fixed.
-     */
-    private void assumeInvalidInputDetected ()
-    {
-        Assumptions.assumeFalse (m_defaultReduce, "-defaultreduce parsers can accept invalid input (known bug)");
-    }
-
     @Test
     public void testSyntaxErrors () throws Exception
     {
-        assumeInvalidInputDetected ();
         Assertions.assertEquals (1, calcStatus ("1 +"));
         Assertions.assertEquals (1, calcStatus ("(1"));
         Assertions.assertEquals (1, calcStatus (")"));
@@ -223,7 +209,6 @@ public class GeneratedParserTest
     @Test
     public void testErrorRecovery () throws Exception
     {
-        assumeInvalidInputDetected ();
         GeneratedCode parser = parser ("lines.xcc");
         Assertions.assertEquals (0, parser.parse ("1 + 1\n2 +\n3\n+ 4\n5 + 5 + 5\n"));
         Assertions.assertEquals (list ("2", "error", "3", "error", "15"), parser.getOut ());
@@ -241,12 +226,7 @@ public class GeneratedParserTest
         for (String input : new String[] { "1\n#\n", "1\n~\n", "#", "1 + ~\n" })
         {
             int status = parser ("lines.xcc").parse (input);
-            // -defaultreduce parsers can accept invalid input (known bug), so
-            // for them it is enough that parsing does not throw.
-            if (!m_defaultReduce)
-            {
-                Assertions.assertEquals (1, status, input);
-            }
+            Assertions.assertEquals (1, status, input);
         }
     }
 
@@ -274,7 +254,6 @@ public class GeneratedParserTest
     @Test
     public void testDefaultMessage () throws Exception
     {
-        assumeInvalidInputDetected ();
         Assertions.assertEquals (list ("syntax error: unexpected end of input, expecting '(', '-' or NUMBER"),
                                  messages ("calc.xcc", "1 +"));
         // more than five tokens are possible after a number
@@ -325,9 +304,7 @@ public class GeneratedParserTest
         for (String input : new String[] { "", "1", "(", "(1", "(1 + 2", "((1 * -2) ^ 3", "1 + ", "-", "- 1", "(1)", "((1))", "1 - (2", "2 ^ 3 * 1" })
         {
             List<Integer> expected = new ArrayList<Integer> ();
-            // with -defaultreduce, the parser can accept input that ends too early (known bug)
-            boolean checkEnd = !m_defaultReduce;
-            if (checkEnd && messages ("calc.xcc", input).isEmpty ())
+            if (messages ("calc.xcc", input).isEmpty ())
             {
                 expected.add (0);
             }
@@ -349,10 +326,7 @@ public class GeneratedParserTest
             List<Integer> tokens = new ArrayList<Integer> ();
             for (int token : (int[])method.invoke (instance))
             {
-                if (token != 0 || checkEnd)
-                {
-                    tokens.add (token);
-                }
+                tokens.add (token);
             }
             Assertions.assertEquals (expected, tokens, input);
         }

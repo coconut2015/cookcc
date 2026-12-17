@@ -173,6 +173,18 @@ public class ParserConstructionTest
     }
 
     @Test
+    public void testNestedOperatorsHaveNoConflicts () throws Exception
+    {
+        // X+ uses X in two rules, but the rules for X itself are needed once
+        for (String rule : new String[] { "A (B | C B)+", "A ((B C)+ A)+", "A (B C*)+", "A (B C?)+", "A ((B | C) A)+", "A (B | C B)*" })
+        {
+            Parser parser = buildXml ("<tokens>A B C</tokens>", "<grammar rule=\"E\"><rhs>" + rule + "</rhs></grammar>");
+            Assertions.assertEquals (0, parser.getShiftConflict (), rule);
+            Assertions.assertEquals (0, parser.getReduceConflict (), rule);
+        }
+    }
+
+    @Test
     public void testAmbiguousGrammarHasShiftReduceConflict () throws Exception
     {
         Parser parser = build ("E : E '+' E | 'a' ;");

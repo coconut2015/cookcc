@@ -126,6 +126,10 @@ public class ASTNodeTest
         ASTNode node = new ASTNode (1, "expr", 0);
         Assertions.assertNull (node.getInputName ());
         Assertions.assertEquals (0, node.getLine ());
+        Assertions.assertEquals (0, node.getColumn ());
+        Assertions.assertEquals (0, node.getOffset ());
+        Assertions.assertEquals (0, node.getEndLine ());
+        Assertions.assertEquals (0, node.getEndColumn ());
         Assertions.assertEquals (0, node.getEndOffset ());
 
         node.setPosition ("test.txt", 2, 3, 10, 4, 5, 20);

@@ -163,6 +163,16 @@ public class ParserConstructionTest
     }
 
     @Test
+    public void testSymbolWithOnlyEmptySymbolsCanBeEmpty () throws Exception
+    {
+        // A has no empty rule, but B can be empty, so ';' can follow 'x'.
+        Parser parser = build ("S : 'x' | S A ';' ; A : B B ; B : | 'b' ;");
+        Assertions.assertTrue (reducesOn (parser, new int[] { 'x' }, ';'));
+        Assertions.assertTrue (reducesOn (parser, new int[] { 'x' }, 'b'));
+        Assertions.assertTrue (reducesOn (parser, new int[] { 'x' }, Parser.FINISH));
+    }
+
+    @Test
     public void testAmbiguousGrammarHasShiftReduceConflict () throws Exception
     {
         Parser parser = build ("E : E '+' E | 'a' ;");

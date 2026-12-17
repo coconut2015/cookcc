@@ -701,12 +701,15 @@ public class Parser implements SymbolLibrary
                 TokenSet current = m_firstSetVal.get (A);
                 TokenSet old = current.clone ();
 
+                // A can be empty if each symbol of the production can be
+                boolean epsilon = true;
                 for (int sym : production.getProduction ())
                 {
                     if (sym <= m_maxTerminal)
                     {
                         // for a terminal, first (X) is {X}
                         current.addSymbol (sym);
+                        epsilon = false;
                         break;
                     }
 
@@ -715,10 +718,15 @@ public class Parser implements SymbolLibrary
                     current.or (val);
 
                     if (!val.hasEpsilon ())
+                    {
+                        epsilon = false;
                         break;
+                    }
                 }
-                if (production.size () == 0)
+                if (epsilon)
+                {
                     current.setEpsilon (true);
+                }
 
                 // determine if anything got changed
                 if (old.compareTo (current) != 0)

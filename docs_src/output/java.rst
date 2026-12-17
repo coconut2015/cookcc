@@ -216,19 +216,25 @@ generated ``main`` opens the file named on its command line as UTF-8,
 whatever the platform's default charset is. :ref:`lexer-unicode` describes how
 patterns match characters above ``\uffff``.
 
-A UTF-8 byte order mark at the start of the input is not skipped: Java's UTF-8
+A byte order mark at the start of the input is not skipped: Java's UTF-8
 decoder keeps it, so the lexer sees the character ``\ufeff``. Remove it from
 the input stream before decoding, for example with `BOMInputStream
 <https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/input/BOMInputStream.html>`__
-from Apache Commons IO. This is done once, at no cost to the lexer; a rule
-such as ``^\ufeff`` would not do, since ``^`` matches at the start of every
-line, not just the start of the input:
+from Apache Commons IO, and decode the rest with the charset that the mark
+names. This is done once, at no cost to the lexer; a rule such as ``^\ufeff``
+would not do, since ``^`` matches at the start of every line, not just the
+start of the input:
 
 .. code-block:: java
 
-   InputStream in = BOMInputStream.builder ()
-       .setInputStream (new FileInputStream (fileName)).get ();
-   lexer.setInput (new InputStreamReader (in, StandardCharsets.UTF_8));
+   BOMInputStream in = BOMInputStream.builder ()
+       .setInputStream (new FileInputStream (fileName))
+       .setByteOrderMarks (ByteOrderMark.UTF_8, ByteOrderMark.UTF_16BE,
+                           ByteOrderMark.UTF_16LE)
+       .get ();
+   String charset = in.getBOMCharsetName ();   // null without a mark
+   lexer.setInput (new InputStreamReader (in,
+                   charset == null ? "UTF-8" : charset));
 
 .. _java-performance:
 

@@ -59,4 +59,18 @@ public class TokensDocTest
         Assertions.assertEquals ("Invalid character: #", ex.getMessage ());
         Assertions.assertArrayEquals (new String[]{ "abc", "'\\n'" }, tokensDoc.getTokens ());
     }
+
+    /**
+     * A list without tokens adds nothing.
+     */
+    @Test
+    public void testAddNoTokens () throws Exception
+    {
+        TokensDoc tokensDoc = new TokensDoc ();
+        for (String empty : new String[]{ null, " ", "," })
+        {
+            tokensDoc.addTokens (empty);
+            Assertions.assertNull (tokensDoc.getTokens ());
+        }
+    }
 }

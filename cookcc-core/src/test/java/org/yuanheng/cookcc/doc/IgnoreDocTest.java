@@ -49,4 +49,37 @@ public class IgnoreDocTest
         ex = Assertions.assertThrows (IOException.class, () -> ignoreDoc.setCapture ("SPACE #"));
         Assertions.assertEquals ("Invalid character: #", ex.getMessage ());
     }
+
+    /**
+     * The ignore list cannot be empty, but the capture list can.
+     */
+    @Test
+    public void testEmptyLists () throws Exception
+    {
+        IgnoreDoc ignoreDoc = new IgnoreDoc ();
+        for (String empty : new String[]{ null, " ", "," })
+        {
+            RuntimeException ex = Assertions.assertThrows (RuntimeException.class, () -> ignoreDoc.setList (empty));
+            Assertions.assertEquals ("Ignore list cannot be empty.", ex.getMessage ());
+            ignoreDoc.setCapture (empty);
+            Assertions.assertNull (ignoreDoc.getCapture ());
+        }
+    }
+
+    /**
+     * Each list can be set only once.
+     */
+    @Test
+    public void testRepeatedLists () throws Exception
+    {
+        IgnoreDoc ignoreDoc = new IgnoreDoc ();
+        ignoreDoc.setList ("A B");
+        ignoreDoc.setCapture ("A");
+        RuntimeException ex = Assertions.assertThrows (RuntimeException.class, () -> ignoreDoc.setList ("C"));
+        Assertions.assertEquals ("Multiple ignore lists.", ex.getMessage ());
+        ex = Assertions.assertThrows (RuntimeException.class, () -> ignoreDoc.setCapture ("B"));
+        Assertions.assertEquals ("Multiple capture lists.", ex.getMessage ());
+        Assertions.assertArrayEquals (new String[]{ "A", "B" }, ignoreDoc.getList ());
+        Assertions.assertArrayEquals (new String[]{ "A" }, ignoreDoc.getCapture ());
+    }
 }

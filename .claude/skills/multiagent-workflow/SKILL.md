@@ -75,16 +75,28 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
    After approval, commit on a branch, push, and open a pull request to master; CI must pass before
    merge. Report the result in one short reply.
 
+## Fixing bugs
+
+These apply to whoever fixes the bug, Claude or Neo.
+
+1. **Find the root cause first.** Reproduce the bug, then say in a sentence or two what causes it and
+   why that explains the symptom, before changing code. If a fix doesn't work, go back to the cause
+   instead of adding another change on top. A prompt to Neo for a bug fix states the cause.
+2. **Write a failing test first.** Add the test, run it without the fix, and check that it fails
+   because of the bug and not for another reason. Then fix the bug and run it again. Neo can't run
+   tests, so the architect does both runs. If a bug can't be tested this way, say why in the PR.
+
 ## Verification checklist (reviewer)
 
 - [ ] `git diff` read in full; only expected files changed; no stray debug output, temp files, or
       build output (`dist/`, `target/`, `docs_src/_build/`).
-- [ ] Matches the spec, CLAUDE.md and CODE_STYLE.md: Java 8 language level, tabs, Allman braces,
+- [ ] Matches the spec, CLAUDE.md and CODE_STYLE.md: Java 8 language level, 4 spaces in Java, Allman braces,
       a space before `(`, braces on every if/else/for/while body, copyright year updated to the
       current year in every changed file, license header on new files, no runtime dependency added
       to generated code.
 - [ ] Generated lexers/parsers regenerated from their grammar with the `cookcc-core/build.xml`
       target, not hand-edited.
+- [ ] Bug fixes: the root cause is known, and the new test failed before the fix.
 - [ ] Unit tests added for new behaviour; build and unit tests pass: `make.cmd package` on Windows
       (`./make.sh package` elsewhere).
 - [ ] Integration tests pass: `./make.sh test` (Git Bash or WSL on Windows; otherwise confirm on CI).

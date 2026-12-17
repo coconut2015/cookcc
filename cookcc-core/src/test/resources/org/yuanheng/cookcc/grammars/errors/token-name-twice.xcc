@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: token-name-twice.xcc:4: Token A has two names -->
+<cookcc>
+	<tokens>A "a" "b"</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

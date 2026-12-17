@@ -550,6 +550,20 @@ public abstract class CookCCByte
     }
 
     /**
+     * Get the name of a token for error messages.  This function is only generated if
+     * the grammar uses {@link TokenName}.  Override it to show other names.
+     *
+     * @param   token   the value of the token.  0 is the end of the input.
+     * @return  the readable name, or the same as {@link #getSymbolName(int)} if the
+     *          token does not have one.
+     * @since   1.0.0
+     */
+    protected String yyGetTokenName (int token)
+    {
+        return "";
+    }
+
+    /**
      * Get the debugging string that represent the current parsing stack.
      *
      * @param   states  the current stack

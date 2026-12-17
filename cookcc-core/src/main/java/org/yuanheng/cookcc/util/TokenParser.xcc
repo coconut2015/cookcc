@@ -1,6 +1,6 @@
 <?xml version = "1.0" encoding="UTF-8"?>
 <!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "http://code.google.com/p/cookcc/source/browse/trunk/src/resources/cookcc.dtd">
-<cookcc>
+<cookcc unicode="true">
 	<!-- Under src/ directory, use the following parameters to generate the code
 		 cookcc -public -class org.yuanheng.cookcc.util.TokenParser org\yuanheng\cookcc\util\TokenParser.xcc
 	-->
@@ -26,11 +26,19 @@
 			<pattern>\'[^\\']\'</pattern>
 			<pattern>\\[0-9]{1,3}</pattern>
 			<pattern>\\x[[:xdigit:]]{1,2}</pattern>
-			<action>m_tokenList.add (yyText ());</action>
+			<action>addToken (yyText ());</action>
 		</rule>
 		<rule>
 			<pattern>[, \r\t\n]+</pattern>
 			<action></action>
+		</rule>
+		<rule>
+			<pattern>["]([^"\\\n]|\\.)*["]</pattern>
+			<action>addName (yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>["]([^"\\\n]|\\.)*</pattern>
+			<action>throw new IOException ("Missing \" at the end of token name " + yyText ());</action>
 		</rule>
 		<rule>
 			<pattern>.</pattern>
@@ -42,8 +50,9 @@
 		</rule>
 	</lexer>
 	<code name="classheader"><![CDATA[
-import java.io.ByteArrayInputStream;
+import java.io.StringReader;
 import java.util.LinkedList;
+import java.util.Map;
 
 /**
  * This class is used to parse tokens inside {@code <tokens>} tag or similar tags that
@@ -55,14 +64,66 @@ import java.util.LinkedList;
 	<code><![CDATA[
 		private final LinkedList<String> m_tokenList = new LinkedList<String> ();
 
+		private String m_lastToken;
+		private Map<String, String> m_names;
+
 		private TokenParser ()
 		{
 		}
 
+		private void addToken (String token)
+		{
+			m_tokenList.add (token);
+			m_lastToken = token;
+		}
+
+		private void addName (String text) throws IOException
+		{
+			if (m_names == null)
+			{
+				throw new IOException ("Token name " + text + " is only allowed where the token is declared");
+			}
+			if (m_lastToken == null)
+			{
+				throw new IOException ("No token before token name " + text);
+			}
+			if (m_names.containsKey (m_lastToken))
+			{
+				throw new IOException ("Token " + m_lastToken + " has two names");
+			}
+			try
+			{
+				m_names.put (m_lastToken, TokenNames.unquote (text));
+			}
+			catch (IllegalArgumentException ex)
+			{
+				throw new IOException (ex.getMessage ());
+			}
+		}
+
 		public static String[] parseString (String input) throws IOException
 		{
+			return parseString (input, null);
+		}
+
+		/**
+		 * Reads a list of tokens that can have readable names, such as
+		 * {@code INTEGER "number" LE "'<='"}.
+		 *
+		 * @param	input
+		 *			the list.
+		 * @param	names
+		 *			the map to add the names to, by token.  If it is null, the list
+		 *			cannot have names.
+		 * @return	the tokens.
+		 * @throws	IOException
+		 *			if there is an error in the list.
+		 */
+		public static String[] parseString (String input, Map<String, String> names) throws IOException
+		{
 			TokenParser tokenParser = new TokenParser ();
-			tokenParser.setInput (new ByteArrayInputStream (input.getBytes ("US-ASCII")));
+			tokenParser.m_names = names;
+			tokenParser.setInput (new StringReader (input));
 			tokenParser.yyLex ();
 			return tokenParser.m_tokenList.toArray (new String[tokenParser.m_tokenList.size ()]);
 		}

@@ -27,11 +27,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.exception.FatalErrorException;
 import org.yuanheng.cookcc.exception.ParserException;
+import org.yuanheng.cookcc.util.TokenNames;
 
 /**
  * @author Heng Yuan
@@ -57,6 +60,13 @@ public class YaccParser extends YaccLexer
 	private StringBuffer m_currentBuffer;
 
 	private StringBuffer m_section3Code;
+
+	// the last token in a token declaration, or null outside of one or before
+	// the first token
+	private String m_lastToken;
+	private boolean m_inDeclaration;
+	// the readable names in the current token declaration, by token
+	private final Map<String, String> m_names = new LinkedHashMap<String, String> ();
 
 	private String m_ignoreList;
 	private long m_ignoreLineNum;
@@ -256,6 +266,8 @@ public class YaccParser extends YaccLexer
 	})
 	String scanTokenDirective () throws IOException
 	{
+		m_inDeclaration = true;
+		m_lastToken = null;
 		String text = yyText ();
 		return text.substring (text.indexOf ('%'));
 	}
@@ -268,6 +280,39 @@ public class YaccParser extends YaccLexer
 	})
 	void scanDirective ()
 	{
+		m_inDeclaration = false;
+	}
+
+	@Lex (pattern = "[\"]([^\"\\\\\\n]|\\\\.)*[\"]", state = "INITIAL")
+	void scanTokenName ()
+	{
+		String text = yyText ();
+		if (!m_inDeclaration)
+		{
+			error ("token name " + text + " is only allowed in %token, %left, %right and %nonassoc.");
+		}
+		if (m_lastToken == null)
+		{
+			error ("no token before token name " + text + ".");
+		}
+		if (m_names.containsKey (m_lastToken))
+		{
+			error ("token " + m_lastToken + " has two names.");
+		}
+		try
+		{
+			m_names.put (m_lastToken, TokenNames.unquote (text));
+		}
+		catch (IllegalArgumentException ex)
+		{
+			error (ex.getMessage () + ".");
+		}
+	}
+
+	@Lex (pattern = "[\"]([^\"\\\\\\n]|\\\\.)*", state = "INITIAL")
+	void unclosedTokenName ()
+	{
+		error ("missing \" at the end of token name " + yyText ());
 	}
 
 	////////////// type info //////////////////////////////////////////////////
@@ -341,7 +386,8 @@ public class YaccParser extends YaccLexer
 	})
 	String parseToken ()
 	{
-		return yyText ();
+		m_lastToken = yyText ();
+		return m_lastToken;
 	}
 
 	@Lex (pattern = "%prec", token = "PREC", state = "SECTION2")
@@ -453,6 +499,11 @@ public class YaccParser extends YaccLexer
 			m_doc.addTokens (tokensDoc);
 		}
 		tokensDoc.addTokens (tokenList);
+		for (Map.Entry<String, String> entry : m_names.entrySet ())
+		{
+			tokensDoc.setName (entry.getKey (), entry.getValue ());
+		}
+		m_names.clear ();
 		if (dataType != null)
 		{
 			TypeDoc typeDoc = new TypeDoc ();

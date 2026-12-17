@@ -28,6 +28,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.yuanheng.cookcc.codegen.options.OutputOption;
+import org.yuanheng.cookcc.codegen.xml.XmlCodeGen;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.IgnoreDoc;
 import org.yuanheng.cookcc.exception.ParserException;
@@ -205,6 +206,29 @@ public class YaccCodeGenTest
             + "%nonassoc EQ\n"
             + "%start expr\n"
             + "%%\n"), yacc);
+    }
+
+    /**
+     * Readable token names survive an export to XML and back to yacc.
+     */
+    @Test
+    public void testTokenNames () throws Exception
+    {
+        String tokens = "%token NUM \"number\" ID STR \"a \\\"b\\\\c\\\" ]]> \u00e9\"\n"
+            + "%left LE \"'<='\" '+' \"plus\"\n";
+        File file = writeYacc ("names.y", tokens + "%%\nexpr : NUM | ID | STR | expr LE expr | expr '+' expr ;\n");
+
+        File xccFile = new File (m_tempDir, "names.xcc");
+        XmlCodeGen xmlCodeGen = new XmlCodeGen ();
+        xmlCodeGen.getOptions ().addOption (OutputOption.OPTION_OUTPUT, xccFile.getPath ());
+        xmlCodeGen.generateOutput (YaccParser.parse (file));
+
+        File outFile = new File (m_tempDir, "names-out.y");
+        YaccCodeGen yaccCodeGen = new YaccCodeGen ();
+        yaccCodeGen.getOptions ().addOption (OutputOption.OPTION_OUTPUT, outFile.getPath ());
+        yaccCodeGen.generateOutput (XmlParser.parse (xccFile));
+        String yacc = new String (Files.readAllBytes (outFile.toPath ()), "UTF-8").replace ("\r\n", "\n");
+        Assertions.assertTrue (yacc.startsWith (tokens), yacc);
     }
 
     @Test

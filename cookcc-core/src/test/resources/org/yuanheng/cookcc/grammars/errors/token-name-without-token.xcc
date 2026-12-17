@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: token-name-without-token.xcc:4: No token before token name "a letter" -->
+<cookcc>
+	<tokens>"a letter" A</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

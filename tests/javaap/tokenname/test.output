@@ -1,0 +1,6 @@
+3
+syntax error: unexpected number, expecting SEMICOLON or "+"
+syntax error: unexpected "+", expecting number or end of file
+syntax error: unexpected SEMICOLON, expecting number
+9
+syntax error: unexpected end of file, expecting SEMICOLON or "+"

@@ -1,0 +1,9 @@
+syntax error: unexpected number, expecting ':='
+syntax error: unexpected ';', expecting number or variable "name"
+syntax error: unexpected number, expecting plus, '-' or ';'
+syntax error: unexpected number, expecting plus, '-', variable "name" or IF
+syntax error: unexpected plus, expecting number or variable "name"
+syntax error: unexpected ':=', expecting variable "name", IF or end of input
+syntax error: unexpected ';', expecting variable "name", IF or end of input
+syntax error: unexpected token 100000, expecting plus, '-' or ';'
+parser: fatal error!

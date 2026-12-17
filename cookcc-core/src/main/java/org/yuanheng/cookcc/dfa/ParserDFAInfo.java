@@ -183,6 +183,11 @@ public class ParserDFAInfo
         return m_parser.getTokens ();
     }
 
+    public Collection<Token> getNamedTokens ()
+    {
+        return m_parser.getNamedTokens ();
+    }
+
     public Map<Integer, MessageFormat> getFormats ()
     {
         return m_parser.getFormats ();

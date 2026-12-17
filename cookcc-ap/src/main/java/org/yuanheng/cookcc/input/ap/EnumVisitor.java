@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,9 @@ import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.TypeElement;
 
 import org.yuanheng.cookcc.TokenGroup;
+import org.yuanheng.cookcc.TokenName;
 import org.yuanheng.cookcc.doc.TokensDoc;
+import org.yuanheng.cookcc.util.TokenNames;
 
 /**
  * @author  Heng Yuan
@@ -59,7 +61,20 @@ class EnumVisitor
                     m_doc.setType (tg.type ().toString ());
                 m_tokens.add (m_doc);
             }
-            m_doc.addTokens (childElem.getSimpleName ().toString ());
+            String token = childElem.getSimpleName ().toString ();
+            m_doc.addTokens (token);
+            TokenName tokenName = childElem.getAnnotation (TokenName.class);
+            if (tokenName != null)
+            {
+                try
+                {
+                    m_doc.setName (token, TokenNames.check (tokenName.value ()));
+                }
+                catch (IllegalArgumentException ex)
+                {
+                    m_parent.error (ex.getMessage (), new SourceLocation (childElem));
+                }
+            }
         }
         m_parent.log ("}");
     }

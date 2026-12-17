@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,8 @@
 package org.yuanheng.cookcc.doc;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.yuanheng.cookcc.util.TokenParser;
 
@@ -26,6 +28,8 @@ public class TokensDoc extends TreeDoc
 {
     private String m_type;
     private String[] m_tokens;
+    /** the readable names of the tokens that have one */
+    private final Map<String, String> m_names = new HashMap<String, String> ();
     private int m_lineNumber;
 
     public TokensDoc ()
@@ -47,9 +51,32 @@ public class TokensDoc extends TreeDoc
         return m_tokens;
     }
 
+    /**
+     * Sets the tokens from a list, where a string after a token is its readable name.
+     *
+     * @param   tokens      the list, such as {@code INTEGER "number" LE "'<='"}.
+     * @throws  IOException if there is an error in the list.
+     */
     public void setTokens (String tokens) throws IOException
     {
-        m_tokens = TokenParser.parseString (tokens);
+        m_names.clear ();
+        m_tokens = TokenParser.parseString (tokens, m_names);
+    }
+
+    /**
+     * Gets the readable name of a token, which syntax error messages show.
+     *
+     * @param   token   the token.
+     * @return  the name, or null if the token does not have one.
+     */
+    public String getName (String token)
+    {
+        return m_names.get (token);
+    }
+
+    public void setName (String token, String name)
+    {
+        m_names.put (token, name);
     }
 
     public void addTokens (String token)

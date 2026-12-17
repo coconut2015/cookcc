@@ -45,6 +45,10 @@ later group without a type is written as ``%nonassoc``, which keeps its
 precedence level. Groups with a type keep ``%left``, ``%right`` or
 ``%nonassoc``.
 
+:ref:`Readable token names <parser-token-names>` are written as strings after
+the tokens. This is bison syntax, which other versions of yacc may reject.
+Bison also rejects a name that two tokens share.
+
 Types
 ~~~~~
 

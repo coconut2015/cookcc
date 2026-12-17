@@ -1,0 +1,64 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<tokens><![CDATA[INTEGER "number" REAL "number" VARIABLE "variable \"name\"" ASSIGN "':='" IF]]></tokens>
+	<tokens type="left">'+' "plus" '-'</tokens>
+	<lexer>
+		<rule>
+			<pattern>[0-9]+</pattern>
+			<action>return INTEGER;</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+[.][0-9]+</pattern>
+			<action>return REAL;</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>return VARIABLE;</action>
+		</rule>
+		<rule>
+			<pattern>':='</pattern>
+			<action>return ASSIGN;</action>
+		</rule>
+		<rule>
+			<pattern>IF</pattern>
+			<action>return IF;</action>
+		</rule>
+		<rule>
+			<pattern>'#'</pattern>
+			<action>return 100000;</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\n]+</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs></rhs>
+			<rhs>program stmt ';'</rhs>
+			<action></action>
+			<rhs>program error ';'</rhs>
+			<action></action>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>VARIABLE ASSIGN expr</rhs>
+			<rhs>IF expr stmt</rhs>
+		</grammar>
+		<grammar rule="expr">
+			<rhs>INTEGER</rhs>
+			<rhs>REAL</rhs>
+			<rhs>VARIABLE</rhs>
+			<rhs>expr '+' expr</rhs>
+			<rhs>expr '-' expr</rhs>
+		</grammar>
+	</parser>
+</cookcc>

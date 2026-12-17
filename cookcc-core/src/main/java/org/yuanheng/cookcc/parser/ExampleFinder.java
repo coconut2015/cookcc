@@ -44,146 +44,6 @@ class ExampleFinder
     /** for a symbol that starts a new rule, instead of continuing one that is already started */
     private final static int NEW_RULE_COST = 20;
 
-    /**
-     * An input with two parse trees.
-     */
-    static class Example
-    {
-        /** the input, with a dot where the conflict is */
-        final String m_input;
-        /** the input with the rules in brackets, for each choice */
-        final String[] m_trees;
-
-        Example (String input, String[] trees)
-        {
-            m_input = input;
-            m_trees = trees;
-        }
-    }
-
-    /**
-     * A node of a parse tree.
-     */
-    static class Tree
-    {
-        private final int m_symbol;
-        /** the right side of the rule, or null for a symbol of the input */
-        private final Tree[] m_children;
-        /** whether this is the token with the conflict, or the rule that is reduced in it */
-        private final boolean m_conflict;
-
-        Tree (int symbol, Tree[] children, boolean conflict)
-        {
-            m_symbol = symbol;
-            m_children = children;
-            m_conflict = conflict;
-        }
-    }
-
-    /**
-     * An element of a parser stack.
-     */
-    static class Node
-    {
-        private final Node m_below;
-        private final int m_state;
-        private final Tree m_tree;
-        private final int m_size;
-
-        Node (Node below, int state, Tree tree)
-        {
-            m_below = below;
-            m_state = state;
-            m_tree = tree;
-            m_size = below == null ? 1 : below.m_size + 1;
-        }
-    }
-
-    /**
-     * The parser stack of one choice: the first symbols of the path to the conflict, and the
-     * elements added since.
-     */
-    static class Side
-    {
-        /** the rule that this choice reduces, until that is done; null if it shifts */
-        private final Production m_reduce;
-        private final int m_pathSize;
-        private final Node m_top;
-
-        Side (Production reduce, int pathSize, Node top)
-        {
-            m_reduce = reduce;
-            m_pathSize = pathSize;
-            m_top = top;
-        }
-
-        int getTopSize ()
-        {
-            return m_top == null ? 0 : m_top.m_size;
-        }
-    }
-
-    /**
-     * A step of the search.
-     */
-    static class Step implements Comparable<Step>
-    {
-        private final int m_cost;
-        private final int m_order;
-        /** the states that lead to the conflict */
-        private final int[] m_path;
-        /** the symbols between the states */
-        private final Tree[] m_symbols;
-        private final Side[] m_sides;
-        /** whether the token with the conflict is read */
-        private final boolean m_shifted;
-        /** the tokens that can be next after the reductions so far, or null for any */
-        private final BitSet m_next;
-
-        Step (int cost, int order, int[] path, Tree[] symbols, Side[] sides, boolean shifted, BitSet next)
-        {
-            m_cost = cost;
-            m_order = order;
-            m_path = path;
-            m_symbols = symbols;
-            m_sides = sides;
-            m_shifted = shifted;
-            m_next = next;
-        }
-
-        int getState (int index)
-        {
-            Side side = m_sides[index];
-            return side.m_top == null ? m_path[side.m_pathSize] : side.m_top.m_state;
-        }
-
-        Object getKey ()
-        {
-            List<Integer> key = new ArrayList<Integer> ();
-            for (int state : m_path)
-            {
-                key.add (state);
-            }
-            for (Side side : m_sides)
-            {
-                key.add (-1);
-                key.add (side.m_reduce == null ? 0 : (int)side.m_reduce.getId ());
-                key.add (side.m_pathSize);
-                for (Node node = side.m_top; node != null; node = node.m_below)
-                {
-                    key.add (node.m_state);
-                }
-            }
-            return Arrays.<Object>asList (key, m_shifted, m_next);
-        }
-
-        @Override
-        public int compareTo (Step o)
-        {
-            return m_cost != o.m_cost ? Integer.compare (m_cost, o.m_cost) : Integer.compare (m_order, o.m_order);
-        }
-    }
-
     private final Parser m_parser;
     private final int[] m_usedSymbols;
     private final int m_terminalCount;
@@ -199,7 +59,7 @@ class ExampleFinder
 
     // the current search
     private int m_token;
-    private PriorityQueue<Step> m_queue;
+    private PriorityQueue<ExampleStep> m_queue;
     private Set<Object> m_visited;
     private int m_order;
 
@@ -328,18 +188,18 @@ class ExampleFinder
      * @param   second  the rule that the second choice reduces.
      * @return  the example, or null if none was found.
      */
-    Example findAmbiguous (int state, int token, Production first, Production second)
+    ConflictExample findAmbiguous (int state, int token, Production first, Production second)
     {
-        Step step = search (state, token, first, second);
+        ExampleStep step = search (state, token, first, second);
         if (step == null)
         {
             return null;
         }
         boolean shift = first == null;
-        Tree tree1 = step.m_sides[0].m_top.m_tree;
-        Tree tree2 = step.m_sides[1].m_top.m_tree;
-        return new Example (getText (tree1, shift, false),
-                            new String[] { getText (tree1, shift, true), getText (tree2, false, true) });
+        ExampleTree tree1 = step.m_sides[0].m_top.m_tree;
+        ExampleTree tree2 = step.m_sides[1].m_top.m_tree;
+        return new ConflictExample (getText (tree1, shift, false),
+                                    new String[] { getText (tree1, shift, true), getText (tree2, false, true) });
     }
 
     /**
@@ -352,29 +212,29 @@ class ExampleFinder
      */
     String find (int state, int token, Production reduce)
     {
-        Step step = search (state, token, reduce);
+        ExampleStep step = search (state, token, reduce);
         return step == null ? null : getText (step.m_sides[0].m_top.m_tree, reduce == null, true);
     }
 
-    private Step search (int state, int token, Production... reduces)
+    private ExampleStep search (int state, int token, Production... reduces)
     {
         m_token = token;
-        m_queue = new PriorityQueue<Step> ();
+        m_queue = new PriorityQueue<ExampleStep> ();
         m_visited = new HashSet<Object> ();
         m_order = 0;
 
-        Side[] sides = new Side[reduces.length];
+        ExampleSide[] sides = new ExampleSide[reduces.length];
         for (int i = 0; i < sides.length; ++i)
         {
-            sides[i] = new Side (reduces[i], 0, null);
+            sides[i] = new ExampleSide (reduces[i], 0, null);
         }
         BitSet next = new BitSet ();
         next.set (getColumn (token));
-        add (0, new int[] { state }, new Tree[0], sides, false, next);
+        add (0, new int[] { state }, new ExampleTree[0], sides, false, next);
 
         for (int count = 0; count < MAX_STEPS && m_totalSteps < MAX_TOTAL_STEPS; ++count)
         {
-            Step step = m_queue.poll ();
+            ExampleStep step = m_queue.poll ();
             if (step == null)
             {
                 return null;
@@ -389,29 +249,29 @@ class ExampleFinder
         return null;
     }
 
-    private void add (int cost, int[] path, Tree[] symbols, Side[] sides, boolean shifted, BitSet next)
+    private void add (int cost, int[] path, ExampleTree[] symbols, ExampleSide[] sides, boolean shifted, BitSet next)
     {
-        Step step = new Step (cost, m_order++, path, symbols, sides, shifted, next);
+        ExampleStep step = new ExampleStep (cost, m_order++, path, symbols, sides, shifted, next);
         if (m_visited.add (step.getKey ()))
         {
             m_queue.add (step);
         }
     }
 
-    private boolean isDone (Step step)
+    private boolean isDone (ExampleStep step)
     {
-        for (Side side : step.m_sides)
+        for (ExampleSide side : step.m_sides)
         {
             if (side.m_reduce != null || side.getTopSize () != 1)
             {
                 return false;
             }
         }
-        Side side = step.m_sides[0];
+        ExampleSide side = step.m_sides[0];
         int symbol = side.m_top.m_tree.m_symbol;
         if (step.m_sides.length > 1)
         {
-            Side other = step.m_sides[1];
+            ExampleSide other = step.m_sides[1];
             return side.m_pathSize == other.m_pathSize && symbol == other.m_top.m_tree.m_symbol;
         }
         if (m_token == Parser.FINISH)
@@ -423,7 +283,7 @@ class ExampleFinder
         return step.m_shifted && side.m_top.m_tree.m_children != null;
     }
 
-    private void expand (Step step)
+    private void expand (ExampleStep step)
     {
         for (int i = 0; i < step.m_sides.length; ++i)
         {
@@ -472,10 +332,10 @@ class ExampleFinder
         }
     }
 
-    private void shift (Step step, int column)
+    private void shift (ExampleStep step, int column)
     {
-        Side[] sides = new Side[step.m_sides.length];
-        Tree tree = new Tree (m_usedSymbols[column], null, !step.m_shifted);
+        ExampleSide[] sides = new ExampleSide[step.m_sides.length];
+        ExampleTree tree = new ExampleTree (m_usedSymbols[column], null, !step.m_shifted);
         int cost = step.m_cost + SYMBOL_COST;
         for (int i = 0; i < sides.length; ++i)
         {
@@ -488,15 +348,15 @@ class ExampleFinder
             {
                 cost += NEW_RULE_COST;
             }
-            Side side = step.m_sides[i];
-            sides[i] = new Side (null, side.m_pathSize, new Node (side.m_top, state, tree));
+            ExampleSide side = step.m_sides[i];
+            sides[i] = new ExampleSide (null, side.m_pathSize, new ExampleNode (side.m_top, state, tree));
         }
         add (cost, step.m_path, step.m_symbols, sides, true, null);
     }
 
-    private void reduce (Step step, int index, Production production, BitSet next)
+    private void reduce (ExampleStep step, int index, Production production, BitSet next)
     {
-        Side side = step.m_sides[index];
+        ExampleSide side = step.m_sides[index];
         int size = production.size ();
         if (size > side.m_pathSize + side.getTopSize ())
         {
@@ -504,8 +364,8 @@ class ExampleFinder
             return;
         }
 
-        Tree[] children = new Tree[size];
-        Node top = side.m_top;
+        ExampleTree[] children = new ExampleTree[size];
+        ExampleNode top = side.m_top;
         int pathSize = side.m_pathSize;
         for (int i = size - 1; i >= 0; --i)
         {
@@ -525,9 +385,9 @@ class ExampleFinder
         {
             return;
         }
-        Tree tree = new Tree (production.getSymbol (), children, side.m_reduce != null);
-        Side[] sides = step.m_sides.clone ();
-        sides[index] = new Side (null, pathSize, new Node (top, state, tree));
+        ExampleTree tree = new ExampleTree (production.getSymbol (), children, side.m_reduce != null);
+        ExampleSide[] sides = step.m_sides.clone ();
+        sides[index] = new ExampleSide (null, pathSize, new ExampleNode (top, state, tree));
         // an empty rule costs more, since the stack can grow with them without any input
         int cost = step.m_cost + (size == 0 ? SYMBOL_COST : REDUCE_COST);
         add (cost, step.m_path, step.m_symbols, sides, step.m_shifted, next);
@@ -536,21 +396,21 @@ class ExampleFinder
     /**
      * Adds each state that can come before the path to the conflict.
      */
-    private void addPrevious (Step step)
+    private void addPrevious (ExampleStep step)
     {
-        Side[] sides = new Side[step.m_sides.length];
+        ExampleSide[] sides = new ExampleSide[step.m_sides.length];
         for (int i = 0; i < sides.length; ++i)
         {
-            Side side = step.m_sides[i];
-            sides[i] = new Side (side.m_reduce, side.m_pathSize + 1, side.m_top);
+            ExampleSide side = step.m_sides[i];
+            sides[i] = new ExampleSide (side.m_reduce, side.m_pathSize + 1, side.m_top);
         }
         for (int state : m_previous.get (step.m_path[0]))
         {
             int[] path = new int[step.m_path.length + 1];
             path[0] = state;
             System.arraycopy (step.m_path, 0, path, 1, step.m_path.length);
-            Tree[] symbols = new Tree[step.m_symbols.length + 1];
-            symbols[0] = new Tree (getSymbol (state, step.m_path[0]), null, false);
+            ExampleTree[] symbols = new ExampleTree[step.m_symbols.length + 1];
+            symbols[0] = new ExampleTree (getSymbol (state, step.m_path[0]), null, false);
             System.arraycopy (step.m_symbols, 0, symbols, 1, step.m_symbols.length);
             add (step.m_cost + SYMBOL_COST, path, symbols, sides, step.m_shifted, step.m_next);
         }
@@ -579,7 +439,7 @@ class ExampleFinder
      *                      Otherwise it is at the end of the rule that is reduced.
      * @param   brackets    whether to put the rules in the tree in brackets.
      */
-    private String getText (Tree tree, boolean shift, boolean brackets)
+    private String getText (ExampleTree tree, boolean shift, boolean brackets)
     {
         List<String> words = new ArrayList<String> ();
         addWords (tree, shift, brackets, words);
@@ -595,13 +455,13 @@ class ExampleFinder
         return buffer.toString ();
     }
 
-    private void addWords (Tree tree, boolean shift, boolean brackets, List<String> words)
+    private void addWords (ExampleTree tree, boolean shift, boolean brackets, List<String> words)
     {
         if (brackets && tree.m_children.length == 0)
         {
             words.add ("/* empty */");
         }
-        for (Tree child : tree.m_children)
+        for (ExampleTree child : tree.m_children)
         {
             String name = m_parser.getDisplayName (child.m_symbol);
             if (child.m_children == null)

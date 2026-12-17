@@ -41,46 +41,6 @@ class ConflictReport
 
     private final static String EARLIER_RULE = "with the earlier rule";
 
-    /**
-     * Where the parser has a conflict.
-     */
-    static class Place
-    {
-        private final int m_state;
-        private final int m_token;
-        /** the two choices: the rules to reduce, or null for a shift */
-        private final Production m_first;
-        private final Production m_second;
-
-        Place (int state, int token, Production first, Production second)
-        {
-            m_state = state;
-            m_token = token;
-            m_first = first;
-            m_second = second;
-        }
-    }
-
-    /**
-     * Conflicts between the same rules.
-     */
-    static class Conflict
-    {
-        private final Collection<Production> m_reduces;
-        private final String m_outcome;
-        private final Set<Integer> m_tokens = new LinkedHashSet<Integer> ();
-        private final Set<Item> m_shifts = new TreeSet<Item> (Item.getClosureComparator ());
-        private final List<Place> m_places = new ArrayList<Place> ();
-        /** the lines with the example and the hint */
-        private final List<String> m_details = new ArrayList<String> ();
-
-        Conflict (Collection<Production> reduces, String outcome)
-        {
-            m_reduces = reduces;
-            m_outcome = outcome;
-        }
-    }
-
     private final Parser m_parser;
     private final Map<String, Conflict> m_conflicts = new LinkedHashMap<String, Conflict> ();
     /** for each state, the columns of the tokens on which precedence rules out a reduction */
@@ -120,7 +80,7 @@ class ConflictReport
     {
         Conflict conflict = getConflict (Collections.singleton (reduce), null);
         conflict.m_tokens.add (token);
-        conflict.m_places.add (new Place (state, token, null, reduce));
+        conflict.m_places.add (new ConflictPlace (state, token, null, reduce));
         for (Item item : m_parser._DFAStates.get (state).getItems ())
         {
             int[] symbols = item.getProduction ().getProduction ();
@@ -146,7 +106,7 @@ class ConflictReport
         Conflict conflict = getConflict (reduces, outcome);
         conflict.m_tokens.add (token);
         Iterator<Production> iter = reduces.iterator ();
-        conflict.m_places.add (new Place (state, token, iter.next (), iter.next ()));
+        conflict.m_places.add (new ConflictPlace (state, token, iter.next (), iter.next ()));
     }
 
     private Conflict getConflict (Collection<Production> reduces, String outcome)
@@ -282,8 +242,8 @@ class ConflictReport
         List<String> details = conflict.m_details;
         for (int i = 0; i < conflict.m_places.size () && i < MAX_PLACES; ++i)
         {
-            Place place = conflict.m_places.get (i);
-            ExampleFinder.Example example = finder.findAmbiguous (place.m_state, place.m_token, place.m_first, place.m_second);
+            ConflictPlace place = conflict.m_places.get (i);
+            ConflictExample example = finder.findAmbiguous (place.m_state, place.m_token, place.m_first, place.m_second);
             if (example != null)
             {
                 details.add ("\texample with two meanings: " + example.m_input);
@@ -302,7 +262,7 @@ class ConflictReport
             }
         }
 
-        Place place = conflict.m_places.get (0);
+        ConflictPlace place = conflict.m_places.get (0);
         String input1 = finder.find (place.m_state, place.m_token, place.m_first);
         String input2 = finder.find (place.m_state, place.m_token, place.m_second);
         if (input1 != null && input2 != null)

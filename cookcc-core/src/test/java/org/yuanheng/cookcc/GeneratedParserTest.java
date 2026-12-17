@@ -280,6 +280,17 @@ public class GeneratedParserTest
     }
 
     /**
+     * Every token in the capture list is kept with the next token, in order.
+     */
+    @Test
+    public void testCaptureList () throws Exception
+    {
+        GeneratedCode parser = parser ("capture.xcc");
+        Assertions.assertEquals (0, parser.parse ("a (x) b {y} c # d {p} (q)# e f"));
+        Assertions.assertEquals (list ("a", "b(x)", "c{y}", "d#", "e{p}(q)#", "f"), parser.getOut ());
+    }
+
+    /**
      * The messages show the readable names of tokens, and list a name that two
      * tokens share once.
      */

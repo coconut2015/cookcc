@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A list of words that ignores SPACE, COMMENT, NOTE and '#', and captures
+	all of them but SPACE.
+-->
+<cookcc>
+	<tokens>WORD SPACE COMMENT NOTE</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>_yyValue = yyText (); return WORD;</action>
+		</rule>
+		<rule>
+			<pattern>[ ]+</pattern>
+			<action>_yyValue = yyText (); return SPACE;</action>
+		</rule>
+		<rule>
+			<pattern>[(][a-z]*[)]</pattern>
+			<action>_yyValue = yyText (); return COMMENT;</action>
+		</rule>
+		<rule>
+			<pattern>[{][a-z]*[}]</pattern>
+			<action>_yyValue = yyText (); return NOTE;</action>
+		</rule>
+		<rule>
+			<pattern>#</pattern>
+			<action>_yyValue = yyText (); return '#';</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="words">
+		<ignore list="SPACE COMMENT NOTE '#'" capture="COMMENT NOTE '#'"/>
+		<grammar rule="words">
+			<rhs>words word</rhs>
+			<rhs></rhs>
+		</grammar>
+		<grammar rule="word">
+			<rhs>WORD</rhs>
+			<action>
+				StringBuilder text = new StringBuilder ().append ($1);
+				if (getCapturedTerminals (1) != null)
+				{
+					for (Object[] token : getCapturedTerminals (1))
+						text.append (token[1]);
+				}
+				out.add (text.toString ());
+			</action>
+		</grammar>
+	</parser>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

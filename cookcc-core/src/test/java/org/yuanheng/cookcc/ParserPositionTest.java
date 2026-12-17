@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.Random;
 
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
@@ -179,14 +178,6 @@ public class ParserPositionTest
         }
     }
 
-    /**
-     * Skips the tests of invalid input, which GeneratedParserTest skips too.
-     */
-    private void assumeNoDefaultReduce ()
-    {
-        Assumptions.assumeFalse (m_defaultReduce, "-defaultreduce parsers can accept invalid input (known bug)");
-    }
-
     @Test
     public void testSymbols () throws Exception
     {
@@ -225,7 +216,6 @@ public class ParserPositionTest
     @Test
     public void testErrors () throws Exception
     {
-        assumeNoDefaultReduce ();
         GeneratedCode parser = parser ();
         Assertions.assertEquals (0, parser.parse ("a = 1;\n b = 2\n + ) c;\nd = ;e = 3;"));
 
@@ -244,7 +234,6 @@ public class ParserPositionTest
     @Test
     public void testErrorAtTheStart () throws Exception
     {
-        assumeNoDefaultReduce ();
         // nothing is skipped
         GeneratedCode parser = parser ();
         Assertions.assertEquals (0, parser.parse ("\n ;"));
@@ -255,7 +244,6 @@ public class ParserPositionTest
     @Test
     public void testInputName () throws Exception
     {
-        assumeNoDefaultReduce ();
         GeneratedCode parser = parser ();
         Object instance = parser.getInstance ();
         instance.getClass ().getMethod ("setInput", InputStream.class, String.class)

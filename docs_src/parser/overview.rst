@@ -216,6 +216,11 @@ error entries of every state that can reduce are turned into that reduction.
 This makes the ``compressed`` table smaller, but errors are detected a few
 steps later, which makes error recovery slightly harder.
 
+Do not use it with a grammar that allows any number of empty symbols in a row,
+such as ``s : p s`` where ``p`` can be empty. On a syntax error, the parser could
+add empty symbols until it runs out of memory. CookCC reports conflicts for such
+a grammar.
+
 .. _parser-analysis:
 
 Analysis output

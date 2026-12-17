@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Lines of sums whose tokens have readable names, which the syntax error
+	messages show.  INTEGER and DECIMAL share a name.
+-->
+<cookcc>
+	<tokens>INTEGER "number" DECIMAL "number"</tokens>
+	<tokens type="left">'+' "\"plus\" sign"</tokens>
+	<lexer>
+		<rule>
+			<pattern>[0-9]+</pattern>
+			<action>return INTEGER;</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+[.][0-9]+</pattern>
+			<action>return DECIMAL;</action>
+		</rule>
+		<rule>
+			<pattern>[+\n]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>[ \t]+</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="lines">
+		<grammar rule="lines">
+			<rhs>lines line</rhs>
+			<rhs></rhs>
+		</grammar>
+		<grammar rule="line">
+			<rhs>expr '\n'</rhs>
+			<rhs>error '\n'</rhs>
+		</grammar>
+		<grammar rule="expr">
+			<rhs>INTEGER</rhs>
+			<rhs>DECIMAL</rhs>
+			<rhs>expr '+' expr</rhs>
+		</grammar>
+	</parser>
+</cookcc>

@@ -268,6 +268,19 @@ public class GeneratedParserTest
     }
 
     /**
+     * The messages show the readable names of tokens, and list a name that two
+     * tokens share once.
+     */
+    @Test
+    public void testTokenNames () throws Exception
+    {
+        Assertions.assertEquals (list (), messages ("names.xcc", "1 + 2.5\n"));
+        Assertions.assertEquals (list ("syntax error: unexpected '\\n', expecting number",
+                                       "syntax error: unexpected \"plus\" sign, expecting number or end of input"),
+                                 messages ("names.xcc", "1 +\n+ 2\n"));
+    }
+
+    /**
      * Parses the input up to its end, without telling the parser that it ended:
      * the lexer throws an exception on the "?" after it.
      *

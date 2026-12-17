@@ -17,12 +17,12 @@ package org.yuanheng.cookcc;
 
 import static org.yuanheng.cookcc.GeneratedCode.list;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.PrintStream;
+import java.lang.reflect.Method;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
@@ -232,6 +232,114 @@ public class GeneratedParserTest
             {
                 Assertions.assertEquals (1, status, input);
             }
+        }
+    }
+
+    /**
+     * Parses the input and returns the lines printed to System.err.
+     */
+    private List<String> messages (String grammar, String input) throws Exception
+    {
+        GeneratedCode parser = parser (grammar);
+        PrintStream err = System.err;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream ();
+        System.setErr (new PrintStream (bytes, true, "UTF-8"));
+        try
+        {
+            parser.parse (input);
+        }
+        finally
+        {
+            System.setErr (err);
+        }
+        String text = bytes.toString ("UTF-8");
+        return text.isEmpty () ? list () : Arrays.asList (text.split ("\\r?\\n"));
+    }
+
+    @Test
+    public void testDefaultMessage () throws Exception
+    {
+        assumeInvalidInputDetected ();
+        Assertions.assertEquals (list ("syntax error: unexpected end of input, expecting '(', '-' or NUMBER"),
+                                 messages ("calc.xcc", "1 +"));
+        // more than five tokens are possible after a number
+        Assertions.assertEquals (list ("syntax error: unexpected NUMBER"), messages ("calc.xcc", "(1 2"));
+        Assertions.assertEquals (list (), messages ("calc.xcc", "(1 + 2) * 3"));
+        // one message for each error when the parser recovers
+        Assertions.assertEquals (list ("syntax error: unexpected '\\n', expecting NUMBER",
+                                       "syntax error: unexpected '+', expecting NUMBER or end of input"),
+                                 messages ("lines.xcc", "1 + 1\n2 +\n3\n+ 4\n5\n"));
+        Assertions.assertEquals (list ("syntax error: unexpected token 100000, expecting '\\n' or '+'"),
+                                 messages ("lines.xcc", "1#\n"));
+    }
+
+    /**
+     * Parses the input up to its end, without telling the parser that it ended:
+     * the lexer throws an exception on the "?" after it.
+     *
+     * @return  the parser, or null if it found a syntax error.
+     */
+    private GeneratedCode parsePrefix (String input) throws Exception
+    {
+        GeneratedCode parser = parser ("calc.xcc");
+        PrintStream err = System.err;
+        System.setErr (new PrintStream (new ByteArrayOutputStream ()));
+        try
+        {
+            parser.parse (input + "?");
+            return null;
+        }
+        catch (IOException ex)
+        {
+            return parser;
+        }
+        finally
+        {
+            System.setErr (err);
+        }
+    }
+
+    /**
+     * Checks yyGetExpectedTokens against the parser itself: a token is
+     * expected if the parser can read it after the same input.
+     */
+    @Test
+    public void testExpectedTokens () throws Exception
+    {
+        String operators = "()*+-/^";
+        for (String input : new String[] { "", "1", "(", "(1", "(1 + 2", "((1 * -2) ^ 3", "1 + ", "-", "- 1", "(1)", "((1))", "1 - (2", "2 ^ 3 * 1" })
+        {
+            List<Integer> expected = new ArrayList<Integer> ();
+            // with -defaultreduce, the parser can accept input that ends too early (known bug)
+            boolean checkEnd = !m_defaultReduce;
+            if (checkEnd && messages ("calc.xcc", input).isEmpty ())
+            {
+                expected.add (0);
+            }
+            for (char ch : operators.toCharArray ())
+            {
+                if (parsePrefix (input + " " + ch) != null)
+                {
+                    expected.add ((int)ch);
+                }
+            }
+            if (parsePrefix (input + " 1") != null)
+            {
+                expected.add (256);    // NUMBER
+            }
+
+            Object instance = parsePrefix (input).getInstance ();
+            Method method = instance.getClass ().getDeclaredMethod ("yyGetExpectedTokens");
+            method.setAccessible (true);
+            List<Integer> tokens = new ArrayList<Integer> ();
+            for (int token : (int[])method.invoke (instance))
+            {
+                if (token != 0 || checkEnd)
+                {
+                    tokens.add (token);
+                }
+            }
+            Assertions.assertEquals (expected, tokens, input);
         }
     }
 

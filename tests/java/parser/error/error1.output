@@ -1,6 +1,10 @@
 making call()
+syntax error: unexpected IDENTIFIER, expecting ';'
 adding missing ';'
+syntax error: unexpected ')', expecting ';'
 removing extra ')'
+syntax error: unexpected ')', expecting ';'
 removing extra ')'
+syntax error: unexpected IDENTIFIER, expecting ';'
 adding missing ';'
 making end()

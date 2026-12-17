@@ -1,4 +1,5 @@
 (a < b)
 ((a + b) < (c + d))
 ((a + b) + c)
+syntax error: unexpected '<', expecting '+' or ';'
 parser: fatal error!

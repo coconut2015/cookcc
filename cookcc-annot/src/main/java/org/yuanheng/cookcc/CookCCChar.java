@@ -256,9 +256,42 @@ public abstract class CookCCChar
     }
 
     /**
+     * Get the tokens that the parser can continue with.  Call this function from
+     * {@link #yyParseError(int)} to find out what was expected instead of the token
+     * that caused the error.
+     * <p>
+     * Some tokens can be missing if the parser reduced a rule before it found the
+     * error, which is more likely with the defaultreduce option.
+     *
+     * @return  the token values in ascending order.  0 is the end of the input.
+     * @since   1.0.0
+     */
+    protected int[] yyGetExpectedTokens ()
+    {
+        return null;
+    }
+
+    /**
+     * Get a message for a syntax error, such as "syntax error: unexpected ')',
+     * expecting NUMBER or '('".  Call this function from {@link #yyParseError(int)}.
+     * The expected tokens are left out if there are more than five.
+     *
+     * @param   terminal    the terminal that caused the error.
+     * @return  the message.
+     * @since   1.0.0
+     */
+    protected String yyGetErrorMessage (int terminal)
+    {
+        return null;
+    }
+
+    /**
      * This function reports error and return true if critical error occurred, or
      * false if the error has been successfully recovered.  IOException is an optional
      * choice of reporting error.
+     * <p>
+     * The generated version prints {@link #yyGetErrorMessage(int)} to {@code System.err}.
+     * Override this function to report errors in another way.
      *
      * @param   terminal    the terminal that caused the error.
      * @return  true if irrecoverable error occurred.  Or simply throw an IOException.

@@ -24,7 +24,7 @@
 
 	<!ELEMENT shortcut  (#PCDATA)>
 	<!ELEMENT state     (rule+)>
-	<!ELEMENT rule      (pattern+, action)>
+	<!ELEMENT rule      (pattern+, action?)>
 	<!ELEMENT pattern   (#PCDATA)>
 	<!ELEMENT action    (#PCDATA)>
 
@@ -48,6 +48,17 @@
 	<!ATTLIST rule      state CDATA #IMPLIED>
 	<!ATTLIST pattern   bol (true|false) #IMPLIED>
 	<!ATTLIST pattern   nocase (true|false) #IMPLIED>
+
+	<!-- id: any text the caller chooses.  CookCC copies it unchanged to its
+		 XTX output and to messages about the element.  A pattern without an
+		 id has the id of its rule, a production the id of its grammar. -->
+	<!ATTLIST tokens    id CDATA #IMPLIED>
+	<!ATTLIST shortcut  id CDATA #IMPLIED>
+	<!ATTLIST rule      id CDATA #IMPLIED>
+	<!ATTLIST pattern   id CDATA #IMPLIED>
+	<!ATTLIST type      id CDATA #IMPLIED>
+	<!ATTLIST grammar   id CDATA #IMPLIED>
+	<!ATTLIST rhs       id CDATA #IMPLIED>
 
 	<!ELEMENT type      (#PCDATA)>
 	<!ELEMENT grammar   ((rhs,action?)+)>

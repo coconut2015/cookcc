@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xtx version="1">
+	<messages>
+		<error section="input" type="input" line="7" column="4">error-xml.xcc:7:4: The element type "rule" must be terminated by the matching end-tag "&lt;/rule&gt;".</error>
+	</messages>
+</xtx>

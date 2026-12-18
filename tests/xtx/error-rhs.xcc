@@ -1,0 +1,10 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- An error in a production gives its id, inherited from the grammar. -->
+<cookcc>
+	<tokens>A</tokens>
+	<parser start="s">
+		<grammar rule="s" id="s">
+			<rhs>A # A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

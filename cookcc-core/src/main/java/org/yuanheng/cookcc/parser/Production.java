@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,12 +25,26 @@ public class Production implements Comparable<Production>
     private int[] m_production;
     private Token m_precedence;
     private int m_lineNumber;
+    private String m_callerId;
 
     public Production (int symbol, short id)
     {
         m_symbol = symbol;
         m_id = id;
         m_precedence = Token.DEFAULT;
+    }
+
+    /**
+     * Creates a production with its symbols, such as one read back from XTX.
+     *
+     * @param   symbol      the symbol on the left side.
+     * @param   id          the rule number.
+     * @param   production  the symbols on the right side.
+     */
+    public Production (int symbol, short id, int[] production)
+    {
+        this (symbol, id);
+        m_production = production;
     }
 
     public short getId ()
@@ -78,6 +92,22 @@ public class Production implements Comparable<Production>
     void setLineNumber (int lineNumber)
     {
         m_lineNumber = lineNumber;
+    }
+
+    /**
+     * Gets the id that the grammar gave the production, if any.
+     *
+     * @return  the id, or null.
+     * @since   1.0
+     */
+    public String getCallerId ()
+    {
+        return m_callerId;
+    }
+
+    void setCallerId (String callerId)
+    {
+        m_callerId = callerId;
     }
 
     public int compareTo (Production o)

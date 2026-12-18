@@ -128,7 +128,7 @@ public class CodeGenTest
 	public void testLanguages () throws Exception
 	{
 		java.util.List<String> languages = java.util.Arrays.asList (Main.getLanguages ());
-		Assertions.assertTrue (languages.containsAll (java.util.Arrays.asList ("java", "plain", "xml", "yacc")));
+		Assertions.assertTrue (languages.containsAll (java.util.Arrays.asList ("java", "plain", "xcc", "xtx", "yacc")));
 		Assertions.assertFalse (languages.contains ("default"));
 	}
 
@@ -139,11 +139,19 @@ public class CodeGenTest
 	}
 
 	@Test
+	public void testXmlLanguageRemoved () throws Exception
+	{
+		// -lang xml was renamed -lang xcc; the error names the new name
+		IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> Main.getCodeGen ("xml"));
+		Assertions.assertEquals ("unknown output language: xml.  Use -lang xcc.", ex.getMessage ());
+	}
+
+	@Test
 	public void testXmlOutputRoundTrip () throws Exception
 	{
 		// Write calc.xcc back out as XML, read that, and check that the parser
 		// generated from it still computes the same results.
-		File xml = generateFile ("xml", parseXml (grammar ("calc.xcc")), "calc-copy.xcc");
+		File xml = generateFile ("xcc", parseXml (grammar ("calc.xcc")), "calc-copy.xcc");
 		Document copy = XmlParser.parse (xml);
 		Assertions.assertNotNull (copy, "Unable to read the XML output");
 

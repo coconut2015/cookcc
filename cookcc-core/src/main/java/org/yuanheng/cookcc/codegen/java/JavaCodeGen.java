@@ -273,6 +273,12 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
     }
 
     @Override
+    protected boolean isXtxRoundTrip ()
+    {
+        return true;
+    }
+
+    @Override
     public OptionMap getOptions ()
     {
         return m_options;

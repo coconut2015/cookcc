@@ -97,7 +97,7 @@ class CCLParser extends CCLScanner
 	{
 		if (ch >= m_ccl.CHAR_COUNT)
 		{
-			throw new LexerException (m_lineNumber, m_input, "Character " + yyText () + " is out of range.");
+			throw new LexerException (m_lineNumber, m_input, "Character " + yyText () + " is out of range");
 		}
 		if (m_hasRange)
 		{

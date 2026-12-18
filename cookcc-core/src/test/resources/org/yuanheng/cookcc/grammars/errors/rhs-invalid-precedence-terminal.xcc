@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: ParserException: Error on line 13: Invalid terminal 'NOSUCH' specified for %prec.. -->
+<!-- expect: ParserException: Error on line 13: Invalid terminal 'NOSUCH' specified for %prec. -->
 <cookcc>
 	<tokens>A B</tokens>
 	<lexer>

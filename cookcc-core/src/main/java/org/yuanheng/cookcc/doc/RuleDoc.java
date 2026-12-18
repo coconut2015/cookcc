@@ -86,7 +86,30 @@ public class RuleDoc extends TreeDoc
 
     public void addPattern (PatternDoc pattern)
     {
+        if (pattern.getCallerId () == null)
+        {
+            pattern.setCallerId (getCallerId ());
+        }
         m_patterns.add (pattern);
+    }
+
+    /**
+     * Sets the id of the rule.  Its patterns that have no id of their own
+     * get it too.
+     *
+     * @param   id  the id, or null for none.
+     */
+    @Override
+    public void setCallerId (String id)
+    {
+        for (PatternDoc pattern : m_patterns)
+        {
+            if (pattern.getCallerId () == null || pattern.getCallerId ().equals (getCallerId ()))
+            {
+                pattern.setCallerId (id);
+            }
+        }
+        super.setCallerId (id);
     }
 
     private void addInternalPattern (String text)

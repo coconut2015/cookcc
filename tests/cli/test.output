@@ -16,6 +16,9 @@ error: invalid parser table: full.  Valid choices are ecs, compressed.
 ### cookcc -lang nosuch cli.xcc
 exit=1
 error: unknown output language: nosuch
+### cookcc -lang xml cli.xcc
+exit=1
+error: unknown output language: xml.  Use -lang xcc.
 ### cookcc -quiet -lexertable FULL -parsertable Compressed cli.xcc
 exit=0
 ### cookcc -quiet -lexertable bad cli.xcc

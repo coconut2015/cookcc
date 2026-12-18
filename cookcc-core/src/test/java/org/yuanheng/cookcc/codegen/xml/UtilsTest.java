@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests the XML escaping of the <code>-lang xml</code> output.
+ * Tests the XML escaping of the <code>-lang xcc</code> output.
  *
  * @author  Heng Yuan
  */

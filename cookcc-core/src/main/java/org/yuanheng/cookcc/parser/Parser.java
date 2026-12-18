@@ -191,7 +191,7 @@ public class Parser implements SymbolLibrary
         ParserDoc parserDoc = m_doc.getParser ();
         Integer startNonTerminal = parserDoc.getStart () == null ? (m_productions.size () > 1 ? m_productions.get (1).getSymbol () : null) : m_nonTerminals.get (parserDoc.getStart ());
         if (startNonTerminal == null)
-            throw new ParserException (0, "Unable to find the start symbol for the parser.");
+            throw new ParserException (0, "Unable to find the start symbol for the parser");
         startProduction.setProduction (new int[]{startNonTerminal});
 
         // now we need to add the internal symbols
@@ -273,7 +273,7 @@ public class Parser implements SymbolLibrary
             else
                 tok = m_terminalMap.get (value[0]);
             if (tok == null)
-                throw new ParserException (lineNumber, "Invalid terminal '" + name + "' specified for %prec.");
+                throw new ParserException (lineNumber, "Invalid terminal '" + name + "' specified for %prec");
             if (tok.getValue () > TerminalUtils.INIT_MAX_TERMINALS)
                 m_mentionedSet.add (tok.getValue ());
             return tok;
@@ -310,8 +310,16 @@ public class Parser implements SymbolLibrary
             for (RhsDoc rhsDoc : grammar.getRhs ())
             {
                 String rhs = rhsDoc.getTerms ();
-//              System.out.println ("rhs = " + rhs);
-                ArrayList<Symbol> symbols = productionParser.parse (this, rhsDoc.getLineNumber (), rhs);
+                ArrayList<Symbol> symbols;
+                try
+                {
+                    symbols = productionParser.parse (this, rhsDoc.getLineNumber (), rhs);
+                }
+                catch (RuntimeException ex)
+                {
+                    Main.setErrorSource ("rhs", rhsDoc.getCallerId (), -1, rhsDoc.getLineNumber ());
+                    throw ex;
+                }
                 long lineNumber = rhsDoc.getLineNumber ();
                 String precedence = rhsDoc.getPrecedence ();
                 SingleRule singleRule = new SingleRule (lhs, symbols.toArray (new Symbol[symbols.size ()]), precedence, lineNumber, productionCounter, rhsDoc);
@@ -352,6 +360,7 @@ public class Parser implements SymbolLibrary
         Production production = new Production (lhs, singleRule.caseValue);
         production.setLineNumber ((int)lineNumber);
         singleRule.getRhsDoc ().setProperty (PROP_PRODUCTION, production);
+        production.setCallerId (singleRule.getRhsDoc ().getCallerId ());
         int[] prod = new int[singleRule.rhs.length];
         int i = 0;
         for (Symbol s : singleRule.rhs)
@@ -458,6 +467,7 @@ public class Parser implements SymbolLibrary
                 ArrayList<Integer> symbolList = new ArrayList<Integer> ();
                 String terms = rhs.getTerms ().trim ();
                 long lineNumber = rhs.getLineNumber ();
+                Main.setErrorSource ("rhs", rhs.getCallerId (), -1, lineNumber);
                 while (terms.length () > 0)
                 {
                     pos[0] = 0;
@@ -527,7 +537,7 @@ public class Parser implements SymbolLibrary
                         else
                             tok = m_terminalMap.get (value[0]);
                         if (tok == null)
-                            throw new ParserException (lineNumber, "Invalid terminal '" + name + "' specified for %prec.");
+                            throw new ParserException (lineNumber, "Invalid terminal '" + name + "' specified for %prec");
                         if (tok.getValue () > TerminalUtils.INIT_MAX_TERMINALS)
                             m_mentionedSet.add (tok.getValue ());
                         production.setPrecedence (tok);
@@ -537,10 +547,12 @@ public class Parser implements SymbolLibrary
                 prods.add (production);
                 rhs.setCaseValue (production.getId ());
                 rhs.setProperty (PROP_PRODUCTION, production);
+                production.setCallerId (rhs.getCallerId ());
                 m_productions.add (production);
             }
             m_productionMap.put (lhs, prods.toArray (new Production[prods.size ()]));
         }
+        Main.setErrorSource (null, null, -1, 0);
     }
 
     private int parseTerm (long lineNumber, String terms, int[] pos, char[] type)
@@ -845,7 +857,6 @@ public class Parser implements SymbolLibrary
         }
         if (unusedList.size () > 0)
         {
-            Main.warn (WARN_UNUSED_TOKEN);
             StringBuffer list = new StringBuffer ("\t");
             boolean first = true;
             for (Integer terminal : unusedList)
@@ -857,7 +868,15 @@ public class Parser implements SymbolLibrary
                     list.append (name);
                 first = false;
             }
-            Main.warn (list.toString ());
+            if (Main.isCollectingMessages ())
+            {
+                Main.warn ("parser", "unused-token", null, WARN_UNUSED_TOKEN + "\n" + list, 0);
+            }
+            else
+            {
+                Main.warn (WARN_UNUSED_TOKEN);
+                Main.warn (list.toString ());
+            }
         }
         return count;
     }
@@ -1283,7 +1302,11 @@ public class Parser implements SymbolLibrary
         }
         if (m_shiftConflict > 0 || m_reduceConflict > 0)
         {
-            Main.warn ("shift/reduce conflicts: " + m_shiftConflict + ", reduce/reduce conflicts: " + m_reduceConflict);
+            if (!Main.isCollectingMessages ())
+            {
+                // with -lang xtx, the counts are in the output
+                Main.warn ("shift/reduce conflicts: " + m_shiftConflict + ", reduce/reduce conflicts: " + m_reduceConflict);
+            }
             m_conflictReport.warn ();
             if (m_out != null)
             {

@@ -132,7 +132,10 @@ class ConflictReport
     void warn ()
     {
         List<Conflict> conflicts = merge ();
-        for (int i = 0; i < conflicts.size () && i < MAX_CONFLICTS; ++i)
+        // with -lang xtx, a program reads the messages: give all of them
+        boolean collecting = Main.isCollectingMessages ();
+        int max = collecting ? conflicts.size () : MAX_CONFLICTS;
+        for (int i = 0; i < conflicts.size () && i < max; ++i)
         {
             Conflict conflict = conflicts.get (i);
             List<String> lines = new ArrayList<String> ();
@@ -144,9 +147,15 @@ class ConflictReport
             {
                 production = iter.next ();
             }
+            if (collecting)
+            {
+                String type = conflict.m_outcome == null ? "shift-reduce" : "reduce-reduce";
+                Main.warn ("parser", type, production.getCallerId (), Main.join (lines), production.getLineNumber ());
+                continue;
+            }
             Main.warn (lines, production.getLineNumber ());
         }
-        if (conflicts.size () > MAX_CONFLICTS)
+        if (conflicts.size () > max)
         {
             Main.warn (getNotShown (conflicts.size () - MAX_CONFLICTS));
         }

@@ -103,3 +103,27 @@ jobs:
           name: coverage-reports
           path: target/site/
           if-no-files-found: ignore
+
+  # Runs every test again with the cookcc.viaxtx system property: each run
+  # that generates Java first writes its tables as XTX and reads them back.
+  # The output must not change, which shows that XTX holds everything a code
+  # generator needs.
+  viaxtx:
+    name: Tests through XTX (JDK 8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: Build and unit tests through XTX
+        run: bash make.sh package -B -Dcookcc.viaxtx=true
+
+      - name: Integration tests through XTX
+        run: bash make.sh test --viaxtx

@@ -22,6 +22,8 @@ import java.util.*;
 
 import org.xml.sax.SAXException;
 
+import org.yuanheng.cookcc.codegen.xtx.XtxCodeGen;
+import org.yuanheng.cookcc.codegen.xtx.XtxMessage;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.exception.CCLException;
 import org.yuanheng.cookcc.exception.CookCCException;
@@ -88,6 +90,16 @@ public class Main
     private CodeGen m_codeGen;
     private boolean m_quiet;
     private WarningHandler m_warningHandler;
+    /** with -lang xtx, the warnings and errors that go into the output instead of System.err */
+    private List<XtxMessage> m_messages;
+    /** "pattern" or "rhs": what the last error was found in */
+    private String m_errorType;
+    /** the id of the pattern or production that the last error was found in */
+    private String m_errorId;
+    /** where in the pattern the last error was found, or -1 */
+    private int m_errorOffset = -1;
+    /** the line of the pattern or production that the last error was found in */
+    private long m_errorLine;
 
     private final OptionHandler m_helpOption = new OptionHandler ()
     {
@@ -617,6 +629,11 @@ public class Main
         String codeGen = lang == null || "default".equals (lang) ? null : s_codeGenDrivers.getProperty (lang);
         if (codeGen == null)
         {
+            if ("xml".equals (lang))
+            {
+                // the old name of -lang xcc, removed in 1.0
+                throw new IllegalArgumentException ("unknown output language: xml.  Use -lang xcc.");
+            }
             throw new IllegalArgumentException ("unknown output language: " + lang);
         }
         Class<? extends CodeGen> codeGenClass = Class.forName (codeGen).asSubclass (CodeGen.class);
@@ -667,6 +684,11 @@ public class Main
         }
         catch (FatalErrorException ex)
         {
+            if (ex.isReported ())
+            {
+                // already in the output, such as that of -lang xtx
+                System.exit (1);
+            }
             System.err.println ("error: " + ex.getMessage ());
             Throwable cause = ex.getCause ();
             if (cause != null && !isUserError (cause))
@@ -747,11 +769,21 @@ public class Main
             error ("no input file specified.");
         }
 
+        if (args[fileIndex].startsWith ("-") && args[fileIndex].length () > 1)
+        {
+            error (args[fileIndex] + " is not an option of CookCC or of -lang " + m_lang + ".");
+        }
+
         File file = new File (args[fileIndex]);
         Class<?> parserClass = getParser (getExtension (file.getName ()));
         if (parserClass == null)
         {
             error ("unknown file type: " + args[fileIndex]);
+        }
+        XtxCodeGen xtx = m_codeGen instanceof XtxCodeGen ? (XtxCodeGen)m_codeGen : null;
+        if (xtx != null)
+        {
+            m_messages = new ArrayList<XtxMessage> ();
         }
         Document doc;
         try
@@ -761,7 +793,12 @@ public class Main
         catch (InvocationTargetException ex)
         {
             // report what the input parser threw, not the reflection wrapper
-            throw toFatalError (ex.getCause ());
+            FatalErrorException error = toFatalError (ex.getCause ());
+            if (xtx != null)
+            {
+                xtx.reportError (XtxCodeGen.SECTION_INPUT, "input", error, ex.getCause ());
+            }
+            throw error;
         }
 
         m_codeGen.generateOutput (doc);
@@ -845,11 +882,144 @@ public class Main
      */
     public static void warn (String msg)
     {
-        if (current ().m_quiet)
+        Main main = current ();
+        if (main.m_quiet)
         {
             return;
         }
+        if (main.m_messages != null)
+        {
+            main.m_messages.add (new XtxMessage (false, XtxCodeGen.SECTION_GRAMMAR, "general", msg));
+            return;
+        }
         System.err.println ("warning: " + msg);
+    }
+
+    /**
+     * Checks if warnings and errors go into the output, as with
+     * <code>-lang xtx</code>, instead of {@code System.err}.  Code that
+     * reports a warning about several patterns or productions then reports
+     * one message for each, with {@link #addMessage(XtxMessage)}.
+     *
+     * @return  true if messages go into the output.
+     * @since   1.0
+     */
+    public static boolean isCollectingMessages ()
+    {
+        return current ().m_messages != null;
+    }
+
+    /**
+     * Gets the warnings and errors that go into the output, as with
+     * <code>-lang xtx</code>.
+     *
+     * @return  the messages, or null if they go to {@code System.err}.
+     * @since   1.0
+     */
+    public static List<XtxMessage> getMessages ()
+    {
+        return current ().m_messages;
+    }
+
+    /**
+     * Adds a message to the output, when {@link #isCollectingMessages()}.  A
+     * warning is left out with <code>-quiet</code>.
+     *
+     * @param   message the message.
+     * @since   1.0
+     */
+    public static void addMessage (XtxMessage message)
+    {
+        Main main = current ();
+        if (main.m_messages == null || (main.m_quiet && !message.isError ()))
+        {
+            return;
+        }
+        main.m_messages.add (message);
+    }
+
+    /**
+     * Adds a warning to the output, when {@link #isCollectingMessages()}.
+     *
+     * @param   section     the part of the grammar, such as "lexer".
+     * @param   type        the kind of warning, such as "shift-reduce".
+     * @param   callerId    the id the grammar gave the pattern or production
+     *                      the warning is about, or null.
+     * @param   text        the warning.
+     * @param   lineNumber  the line number in the grammar, or 0.
+     * @since   1.0
+     */
+    public static void warn (String section, String type, String callerId, String text, long lineNumber)
+    {
+        addMessage (new XtxMessage (false, section, type, text).setCallerId (callerId).setPosition (lineNumber, 0));
+    }
+
+    /**
+     * Notes the pattern or production that an error was found in, for the
+     * messages of <code>-lang xtx</code>.
+     *
+     * @param   type        "pattern" or "rhs", or null to forget the last
+     *                      one.
+     * @param   callerId    the id the grammar gave the pattern or production,
+     *                      or null.
+     * @param   offset      where in the pattern the error was found, in chars,
+     *                      or -1.
+     * @param   lineNumber  the line of the pattern or production, or 0.
+     * @since   1.0
+     */
+    public static void setErrorSource (String type, String callerId, int offset, long lineNumber)
+    {
+        Main main = current ();
+        main.m_errorType = type;
+        main.m_errorId = callerId;
+        main.m_errorOffset = offset;
+        main.m_errorLine = lineNumber;
+    }
+
+    /**
+     * Gets the line of the pattern or production that the last error was
+     * found in.
+     *
+     * @return  the line number, or 0.
+     * @since   1.0
+     */
+    public static long getErrorLine ()
+    {
+        return current ().m_errorLine;
+    }
+
+    /**
+     * Gets what the last error was found in.
+     *
+     * @return  "pattern", "rhs", or null.
+     * @since   1.0
+     */
+    public static String getErrorType ()
+    {
+        return current ().m_errorType;
+    }
+
+    /**
+     * Gets the id of the pattern or production that the last error was found
+     * in.
+     *
+     * @return  the id, or null.
+     * @since   1.0
+     */
+    public static String getErrorId ()
+    {
+        return current ().m_errorId;
+    }
+
+    /**
+     * Gets where in its pattern the last error was found.
+     *
+     * @return  the offset in chars, or -1.
+     * @since   1.0
+     */
+    public static int getErrorOffset ()
+    {
+        return current ().m_errorOffset;
     }
 
     /**
@@ -867,6 +1037,12 @@ public class Main
         {
             return;
         }
+        if (main.m_messages != null)
+        {
+            main.m_messages.add (new XtxMessage (false, XtxCodeGen.SECTION_GRAMMAR, "general", join (lines))
+                                 .setPosition (lineNumber, 0));
+            return;
+        }
         if (main.m_warningHandler == null)
         {
             for (String line : lines)
@@ -875,6 +1051,18 @@ public class Main
             }
             return;
         }
+        main.m_warningHandler.warn (join (lines), lineNumber);
+    }
+
+    /**
+     * Joins lines of a message.
+     *
+     * @param   lines   the lines.
+     * @return  the lines, separated by new lines.
+     * @since   1.0
+     */
+    public static String join (List<String> lines)
+    {
         StringBuilder message = new StringBuilder ();
         for (String line : lines)
         {
@@ -884,7 +1072,7 @@ public class Main
             }
             message.append (line);
         }
-        main.m_warningHandler.warn (message.toString (), lineNumber);
+        return message.toString ();
     }
 
     /**

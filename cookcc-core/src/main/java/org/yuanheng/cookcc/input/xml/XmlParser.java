@@ -80,6 +80,13 @@ public class XmlParser
         tagLibrary.setCreator ("ignore", new IgnoreCreator ());
         tagLibrary.setCreator ("type", new TypeCreator ());
         tagLibrary.setCreator ("rhs", new RhsCreator ());
+
+        // the id that a caller gives an element, copied to the XTX output
+        for (String tag : new String[]{ "tokens", "shortcut", "rule", "pattern", "type", "rhs" })
+        {
+            tagLibrary.setSetter (tag, "id", new CallFunctionSetter ("setCallerId", TreeDoc.class, String.class));
+        }
+        tagLibrary.setSetter ("grammar", "id", new CallFunctionSetter ("setCallerId", GrammarHelper.class, String.class));
         s_tagLibrary = tagLibrary;
     }
 
@@ -92,7 +99,14 @@ public class XmlParser
         @Override
         public void warning (SAXParseException ex)
         {
-            Main.warn (ex.getMessage ());
+            if (Main.isCollectingMessages ())
+            {
+                Main.warn ("input", "xml", null, ex.getMessage (), Math.max (ex.getLineNumber (), 0));
+            }
+            else
+            {
+                Main.warn (ex.getMessage ());
+            }
         }
 
         @Override
@@ -148,7 +162,8 @@ public class XmlParser
         catch (SAXParseException ex)
         {
             // The user's input is wrong, not CookCC, so the message is enough.
-            throw new FatalErrorException (getLocation (file, ex) + ex.getMessage ());
+            // The cause keeps the line and column, for -lang xtx.
+            throw new FatalErrorException (getLocation (file, ex) + ex.getMessage (), ex);
         }
         catch (FileNotFoundException ex)
         {

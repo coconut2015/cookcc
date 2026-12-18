@@ -47,6 +47,21 @@ class Utils
     }
 
     /**
+     * Gets the id attribute of an element.
+     *
+     * @param   id  the id of the element.  It can be null.
+     * @return  <code> id="..."</code>, or an empty string if there is no id.
+     */
+    public static String id (String id)
+    {
+        if (id == null)
+        {
+            return "";
+        }
+        return " id=\"" + attr (id) + "\"";
+    }
+
+    /**
      * Escapes text for use as an XML attribute value in double quotes.
      *
      * @param   inputStr    the text.  It can be null.

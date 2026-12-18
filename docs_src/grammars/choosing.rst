@@ -66,7 +66,7 @@ Yacc
 CookCC can read traditional yacc / bison grammar files, with a few
 :ref:`differences <yacc-differences>`. Yacc files have no lexer section, so
 the lexer has to come from somewhere else. This format is mostly useful for
-bringing an existing grammar to CookCC; :doc:`../output/xml` can then convert
+bringing an existing grammar to CookCC; :doc:`../output/xcc` can then convert
 it to ``.xcc``.
 
 See :doc:`yacc`.

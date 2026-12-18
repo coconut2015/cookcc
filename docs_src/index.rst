@@ -102,7 +102,8 @@ the code that CookCC generates belongs to you.
 
    output/java
    output/yacc
-   output/xml
+   output/xcc
+   output/xtx
    output/plain
 
 .. toctree::

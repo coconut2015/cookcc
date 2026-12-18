@@ -32,8 +32,9 @@ These options apply to every output language:
      - List the options. Add ``-lang <language>`` to include that language's
        options.
    * - ``-lang <language>``
-     - Output language: ``java`` (default), ``yacc``, ``xml`` or ``plain``.
-       See the Generated Output pages.
+     - Output language: ``java`` (default), ``yacc``, ``xcc``, ``xtx`` or
+       ``plain``. See the Generated Output pages. ``xcc`` replaces ``xml``,
+       which 1.0.0 removed.
    * - ``-quiet``
      - Do not print warnings. Errors are still printed.
    * - ``-debug``
@@ -62,5 +63,6 @@ These options apply to every output language:
 
 Each output language has options of its own, such as ``-class`` and ``-d``
 for Java; see :doc:`../output/java`, :doc:`../output/yacc`,
-:doc:`../output/xml` and :doc:`../output/plain`.
+:doc:`../output/xcc`, :doc:`../output/xtx` and :doc:`../output/plain`. An
+option that the language does not have is an error.
 :doc:`../reference/options` lists all options in one table.

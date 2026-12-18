@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: LexerException: Error on line 6: pattern: a😀, Character 😀 is out of range.. -->
+<!-- expect: LexerException: Error on line 6: pattern: a😀, Character 😀 is out of range. -->
 <cookcc>
 	<lexer>
 		<rule>

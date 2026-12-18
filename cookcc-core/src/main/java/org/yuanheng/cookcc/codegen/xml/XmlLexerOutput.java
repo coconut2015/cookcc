@@ -26,15 +26,21 @@ class XmlLexerOutput
 {
     private void printShortcut (ShortcutDoc shortcut, PrintWriter p)
     {
-        p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
+        p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\"" + Utils.id (shortcut.getCallerId ()) + ">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
     }
 
     private void printRule (RuleDoc rule, PrintWriter p)
     {
-        p.println ("\t\t\t<rule>");
+        p.println ("\t\t\t<rule" + Utils.id (rule.getCallerId ()) + ">");
         for (PatternDoc pattern : rule.getPatterns ())
         {
             p.print ("\t\t\t\t<pattern");
+            // a pattern without an id of its own has the id of its rule
+            String id = pattern.getCallerId ();
+            if (id != null && !id.equals (rule.getCallerId ()))
+            {
+                p.print (Utils.id (id));
+            }
             if (pattern.isBOL ())
                 p.print (" bol=\"true\"");
             if (pattern.isNocase ())

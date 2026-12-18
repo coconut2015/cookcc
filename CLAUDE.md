@@ -40,6 +40,9 @@ showing what will be committed, and wait for their OK.
   templates; keep them in step with the templates that call them.
 - A change to generated-code output (templates, codegen) needs a unit test and, when behaviour
   changes, an integration test under `tests/`.
+- Every feature or fix also needs negative tests: input that must be an error (a
+  `grammars/errors/*.xcc` with the expected message), input that must not match, and edge cases
+  such as empty parts, the end of the input and buffer boundaries.
 - Update the matching `docs_src/*.rst` page when a user-visible option, input format or output
   changes. The docs build treats warnings as errors.
 

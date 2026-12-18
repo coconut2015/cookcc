@@ -31,7 +31,10 @@ repeat them. A task prompt can add rules but does not relax these.
 8. **Wildcard imports above 4 classes.** When a file you change imports more than 4 classes from
    the same package, use one `package.*` import instead; with 4 or fewer, import single classes.
    See the Imports section of CODE_STYLE.md for the details.
-9. When done, list the files you changed.
+9. **Write negative tests too**, not only the cases that work: input that must be an error (a
+   `grammars/errors/*.xcc` with the expected message, or an `assertThrows`), input that must not
+   match, and edge cases such as empty parts, the end of the input and buffer boundaries.
+10. When done, list the files you changed.
 
 ## More detail
 

@@ -6,7 +6,11 @@ for v in *.xcc
 do
 	echo testing $v
 
-	INPUT=test.input
+	# a test uses its own input when it has one
+	INPUT=${v%.xcc}.input
+	if [ ! -f $INPUT ]; then
+		INPUT=test.input
+	fi
 	OUTPUT=${v%.xcc}.output
 
 	cookcc $v

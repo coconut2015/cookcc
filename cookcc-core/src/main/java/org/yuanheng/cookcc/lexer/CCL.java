@@ -148,6 +148,29 @@ public class CCL
     }
 
     /**
+     * Gets the value of a hexadecimal digit.
+     *
+     * @param   ch  the character.
+     * @return  the value, or -1 if it is not a hexadecimal digit.
+     */
+    private static int hexValue (char ch)
+    {
+        if (ch >= '0' && ch <= '9')
+        {
+            return ch - '0';
+        }
+        if (ch >= 'a' && ch <= 'f')
+        {
+            return ch - 'a' + 10;
+        }
+        if (ch >= 'A' && ch <= 'F')
+        {
+            return ch - 'A' + 10;
+        }
+        return -1;
+    }
+
+    /**
      * Compute the escape sequence character.
      *
      * @param   input                   input char array
@@ -175,6 +198,8 @@ public class CCL
             currentPos[0] = pos;
             switch (ch)
             {
+                case 'a':
+                    return '\007';
                 case 'b':
                 case 'B':
                     return '\b';
@@ -193,119 +218,57 @@ public class CCL
                 case 't':
                 case 'T':
                     return '\t';
+                case 'v':
+                    return '\013';
                 case 'e':
                 case 'E':
                     return '\033';
                 case 'x':
-                {
-                    int rval = 0;
-
-                    if (pos >= input.length ())
-                        throw new EscapeSequenceException (input.substring (start));
-                    ch = input.charAt (pos++);
-                    if ('0' <= ch && ch <= '9')
-                        rval = ch - '0';
-                    else if ('a' <= ch && ch <= 'f')
-                        rval = ch - 'a' + 10;
-                    else if ('A' <= ch && ch <= 'F')
-                        rval = ch - 'A' + 10;
-                    else
-                        throw new EscapeSequenceException (input.substring (start));
-
-                    if (pos >= input.length ())
-                    {
-                        currentPos[0] = pos;
-                        return (char)rval;
-                    }
-
-                    ch = input.charAt (pos++);
-                    if ('0' <= ch && ch <= '9')
-                        rval = (rval << 4) + ch - '0';
-                    else if ('a' <= ch && ch <= 'f')
-                        rval = (rval << 4) + ch - 'a' + 10;
-                    else if ('A' <= ch && ch <= 'F')
-                        rval = (rval << 4) + ch - 'A' + 10;
-
-                    currentPos[0] = pos;
-                    return (char)rval;
-                }
-
                 case 'u':
                 {
+                    // x takes 1 or 2 hex digits and u 1 to 4; a character after
+                    // them that is not a digit is not part of the escape
+                    int max = ch == 'x' ? 2 : 4;
                     int rval = 0;
-
-                    if (pos >= input.length ())
-                        throw new EscapeSequenceException (input.substring (start));
-                    ch = input.charAt (pos++);
-                    if ('0' <= ch && ch <= '9')
-                        rval = ch - '0';
-                    else if ('a' <= ch && ch <= 'f')
-                        rval = ch - 'a' + 10;
-                    else if ('A' <= ch && ch <= 'F')
-                        rval = ch - 'A' + 10;
-                    else
-                        throw new EscapeSequenceException (input.substring (start));
-
-                    for (int i = 0; i < 3; ++i)
+                    int count = 0;
+                    while (count < max && pos < input.length ())
                     {
-                        if (pos >= input.length ())
+                        int digit = hexValue (input.charAt (pos));
+                        if (digit < 0)
                         {
-                            currentPos[0] = pos;
-                            return (char)rval;
-                        }
-
-                        ch = input.charAt (pos++);
-                        if ('0' <= ch && ch <= '9')
-                            rval = (rval << 4) + ch - '0';
-                        else if ('a' <= ch && ch <= 'f')
-                            rval = (rval << 4) + ch - 'a' + 10;
-                        else if ('A' <= ch && ch <= 'F')
-                            rval = (rval << 4) + ch - 'A' + 10;
-                        else
                             break;
+                        }
+                        rval = (rval << 4) + digit;
+                        ++pos;
+                        ++count;
+                    }
+                    if (count == 0)
+                    {
+                        throw new EscapeSequenceException (input.substring (start, pos));
                     }
                     currentPos[0] = pos;
                     return (char)rval;
                 }
-
                 default:
                 {
                     if (ch < '0' || ch > '7')
                     {
-                        currentPos[0] = pos;
                         return ch;
                     }
-                    else
+                    // up to 3 octal digits
+                    int rval = ch - '0';
+                    for (int count = 1; count < 3 && pos < input.length (); ++count)
                     {
-                        int rval = ch - '0';
-
-                        if (pos >= input.length ())
+                        char digit = input.charAt (pos);
+                        if (digit < '0' || digit > '7')
                         {
-                            currentPos[0] = pos;
-                            return (char)rval;
+                            break;
                         }
-
-                        ch = input.charAt (pos++);
-                        if ('0' <= ch && ch <= '7')
-                            rval = (rval << 3) + ch - '0';
-                        else
-                        {
-                            currentPos[0] = pos;
-                            return (char)rval;
-                        }
-
-                        if (pos >= input.length ())
-                        {
-                            currentPos[0] = pos;
-                            return (char)rval;
-                        }
-
-                        ch = input.charAt (pos++);
-                        if ('0' <= ch && ch <= '7')
-                            rval = (rval << 3) + ch - '0';
-                        currentPos[0] = pos;
-                        return (char)rval;
+                        rval = (rval << 3) + digit - '0';
+                        ++pos;
                     }
+                    currentPos[0] = pos;
+                    return (char)rval;
                 }
             }
         }

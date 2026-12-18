@@ -1,0 +1,33 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer>
+		<rule>
+			<!-- \a is a bell and \v a vertical tab, not the letters -->
+			<pattern>[\a\v]+</pattern>
+			<action>System.out.println ("bell or vertical tab: " + yyText ().length ());</action>
+		</rule>
+		<rule>
+			<pattern>"\a!"</pattern>
+			<action>System.out.println ("quoted bell");</action>
+		</rule>
+		<rule>
+			<!-- the escape ends where its digits end -->
+			<pattern>\x4g</pattern>
+			<action>System.out.println ("\\x4 then g");</action>
+		</rule>
+		<rule>
+			<!-- every control character but the line feed -->
+			<pattern>[[:cntrl:]]{-}[\n]</pattern>
+			<action>System.out.println ("control: " + (int)yyText ().charAt (0));</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>System.out.println ("*" + (int)yyText ().charAt (0) + "*");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

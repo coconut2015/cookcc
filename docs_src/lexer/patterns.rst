@@ -126,6 +126,8 @@ Escape sequences
 
    * - Escape
      - Character
+   * - ``\a``
+     - Bell (``\007``). (Since 1.0; before, the letter ``a``.)
    * - ``\b``
      - Backspace.
    * - ``\e``
@@ -138,6 +140,8 @@ Escape sequences
      - Carriage return.
    * - ``\t``
      - Tab.
+   * - ``\v``
+     - Vertical tab (``\013``). (Since 1.0; before, the letter ``v``.)
    * - ``\s``
      - Space.
    * - ``\\``
@@ -158,6 +162,12 @@ Escape sequences
    * - ``\u{1f600}``
      - The Unicode character with hexadecimal code ``1f600`` (1 to 6
        digits). (Since 1.0.)
+
+``\B``, ``\E``, ``\F``, ``\N``, ``\R``, ``\S`` and ``\T`` are the same as
+their lower case forms. An octal escape ends at the first character that is
+not an octal digit, and a ``\x`` escape at the first that is not a hexadecimal
+digit, so ``\x4g`` is ``\x04`` followed by ``g``. ``\8``, ``\9``, ``\x`` without a digit
+and ``\u`` without four digits are errors.
 
 A backslash before any other character means that character itself, without
 its special meaning. For example, ``\*`` matches ``*``.

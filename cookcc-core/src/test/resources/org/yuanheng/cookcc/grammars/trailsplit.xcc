@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Trailing context where neither the pattern nor the trailing context has a
+	fixed length.
+-->
+<cookcc>
+	<lexer>
+		<!-- the end of r can also be the start of s -->
+		<rule>
+			<pattern>zx*/xy*</pattern>
+			<action>out.add ("HEAD:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>xy*</pattern>
+			<action>out.add ("TAIL:" + yyText ());</action>
+		</rule>
+		<!-- the DFA for r stops before the end of the match -->
+		<rule>
+			<pattern>[a-z]+/[a-z0-9]*":"</pattern>
+			<action>out.add ("NAME:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>.+/"="[ ]*[0-9]+$</pattern>
+			<action>out.add ("KEY:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>(?i:q+)/Q*!</pattern>
+			<action>out.add ("NOCASE:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>#(?&lt;word&gt;[a-z]+)[0-9]*/[0-9]*;</pattern>
+			<action>out.add ("GROUP:" + yyText () + ":" + yyText ("word"));</action>
+		</rule>
+		<!-- the branches of | meet again, and [a-z] next to e -->
+		<rule>
+			<pattern>(x|[a-z])+e/[a-z]*"!"</pattern>
+			<action>out.add ("E:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]+</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>out.add ("CHAR:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

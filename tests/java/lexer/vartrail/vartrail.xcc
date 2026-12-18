@@ -1,0 +1,51 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer>
+		<rule>
+			<!-- the end of r can also be the start of s -->
+			<pattern><![CDATA[zx*/xy*]]></pattern>
+			<action>System.out.println ("head: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[xy*]]></pattern>
+			<action>System.out.println ("tail: " + yyText ());</action>
+		</rule>
+		<rule>
+			<!-- the longest r whose rest matches s -->
+			<pattern><![CDATA[[a-z]+/[a-z0-9]*":"]]></pattern>
+			<action>System.out.println ("name: " + yyText ());</action>
+		</rule>
+		<rule>
+			<!-- with $ at the end -->
+			<pattern><![CDATA[.+/"="[ ]*[0-9]+$]]></pattern>
+			<action>System.out.println ("key: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[(?i:q+)/Q*!]]></pattern>
+			<action>System.out.println ("nocase: " + yyText ());</action>
+		</rule>
+		<rule>
+			<!-- a named group in r -->
+			<pattern><![CDATA[#(?<word>[a-z]+)[0-9]*/[0-9]*;]]></pattern>
+			<action>System.out.println ("group: " + yyText () + " " + yyText ("word"));</action>
+		</rule>
+		<rule>
+			<!-- the branches of | meet again, and [a-z] next to e -->
+			<pattern><![CDATA[(x|[a-z])+e/[a-z]*"!"]]></pattern>
+			<action>System.out.println ("e: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[[ \t\n]+]]></pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[.]]></pattern>
+			<action>System.out.println ("char: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

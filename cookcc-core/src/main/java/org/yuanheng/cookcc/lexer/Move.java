@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2026, Heng Yuan
+ * Copyright (c) 2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,21 +13,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.yuanheng.cookcc.exception;
+package org.yuanheng.cookcc.lexer;
 
-import java.text.MessageFormat;
+import java.util.BitSet;
 
 /**
+ * A move of an NFA on a set of characters, used by {@link TrailSplitter}.
+ *
  * @author  Heng Yuan
+ * @since   1.0.0
  */
-public class VariableTrailContextException extends ParserException
+class Move
 {
-    private static final long serialVersionUID = -6637599174606828619L;
+    /** the characters */
+    final BitSet chars;
+    /** the number of the state to move to */
+    final int to;
 
-    public static MessageFormat ERROR_MSG = new MessageFormat ("variable head and tail trail context used: {0}");
-
-    public VariableTrailContextException (long lineNumber, String input)
+    Move (BitSet chars, int to)
     {
-        super (lineNumber, ERROR_MSG.format (new Object[]{input}));
+        this.chars = chars;
+        this.to = to;
     }
 }

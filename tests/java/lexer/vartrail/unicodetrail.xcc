@@ -1,0 +1,23 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc unicode="true">
+	<lexer>
+		<rule>
+			<!-- characters above U+FFFF are two chars each -->
+			<pattern><![CDATA[[\u{1f600}x]+/[\u{1f600}y]*!]]></pattern>
+			<action>System.out.println ("head: " + yyLength () + " chars, " + yyText ().codePointCount (0, yyLength ()) + " characters");</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[[ \t\n]+]]></pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[.]]></pattern>
+			<action>System.out.println ("char: " + Integer.toHexString (yyText ().codePointAt (0)));</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

@@ -175,9 +175,20 @@ Trailing context
 ----------------
 
 ``r/s`` matches ``r`` only when it is followed by ``s``, without consuming
-``s``. CookCC supports trailing context when either ``r`` or ``s`` has a fixed
-length, for example ``abc/x*z`` or ``a.*b/xyz``. Trailing context where both
-parts have variable length is not supported.
+``s``. The lexer matches all of ``rs`` and then gives ``s`` back, so it has to
+find where ``r`` ends in the matched text:
+
+- When ``r`` or ``s`` has a fixed length, as in ``abc/x*z`` or ``a.*b/xyz``, it
+  is that distance from the start or the end of the match.
+- Since 1.0, neither part needs a fixed length. The lexer then reads the
+  matched text with two small DFAs, one for ``r`` forward and one for ``s``
+  backward, and ``r`` ends at the end of the longest ``r`` whose rest matches
+  ``s``. This takes a little time each time such a pattern matches, but costs
+  nothing for the other patterns.
+
+For example, ``zx*/xy*`` on ``zxxxyy`` matches ``zxx`` and gives back
+``xyy``. In flex, this is "dangerous trailing context", which can give the
+wrong split.
 
 Because ``/`` is the trailing context operator, match a literal slash with
 ``[/]``, ``\/`` or ``"/"``.
@@ -282,5 +293,3 @@ These flex features are not implemented:
      - Keep the current text and append the next match to it.
    * - ``REJECT``
      - Reject the current match and go on to the next best rule.
-   * - Variable trailing context
-     - Trailing context where both parts have variable length.

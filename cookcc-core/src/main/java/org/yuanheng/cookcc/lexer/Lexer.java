@@ -307,6 +307,11 @@ public class Lexer
                             if (nfa.trailContext != 0)
                                 pattern.setTrailContext (nfa.trailContext);
                             pattern.setTrailWholeChars (lp.isTrailWholeChars ());
+                            if (lp.isVariableTrail ())
+                            {
+                                String[] tables = lp.getTrailTables (m_nfaFactory.getCCL (), pattern.isNocase (), pattern.getLineNumber (), pattern.getPattern ());
+                                pattern.setTrailTables (tables[0], tables[1]);
+                            }
                             pattern.setGroups (lp.getGroups ());
                             pattern.setNewLine (nfa.canMatch ('\n'));
                             pattern.setProperty (PROP_NFA, nfa);

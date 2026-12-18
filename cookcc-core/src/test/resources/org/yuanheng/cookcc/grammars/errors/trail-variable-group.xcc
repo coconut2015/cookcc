@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: a+/(?<b>b+), named groups cannot be used in the trailing context. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[a+/(?<b>b+)]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

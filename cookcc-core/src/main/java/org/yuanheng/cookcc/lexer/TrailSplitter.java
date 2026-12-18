@@ -136,6 +136,29 @@ class TrailSplitter
     }
 
     /**
+     * Checks if a pattern can match the empty string.
+     *
+     * @param   pattern the pattern.
+     * @param   nocase  whether the pattern ignores case.
+     * @return  true if the pattern can match the empty string.
+     */
+    boolean matchesEmpty (ChainPattern pattern, boolean nocase)
+    {
+        NFA start = construct (pattern, nocase);
+        BitSet starts = new BitSet ();
+        starts.set (m_ids.get (start));
+        BitSet first = closure (starts, m_empty);
+        for (int i = first.nextSetBit (0); i >= 0; i = first.nextSetBit (i + 1))
+        {
+            if (m_states.get (i).isAccept ())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Constructs the NFA of a pattern and numbers its states.
      */
     private NFA construct (ChainPattern pattern, boolean nocase)

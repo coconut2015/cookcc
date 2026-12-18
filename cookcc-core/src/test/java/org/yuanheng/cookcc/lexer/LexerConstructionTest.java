@@ -20,10 +20,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -173,6 +170,23 @@ public class LexerConstructionTest
     {
         // The generated lexer finds where the pattern ends with two small DFAs.
         Assertions.assertNotNull (build ("a*/b*", "zx*/xy*", ".|\\n"));
+    }
+
+    @Test
+    public void testEmptyHeadWarning () throws Exception
+    {
+        // the text before the trailing context can be empty
+        Lexer lexer = build ("a*/b*", ".*/\\n", "(a|b?)/c+", "a+/b*", "a/b", "[a-z]+/x*", "z+");
+        List<String> patterns = new ArrayList<String> ();
+        for (Collection<PatternDoc> list : lexer.getEmptyHeadPatterns ().values ())
+        {
+            for (PatternDoc pattern : list)
+            {
+                patterns.add (pattern.getPattern ());
+            }
+        }
+        Assertions.assertEquals (Arrays.asList ("a*/b*", ".*/\\n", "(a|b?)/c+"), patterns);
+        Assertions.assertNull (build ("a+/b*", "a/b", "z*").getEmptyHeadPatterns ());
     }
 
     @Test

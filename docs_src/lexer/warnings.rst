@@ -40,6 +40,19 @@ whose every match is always taken by earlier rules can never match, and
 CookCC warns about it. Usually the fix is to move the rule up.
 `Examples <https://github.com/coconut2015/cookcc/tree/master/tests/java/lexer/unreachable>`__.
 
+No text before the trailing context
+-----------------------------------
+
+.. versionadded:: 1.0
+
+In ``r/s``, if ``r`` can match the empty string, a match can leave no text:
+``a*/b+`` on ``b``, or ``.*/\n`` on an empty line. The lexer then gives
+back everything it matched, and matches the same place again and again
+without end. CookCC warns about such patterns. Make ``r`` match at least one
+character (``a+/b+``), or put a rule first that wins at those places, such as
+``b+`` in this `example
+<https://github.com/coconut2015/cookcc/tree/master/tests/java/lexer/vartrail/emptyhead.xcc>`__.
+
 Multi-line patterns in line mode
 --------------------------------
 

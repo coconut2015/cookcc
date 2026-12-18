@@ -84,6 +84,25 @@ class LexerPattern
     }
 
     /**
+     * Checks if the pattern before the trailing context can match the empty
+     * string.  A match of the whole pattern then can leave no text, and the
+     * lexer matches the same place again and again.
+     *
+     * @param   ccl     the character set of the lexer.
+     * @param   nocase  whether the pattern ignores case.
+     * @return  true if there is trailing context and the pattern before it
+     *          can match the empty string.
+     */
+    public boolean isHeadEmpty (CCL ccl, boolean nocase)
+    {
+        if (m_trailPattern == null || m_pattern.getLength () > 0)
+        {
+            return false;
+        }
+        return new TrailSplitter (ccl, 0, null).matchesEmpty (m_pattern, nocase);
+    }
+
+    /**
      * Builds the tables that find where the pattern ends in a match that
      * includes its trailing context.
      *

@@ -1,0 +1,2 @@
+warning: Following patterns can match no text before the trailing context, and then the lexer loops forever:
+warning: 	<INITIAL>a*/b+

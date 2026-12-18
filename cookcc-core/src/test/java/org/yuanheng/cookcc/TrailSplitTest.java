@@ -67,5 +67,25 @@ public class TrailSplitTest
         check ("qQqQ!", "NOCASE:qQqQ", "CHAR:!");
         check ("#abc123456;", "GROUP:#abc123456:abc", "CHAR:;");
         check ("freeze! xex!", "E:freeze", "CHAR:!", "E:xe", "TAIL:x", "CHAR:!");
+
+        // no match when the trailing context is missing
+        check ("z zy", "CHAR:z", "CHAR:z", "CHAR:y");
+        check ("abc12", "CHAR:a", "CHAR:b", "CHAR:c", "CHAR:1", "CHAR:2");
+        check ("qq", "CHAR:q", "CHAR:q");
+        check ("freeze", "CHAR:f", "CHAR:r", "CHAR:e", "CHAR:e", "CHAR:z", "CHAR:e");
+        // $ needs the end of a line
+        check ("a=1x\n", "CHAR:a", "CHAR:=", "CHAR:1", "TAIL:x");
+        check ("a=1", "CHAR:a", "CHAR:=", "CHAR:1");
+        // empty parts
+        check ("#abc;", "GROUP:#abc:abc", "CHAR:;");
+        check ("zx", "HEAD:z", "TAIL:x");
+        // a match longer than the buffer
+        StringBuilder text = new StringBuilder ("z");
+        for (int i = 0; i < 10000; ++i)
+        {
+            text.append ('x');
+        }
+        String head = text.substring (0, text.length () - 1);
+        check (text.append ("yy").toString (), "HEAD:" + head, "TAIL:xyy");
     }
 }

@@ -97,6 +97,19 @@ public class ProductionParserTest
         Assertions.assertEquals ("Error on line 4: terminal '\\777' is out of range.", ex.toString ());
     }
 
+    /**
+     * Escapes in character terminals.  More than one escape is an error.
+     */
+    @Test
+    public void testCharEscape () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        testCase (parser, "'\\a' '\\v' '\\x4f'", "'\\x7' '\\xb' 'O'");
+        SymbolLibrary lib = new DummySymbolLib ();
+        ParserException ex = Assertions.assertThrows (ParserException.class, () -> new ProductionParser ().parse (lib, 5, "'\\x4g'"));
+        Assertions.assertEquals ("Error on line 5: Unexpected character: '.", ex.toString ());
+    }
+
     @Test
     public void testOr () throws IOException
     {

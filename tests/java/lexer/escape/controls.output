@@ -1,0 +1,9 @@
+quoted bell
+bell or vertical tab: 3
+control: 1
+control: 30
+control: 127
+\x4 then g
+*97*
+*118*
+*10*

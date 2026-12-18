@@ -28,7 +28,7 @@ public class CCLTest
     @Test
     public void escTest () throws EscapeSequenceException
     {
-        Assertions.assertEquals ('a', CCL.esc ("\\abc", new int[]{ 0 }));
+        Assertions.assertEquals ('\007', CCL.esc ("\\abc", new int[]{ 0 }));
         Assertions.assertEquals ('\b', CCL.esc ("\\bc", new int[]{ 0 }));
 
         Assertions.assertEquals ('\1', CCL.esc ("\\1", new int[]{ 0 }));

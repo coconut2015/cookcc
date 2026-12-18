@@ -186,6 +186,9 @@ public class EscapeSequenceTest
         Assertions.assertEquals (1, CCL.esc ("\\18", pos));
         Assertions.assertEquals (2, pos[0]);
         pos[0] = 0;
+        Assertions.assertEquals (1, CCL.esc ("\\1-", pos));
+        Assertions.assertEquals (2, pos[0]);
+        pos[0] = 0;
         Assertions.assertEquals (012, CCL.esc ("\\128", pos));
         Assertions.assertEquals (3, pos[0]);
         pos[0] = 0;

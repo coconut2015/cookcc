@@ -179,39 +179,105 @@ POSIX character classes
 -----------------------
 
 These can be used inside a character class, as in ``[[:digit:]_]``.
+``[:^name:]`` is the opposite class; see `Character class operations`_.
+
+The first twelve are the character classes of POSIX regular expressions
+(`POSIX.1-2024, 9.3.5 RE Bracket Expression
+<https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_03_05>`__).
+Their characters are those of the POSIX locale (`7.3.1.1 LC_CTYPE Category in
+the POSIX Locale
+<https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html>`__),
+which is also what the C function in the third column tests in the C locale.
+flex has the same twelve. ``[:ascii:]`` and ``[:word:]`` are
+CookCC's own and do not work in flex.
 
 .. list-table::
    :header-rows: 1
-   :widths: 25 75
+   :widths: 15 45 15 10 15
 
    * - Class
      - Same as
+     - C function
+     - flex
+     - Standard
    * - ``[:alnum:]``
      - ``[a-zA-Z0-9]``
+     - ``isalnum``
+     - Yes
+     - POSIX
    * - ``[:alpha:]``
      - ``[a-zA-Z]``
+     - ``isalpha``
+     - Yes
+     - POSIX
    * - ``[:blank:]``
      - ``[ \t]``
+     - ``isblank``
+     - Yes
+     - POSIX
    * - ``[:cntrl:]``
      - ``[\x00-\x1f\x7f]``
+     - ``iscntrl``
+     - Yes
+     - POSIX
    * - ``[:digit:]``
      - ``[0-9]``
+     - ``isdigit``
+     - Yes
+     - POSIX
    * - ``[:graph:]``
-     - ``[[:alnum:][:punct:]]``
+     - ``[[:alnum:][:punct:]]``, ``[\x21-\x7e]``
+     - ``isgraph``
+     - Yes
+     - POSIX
    * - ``[:lower:]``
      - ``[a-z]``
+     - ``islower``
+     - Yes
+     - POSIX
    * - ``[:print:]``
-     - ``[[:graph:] ]``
+     - ``[[:graph:] ]``, ``[\x20-\x7e]``
+     - ``isprint``
+     - Yes
+     - POSIX
    * - ``[:punct:]``
      - ``[!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~]``
+     - ``ispunct``
+     - Yes
+     - POSIX
    * - ``[:space:]``
      - ``[ \t\n\x0b\f\r]``
+     - ``isspace``
+     - Yes
+     - POSIX
    * - ``[:upper:]``
      - ``[A-Z]``
+     - ``isupper``
+     - Yes
+     - POSIX
    * - ``[:xdigit:]``
      - ``[a-fA-F0-9]``
+     - ``isxdigit``
+     - Yes
+     - POSIX
+   * - ``[:ascii:]``
+     - ``[\x00-\x7f]``
+     - ``isascii``
+     - No
+     - CookCC
    * - ``[:word:]``
-     - ``[a-zA-Z0-9_]``. Not part of POSIX. (Since 0.4.)
+     - ``[a-zA-Z0-9_]``. (Since 0.4.)
+     -
+     - No
+     - CookCC; ``\w`` in Perl
+
+The classes hold ASCII characters only, in Unicode lexers too: ``[:alpha:]``
+does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``.
+
+.. versionchanged:: 1.0
+   ``[:print:]`` includes the space, as in POSIX; before, it was the same as
+   ``[:graph:]``. ``[:cntrl:]`` and ``[:ascii:]`` hold every character listed
+   above; before, they held only a few of them.
 
 For example, ``[[:alnum:]]``, ``[[:alpha:][:digit:]]``, ``[[:alpha:]0-9]``
 and ``[a-zA-Z0-9]`` are all the same class.

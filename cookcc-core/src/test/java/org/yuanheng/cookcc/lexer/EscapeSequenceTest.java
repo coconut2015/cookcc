@@ -164,8 +164,11 @@ public class EscapeSequenceTest
         Assertions.assertEquals (range (' ', ' ', 9, 9), match ("[[:blank:]]"));
         Assertions.assertEquals (range ('!', '/', ':', '@', '[', '`', '{', '~'), match ("[[:punct:]]"));
         Assertions.assertEquals (range ('!', '~'), match ("[[:graph:]]"));
+        Assertions.assertEquals (range (' ', '~'), match ("[[:print:]]"));
         Assertions.assertEquals (range ('0', '9', 'A', 'F', 'a', 'f'), match ("[[:xdigit:]]"));
         Assertions.assertEquals (range ('0', '9', 'A', 'Z', '_', '_', 'a', 'z'), match ("[[:word:]]"));
+        // ASCII only
+        Assertions.assertEquals (range ('A', 'Z', 'a', 'z'), match ("[[:alpha:]]"));
     }
 
     @Test

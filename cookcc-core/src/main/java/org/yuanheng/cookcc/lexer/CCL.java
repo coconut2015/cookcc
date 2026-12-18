@@ -89,7 +89,7 @@ public class CCL
         ALNUM = parseCCL ("[A-Za-z0-9]");
         PUNCT = parseCCL ("[!\"#$%&'()*+,\\-./:;<=>?@\\[\\\\\\]^_`{|}~]");
         GRAPH = merge (ALNUM.clone (), PUNCT);
-        PRINT = GRAPH;
+        PRINT = merge (GRAPH.clone (), parseCCL ("[ ]"));
         BLANK = parseCCL ("[ \t]");
         CNTRL = parseCCL ("[\\x0-\\x1f\\x7f]");
         XDIGIT = parseCCL ("[0-9a-fA-F]");

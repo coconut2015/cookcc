@@ -123,6 +123,7 @@ the code that CookCC generates belongs to you.
    reference/options
    reference/table-formats
    reference/encoding-detection
+   reference/faq
    reference/troubleshooting
    reference/legacy
    reference/building

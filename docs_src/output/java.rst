@@ -140,12 +140,17 @@ Input
 Call ``setInput (InputStream)`` before ``yyLex ()`` or ``yyParse ()``. The
 lexer reads bytes; for 16-bit characters, see :ref:`java-unicode`.
 
+.. _java-buffer-size:
+
 Buffer size
 ~~~~~~~~~~~
 
 The input buffer starts at 4096 characters and grows by 50% (at least one
 character) whenever a single match does not fit. For inputs with very long matches, call
 ``setBufferSize (n)`` with the size of the input to avoid repeated growth.
+For many short inputs, such as strings already in memory, a buffer of the
+length of the input plus one avoids allocating 4096 characters for each one;
+see :ref:`faq-in-memory`.
 
 .. _java-eob:
 

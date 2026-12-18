@@ -37,7 +37,7 @@ public class Lexer
     private final static String SECTION_LEXER = "lexer";
 
     public static MessageFormat WARN_NO_RULES = new MessageFormat ("no rules for state: {0}");
-    public static String WARN_INCOMPLETE_STATE = "Following states have do not have patterns that cover all character sets:";
+    public static String WARN_INCOMPLETE_STATE = "The following states do not have patterns that cover all character sets:";
     public static String WARN_MULTILINE  = "Following patterns span multiple lines and the lexer is in line mode:";
     public static String WARN_CANNOT_MATCH = "Following patterns can never be matched:";
     public static String WARN_BACKUP = "Following patterns require backup:";

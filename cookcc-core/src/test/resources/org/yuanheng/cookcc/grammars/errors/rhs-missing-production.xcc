@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: ParserException: Error: Missing production for non-terminal t. -->
+<!-- expect: ParserException: Error on line 13: Missing production for non-terminal t. -->
 <cookcc>
 	<tokens>A B</tokens>
 	<lexer>

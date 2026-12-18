@@ -99,6 +99,10 @@ public class Parser implements SymbolLibrary
     private final Map<Integer, String> m_symbolMap = new TreeMap<Integer, String> ();
     /** how the user wrote the internal symbols, such as A+ */
     private final Map<Integer, String> m_internalNames = new HashMap<Integer, String> ();
+    /** for each non-terminal, the first right-hand side that uses it */
+    private final Map<Integer, RhsDoc> m_firstUse = new HashMap<Integer, RhsDoc> ();
+    /** for each internal rule, such as those of A+, the right-hand side it was made from */
+    private final Map<RhsDoc, RhsDoc> m_origins = new IdentityHashMap<RhsDoc, RhsDoc> ();
     // for a given symbol, its productions
     private final Map<Integer, Production[]> m_productionMap = new HashMap<Integer, Production[]> ();
 
@@ -183,8 +187,19 @@ public class Parser implements SymbolLibrary
         // make sure all the non-terminals have its production
         for (int i = 0; i < m_nonTerminalCount; ++i)
         {
-            if (m_productionMap.get (i + m_maxTerminal + 1) == null)
-                throw new ParserException (0, "Missing production for non-terminal " + m_symbolMap.get (i + m_maxTerminal + 1));
+            int symbol = i + m_maxTerminal + 1;
+            if (m_productionMap.get (symbol) == null)
+            {
+                // shown at the first right-hand side that uses it
+                RhsDoc rhs = m_firstUse.get (symbol);
+                long lineNumber = 0;
+                if (rhs != null)
+                {
+                    lineNumber = rhs.getLineNumber ();
+                    Main.setErrorSource ("rhs", rhs.getCallerId (), -1, lineNumber);
+                }
+                throw new ParserException (lineNumber, "Missing production for non-terminal " + m_symbolMap.get (symbol));
+            }
         }
 
 
@@ -329,7 +344,9 @@ public class Parser implements SymbolLibrary
                     rhsDoc.internalSetTranslatedTerms (singleRule.getTerms ());
                 }
 
+                int newRules = internalRules.size ();
                 singleRule.addNewRules (internalRules, this, parserDoc, productionCounter);
+                setOrigin (internalRules, newRules, rhsDoc);
                 rhsDoc.setCaseValue (singleRule.caseValue);
             }
         }
@@ -338,13 +355,32 @@ public class Parser implements SymbolLibrary
         for (int i = 0; i < internalRules.size (); ++i)
         {
             SingleRule singleRule = internalRules.get (i);
+            int newRules = internalRules.size ();
             singleRule.addNewRules (internalRules, this, parserDoc, productionCounter);
+            setOrigin (internalRules, newRules, m_origins.get (singleRule.getRhsDoc ()));
         }
 
         // now combine all the rules
         rules.addAll (internalRules);
 
         return rules;
+    }
+
+    /**
+     * Records the right-hand side that the internal rules from index start on
+     * were made from, such as the one with <code>A+</code> for the rules of
+     * <code>A+</code>.
+     *
+     * @param   rules   the internal rules.
+     * @param   start   the first new rule.
+     * @param   origin  the right-hand side in the grammar.
+     */
+    private void setOrigin (ArrayList<SingleRule> rules, int start, RhsDoc origin)
+    {
+        for (int i = start; i < rules.size (); ++i)
+        {
+            m_origins.put (rules.get (i).getRhsDoc (), origin);
+        }
     }
 
     /**
@@ -378,6 +414,11 @@ public class Parser implements SymbolLibrary
                 {
                     m_symbolMap.put (v, s.getName ());
                 }
+            }
+            else if (!m_firstUse.containsKey (v))
+            {
+                RhsDoc origin = m_origins.get (singleRule.getRhsDoc ());
+                m_firstUse.put (v, origin != null ? origin : singleRule.getRhsDoc ());
             }
         }
         production.setProduction (prod);

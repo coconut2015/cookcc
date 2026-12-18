@@ -245,6 +245,53 @@ public class XtxTest
         Assertions.assertFalse (error.hasAttribute ("offset"), xtx);
     }
 
+    private String parserGrammar (String rhs)
+    {
+        return "<?xml version=\"1.0\"?>\n<cookcc><tokens>A</tokens>\n<parser>\n<grammar rule=\"s\">\n" + rhs +
+            "\n</grammar></parser></cookcc>\n";
+    }
+
+    /**
+     * A non-terminal without a production is shown at the first right-hand
+     * side that uses it, also when it is used inside A*, A+, A? or a group.
+     */
+    @Test
+    public void testMissingProductionHasRhs () throws Exception
+    {
+        String[] cases = { "<rhs id=\"first\">A t</rhs>\n<rhs id=\"second\">t A</rhs>",
+                           "<rhs id=\"first\">A t*</rhs>",
+                           "<rhs id=\"first\">A t+</rhs>",
+                           "<rhs id=\"first\">A t?</rhs>",
+                           "<rhs id=\"first\">A (A t)*</rhs>",
+                           "<rhs id=\"first\">A (A | t)</rhs>" };
+        for (String c : cases)
+        {
+            String xtx = xtx (writeFile ("missing.xcc", parserGrammar (c)));
+            Element error = firstMessage (xtx, "error");
+            Assertions.assertEquals ("parser", error.getAttribute ("section"), c);
+            Assertions.assertEquals ("rhs", error.getAttribute ("type"), c);
+            Assertions.assertEquals ("first", error.getAttribute ("id"), c);
+            Assertions.assertEquals ("5", error.getAttribute ("line"), c);
+            Assertions.assertTrue (error.getTextContent ().contains ("Missing production for non-terminal t"), xtx);
+        }
+
+        // without an id, the line still says where
+        String xtx = xtx (writeFile ("missing.xcc", parserGrammar ("<rhs>A\nt</rhs>")));
+        Element error = firstMessage (xtx, "error");
+        Assertions.assertFalse (error.hasAttribute ("id"), xtx);
+        Assertions.assertEquals ("5", error.getAttribute ("line"), xtx);
+    }
+
+    /**
+     * A grammar whose non-terminals all have productions has no error.
+     */
+    @Test
+    public void testNoMissingProduction () throws Exception
+    {
+        String xtx = xtx (writeFile ("complete.xcc", parserGrammar ("<rhs>A t*</rhs>\n</grammar><grammar rule=\"t\"><rhs>A</rhs>")));
+        Assertions.assertTrue (XtxReader.children (XtxReader.child (XtxReader.parse (xtx), "messages"), "error").isEmpty (), xtx);
+    }
+
     /**
      * The id of a rule is the id of its patterns that have none; a pattern's
      * own id wins.

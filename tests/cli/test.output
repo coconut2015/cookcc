@@ -44,4 +44,4 @@ exit=1
 error: nosuch.y (No such file or directory)
 ### cookcc missingprod.y
 exit=1
-error: Error: Missing production for non-terminal t.
+error: Error on line 3: Missing production for non-terminal t.

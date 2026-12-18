@@ -19,8 +19,8 @@ Java processes escape sequences in string literals before CookCC sees the
 pattern, so every backslash must be doubled: ``"[ \\t\\r\\n]+"``. A single
 ``"\n"`` puts a real newline character into the pattern.
 
-``Following states have do not have patterns that cover all character sets``
-----------------------------------------------------------------------------
+``The following states do not have patterns that cover all character sets``
+---------------------------------------------------------------------------
 
 Some characters are not matched by any rule in the listed states, and the
 lexer would copy them to standard output. Add a catch-all rule such as

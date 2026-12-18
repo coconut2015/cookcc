@@ -55,6 +55,10 @@ class LexerPattern
     {
         if (m_trailPattern == null)
             return 0;
+        if (isVariableTrail ())
+        {
+            return NFA.TRAIL_VAR;
+        }
         if (m_pattern.getLength () > 0)
             return NFA.getTrailContext (m_pattern.getLength (), true, false);
         if (!isTrailWholeChars ())
@@ -62,6 +66,58 @@ class LexerPattern
         if (m_pattern.getCharCount () > 0)
             return NFA.getTrailContext (m_pattern.getCharCount (), true, false);
         return NFA.getTrailContext (m_trailPattern.getCharCount (), false, true);
+    }
+
+    /**
+     * Checks if neither the pattern nor its trailing context has a fixed
+     * length, in <code>char</code>s or in whole characters.  The generated
+     * lexer then finds where the pattern ends with the tables from
+     * {@link #getTrailTables(CCL, boolean, long, String)}.
+     *
+     * @return  true if neither part has a fixed length.
+     */
+    public boolean isVariableTrail ()
+    {
+        return m_trailPattern != null &&
+               m_pattern.getLength () < 0 && m_pattern.getCharCount () < 0 &&
+               m_trailPattern.getLength () < 0 && m_trailPattern.getCharCount () < 0;
+    }
+
+    /**
+     * Checks if the pattern before the trailing context can match the empty
+     * string.  A match of the whole pattern then can leave no text, and the
+     * lexer matches the same place again and again.
+     *
+     * @param   ccl     the character set of the lexer.
+     * @param   nocase  whether the pattern ignores case.
+     * @return  true if there is trailing context and the pattern before it
+     *          can match the empty string.
+     */
+    public boolean isHeadEmpty (CCL ccl, boolean nocase)
+    {
+        if (m_trailPattern == null || m_pattern.getLength () > 0)
+        {
+            return false;
+        }
+        return new TrailSplitter (ccl, 0, null).matchesEmpty (m_pattern, nocase);
+    }
+
+    /**
+     * Builds the tables that find where the pattern ends in a match that
+     * includes its trailing context.
+     *
+     * @param   ccl         the character set of the lexer.
+     * @param   nocase      whether the pattern ignores case.
+     * @param   lineNumber  the line number of the pattern, for errors.
+     * @param   input       the pattern, for errors.
+     * @return  the DFA of the pattern, which reads forward, and the DFA of
+     *          the trailing context, which reads backward.  See
+     *          {@link TrailSplitter}.
+     */
+    public String[] getTrailTables (CCL ccl, boolean nocase, long lineNumber, String input)
+    {
+        TrailSplitter splitter = new TrailSplitter (ccl, lineNumber, input);
+        return new String[] { splitter.buildForward (m_pattern, nocase), splitter.buildBackward (m_trailPattern, nocase) };
     }
 
     /**

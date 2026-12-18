@@ -113,12 +113,6 @@ class PatternParser extends PatternScanner
 	{
 		if (trailPattern != null)
 		{
-			if (pattern.getLength () < 0 && pattern.getCharCount () < 0 &&
-				trailPattern.getLength () < 0 && trailPattern.getCharCount () < 0)
-			{
-				throw new VariableTrailContextException (m_lineNumber, m_input);
-			}
-
 			if (trailPattern.hasSubExpression ())
 			{
 				throw new LexerException (m_lineNumber, m_input, "named groups cannot be used in the trailing context");

@@ -1,0 +1,25 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/src/resources/cookcc.dtd">
+<cookcc>
+	<lexer>
+		<rule>
+			<!-- comes first, so that it wins on a "b" that has no "a" before it -->
+			<pattern><![CDATA[b+]]></pattern>
+			<action>System.out.println ("b: " + yyText ());</action>
+		</rule>
+		<rule>
+			<!-- a* can be empty: CookCC warns, since without the rule above the
+				lexer would match no text on a "b" again and again -->
+			<pattern><![CDATA[a*/b+]]></pattern>
+			<action>System.out.println ("a: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[.|\n]]></pattern>
+			<action>System.out.println ("char: " + yyText ().trim ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

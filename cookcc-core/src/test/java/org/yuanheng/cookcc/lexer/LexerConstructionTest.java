@@ -20,10 +20,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -35,7 +32,6 @@ import org.yuanheng.cookcc.doc.LexerStateDoc;
 import org.yuanheng.cookcc.doc.PatternDoc;
 import org.yuanheng.cookcc.exception.LexerException;
 import org.yuanheng.cookcc.exception.UnknownNameException;
-import org.yuanheng.cookcc.exception.VariableTrailContextException;
 import org.yuanheng.cookcc.input.xml.XmlParser;
 
 /**
@@ -172,8 +168,39 @@ public class LexerConstructionTest
     @Test
     public void testVariableLengthTrailingContext () throws Exception
     {
-        // Either the pattern or its trailing context must have a fixed length.
-        Assertions.assertThrows (VariableTrailContextException.class, () -> build ("a*/b*"));
+        // The generated lexer finds where the pattern ends with two small DFAs.
+        Assertions.assertNotNull (build ("a*/b*", "zx*/xy*", ".|\\n"));
+    }
+
+    @Test
+    public void testEmptyHeadWarning () throws Exception
+    {
+        // the text before the trailing context can be empty
+        Lexer lexer = build ("a*/b*", ".*/\\n", "(a|b?)/c+", "a+/b*", "a/b", "[a-z]+/x*", "z+");
+        List<String> patterns = new ArrayList<String> ();
+        for (Collection<PatternDoc> list : lexer.getEmptyHeadPatterns ().values ())
+        {
+            for (PatternDoc pattern : list)
+            {
+                patterns.add (pattern.getPattern ());
+            }
+        }
+        Assertions.assertEquals (Arrays.asList ("a*/b*", ".*/\\n", "(a|b?)/c+"), patterns);
+        Assertions.assertNull (build ("a+/b*", "a/b", "z*").getEmptyHeadPatterns ());
+    }
+
+    @Test
+    public void testTrailingContextTableTooLarge () throws Exception
+    {
+        // 128 separate characters in each of 200 states do not fit in a string
+        StringBuilder set = new StringBuilder ("[");
+        for (int ch = 0; ch < 256; ch += 2)
+        {
+            set.append (String.format ("\\x%02x", ch));
+        }
+        set.append ("]{1,200}/x+");
+        LexerException ex = Assertions.assertThrows (LexerException.class, () -> build (set.toString ()));
+        Assertions.assertTrue (ex.toString ().contains ("too large"), ex.toString ());
     }
 
     @Test

@@ -38,6 +38,7 @@ public class Lexer
     public static String WARN_MULTILINE  = "Following patterns span multiple lines and the lexer is in line mode:";
     public static String WARN_CANNOT_MATCH = "Following patterns can never be matched:";
     public static String WARN_BACKUP = "Following patterns require backup:";
+    public static String WARN_EMPTY_HEAD = "Following patterns can match no text before the trailing context, and then the lexer loops forever:";
 
     private final static String PROP_LEXER = "Lexer";
     private final static String PROP_NFA = "NFA";
@@ -89,6 +90,18 @@ public class Lexer
                         Main.warn ("\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ());
                 }
             }
+            Map<LexerStateDoc, Collection<PatternDoc>> emptyHeadPatterns = lexer.getEmptyHeadPatterns ();
+            if (emptyHeadPatterns != null)
+            {
+                Main.warn (WARN_EMPTY_HEAD);
+                for (LexerStateDoc lexerStateDoc : emptyHeadPatterns.keySet ())
+                {
+                    for (PatternDoc patternDoc : emptyHeadPatterns.get (lexerStateDoc))
+                    {
+                        Main.warn ("\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ());
+                    }
+                }
+            }
             if (lexer.hasBackup () && lexerDoc.isWarnBackup ())
             {
                 Main.warn (WARN_BACKUP);
@@ -125,6 +138,7 @@ public class Lexer
     private Map<LexerStateDoc, Collection<PatternDoc>> m_multiLinePatterns;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_backupPatterns;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_unusedPatterns;
+    private Map<LexerStateDoc, Collection<PatternDoc>> m_emptyHeadPatterns;
     private Set<LexerStateDoc> m_incompleteStates;
 
     private PrintStream m_out;
@@ -307,6 +321,15 @@ public class Lexer
                             if (nfa.trailContext != 0)
                                 pattern.setTrailContext (nfa.trailContext);
                             pattern.setTrailWholeChars (lp.isTrailWholeChars ());
+                            if (lp.isVariableTrail ())
+                            {
+                                String[] tables = lp.getTrailTables (m_nfaFactory.getCCL (), pattern.isNocase (), pattern.getLineNumber (), pattern.getPattern ());
+                                pattern.setTrailTables (tables[0], tables[1]);
+                            }
+                            if (lp.isHeadEmpty (m_nfaFactory.getCCL (), pattern.isNocase ()))
+                            {
+                                addEmptyHeadPattern (lexerState, pattern);
+                            }
                             pattern.setGroups (lp.getGroups ());
                             pattern.setNewLine (nfa.canMatch ('\n'));
                             pattern.setProperty (PROP_NFA, nfa);
@@ -764,6 +787,33 @@ public class Lexer
     public Map<LexerStateDoc, Collection<PatternDoc>> getUnusedPatterns ()
     {
         return m_unusedPatterns;
+    }
+
+    /**
+     * Gets the patterns with trailing context whose part before the trailing
+     * context can match the empty string.
+     *
+     * @return  the patterns by the state where they are first used, or null if
+     *          there are none.
+     */
+    public Map<LexerStateDoc, Collection<PatternDoc>> getEmptyHeadPatterns ()
+    {
+        return m_emptyHeadPatterns;
+    }
+
+    private void addEmptyHeadPattern (LexerStateDoc lexerState, PatternDoc pattern)
+    {
+        if (m_emptyHeadPatterns == null)
+        {
+            m_emptyHeadPatterns = new LinkedHashMap<LexerStateDoc, Collection<PatternDoc>> ();
+        }
+        Collection<PatternDoc> list = m_emptyHeadPatterns.get (lexerState);
+        if (list == null)
+        {
+            list = new ArrayList<PatternDoc> ();
+            m_emptyHeadPatterns.put (lexerState, list);
+        }
+        list.add (pattern);
     }
 
     public Map<LexerStateDoc, Collection<PatternDoc>> getBackupPatterns ()

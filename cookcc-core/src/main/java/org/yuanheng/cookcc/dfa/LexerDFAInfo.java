@@ -273,6 +273,28 @@ public class LexerDFAInfo
     }
 
     /**
+     * Checks if any pattern has trailing context where neither part has a
+     * fixed length.
+     *
+     * @return  true if the lexer needs the code that finds where such a
+     *          pattern ends.
+     */
+    public boolean getTrailSplits ()
+    {
+        for (RuleDoc rule : getCases ())
+        {
+            for (PatternDoc pattern : rule.getPatterns ())
+            {
+                if (pattern.getTrailHead () != null)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Checks if the place of any named group is a number of whole characters
      * from another place.
      *

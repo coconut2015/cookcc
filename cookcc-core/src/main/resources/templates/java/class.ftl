@@ -489,6 +489,10 @@ ${generated}
 	// the token length when it was matched, which yyLess () does not change
 	private int _yyGroupLength;
 </#if>
+<#if lexer.trailSplits>
+	// the places where the text of a rule with variable trailing context can end
+	private boolean[] _yyTrailEnds = new boolean[0];
+</#if>
 
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
@@ -1174,6 +1178,61 @@ ${generated}
 
 	</#if>
 </#if>
+<#if lexer.trailSplits>
+	// finds where the text of a rule with variable trailing context, r/s, ends:
+	// at the end of the longest r whose rest matches s.  head is a DFA for r,
+	// tail a DFA for s that reads backward.  Each state is at an offset in the
+	// string: 1 if it accepts, the number of ranges, then the first character,
+	// the last character and the next state of each range.
+	private int yyTrailSplit (String head, String tail)
+	{
+		int length = _yyLength;
+		if (_yyTrailEnds.length <= length)
+		{
+			_yyTrailEnds = new boolean[length + 1];
+		}
+		boolean[] ends = _yyTrailEnds;
+		int state = 0;
+		int pos = 0;
+		for (;;)
+		{
+			ends[pos] = head.charAt (state) != 0;
+			if (pos == length || (state = yyTrailMove (head, state, _yyBuffer[_yyTextStart + pos]<#if !unicode> & 0xff</#if>)) < 0)
+			{
+				break;
+			}
+			++pos;
+		}
+		int limit = pos;
+		state = 0;
+		for (pos = length; ; --pos)
+		{
+			if (tail.charAt (state) != 0 && pos <= limit && ends[pos])
+			{
+				return pos;
+			}
+			if (pos == 0 || (state = yyTrailMove (tail, state, _yyBuffer[_yyTextStart + pos - 1]<#if !unicode> & 0xff</#if>)) < 0)
+			{
+				return length;
+			}
+		}
+	}
+
+	// moves a DFA of yyTrailSplit () on a character; -1 if it cannot
+	private static int yyTrailMove (String dfa, int state, int ch)
+	{
+		int end = state + 2 + 3 * dfa.charAt (state + 1);
+		for (int i = state + 2; i < end; i += 3)
+		{
+			if (ch >= dfa.charAt (i) && ch <= dfa.charAt (i + 1))
+			{
+				return dfa.charAt (i + 2);
+			}
+		}
+		return -1;
+	}
+
+</#if>
 	/**
 	 * Get the current text token's length.  Actions specified in the CookCC file
 	 * can directly access the variable _yyLength.
@@ -1830,6 +1889,9 @@ ${generated}
 						// the length is in characters, which can be one or two chars each
 						_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
 						_yyLength = _yyMatchStart - _yyTextStart;
+				<#elseif p.trailHead??>
+						_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
+						_yyMatchStart = _yyTextStart + _yyLength;
 				<#elseif p.trailContext != 0 && p.trailContext != 3>
 					<#if (p.trailContext % 2) == 1>
 						_yyLength = ${p.trailLength};
@@ -2100,6 +2162,9 @@ ${generated}
 					// the length is in characters, which can be one or two chars each
 					_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
 					_yyLength = _yyMatchStart - _yyTextStart;
+			<#elseif p.trailHead??>
+					_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
+					_yyMatchStart = _yyTextStart + _yyLength;
 			<#elseif p.trailContext != 0 && p.trailContext != 3>
 				<#if (p.trailContext % 2) == 1>
 					_yyLength = ${p.trailLength};

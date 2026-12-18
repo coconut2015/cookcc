@@ -39,6 +39,8 @@ public class PatternDoc extends TreeDoc
     private boolean m_internal;
     private int m_trailContext;
     private boolean m_trailWholeChars;
+    private String m_trailHead;
+    private String m_trailTail;
     private boolean m_newLine;
     private List<PatternGroup> m_groups = Collections.emptyList ();
     private long m_lineNumber;
@@ -169,6 +171,43 @@ public class PatternDoc extends TreeDoc
     public boolean isTrailWholeChars ()
     {
         return m_trailWholeChars;
+    }
+
+    /**
+     * This is an internal function which is called after processing the pattern
+     * to set the tables that find where the pattern ends, when neither the
+     * pattern nor its trailing context has a fixed length.
+     *
+     * @param   head    the DFA of the pattern, which reads forward.
+     * @param   tail    the DFA of the trailing context, which reads backward.
+     */
+    public void setTrailTables (String head, String tail)
+    {
+        m_trailHead = head;
+        m_trailTail = tail;
+    }
+
+    /**
+     * Gets the DFA of the pattern for finding where it ends, when neither the
+     * pattern nor its trailing context has a fixed length.
+     *
+     * @return  the DFA of the pattern, or null if it is not needed.
+     */
+    public String getTrailHead ()
+    {
+        return m_trailHead;
+    }
+
+    /**
+     * Gets the DFA of the trailing context for finding where the pattern ends,
+     * when neither the pattern nor its trailing context has a fixed length.
+     *
+     * @return  the DFA of the trailing context, which reads backward, or null
+     *          if it is not needed.
+     */
+    public String getTrailTail ()
+    {
+        return m_trailTail;
     }
 
     /**

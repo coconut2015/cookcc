@@ -1,0 +1,25 @@
+head: zxx
+tail: xyy
+head: z
+tail: x
+head: z
+tail: xy
+name: abc
+char: 1
+char: 2
+char: :
+name: ab
+char: :
+key: key a=b 
+char: =
+char: 4
+char: 2
+nocase: qQqQ
+char: !
+group: #abc123456 abc
+char: ;
+e: freeze
+char: !
+e: xe
+tail: x
+char: !

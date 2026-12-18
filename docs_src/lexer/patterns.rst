@@ -76,8 +76,7 @@ Patterns
    * - ``r|s``
      - Either ``r`` or ``s``.
    * - ``r/s``
-     - ``r``, but only when followed by ``s``; ``s`` is not consumed. Either
-       ``r`` or ``s`` must have a fixed length. See
+     - ``r``, but only when followed by ``s``; ``s`` is not consumed. See
        :ref:`lexer-trailing-context`.
    * - ``^r``
      - ``r`` at the beginning of a line or of the input.

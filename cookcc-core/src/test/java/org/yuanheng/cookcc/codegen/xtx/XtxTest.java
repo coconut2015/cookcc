@@ -348,39 +348,58 @@ public class XtxTest
     }
 
     /**
-     * The Java code is the same with and without the trip through XTX.
+     * The Java code is the same with and without the trip through XTX, with
+     * each kind of table.
      */
     @Test
     public void testRoundTrip () throws Exception
     {
         String[] names = { "calc.xcc", "groups.xcc", "trailsplit.xcc", "names.xcc", "positions-parser.xcc" };
+        String[][] tables = { {}, { "-lexertable", "full", "-defaultreduce" },
+                              { "-lexertable", "compressed", "-parsertable", "compressed" },
+                              { "-lexertable", "compressed", "-parsertable", "compressed", "-defaultreduce", "-unicode" } };
         for (String name : names)
         {
-            File grammar = GeneratedCode.grammar (name);
-            File direct = new File (m_folder, "direct");
-            File via = new File (m_folder, "via");
-            direct.mkdirs ();
-            via.mkdirs ();
-            Main.run (new String[]{ "-d", direct.getPath (), "-class", "Lexer", grammar.getPath () });
-            String old = System.getProperty (XtxRoundTrip.PROP_VIAXTX);
-            System.setProperty (XtxRoundTrip.PROP_VIAXTX, "true");
-            try
+            for (String[] table : tables)
             {
-                Main.run (new String[]{ "-d", via.getPath (), "-class", "Lexer", grammar.getPath () });
+                roundTrip (name, table);
             }
-            finally
-            {
-                if (old == null)
-                {
-                    System.clearProperty (XtxRoundTrip.PROP_VIAXTX);
-                }
-                else
-                {
-                    System.setProperty (XtxRoundTrip.PROP_VIAXTX, old);
-                }
-            }
-            Assertions.assertEquals (readFile (new File (direct, "Lexer.java")), readFile (new File (via, "Lexer.java")), name);
         }
+    }
+
+    private void roundTrip (String name, String[] table) throws Exception
+    {
+        File grammar = GeneratedCode.grammar (name);
+        File direct = new File (m_folder, "direct");
+        File via = new File (m_folder, "via");
+        direct.mkdirs ();
+        via.mkdirs ();
+        List<String> args = new ArrayList<String> (Arrays.asList (table));
+        args.addAll (Arrays.asList ("-class", "Lexer", grammar.getPath ()));
+        List<String> directArgs = new ArrayList<String> (Arrays.asList ("-d", direct.getPath ()));
+        directArgs.addAll (args);
+        List<String> viaArgs = new ArrayList<String> (Arrays.asList ("-d", via.getPath ()));
+        viaArgs.addAll (args);
+        Main.run (directArgs.toArray (new String[directArgs.size ()]));
+        String old = System.getProperty (XtxRoundTrip.PROP_VIAXTX);
+        System.setProperty (XtxRoundTrip.PROP_VIAXTX, "true");
+        try
+        {
+            Main.run (viaArgs.toArray (new String[viaArgs.size ()]));
+        }
+        finally
+        {
+            if (old == null)
+            {
+                System.clearProperty (XtxRoundTrip.PROP_VIAXTX);
+            }
+            else
+            {
+                System.setProperty (XtxRoundTrip.PROP_VIAXTX, old);
+            }
+        }
+        Assertions.assertEquals (readFile (new File (direct, "Lexer.java")), readFile (new File (via, "Lexer.java")),
+                                 name + " " + Arrays.toString (table));
     }
 
     /**

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,31 @@ import java.util.HashMap;
 public abstract class TreeDoc
 {
     private HashMap<String, Object> m_properties;
+    private String m_id;
+
+    /**
+     * Sets the id that the caller gave this element in the input.  CookCC
+     * does not interpret it; it only copies it to its output and to messages
+     * about the element.
+     *
+     * @param   id  the id, or null for none.
+     * @since   1.0
+     */
+    public void setCallerId (String id)
+    {
+        m_id = id;
+    }
+
+    /**
+     * Gets the id that the caller gave this element in the input.
+     *
+     * @return  the id, or null if there is none.
+     * @since   1.0
+     */
+    public String getCallerId ()
+    {
+        return m_id;
+    }
 
     public void setProperty (String property, Object value)
     {

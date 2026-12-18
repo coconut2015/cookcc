@@ -82,6 +82,15 @@ class PatternParser extends PatternScanner
 	/** Names of the shortcuts being expanded, one per pushed input. */
 	private final ArrayList<String> m_shortcuts = new ArrayList<String> ();
 
+	/** Where the current token starts in the pattern, in chars. */
+	private int m_tokenStart;
+	/** Where the current token ends in the pattern, in chars. */
+	private int m_tokenEnd;
+	/** Where the character class being read starts in the pattern. */
+	private int m_cclStart;
+	/** Where the outermost shortcut being expanded is named in the pattern. */
+	private int m_shortcutStart;
+
 	public PatternParser (Lexer lexer, CCL ccl)
 	{
 		m_lexer = lexer;
@@ -104,7 +113,7 @@ class PatternParser extends PatternScanner
 	{
 		if (ch >= m_ccl.CHAR_COUNT)
 		{
-			throw new LexerException (m_lineNumber, m_input, "Character " + text + " is out of range.");
+			throw new LexerException (m_lineNumber, m_input, "Character " + text + " is out of range");
 		}
 		return ch;
 	}
@@ -118,6 +127,41 @@ class PatternParser extends PatternScanner
 				throw new LexerException (m_lineNumber, m_input, "named groups cannot be used in the trailing context");
 			}
 		}
+	}
+
+	/**
+	 * Notes where the token just matched is in the pattern.  Each lexer
+	 * action calls it first.  The text of a shortcut being expanded is not
+	 * part of the pattern, so its tokens are not counted.
+	 */
+	private void mark ()
+	{
+		if (yyInputStackSize () == 0)
+		{
+			m_tokenStart = m_tokenEnd;
+			m_tokenEnd += yyLength ();
+		}
+	}
+
+	/**
+	 * Gets where in the pattern the last error was found, for messages that
+	 * point at it: the start of the token at which it was found.  An error in
+	 * a character class is at its <code>[</code>, and one in the text of a
+	 * shortcut is where the pattern names the shortcut.
+	 *
+	 * @return	the offset in chars from the start of the pattern.
+	 */
+	int getErrorOffset ()
+	{
+		if (yyInputStackSize () > 0)
+		{
+			return m_shortcutStart;
+		}
+		if (m_cclBuffer != null && m_cclBuffer.length () > 0)
+		{
+			return m_cclStart;
+		}
+		return m_tokenStart;
 	}
 
 	/**
@@ -152,10 +196,18 @@ class PatternParser extends PatternScanner
 		m_input = text;
 		setInput (new StringReader (text));
 		m_shortcuts.clear ();
+		m_tokenStart = 0;
+		m_tokenEnd = 0;
+		if (m_cclBuffer != null)
+		{
+			m_cclBuffer.setLength (0);
+		}
 		if (yyParse () != 0)
 		{
 			throw new LexerException (lineNumber, text, "parse error");
 		}
+		// later errors are about the whole pattern
+		m_tokenStart = -1;
 		LexerPattern p = m_pattern;
 		p.setPrecedence (precedence);
 		p.setGroups (new GroupLocator (m_ccl, lineNumber, text, nocase).locate (p.getPattern ()));
@@ -186,6 +238,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "^'^'")
 	void scanBOL ()
 	{
+		mark ();
 		m_bol = true;
 	}
 
@@ -202,23 +255,27 @@ class PatternParser extends PatternScanner
 	})
 	void scanSymbol ()
 	{
+		mark ();
 	}
 
 	@Lex (pattern = "'.'", token = "DOT")
 	boolean[] scanDot ()
 	{
+		mark ();
 		return m_dotAll ? m_ccl.ALL : m_ccl.ANY;
 	}
 
 	@Lex (pattern = "'('", token = "LPAREN")
 	void scanLeftParen ()
 	{
+		mark ();
 		m_dotAllStack.add (m_dotAll);
 	}
 
 	@Lex (pattern = "')'", token = "RPAREN")
 	void scanRightParen ()
 	{
+		mark ();
 		if (!m_dotAllStack.isEmpty ())
 		{
 			m_dotAll = m_dotAllStack.remove (m_dotAllStack.size () - 1);
@@ -234,6 +291,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'(?'[is]*('-'[is]*)?':'", token = "LFLAGS")
 	Boolean scanFlagsStart ()
 	{
+		mark ();
 		m_dotAllStack.add (m_dotAll);
 
 		Boolean nocase = null;
@@ -259,6 +317,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'(?#'[^)]*')'")
 	void scanComment ()
 	{
+		mark ();
 		// a ^ after the comment still means the beginning of a line
 		setBOL (isBOL ());
 	}
@@ -266,6 +325,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'(?<'[a-zA-Z][a-zA-Z0-9]*'>'", token = "LGROUP")
 	String scanGroupStart ()
 	{
+		mark ();
 		m_dotAllStack.add (m_dotAll);
 		String text = yyText ();
 		return text.substring (3, text.length () - 1);    // remove (?< and >
@@ -274,6 +334,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'(?<'[a-zA-Z0-9_$][^>]*'>'")
 	void scanBadGroupName ()
 	{
+		mark ();
 		String text = yyText ();
 		throw new LexerException (m_lineNumber, m_input, "invalid group name " + text.substring (3, text.length () - 1)
 								  + ".  A name is a letter followed by letters and digits");
@@ -289,6 +350,7 @@ class PatternParser extends PatternScanner
 	})
 	void scanUnsupportedGroup ()
 	{
+		mark ();
 		String text = yyText ();
 		String msg = text + " is not supported";
 		if (text.startsWith ("(?#"))
@@ -337,7 +399,9 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'['")
 	void scanCCLStart ()
 	{
+		mark ();
 		begin ("CCLSTATE");
+		m_cclStart = m_tokenStart;
 		if (m_cclBuffer == null)
 			m_cclBuffer = new StringBuffer ();
 		else
@@ -348,18 +412,21 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\'([0-9]{1,3})", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanOct ()
 	{
+		mark ();
 		return checkChar (CCL.parseOct (yyText (), m_lineNumber, m_input), yyText ());
 	}
 
 	@Lex (pattern = "'\\\\x'[a-fA-F0-9]{1,2}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanHex ()
 	{
+		mark ();
 		return Integer.parseInt (yyText ().substring (2), 16);
 	}
 
 	@Lex (pattern = "'\\\\u'[a-fA-F0-9]{4}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanUnicode ()
 	{
+		mark ();
 		return checkChar (Integer.parseInt (yyText ().substring (2), 16), yyText ());
 	}
 
@@ -367,6 +434,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\u'[dD][89abAB][a-fA-F0-9]{2}'\\\\u'[dD][c-fC-F][a-fA-F0-9]{2}", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanUnicodePair ()
 	{
+		mark ();
 		String text = yyText ();
 		char high = (char)Integer.parseInt (text.substring (2, 6), 16);
 		char low = (char)Integer.parseInt (text.substring (8), 16);
@@ -376,6 +444,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\u{'[a-fA-F0-9]{1,6}'}'", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanCodePoint ()
 	{
+		mark ();
 		String text = yyText ();
 		return checkChar (Integer.parseInt (text.substring (3, text.length () - 1), 16), text);
 	}
@@ -385,6 +454,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\'?[\\ud800-\\udbff][\\udc00-\\udfff]", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanSupplementary ()
 	{
+		mark ();
 		String text = yyText ();
 		return checkChar (text.codePointBefore (text.length ()), text);
 	}
@@ -396,12 +466,14 @@ class PatternParser extends PatternScanner
 	})
 	void scanEscapeError ()
 	{
+		mark ();
 		throw new EscapeSequenceException (yyText ());
 	}
 
 	@Lex (pattern = "'\\\\'.", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanEscape ()
 	{
+		mark ();
 		return (int)CCL.esc (yyText (), new int[1]);
 	}
 
@@ -409,12 +481,14 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'\\\\'", state = "INITIAL, SQUOTE, DQUOTE", token = "error")
 	void scanEscapeError2 ()
 	{
+		mark ();
 		throw new EscapeSequenceException (yyText ());
 	}
 
 	@Lex (pattern = "'{'[a-zA-Z_][a-zA-Z0-9_]*'}'")
 	void scanShortCut ()
 	{
+		mark ();
 		String name = yyText ();
 		name = name.substring (1, name.length () - 1);
 		ShortcutDoc shortcut = m_lexer.getDocument ().getLexer ().getShortcut (name);
@@ -429,7 +503,11 @@ class PatternParser extends PatternScanner
 		}
 		if (m_shortcuts.contains (name))
 		{
-			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself.");
+			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself");
+		}
+		if (m_shortcuts.isEmpty ())
+		{
+			m_shortcutStart = m_tokenStart;
 		}
 		m_shortcuts.add (name);
 		yyPushInput (new StringReader ("(" + shortcut.getPattern () + ")"));
@@ -438,6 +516,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'{'{ws}*([0-9]+){ws}*'}'", token = "REPEAT")
 	Repeat scanRepeat ()
 	{
+		mark ();
 		String text = yyText ();
 		int count = Integer.parseInt (text.substring (1, text.length () - 1).trim ());
 		return new Repeat (count, count);
@@ -446,6 +525,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'{'{ws}*,{ws}*([0-9]+){ws}*'}'", token = "REPEAT")
 	Repeat scanRepeat2 ()
 	{
+		mark ();
 		String text = yyText ();
 		text = text.substring (1, text.length () - 1).trim ();    // remove { }
 		text = text.substring (1);    // remove ,
@@ -456,6 +536,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'{'{ws}*([0-9]+){ws}*','{ws}*'}'", token = "REPEAT")
 	Repeat scanRepeat3 ()
 	{
+		mark ();
 		String text = yyText ();
 		text = text.substring (1, text.length () - 1).trim ();    // remove { }
 		text = text.substring (0, text.length () - 1);    // remove ,
@@ -466,6 +547,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'{'{ws}*([0-9]+){ws}*','{ws}*([0-9]+){ws}*'}'", token = "REPEAT")
 	Repeat scanRepeat4 ()
 	{
+		mark ();
 		String text = yyText ();
 		text = text.substring (1, text.length () - 1).trim ();    // remove { }
 		String[] texts = text.split (",");
@@ -475,30 +557,35 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'{'", token = "error")
 	void scanRepeatError ()
 	{
-		throw new LexerException (m_lineNumber, m_input, "Unexpected { character.");
+		mark ();
+		throw new LexerException (m_lineNumber, m_input, "Unexpected { character");
 	}
 
 	@Lex (pattern = "[\']", token = "LQUOTE")
 	void scanSQStringStart ()
 	{
+		mark ();
 		begin ("SQUOTE");
 	}
 
 	@Lex (pattern = "[\"]", token = "LQUOTE")
 	void scanDQStringStart ()
 	{
+		mark ();
 		begin ("DQUOTE");
 	}
 
 	@Lex (pattern = ".|\\n", token = "CHAR")
 	Integer scanChar ()
 	{
+		mark ();
 		return checkChar (yyText ().charAt (0), yyText ());
 	}
 
 	@Lex (pattern = "<<EOF>>")
 	int scanEof ()
 	{
+		mark ();
 		return 0;
 	}
 
@@ -508,6 +595,7 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "']'", state = "CCLSTATE", token = "CHARCLASS")
 	boolean[] scanCCLEnd () throws IOException
 	{
+		mark ();
 		begin ("INITIAL");
 		m_cclBuffer.append (']');
 		boolean[] cclSet = m_cclParser.parse (m_cclBuffer.toString (), m_lineNumber);
@@ -518,7 +606,8 @@ class PatternParser extends PatternScanner
 	@Lex (pattern = "'['", state = "CCLSTATE")
 	void scanCCLError ()
 	{
-		throw new LexerException (m_lineNumber, m_input, "Unexpected [ character.");
+		mark ();
+		throw new LexerException (m_lineNumber, m_input, "Unexpected [ character");
 	}
 
 	@Lexs (patterns = {
@@ -528,16 +617,18 @@ class PatternParser extends PatternScanner
 	})
 	void scanCCLText ()
 	{
+		mark ();
 		m_cclBuffer.append (yyText ());
 	}
 
 	@Lex (pattern = ".|\\n", state = "CCLSTATE")
 	void scanInvalidCCLText ()
 	{
+		mark ();
 		String str = yyText ();
 		if (str.equals ("\n") || str.equals ("\r"))
 			str = "new line";
-		throw new LexerException (m_lineNumber, m_input, "Unexpected " + str + " + in CCL.");
+		throw new LexerException (m_lineNumber, m_input, "Unexpected " + str + " + in CCL");
 	}
 
 	////////////////////////////////////////////////////////////////////////
@@ -550,19 +641,22 @@ class PatternParser extends PatternScanner
 	})
 	void scanQuoteEnd ()
 	{
+		mark ();
 		begin ("INITIAL");
 	}
 
 	@Lex (pattern = ".|\\n", state = "SQUOTE, DQUOTE", token = "CHAR")
 	Integer scanQuoteChar ()
 	{
+		mark ();
 		return checkChar (yyText ().charAt (0), yyText ());
 	}
 
 	@Lex (pattern = "<<EOF>>", state = "CCLSTATE, SQUOTE, DQUOTE", token = "error")
 	void scanEofError () throws IOException
 	{
-		throw new LexerException (m_lineNumber, m_input, "Unexpected end of input.");
+		mark ();
+		throw new LexerException (m_lineNumber, m_input, "Unexpected end of input");
 	}
 
 	////////////////////////////////////////////////////////////////////////

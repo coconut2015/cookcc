@@ -107,7 +107,7 @@ public class TerminalUtils
             for (String name : names)
             {
                 if (terminals.containsKey (name))
-                    throw new ParserException (tokensDoc.getLineNumber (), "Duplicate token " + name + " specified.");
+                    throw new ParserException (tokensDoc.getLineNumber (), "Duplicate token " + name + " specified");
 
                 checkValue[0] = 0;
                 String readableName = tokensDoc.getName (name);

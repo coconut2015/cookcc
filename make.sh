@@ -39,6 +39,10 @@ Options for test:
                 generate and execute) goes to
                 target/site/jacoco-generated/template.txt, template.md and
                 template.lcov.
+  --viaxtx      Make every CookCC run send its tables through XTX and read
+                them back before it generates Java (the cookcc.viaxtx system
+                property).  The output must not change, so this checks that
+                XTX holds everything a code generator needs.
 
 Any other arguments to package and full are passed to Maven, for example -o
 for an offline build.
@@ -48,6 +52,7 @@ Examples:
   ./make.sh package --skip-tests
   ./make.sh package && ./make.sh test
   ./make.sh test --jobs 4
+  ./make.sh test --viaxtx
   ./make.sh full -o
 
 Requirements: JDK 8+ and Maven 3.9.0+ for package; Python 3.13+ with the
@@ -145,6 +150,10 @@ run_tests ()
 		export COOKCC_GEN_AGENT="$(pwd)/target/jacoco/org.jacoco.agent-runtime.jar"
 		export COOKCC_GEN_COVERAGE_DIR="$(pwd)/target/jacoco-generated"
 		export COOKCC_GEN_TESTS_DIR="$(pwd)/tests"
+	fi
+
+	if [ "$viaxtx" = 1 ]; then
+		export COOKCC_JVM_OPTS="${COOKCC_JVM_OPTS:-} -Dcookcc.viaxtx=true"
 	fi
 
 	echo "Running tests/ with $cookcc"
@@ -484,10 +493,12 @@ case "$command" in
 		;;
 	test)
 		coverage=0
+		viaxtx=0
 		jobs=$(cpu_count)
 		while [ $# -gt 0 ]; do
 			case "$1" in
 				--coverage)	coverage=1 ;;
+				--viaxtx)	viaxtx=1 ;;
 				--jobs)		shift; jobs=${1:-} ;;
 				*)			error "unknown option for test: $1" ;;
 			esac

@@ -18,6 +18,7 @@
 # limitations under the License.
 
 import os
+import posixpath
 
 # -- Project information -----------------------------------------------------
 
@@ -91,7 +92,8 @@ redirects = {
     'Input-Encoding-Detection': 'reference/encoding-detection',
     'Output-Java': 'output/java',
     'Output-Plain': 'output/plain',
-    'Output-XML': 'output/xml',
+    'Output-XML': 'output/xcc',
+    'output/xml': 'output/xcc',
     'Output-Yacc': 'output/yacc',
     'Troubleshooting': 'reference/troubleshooting',
 }
@@ -117,8 +119,10 @@ def write_redirects(app, exception):
         return
     for old, new in redirects.items():
         path = os.path.join(app.outdir, old + '.html')
+        # the target is relative to the folder of the old page
+        target = posixpath.relpath(new, posixpath.dirname(old) or '.') + '.html'
         with open(path, 'w', encoding='utf-8') as f:
-            f.write(REDIRECT_PAGE.format(target=new + '.html'))
+            f.write(REDIRECT_PAGE.format(target=target))
 
 
 def setup(app):

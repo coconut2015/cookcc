@@ -29,7 +29,7 @@ class XmlParserOutput
 {
     private void printRhs (RhsDoc rhs, PrintWriter p)
     {
-        p.println ("\t\t\t<rhs>" + Utils.translate (rhs.getTerms ()) + "</rhs>");
+        p.println ("\t\t\t<rhs" + Utils.id (rhs.getCallerId ()) + ">" + Utils.translate (rhs.getTerms ()) + "</rhs>");
         String action = rhs.getAction ();
         if (action != null && action.length () > 0)
             p.println ("\t\t\t<action>" + Utils.translate (rhs.getAction ()) + "</action>");
@@ -45,7 +45,7 @@ class XmlParserOutput
 
     private void printType (TypeDoc type, PrintWriter p)
     {
-        p.print ("\t\t<type format=\"" + Utils.attr (type.getFormat ().toPattern ()) + "\"><![CDATA[");
+        p.print ("\t\t<type format=\"" + Utils.attr (type.getFormat ().toPattern ()) + "\"" + Utils.id (type.getCallerId ()) + "><![CDATA[");
         for (String t : type.getSymbols ())
             p.print (" " + t);
         p.println (" ]]></type>");

@@ -1,0 +1,16 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- A parser without a lexer, with the extended grammar, a conflict and
+	 token names. -->
+<cookcc>
+	<tokens id="ops">'+' "plus" '*'</tokens>
+	<tokens id="num">NUM "number"</tokens>
+	<parser start="expr">
+		<type format="(Integer){0}" id="int">expr NUM</type>
+		<grammar rule="expr" id="expr">
+			<rhs>NUM</rhs>
+			<rhs id="add">expr '+' expr</rhs>
+			<rhs id="mul">expr '*' expr</rhs>
+			<rhs id="list">'(' (expr (',' expr)*)? ')'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

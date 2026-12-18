@@ -23,7 +23,7 @@ General options
      -
      -
    * - ``-lang <language>``
-     - ``java`` (default), ``yacc``, ``xml`` or ``plain``.
+     - ``java`` (default), ``yacc``, ``xcc``, ``xtx`` or ``plain``.
      -
      - ``lang``
    * - ``-quiet``

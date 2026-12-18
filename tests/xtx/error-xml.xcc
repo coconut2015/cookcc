@@ -1,0 +1,8 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- XML that is not well formed: an input error. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+	</lexer>
+</cookcc>

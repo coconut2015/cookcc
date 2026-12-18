@@ -33,6 +33,9 @@ import org.yuanheng.cookcc.util.TerminalUtils;
  */
 public class Lexer
 {
+    /** the section of the lexer's messages with -lang xtx */
+    private final static String SECTION_LEXER = "lexer";
+
     public static MessageFormat WARN_NO_RULES = new MessageFormat ("no rules for state: {0}");
     public static String WARN_INCOMPLETE_STATE = "Following states have do not have patterns that cover all character sets:";
     public static String WARN_MULTILINE  = "Following patterns span multiple lines and the lexer is in line mode:";
@@ -64,53 +67,27 @@ public class Lexer
             Set<LexerStateDoc> incompleteStates = lexer.getIncompleteStates ();
             if (incompleteStates != null)
             {
-                Main.warn (WARN_INCOMPLETE_STATE);
                 Set<String> names = new TreeSet<String> ();
                 for (LexerStateDoc lexerState : incompleteStates)
+                {
                     names.add (lexerState.getName ());
-                Main.warn ("\t" + names);
-            }
-            Map<LexerStateDoc, Collection<PatternDoc>> multiLinePatterns = lexer.getMultiLinePatterns ();
-            if (multiLinePatterns != null)
-            {
-                Main.warn (WARN_MULTILINE);
-                for (LexerStateDoc lexerStateDoc : multiLinePatterns.keySet ())
+                }
+                if (Main.isCollectingMessages ())
                 {
-                    for (PatternDoc patternDoc : multiLinePatterns.get (lexerStateDoc))
-                        Main.warn ("\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ());
+                    Main.warn (SECTION_LEXER, "incomplete-state", null, WARN_INCOMPLETE_STATE + "\n\t" + names, 0);
+                }
+                else
+                {
+                    Main.warn (WARN_INCOMPLETE_STATE);
+                    Main.warn ("\t" + names);
                 }
             }
-            Map<LexerStateDoc, Collection<PatternDoc>> unusedPatterns = lexer.getUnusedPatterns ();
-            if (unusedPatterns != null)
-            {
-                Main.warn (WARN_CANNOT_MATCH);
-                for (LexerStateDoc lexerStateDoc : unusedPatterns.keySet ())
-                {
-                    for (PatternDoc patternDoc : unusedPatterns.get (lexerStateDoc))
-                        Main.warn ("\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ());
-                }
-            }
-            Map<LexerStateDoc, Collection<PatternDoc>> emptyHeadPatterns = lexer.getEmptyHeadPatterns ();
-            if (emptyHeadPatterns != null)
-            {
-                Main.warn (WARN_EMPTY_HEAD);
-                for (LexerStateDoc lexerStateDoc : emptyHeadPatterns.keySet ())
-                {
-                    for (PatternDoc patternDoc : emptyHeadPatterns.get (lexerStateDoc))
-                    {
-                        Main.warn ("\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ());
-                    }
-                }
-            }
+            warnPatterns ("multiline", WARN_MULTILINE, lexer.getMultiLinePatterns ());
+            warnPatterns ("unreachable", WARN_CANNOT_MATCH, lexer.getUnusedPatterns ());
+            warnPatterns ("empty-head", WARN_EMPTY_HEAD, lexer.getEmptyHeadPatterns ());
             if (lexer.hasBackup () && lexerDoc.isWarnBackup ())
             {
-                Main.warn (WARN_BACKUP);
-                Map<LexerStateDoc, Collection<PatternDoc>> backupPatterns = lexer.getBackupPatterns ();
-                for (LexerStateDoc lexerStateDoc : backupPatterns.keySet ())
-                {
-                    for (PatternDoc patternDoc : backupPatterns.get (lexerStateDoc))
-                        Main.warn ("\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ());
-                }
+                warnPatterns ("backup", WARN_BACKUP, lexer.getBackupPatterns ());
             }
         }
         else
@@ -263,6 +240,42 @@ public class Lexer
     }
 
     /**
+     * Warns about some patterns.  With <code>-lang xtx</code>, each pattern
+     * gets a message of its own, with its id.
+     *
+     * @param   type        the kind of warning.
+     * @param   header      the warning.
+     * @param   patterns    the patterns of each lexer state, or null.
+     */
+    private static void warnPatterns (String type, String header, Map<LexerStateDoc, Collection<PatternDoc>> patterns)
+    {
+        if (patterns == null)
+        {
+            return;
+        }
+        boolean collecting = Main.isCollectingMessages ();
+        if (!collecting)
+        {
+            Main.warn (header);
+        }
+        for (LexerStateDoc lexerStateDoc : patterns.keySet ())
+        {
+            for (PatternDoc patternDoc : patterns.get (lexerStateDoc))
+            {
+                String line = "\t<" + lexerStateDoc.getName () + ">" + patternDoc.getPattern ();
+                if (collecting)
+                {
+                    Main.warn (SECTION_LEXER, type, patternDoc.getCallerId (), header + "\n" + line, patternDoc.getLineNumber ());
+                }
+                else
+                {
+                    Main.warn (line);
+                }
+            }
+        }
+    }
+
+    /**
      * Prints a warning the same way as {@link Main#warn(String)}: to {@code System.err},
      * unless the {@code -quiet} option is set.
      *
@@ -299,7 +312,17 @@ public class Lexer
 
                 RuleDoc[] rules = lexerState.getRules ();
                 if (rules.length == 0)
-                    warn (WARN_NO_RULES.format (new Object[]{lexerState.getName ()}));
+                {
+                    String msg = WARN_NO_RULES.format (new Object[]{lexerState.getName ()});
+                    if (Main.isCollectingMessages ())
+                    {
+                        Main.warn (SECTION_LEXER, "no-rules", null, msg, 0);
+                    }
+                    else
+                    {
+                        warn (msg);
+                    }
+                }
 
                 ESet startSet = new ESet ();
                 ESet bolSet = new ESet ();
@@ -314,25 +337,36 @@ public class Lexer
                             int caseValue = incCaseCounter ();
                             pattern.setCaseValue (caseValue);
 
-                            LexerPattern lp = m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern (), pattern.isNocase ());
-                            nfa = lp.constructNFA (m_nfaFactory, caseValue, pattern.getLineNumber (), pattern.isNocase ());
-                            if (lp.isBol ())
-                                pattern.setBOL (true);
-                            if (nfa.trailContext != 0)
-                                pattern.setTrailContext (nfa.trailContext);
-                            pattern.setTrailWholeChars (lp.isTrailWholeChars ());
-                            if (lp.isVariableTrail ())
+                            LexerPattern lp = null;
+                            try
                             {
-                                String[] tables = lp.getTrailTables (m_nfaFactory.getCCL (), pattern.isNocase (), pattern.getLineNumber (), pattern.getPattern ());
-                                pattern.setTrailTables (tables[0], tables[1]);
+                                lp = m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern (), pattern.isNocase ());
+                                nfa = lp.constructNFA (m_nfaFactory, caseValue, pattern.getLineNumber (), pattern.isNocase ());
+                                if (lp.isBol ())
+                                    pattern.setBOL (true);
+                                if (nfa.trailContext != 0)
+                                    pattern.setTrailContext (nfa.trailContext);
+                                pattern.setTrailWholeChars (lp.isTrailWholeChars ());
+                                if (lp.isVariableTrail ())
+                                {
+                                    String[] tables = lp.getTrailTables (m_nfaFactory.getCCL (), pattern.isNocase (), pattern.getLineNumber (), pattern.getPattern ());
+                                    pattern.setTrailTables (tables[0], tables[1]);
+                                }
+                                if (lp.isHeadEmpty (m_nfaFactory.getCCL (), pattern.isNocase ()))
+                                {
+                                    addEmptyHeadPattern (lexerState, pattern);
+                                }
+                                pattern.setGroups (lp.getGroups ());
+                                pattern.setNewLine (nfa.canMatch ('\n'));
+                                pattern.setProperty (PROP_NFA, nfa);
                             }
-                            if (lp.isHeadEmpty (m_nfaFactory.getCCL (), pattern.isNocase ()))
+                            catch (RuntimeException ex)
                             {
-                                addEmptyHeadPattern (lexerState, pattern);
+                                // the offset is known only for errors found while reading the pattern
+                                Main.setErrorSource ("pattern", pattern.getCallerId (), lp == null ? m_patternParser.getErrorOffset () : -1,
+                                                     pattern.getLineNumber ());
+                                throw ex;
                             }
-                            pattern.setGroups (lp.getGroups ());
-                            pattern.setNewLine (nfa.canMatch ('\n'));
-                            pattern.setProperty (PROP_NFA, nfa);
                         }
                         else
                             nfa = (NFA)pattern.getProperty (PROP_NFA);

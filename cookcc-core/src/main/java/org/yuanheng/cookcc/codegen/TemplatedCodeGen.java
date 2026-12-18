@@ -24,6 +24,7 @@ import java.util.Map;
 
 import org.yuanheng.cookcc.Main;
 import org.yuanheng.cookcc.OptionMap;
+import org.yuanheng.cookcc.codegen.xtx.XtxRoundTrip;
 import org.yuanheng.cookcc.dfa.LexerDFAInfo;
 import org.yuanheng.cookcc.dfa.ParserDFAInfo;
 import org.yuanheng.cookcc.doc.Document;
@@ -115,6 +116,17 @@ public abstract class TemplatedCodeGen implements CodeGen
         }
     }
 
+    /**
+     * Checks if the tables of this code generator go through XTX when the
+     * <code>cookcc.viaxtx</code> system property is on.
+     *
+     * @return  true for the code generators that tests run through XTX.
+     */
+    protected boolean isXtxRoundTrip ()
+    {
+        return false;
+    }
+
     public void setup (Map<String, Object> map, Document doc) throws IOException
     {
         OptionMap options = getOptions ();
@@ -157,5 +169,22 @@ public abstract class TemplatedCodeGen implements CodeGen
             map.put ("lexer", LexerDFAInfo.getLexerDFAInfo (doc, options));
         if (parser != null)
             map.put ("parser", ParserDFAInfo.getParserDFAInfo (doc, options));
+
+        // tests check that XTX holds everything the code generators need
+        if (XtxRoundTrip.isOn () && isXtxRoundTrip ())
+        {
+            try
+            {
+                XtxRoundTrip.apply (map, doc);
+            }
+            catch (IOException ex)
+            {
+                throw ex;
+            }
+            catch (Exception ex)
+            {
+                throw new IOException ("XTX round trip failed: " + ex, ex);
+            }
+        }
     }
 }

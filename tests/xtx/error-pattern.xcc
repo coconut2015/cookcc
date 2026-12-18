@@ -1,0 +1,13 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- The error is at the end of the pattern a<(b: offset 4, counted after the
+	 entity &lt; is read as one character. -->
+<cookcc>
+	<lexer>
+		<rule id="ok">
+			<pattern>a</pattern>
+		</rule>
+		<rule id="bad">
+			<pattern>a&lt;(b</pattern>
+		</rule>
+	</lexer>
+</cookcc>

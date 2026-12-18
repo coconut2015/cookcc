@@ -1,0 +1,11 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- The error is in the text of the shortcut, so its offset is where the
+	 pattern names the shortcut: 2. -->
+<cookcc>
+	<lexer>
+		<shortcut name="bad">[a-</shortcut>
+		<rule>
+			<pattern id="p">ab{bad}c</pattern>
+		</rule>
+	</lexer>
+</cookcc>

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +28,7 @@ public class GrammarHelper implements NoAdd
 {
     private final ParserDoc m_parser;
     private GrammarDoc m_grammar;
+    private String m_id;
 
     public GrammarHelper (ParserDoc lexer)
     {
@@ -39,8 +40,24 @@ public class GrammarHelper implements NoAdd
         m_grammar = m_parser.getGrammar (rule);
     }
 
+    /**
+     * Sets the id of a &lt;grammar&gt; element.  Its productions that have no
+     * id of their own get it.  The id is not kept on the grammar itself,
+     * because several &lt;grammar&gt; elements can add to one nonterminal.
+     *
+     * @param   id  the id, or null for none.
+     */
+    public void setCallerId (String id)
+    {
+        m_id = id;
+    }
+
     public void add (RhsDoc rhs)
     {
+        if (rhs.getCallerId () == null)
+        {
+            rhs.setCallerId (m_id);
+        }
         m_grammar.addRhs (rhs);
     }
 

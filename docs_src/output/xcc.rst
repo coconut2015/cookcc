@@ -1,14 +1,17 @@
-XML
+XCC
 ===
 
-``-lang xml`` writes the grammar back out in CookCC's :doc:`XML input format
+``-lang xcc`` writes the grammar back out in CookCC's :doc:`XML input format
 <../grammars/xml>` (``.xcc``). It is useful for converting a yacc grammar to
 XML, and for checking how CookCC read a grammar. The output file is written in
 UTF-8, as its XML declaration says.
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -lang xml -o calc.xcc calc.y
+   java -jar cookcc.jar -lang xcc -o calc.xcc calc.y
+
+*New in 1.0.0:* this language was called ``xml``; ``-lang xml`` is now an
+error that points to ``-lang xcc``.
 
 Options
 -------

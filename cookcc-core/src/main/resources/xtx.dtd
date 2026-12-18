@@ -1,0 +1,150 @@
+<!--
+  ~ Copyright (c) 2026, Heng Yuan
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!--
+	XTX (XML Table Exchange), version 1: the tables CookCC computes for a
+	grammar, for code generators of other languages (-lang xtx).
+
+	A DTD cannot check numbers: readers check that each array has "size"
+	values, all between "min" and "max".  Numbers are decimal.
+
+	public id: -//CookCC//XTX 1
+-->
+
+	<!ELEMENT xtx       (messages, token*, lexer?, parser?)>
+	<!ATTLIST xtx       version CDATA #REQUIRED>
+	<!ATTLIST xtx       generator CDATA #IMPLIED>
+
+	<!-- errors and warnings; with an error, there is no lexer or parser -->
+	<!ELEMENT messages  (error | warning)*>
+	<!ELEMENT error     (#PCDATA)>
+	<!ELEMENT warning   (#PCDATA)>
+	<!ATTLIST error     section (input|lexer|parser|grammar|internal) #REQUIRED>
+	<!ATTLIST error     type CDATA #REQUIRED>
+	<!ATTLIST error     id CDATA #IMPLIED>
+	<!ATTLIST error     offset CDATA #IMPLIED>
+	<!ATTLIST error     line CDATA #IMPLIED>
+	<!ATTLIST error     column CDATA #IMPLIED>
+	<!ATTLIST warning   section (input|lexer|parser|grammar|internal) #REQUIRED>
+	<!ATTLIST warning   type CDATA #REQUIRED>
+	<!ATTLIST warning   id CDATA #IMPLIED>
+	<!ATTLIST warning   offset CDATA #IMPLIED>
+	<!ATTLIST warning   line CDATA #IMPLIED>
+	<!ATTLIST warning   column CDATA #IMPLIED>
+
+	<!-- a named token, or a character token with a readable name -->
+	<!ELEMENT token     EMPTY>
+	<!ATTLIST token     name CDATA #REQUIRED>
+	<!ATTLIST token     value CDATA #REQUIRED>
+	<!ATTLIST token     readable CDATA #IMPLIED>
+	<!ATTLIST token     id CDATA #IMPLIED>
+
+	<!ELEMENT array     (#PCDATA)>
+	<!ATTLIST array     name CDATA #REQUIRED>
+	<!ATTLIST array     size CDATA #REQUIRED>
+	<!ATTLIST array     min CDATA #REQUIRED>
+	<!ATTLIST array     max CDATA #REQUIRED>
+	<!ATTLIST array     rows CDATA #IMPLIED>
+	<!ATTLIST array     columns CDATA #IMPLIED>
+
+	<!ELEMENT stats     EMPTY>
+
+	<!-- lexer -->
+	<!ELEMENT lexer     (stats, state*, case*, array*)>
+	<!ATTLIST lexer     table (full|ecs|compressed) #REQUIRED>
+	<!ATTLIST lexer     unicode (true|false) #REQUIRED>
+	<!ATTLIST lexer     eob (true|false) #REQUIRED>
+	<!ATTLIST lexer     backup (true|false) #REQUIRED>
+	<!ATTLIST lexer     bol (true|false) #REQUIRED>
+	<!ATTLIST lexer     bolstates (true|false) #REQUIRED>
+	<!ATTLIST lexer     linemode (true|false) #REQUIRED>
+	<!ATTLIST lexer     yywrap (true|false) #REQUIRED>
+	<!ATTLIST lexer     position (true|false) #REQUIRED>
+	<!ATTLIST stats     states CDATA #IMPLIED>
+	<!ATTLIST stats     classes CDATA #IMPLIED>
+	<!ATTLIST stats     cases CDATA #IMPLIED>
+	<!ATTLIST stats     maxsymbol CDATA #IMPLIED>
+	<!ATTLIST stats     eof CDATA #IMPLIED>
+	<!ATTLIST stats     eobcase CDATA #IMPLIED>
+
+	<!ELEMENT state     EMPTY>
+	<!ATTLIST state     name CDATA #REQUIRED>
+	<!ATTLIST state     begin CDATA #REQUIRED>
+
+	<!-- one per pattern; internal: default, surrogate or eof -->
+	<!ELEMENT case      ((trail | trailsplit)?, group*)>
+	<!ATTLIST case      value CDATA #REQUIRED>
+	<!ATTLIST case      id CDATA #IMPLIED>
+	<!ATTLIST case      internal (default|surrogate|eof) #IMPLIED>
+	<!ATTLIST case      newline (true|false) #REQUIRED>
+
+	<!ELEMENT trail     EMPTY>
+	<!ATTLIST trail     from (start|end) #REQUIRED>
+	<!ATTLIST trail     length CDATA #REQUIRED>
+	<!ATTLIST trail     wholechars (true|false) #REQUIRED>
+
+	<!-- head and tail: small DFAs as numbers; see the XTX page in the docs -->
+	<!ELEMENT trailsplit (head, tail)>
+	<!ELEMENT head      (#PCDATA)>
+	<!ELEMENT tail      (#PCDATA)>
+
+	<!ELEMENT group     (start, end)>
+	<!ATTLIST group     name CDATA #REQUIRED>
+	<!ELEMENT start     (scan*)>
+	<!ELEMENT end       (scan*)>
+	<!ATTLIST start     offset CDATA #REQUIRED>
+	<!ATTLIST start     from (start|end) #REQUIRED>
+	<!ATTLIST start     wholechars (true|false) #REQUIRED>
+	<!ATTLIST end       offset CDATA #REQUIRED>
+	<!ATTLIST end       from (start|end) #REQUIRED>
+	<!ATTLIST end       wholechars (true|false) #REQUIRED>
+	<!ELEMENT scan      EMPTY>
+	<!ATTLIST scan      chars CDATA #REQUIRED>
+	<!ATTLIST scan      skip CDATA #REQUIRED>
+	<!ATTLIST scan      wholechars (true|false) #REQUIRED>
+
+	<!-- parser -->
+	<!ELEMENT parser    (stats, symbol*, rule*, array*)>
+	<!ATTLIST parser    table (ecs|compressed) #REQUIRED>
+	<!ATTLIST parser    recovery (true|false) #REQUIRED>
+	<!ATTLIST parser    parseerror (true|false) #REQUIRED>
+	<!ATTLIST parser    ignore (true|false) #REQUIRED>
+	<!ATTLIST parser    capture (true|false) #REQUIRED>
+	<!ATTLIST parser    baseadd CDATA #IMPLIED>
+	<!ATTLIST stats     rules CDATA #IMPLIED>
+	<!ATTLIST stats     maxterminal CDATA #IMPLIED>
+	<!ATTLIST stats     usedterminals CDATA #IMPLIED>
+	<!ATTLIST stats     nonterminals CDATA #IMPLIED>
+	<!ATTLIST stats     shiftreduce CDATA #IMPLIED>
+	<!ATTLIST stats     reducereduce CDATA #IMPLIED>
+
+	<!ELEMENT symbol    EMPTY>
+	<!ATTLIST symbol    value CDATA #REQUIRED>
+	<!ATTLIST symbol    name CDATA #REQUIRED>
+
+	<!-- one per production.  internal, for productions CookCC adds for the
+		 extended grammar: one of * + ? | group (CDATA, since a DTD cannot
+		 list those characters as values) -->
+	<!ELEMENT rule      EMPTY>
+	<!ATTLIST rule      value CDATA #REQUIRED>
+	<!ATTLIST rule      id CDATA #IMPLIED>
+	<!ATTLIST rule      internal CDATA #IMPLIED>
+	<!ATTLIST rule      lhs CDATA #REQUIRED>
+	<!ATTLIST rule      symbol CDATA #REQUIRED>
+	<!ATTLIST rule      length CDATA #REQUIRED>
+	<!ATTLIST rule      symbols CDATA #REQUIRED>
+	<!ATTLIST rule      terms CDATA #IMPLIED>
+	<!ATTLIST rule      translated CDATA #IMPLIED>

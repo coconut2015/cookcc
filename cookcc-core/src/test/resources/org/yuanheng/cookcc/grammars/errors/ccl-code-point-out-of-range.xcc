@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: LexerException: Error on line 6: pattern: [a-\u{110000}], Character \u{110000} is out of range.. -->
+<!-- expect: LexerException: Error on line 6: pattern: [a-\u{110000}], Character \u{110000} is out of range. -->
 <cookcc unicode="true">
 	<lexer>
 		<rule>

@@ -198,8 +198,10 @@ the lexer starts in. See :ref:`lexer-states`.
 ``<rule>``
 ~~~~~~~~~~
 
-One or more ``<pattern>`` elements followed by exactly one ``<action>``. The
-optional ``state`` attribute adds the rule to more states, separated by
+One or more ``<pattern>`` elements, optionally followed by an ``<action>``.
+Without an action, the matched text is skipped and the lexer goes on, which
+suits white space and comments. *New in 1.0.0:* earlier versions required the
+action. The optional ``state`` attribute adds the rule to more states, separated by
 commas, on top of those of an enclosing ``<state>``.
 
 When a rule has several patterns, the action code is copied for each of them
@@ -235,6 +237,19 @@ A regular expression; see :doc:`../lexer/patterns`.
 The code to run when a pattern matches. ``return`` a token to send it to the
 parser. Use ``yyText ()`` and ``yyLength ()`` for the matched text, and
 ``begin (STATE)`` to switch states (see :ref:`lexer-states`).
+
+.. _xcc-ids:
+
+Ids
+~~~
+
+*New in 1.0.0.* ``<tokens>``, ``<shortcut>``, ``<rule>``, ``<pattern>``,
+``<type>``, ``<grammar>`` and ``<rhs>`` take an optional ``id`` attribute.
+CookCC does not use it for Java; it is for tools that write a ``.xcc`` file
+and read the tables back with :doc:`-lang xtx <../output/xtx>`, to find their
+own code for each case and rule. A pattern without an id gets its rule's id,
+and an ``<rhs>`` without one gets its ``<grammar>``'s id. Ids need not be
+unique.
 
 Parser
 ------

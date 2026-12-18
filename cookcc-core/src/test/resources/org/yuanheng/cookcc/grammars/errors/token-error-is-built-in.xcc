@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: ParserException: Error on line 4: Duplicate token error specified.. -->
+<!-- expect: ParserException: Error on line 4: Duplicate token error specified. -->
 <cookcc>
 	<tokens>A error</tokens>
 	<lexer>

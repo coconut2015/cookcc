@@ -140,7 +140,7 @@ public class CCL
             char ch = text.charAt (i);
             if (ch > '7')
             {
-                throw new LexerException (lineNumber, pattern, "Invalid octal escape sequence " + text + ".");
+                throw new LexerException (lineNumber, pattern, "Invalid octal escape sequence " + text + "");
             }
             value = value * 8 + (ch - '0');
         }

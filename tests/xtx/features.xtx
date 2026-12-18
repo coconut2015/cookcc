@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xtx version="1">
+	<messages>
+		<warning section="lexer" type="incomplete-state">Following states have do not have patterns that cover all character sets:
+	[COMMENT, INITIAL]</warning>
+	</messages>
+	<token name="WORD" value="256" id="t"/>
+	<token name="NUMBER" value="257" id="t"/>
+	<lexer table="compressed" unicode="false" eob="true" backup="true" bol="true" bolstates="true" linemode="false" yywrap="false" position="true">
+		<stats states="35" classes="16" cases="10" maxsymbol="256" eof="256" eobcase="11"/>
+		<state name="INITIAL" begin="0"/>
+		<state name="COMMENT" begin="28"/>
+		<case value="1" id="comment" newline="false"/>
+		<case value="2" id="label" newline="false">
+			<trail from="end" length="1" wholechars="false"/>
+		</case>
+		<case value="3" id="tail" newline="false">
+			<trail from="start" length="2" wholechars="false"/>
+		</case>
+		<case value="4" id="split" newline="false">
+			<trailsplit>
+				<head>0 1 120 120 5 1 1 120 120 5</head>
+				<tail>0 1 121 121 5 1 1 120 120 10 1 1 120 120 10</tail>
+			</trailsplit>
+		</case>
+		<case value="5" id="set" newline="false">
+			<group name="key">
+				<start offset="0" from="start" wholechars="false"/>
+				<end offset="0" from="start" wholechars="false">
+					<scan chars="9 9 32 32 61 61" skip="0" wholechars="false"/>
+				</end>
+			</group>
+			<group name="value">
+				<start offset="0" from="start" wholechars="false">
+					<scan chars="61 61" skip="1" wholechars="false"/>
+				</start>
+				<end offset="0" from="end" wholechars="false"/>
+			</group>
+		</case>
+		<case value="6" newline="true"/>
+		<case value="9" id="end" newline="false"/>
+		<case value="10" newline="true"/>
+		<case value="7" internal="default" newline="true"/>
+		<case value="8" internal="eof" newline="false"/>
+		<array name="accept" size="35" min="0" max="11">
+			0 0 7 6 6 7 7 7 7 8 7 7 7 1 0 0 0 0 0 4 2 0 0 0 4 5 3 3 0 0 10 10
+			8 9 11
+		</array>
+		<array name="ecs" size="257" min="0" max="15">
+			0 1 1 1 1 1 1 1 1 2 3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+			2 1 1 1 1 1 1 1 1 1 4 1 1 1 1 5 6 6 6 6 6 6 6 6 6 6 7 1 1 8 1 1
+			1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+			1 9 10 11 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 13 14 12 1 1 1 1 1
+			1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+			1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+			1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+			1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+			15
+		</array>
+		<array name="base" size="37" min="0" max="70">
+			38 54 1 0 0 1 8 1 0 0 23 2 13 0 1 0 0 13 0 0 0 0 17 0 0 0 0 0 0 0 0 2
+			0 0 0 29 70
+		</array>
+		<array name="next" size="71" min="0" max="34">
+			34 34 3 14 31 13 25 33 34 15 14 16 21 18 19 32 15 16 17 16 16 16 16 34 26 14 23 24 27 30 20 15
+			21 22 21 21 21 21 34 2 3 4 2 5 2 4 2 6 7 7 7 8 7 9 34 2 3 4 2 5 2 4 2 10
+			11 11 11 12 11 9 0
+		</array>
+		<array name="check" size="71" min="0" max="36">
+			28 2 3 14 28 5 15 31 6 14 6 7 11 8 8 28 6 6 6 6 6 6 6 10 17 10 12 12 22 35 10 10
+			10 10 10 10 10 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1
+			1 1 1 1 1 1 36
+		</array>
+		<array name="default" size="37" min="2" max="36">
+			36 36 36 2 2 2 36 6 7 2 36 10 11 2 2 2 7 7 8 7 2 11 11 12 11 15 17 22 35 28 2 2
+			2 2 36 36 36
+		</array>
+		<array name="nul" size="35" min="0" max="30">
+			2 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 30 30 0 0
+			0 0 0
+		</array>
+	</lexer>
+</xtx>

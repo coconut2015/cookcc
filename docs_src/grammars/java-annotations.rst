@@ -511,7 +511,7 @@ Options for the annotation processor
 ------------------------------------
 
 Command line options are passed to the annotation processor as ``-A``
-options: ``-Ad=src`` for ``-d src``, ``-Alang=xml`` for ``-lang xml``, and
+options: ``-Ad=src`` for ``-d src``, ``-Alang=xcc`` for ``-lang xcc``, and
 ``-Anogenerated`` for ``-nogenerated``. See :doc:`../build/javac`.
 
 Related work

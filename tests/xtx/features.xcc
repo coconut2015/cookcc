@@ -1,0 +1,40 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- Lexer features whose data XTX carries: states, BOL, trailing context,
+	 the tables that split variable trailing context, named groups, ids. -->
+<cookcc>
+	<tokens id="t">WORD NUMBER</tokens>
+	<lexer table="compressed" bol="true" position="true">
+		<shortcut name="ws" id="ws">[ \t]</shortcut>
+		<state name="INITIAL">
+			<rule id="comment">
+				<pattern>"/*"</pattern>
+				<action>begin ("COMMENT");</action>
+			</rule>
+			<rule id="label">
+				<pattern>^[a-z]+/":"</pattern>
+				<action>return WORD;</action>
+			</rule>
+			<rule id="tail">
+				<pattern>ab/c+</pattern>
+				<pattern id="split">x+/x*y</pattern>
+				<action>return WORD;</action>
+			</rule>
+			<rule id="set">
+				<pattern><![CDATA[(?<key>[a-z]+){ws}*=(?<value>[0-9]+)]]></pattern>
+				<action>return NUMBER;</action>
+			</rule>
+			<rule>
+				<pattern>{ws}+|\n|:</pattern>
+			</rule>
+		</state>
+		<state name="COMMENT">
+			<rule id="end">
+				<pattern>"*/"</pattern>
+				<action>begin ("INITIAL");</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+			</rule>
+		</state>
+	</lexer>
+</cookcc>

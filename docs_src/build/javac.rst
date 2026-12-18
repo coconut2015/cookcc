@@ -41,8 +41,8 @@ option name:
      - Annotation processor option
    * - ``-d src``
      - ``-Ad=src``
-   * - ``-lang xml``
-     - ``-Alang=xml``
+   * - ``-lang xcc``
+     - ``-Alang=xcc``
    * - ``-defaultreduce``
      - ``-Adefaultreduce``
    * - ``-lexertable compressed``
@@ -58,7 +58,7 @@ it, so ``javac`` fails, and with it the Maven plugin or Ant task that runs it:
 
 .. code-block:: text
 
-   Calculator.java:13: error: Error on line 13: pattern: [a-, Unexpected end of input..
+   Calculator.java:13: error: Error on line 13: pattern: [a-, Unexpected end of input.
            @Lex (pattern = "[a-")
            ^
    1 error

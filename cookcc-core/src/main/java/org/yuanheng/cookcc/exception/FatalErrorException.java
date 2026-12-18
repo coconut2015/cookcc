@@ -28,13 +28,41 @@ public class FatalErrorException extends RuntimeException
 {
     private static final long serialVersionUID = 2894617094683466412L;
 
+    private final boolean m_reported;
+
     public FatalErrorException (String msg)
     {
-        super (msg);
+        this (msg, null, false);
     }
 
     public FatalErrorException (String msg, Throwable cause)
     {
+        this (msg, cause, false);
+    }
+
+    /**
+     * Creates an error that may already have been reported, such as in the
+     * output of <code>-lang xtx</code>.
+     *
+     * @param   msg         the message.
+     * @param   cause       the cause, or null.
+     * @param   reported    whether the error has been reported, so that the
+     *                      command line does not print it again.
+     */
+    public FatalErrorException (String msg, Throwable cause, boolean reported)
+    {
         super (msg, cause);
+        m_reported = reported;
+    }
+
+    /**
+     * Checks if the error has already been reported, such as in the output of
+     * <code>-lang xtx</code>.
+     *
+     * @return  true if the command line should not print the error.
+     */
+    public boolean isReported ()
+    {
+        return m_reported;
     }
 }

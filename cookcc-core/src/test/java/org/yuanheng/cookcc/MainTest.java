@@ -104,9 +104,9 @@ public class MainTest
     {
         // getLanguages () and the -lang help text used to remove "default" from the shared
         // driver properties, so later runs had no default output language
-        String[] expected = new String[]{ "java", "plain", "xml", "yacc" };
+        String[] expected = new String[]{ "java", "plain", "xcc", "xtx", "yacc" };
         Assertions.assertArrayEquals (expected, Main.getLanguages ());
-        Assertions.assertTrue (Main.getOptions ().toString ().contains ("[java, plain, xml, yacc]"));
+        Assertions.assertTrue (Main.getOptions ().toString ().contains ("[java, plain, xcc, xtx, yacc]"));
         Assertions.assertArrayEquals (expected, Main.getLanguages ());
 
         File dir = new File (m_tempDir, "out");
@@ -435,7 +435,7 @@ public class MainTest
     @Test
     public void testXmlExportRoundTrip () throws Exception
     {
-        // the -lang xml output used to have unescaped attributes and a raw "]]>"
+        // the -lang xcc output used to have unescaped attributes and a raw "]]>"
         File y = writeFile ("expr.y", "%token <Integer> NUM\n"
             + "%type <java.util.List<Integer>> list\n"
             + "%%\n"
@@ -444,7 +444,7 @@ public class MainTest
             + "     ;\n"
             + "%%\n");
         File xcc = new File (m_tempDir, "expr.xcc");
-        Main.run (new String[]{ "-lang", "xml", "-o", xcc.getPath (), y.getPath () });
+        Main.run (new String[]{ "-lang", "xcc", "-o", xcc.getPath (), y.getPath () });
         String text = new String (Files.readAllBytes (xcc.toPath ()), "UTF-8");
         Assertions.assertTrue (text.contains ("format=\"((java.util.List&lt;Integer&gt;){0})\""), text);
 

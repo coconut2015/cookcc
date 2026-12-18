@@ -107,5 +107,24 @@ See :ref:`lexer-unicode` for how patterns match characters above ``￿``.
 How do I handle a byte order mark?
 ----------------------------------
 
-Remove it from the input stream before decoding; the lexer does not skip it.
-:ref:`java-unicode` shows how.
+The lexer does not skip it: Java's UTF-8 decoder keeps it, so a Unicode lexer
+sees the character ``\ufeff``. Remove it from the input stream before
+decoding, for example with `BOMInputStream
+<https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/input/BOMInputStream.html>`__
+from Apache Commons IO, and decode the rest with the charset that the mark
+names:
+
+.. code-block:: java
+
+   BOMInputStream in = BOMInputStream.builder ()
+       .setInputStream (new FileInputStream (fileName))
+       .setByteOrderMarks (ByteOrderMark.UTF_8, ByteOrderMark.UTF_16BE,
+                           ByteOrderMark.UTF_16LE)
+       .get ();
+   String charset = in.getBOMCharsetName ();   // null without a mark
+   lexer.setInput (new InputStreamReader (in,
+                   charset == null ? "UTF-8" : charset));
+
+This is done once, at no cost to the lexer. A rule such as ``^\ufeff`` would
+not do, since ``^`` matches at the start of every line. See also
+:ref:`java-unicode`.

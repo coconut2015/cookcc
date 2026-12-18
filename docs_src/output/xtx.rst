@@ -61,7 +61,7 @@ shortened):
    <?xml version="1.0" encoding="UTF-8"?>
    <xtx version="1" generator="1.0.0">
        <messages>
-           <warning section="lexer" type="incomplete-state">Following states have do not have patterns that cover all character sets:
+           <warning section="lexer" type="incomplete-state">The following states do not have patterns that cover all character sets:
        [INITIAL]</warning>
        </messages>
        <token name="NUMBER" value="256" id="tokens"/>

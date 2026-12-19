@@ -276,7 +276,8 @@ does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``.
 .. versionchanged:: 1.0
    ``[:print:]`` includes the space, as in POSIX; before, it was the same as
    ``[:graph:]``. ``[:cntrl:]`` and ``[:ascii:]`` hold every character listed
-   above; before, they held only a few of them.
+   above; before, they held only a few of them. ``[:^name:]`` matches ``\n`` unless
+   the class ``name`` has it; before, it never did.
 
 For example, ``[[:alnum:]]``, ``[[:alpha:][:digit:]]``, ``[[:alpha:]0-9]``
 and ``[a-zA-Z0-9]`` are all the same class.

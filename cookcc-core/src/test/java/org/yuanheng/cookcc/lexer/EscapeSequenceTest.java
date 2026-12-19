@@ -171,6 +171,33 @@ public class EscapeSequenceTest
         Assertions.assertEquals (range ('A', 'Z', 'a', 'z'), match ("[[:alpha:]]"));
     }
 
+    /**
+     * [:^name:] is every character that is not in the class, the line feed
+     * included.
+     */
+    @Test
+    public void testNegatedPosixClasses () throws Exception
+    {
+        for (String name : new String[]{ "lower", "upper", "ascii", "alpha", "digit", "alnum", "punct", "graph", "print",
+                                         "blank", "cntrl", "xdigit", "space", "word" })
+        {
+            Set<Integer> expected = range (0, 255);
+            expected.removeAll (match ("[[:" + name + ":]]"));
+            Assertions.assertEquals (expected, match ("[[:^" + name + ":]]"), name);
+            Assertions.assertEquals (expected, match ("[^[:" + name + ":]]"), name);
+        }
+        Assertions.assertTrue (match ("[[:^alpha:]]").contains ((int)'\n'));
+        Assertions.assertFalse (match ("[[:^space:]]").contains ((int)'\n'));
+        Assertions.assertEquals (range ('\n', '\n', 'a', 'a'), match ("[[:^alpha:]a]{-}[\\0-\\x09\\x0b-`b-\\xff]"));
+
+        // not half of a character in a Unicode lexer
+        boolean[] set = CCL.getCharacterCCL ().getPosixCCL ("[:^alpha:]");
+        Assertions.assertTrue (set['\n']);
+        Assertions.assertTrue (set[0x1f600]);
+        Assertions.assertFalse (set[0xd83d]);
+        Assertions.assertFalse (set[set.length - 1]);
+    }
+
     @Test
     public void testEsc () throws Exception
     {

@@ -34,7 +34,8 @@ What each operator gives
    * - ``A+``, ``(A B)+``
      - An ``ASTListNode``.
    * - ``(A B)``, ``(A)``
-     - An ``ASTNode``.
+     - An ``ASTNode``, unless the parentheses are around the whole rule, where
+       they change nothing.
    * - ``(A | B)``
      - The value of the symbol that was there.
    * - ``(A | B C)``

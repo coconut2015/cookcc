@@ -144,7 +144,10 @@ Parentheses group symbols:
 - They must contain at least one symbol; ``()`` is not allowed.
 - They are mostly used with the other operators, as shown above.
 - On their own, as in ``A (B) C``, they collect the values of the enclosed
-  symbols in an ``ASTNode``.
+  symbols in an ``ASTNode``. The group counts as one symbol, also at the start:
+  in ``(A B) C``, ``$1`` is the ``ASTNode`` and ``$2`` is the value of ``C``.
+- Around a whole rule or alternative, they change nothing. ``(A B)`` on its own is
+  the same as ``A B``, with ``$1`` and ``$2``.
 - They can be nested, as in ``((A))``, although that is rarely useful.
 
 Alternatives: ``|``

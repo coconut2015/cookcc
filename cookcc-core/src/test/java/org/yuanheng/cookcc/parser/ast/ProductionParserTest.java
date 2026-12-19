@@ -127,6 +127,50 @@ public class ProductionParserTest
         testCase (parser, "(a | b (c d)+)", "(a | b (c d)+)");
     }
 
+    /**
+     * A group at the start of a rule is one symbol, as it is in any other
+     * place.
+     */
+    @Test
+    public void testLeadingGroup () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        testCase (parser, "(a b) c", "(a b) c");
+        testCase (parser, "(a) b", "(a) b");
+        testCase (parser, "(a b) c d (e f)", "(a b) c d (e f)");
+        testCase (parser, "(a b) (c d)", "(a b) (c d)");
+        testCase (parser, "(a b) (c d) e", "(a b) (c d) e");
+        testCase (parser, "(a b) c+", "(a b) c+");
+        testCase (parser, "(a b) (c d)*", "(a b) (c d)*");
+        // in an alternative and in another group
+        testCase (parser, "a | (b c) d", "(a | (b c) d)");
+        testCase (parser, "(a b) c | d", "((a b) c | d)");
+        testCase (parser, "((a b) c) d", "((a b) c) d");
+        testCase (parser, "a ((b c) d)+", "a ((b c) d)+");
+    }
+
+    /**
+     * Parentheses around a whole rule, alternative or group make no group,
+     * and neither do those around a single helper symbol.
+     */
+    @Test
+    public void testNoLeadingGroup () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        testCase (parser, "(a)", "a");
+        testCase (parser, "((a b))", "a b");
+        testCase (parser, "((a b) c)", "(a b) c");
+        testCase (parser, "((a b)) c", "(a b) c");
+        testCase (parser, "a | (b c)", "(a | b c)");
+        testCase (parser, "(a b) | c", "(a b | c)");
+        testCase (parser, "(a | b) c", "(a | b) c");
+        testCase (parser, "(a+) b", "a+ b");
+        testCase (parser, "((a b)?) c", "(a b)? c");
+        testCase (parser, "(a b)+ c", "(a b)+ c");
+        testCase (parser, "(a b)* (c d)", "(a b)* (c d)");
+        testCase (parser, "(a b)? (c d)?", "(a b)? (c d)?");
+    }
+
     @Test
     public void testError () throws IOException
     {
@@ -136,5 +180,12 @@ public class ProductionParserTest
         testErrorCase (parser, "a ( b ) + *");
 
         testErrorCase (parser, "(a | b | )");
+
+        testErrorCase (parser, "() a");
+        testErrorCase (parser, "(a b) ()");
+        testErrorCase (parser, "(a b c");
+        testErrorCase (parser, "(a b)) c");
+        testErrorCase (parser, "(a b) + * c");
+        testErrorCase (parser, "(a b) c |");
     }
 }

@@ -189,14 +189,11 @@ package org.yuanheng.cookcc.example;
     ...) starts at the same column for all tags in the comment: the first multiple of 4 that
     leaves at least one space after the longest tag. For the usual tags this is 12 columns past
     the `/**`.
-  - The tag text is a name column for `@param` (the parameter name), `@throws` (the exception
-    name) and an `@return` that lists its values by case (the value, such as `0` or `null`).
-    The description follows on the same line, in a description column shared by all of these
-    tags in the comment: the first multiple of 4 that leaves at least one space after the
-    longest name or value.
-  - An `@return` that lists cases puts each case on its own line, with the value in the name
-    column and its description in the description column. A plain `@return` with no cases
-    just has its text in the name column.
+  - `@param` and `@throws` have only the name on their line: the parameter name or the exception
+    name. The description starts on the next line, in the same column as the name.
+  - `@return` has its text on the same line. If it lists its values by case, each case is on its
+    own line: the value, such as `0` or `null`, and then its description. The descriptions start
+    at the first multiple of 4 that leaves at least one space after the longest value.
   - A continuation line is ` *` followed by spaces up to the column of the text it continues.
 
   ```java
@@ -211,12 +208,15 @@ package org.yuanheng.cookcc.example;
       /**
        * Reads the next block of input.
        *
-       * @param   input       the user action code.
-       * @param   bufferSize  the size of the buffer, which must be larger
-       *                      than the longest token.
-       * @return  0           if everything is okay, or
-       *          1           if an error occurred.
-       * @throws  IOException in case of error
+       * @param   input
+       *          the user action code.
+       * @param   bufferSize
+       *          the size of the buffer, which must be larger than the
+       *          longest token.
+       * @return  0   if everything is okay, or
+       *          1   if an error occurred.
+       * @throws  IOException
+       *          in case of error
        */
   ```
 

@@ -13,8 +13,9 @@ repeat them. A task prompt can add rules but does not relax these.
    braces on their own line, a space before every `(`, `m_`/`s_` field prefixes, no diamond
    `<>`, import order, javadoc with `@author Heng Yuan` on new classes, and javadoc block tags
    (`@param`, `@return`, `@since`, ...) and their text aligned with spaces on 4-column
-   boundaries, and wrapped declaration parameters one per line with types and names aligned on
-   4-column boundaries (see CODE_STYLE.md).
+   boundaries, the description of `@param` and `@throws` on the line after the name and in the
+   same column as the name, and wrapped declaration parameters one per line with types and names
+   aligned on 4-column boundaries (see CODE_STYLE.md).
 3. **Always use braces** on `if`, `else`, `for`, `while` and `do` bodies, even a single statement.
 4. **Update the copyright year** in the header of every file you change: set the end of the year
    range to the current year. Check today's date; do not assume or copy a year. For example, in

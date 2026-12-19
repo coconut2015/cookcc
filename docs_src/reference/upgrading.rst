@@ -1,0 +1,209 @@
+Upgrading from 0.4.3 to 1.0
+===========================
+
+This page lists the changes in 1.0 that can make an existing grammar or build
+behave differently, and what to do about each of them. New features that change
+nothing for an existing grammar are at the end.
+
+Before you upgrade
+------------------
+
+1. Generate your lexers and parsers with 0.4.3 and 1.0, and compare what CookCC
+   prints. Some of the changes show up as errors or as conflict warnings.
+2. Search your patterns for ``\s``, ``\d``, ``\w``, ``\a``, ``\v``, ``[:^`` and for a ``-`` inside
+   ``[]``. Most of these change their meaning without an error.
+3. Look for groups of tokens without a type or with ``nonassoc``, and read
+   `Grammars`_ below.
+4. Generate the code again and run your tests. Code that 0.4.3 generated keeps
+   working as it is until you do.
+
+Patterns
+--------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 26 26 30
+
+   * - Pattern
+     - 0.4.3
+     - 1.0
+     - What to do
+   * - ``\s``
+     - A space.
+     - Any white space, ``\r`` and ``\n`` included.
+     - Write a space, or ``[ \t]`` for white space within a line.
+   * - ``\d``, ``\w``, ``\D``, ``\S``, ``\W``
+     - The letter, or a space for ``\S``.
+     - A character class, such as ``[0-9]`` for ``\d``.
+     - Leave out the backslash if you want the letter.
+   * - ``"\d"``
+     - The letter.
+     - An error. Character classes cannot be in quotes.
+     - Move it out of the quotes.
+   * - ``\p``, ``\h``, ``\N`` and other letters without a meaning
+     - The letter.
+     - An error.
+     - Leave out the backslash. See :ref:`lexer-escape-differences`.
+   * - ``\a``, ``\v``
+     - The letters ``a`` and ``v``.
+     - Bell and vertical tab.
+     - Leave out the backslash if you want the letter.
+   * - ``[+-]``
+     - Only ``+``.
+     - ``+`` or ``-``.
+     - Nothing, if you meant a literal ``-``.
+   * - ``[-+]``
+     - Every character from ``\0`` to ``+``.
+     - ``-`` or ``+``.
+     - Nothing, if you meant a literal ``-``.
+   * - ``[a-z-9]``, ``[[:alpha:]-9]``
+     - Accepted, but matched the wrong characters.
+     - An error.
+     - Write ``\-``, or move the ``-`` to the start or the end.
+   * - ``[:^alpha:]`` and other negated classes
+     - Never matched ``\n``.
+     - Match ``\n``, unless the class has it.
+     - Write ``[^[:alpha:]\n]`` to stay within a line.
+   * - ``[:print:]``
+     - Without the space.
+     - With the space.
+     - Use ``[:graph:]`` to leave out the space.
+   * - ``[:cntrl:]``, ``[:ascii:]``
+     - Only a few of their characters.
+     - All of their characters.
+     - Check that the rule does not match too much now.
+   * - ``nocase`` with letters that are not ASCII
+     - A character class such as ``[é]`` did not match ``É``.
+     - Matches both cases.
+     - Nothing.
+
+In a Unicode lexer, a character above U+FFFF, such as an emoji, is now one
+character. ``.`` and ``[^a]`` match all of it, where they matched one half of it
+before. They no longer match a half that is on its own; see
+:ref:`lexer-unicode`.
+
+Line mode
+---------
+
+In :ref:`line mode <lexer-line-mode>`, a token that ends in ``\n`` now counts as a
+line even if its action returns a token. ``^`` also matches after it. Before,
+the line number did not increase and ``^`` did not match.
+
+If your actions made up for this, for example by adding to the line number, take
+that code out. A call of ``setBOL (true)`` before the ``return`` does no harm.
+
+Grammars
+--------
+
+Conflicts are now resolved as in yacc and bison. A grammar whose conflicts CookCC
+0.4.3 reported can be parsed differently. 1.0 describes each conflict that it has
+to guess at, with an example.
+
+- **A shift/reduce conflict without precedence is now a shift.** Before, the
+  parser reduced. With ``e : e '+' e`` and no precedence for ``'+'``, ``n+n+n`` was
+  ``(n+n)+n`` and is now ``n+(n+n)``. An ``else`` without precedence now belongs to the
+  nearest ``if``; before, such an ``else`` could be a syntax error. To choose the
+  result yourself, :ref:`declare the precedence <parser-precedence>`.
+- **Precedence comes from the next token and the rule.** With ``'['`` declared
+  after ``'+'``, the input ``a+b[1]`` was read as ``(a+b)[1]`` if ``']'`` had no precedence,
+  and is now ``a+(b[1])``.
+- **If only the token or only the rule has a precedence, the conflict is not
+  resolved.** It is reported, and the parser shifts. Before, the side with a
+  precedence won. Declare the missing one.
+- **Operators that are not associative cannot be chained.** ``a=b=c`` is now a
+  syntax error if ``'='`` is ``nonassoc``; before, it was ``(a=b)=c``. This also applies to
+  every ``<tokens>`` or ``@TokenGroup`` without a type after the first one, since
+  ``nonassoc`` is the default. Declare ``left`` or ``right`` to allow chains.
+- **The first group of tokens has a precedence if it is** ``left`` **or** ``right``. Before,
+  it had none, so ``right`` on the first group had no effect.
+- **A** ``nonassoc`` **group that comes first has no precedence** in ``.xcc`` files and
+  annotations. Since a missing precedence no longer counts as the lowest one, its
+  conflicts are now reported, and the parser shifts. Put a group with the other
+  tokens before it. ``%nonassoc`` in a ``.y`` file has a precedence in any place.
+- **A list of tokens to capture keeps all of them.** With several tokens in
+  ``capture``, 0.4.3 captured only one kind and dropped the others, so
+  ``getCapturedTerminals`` can now return more tokens.
+
+Some grammars that were right gave a parser that rejected valid input, such as
+those with rules after one that uses ``*``, ``+`` or ``?``, or with symbols that can be
+empty only through other symbols. They work now. Since CookCC sees more of the
+grammar, it can report conflicts that it missed before.
+
+Syntax errors at run time
+-------------------------
+
+- **The parser prints a message.** The default ``yyParseError`` now writes a message
+  such as ``syntax error: unexpected '=', expecting end of input`` to ``System.err``;
+  before, it printed nothing. Override ``yyParseError`` to change or silence it. If
+  you already do, nothing changes. See :ref:`parser-error-messages`.
+- **Unknown token values are syntax errors.** A value that the grammar does not
+  know was an ``ArrayIndexOutOfBoundsException`` if it was too large or negative.
+- **Parsers made with** ``-defaultreduce`` **no longer accept input that is not
+  complete**, such as ``n+`` in a calculator.
+
+Errors in grammars
+------------------
+
+These mistakes were ignored or only gave a warning, and now stop CookCC:
+
+- an unknown tag or attribute in an ``.xcc`` file
+- a character that is not allowed in the declarations or rules of a ``.y`` file
+- a ``.y`` file that is not UTF-8. Save it as UTF-8.
+- in a Java annotation, a ``@Lex`` token that is not in the token enum
+- a constant in the token enum that cannot be a token name, such as ``PLUS$``
+
+An error in a list of tokens, such as an unknown escape, is reported as well;
+before, the tokens of the list were lost without a message.
+
+Annotation grammars
+-------------------
+
+- **Errors make** ``javac`` **fail.** Before, CookCC printed the error, but ``javac``
+  succeeded and left the old generated class in place. A build that seemed to
+  work can now fail because of an error that was always there.
+- **Conflicts are** ``javac`` **warnings**, so a grammar with conflicts fails with
+  ``-Werror``. Resolve the conflicts, or turn off the warnings with ``-Aquiet``.
+
+Encodings
+---------
+
+0.4.3 used the default encoding of the computer. The result no longer depends on
+it, which can matter for characters that are not ASCII:
+
+- An ``.xcc`` file is read in the encoding that its XML declaration gives, or UTF-8
+  if it gives none. Before, the declaration was ignored.
+- A ``.y`` file is read as UTF-8.
+- A generated Unicode lexer reads ``System.in`` and the files given to ``open ()`` as
+  UTF-8. For another encoding, pass a ``Reader`` to ``setInput``.
+
+Command line and builds
+-----------------------
+
+- **Java 8 or later is required** to run CookCC. 0.4.3 also runs on older
+  versions.
+- ``-lang xml`` is now ``-lang xcc``. The old name is an error.
+- ``-quiet`` hides only warnings. Before, it hid errors too.
+- **Ant:** ``destdir`` is now used for ``.xcc`` and ``.y`` files as well, and relative paths
+  in ``src`` start at the base directory of the project. See :doc:`../build/ant`.
+- ``-lang plain`` **writes different compressed lexer tables**, with an end-of-buffer
+  state that ``-eob off`` leaves out. The ``ecs`` and ``full`` tables are the same. See :doc:`../output/plain`.
+- **Maven:** the plugin has its own version. See :doc:`../build/maven`.
+- **Coverage tools skip the generated code**, because it has a ``@Generated``
+  annotation now. ``-nogenerated`` leaves it out; see :ref:`java-code-coverage`.
+
+New in 1.0
+----------
+
+None of these change an existing grammar:
+
+- Patterns: :ref:`named groups <lexer-named-groups>`, :ref:`trailing context
+  <lexer-trailing-context>` where neither part has a fixed length, and
+  ``(?i:r)``, ``(?s:r)``, ``(?:r)``, ``(?#...)`` and ``\u{1f600}`` (:doc:`../lexer/patterns`)
+- :ref:`Positions <lexer-positions>` of tokens and symbols, with line and column
+- :ref:`Readable token names <parser-token-names>` in syntax error messages
+- Several ``@Lex`` or ``@Rule`` annotations on one method
+  (:doc:`../grammars/java-annotations`)
+- Examples and hints for :ref:`conflicts <parser-conflicts>`
+- A faster lexer, with an :ref:`end-of-buffer marker <java-eob>` for compressed
+  tables
+- :doc:`../output/xtx`, the tables as XML for code generators of other languages

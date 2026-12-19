@@ -34,7 +34,10 @@ repeat them. A task prompt can add rules but does not relax these.
 9. **Write negative tests too**, not only the cases that work: input that must be an error (a
    `grammars/errors/*.xcc` with the expected message, or an `assertThrows`), input that must not
    match, and edge cases such as empty parts, the end of the input and buffer boundaries.
-10. When done, list the files you changed.
+10. **List behavior changes.** If your change can make an existing grammar, command line or build
+    behave differently (bug fixes and new errors included), add it to
+    `docs_src/reference/upgrading.rst` with the old behavior, the new one and what users should do.
+11. When done, list the files you changed.
 
 ## More detail
 

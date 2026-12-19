@@ -127,10 +127,13 @@ associativity:
   :ref:`parser-conflicts`.
 
 The classic dangling ``else`` is handled this way, by giving the ``if``
-production without ``else`` a lower precedence than the ``ELSE`` token:
+production without ``else`` a lower precedence than the ``ELSE`` token. The first
+group holds the plain tokens, since a ``nonassoc`` group in its place would have
+no precedence:
 
 .. code-block:: xml
 
+   <tokens>IF NUMBER</tokens>
    <tokens type="nonassoc">IFX</tokens>
    <tokens type="nonassoc">ELSE</tokens>
    ...

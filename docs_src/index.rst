@@ -121,6 +121,7 @@ the code that CookCC generates belongs to you.
    :caption: Reference
    :hidden:
 
+   reference/upgrading
    reference/options
    reference/table-formats
    reference/encoding-detection
@@ -148,5 +149,6 @@ Where to go next
 - Not sure which grammar format to use? Read :doc:`grammars/choosing`.
 - Adding CookCC to a build? See :doc:`build/maven`, :doc:`build/ant` or
   :doc:`build/command-line`.
+- Upgrading from 0.4.3? See :doc:`reference/upgrading`.
 - Something not working? See :doc:`reference/troubleshooting`, or ask in
   `Discussions <https://github.com/coconut2015/cookcc/discussions>`__.

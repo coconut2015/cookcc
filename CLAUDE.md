@@ -45,6 +45,10 @@ showing what will be committed, and wait for their OK.
   such as empty parts, the end of the input and buffer boundaries.
 - Update the matching `docs_src/*.rst` page when a user-visible option, input format or output
   changes. The docs build treats warnings as errors.
+- A change that can make an existing grammar, command line or build behave differently must also be
+  listed in `docs_src/reference/upgrading.rst`, with the old behavior, the new one and what users
+  should do. This includes bug fixes and new errors. Check the old behavior by running the last
+  release, not from memory.
 
 ## Build and test
 

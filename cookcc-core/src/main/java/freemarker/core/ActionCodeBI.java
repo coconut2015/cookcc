@@ -73,7 +73,8 @@ public class ActionCodeBI extends BuiltIn
      * <p>
      * This piece code was written by gloomyturkey on mitbbs.
      *
-     * @param   input   the user action code.
+     * @param   input
+     *          the user action code.
      * @return  the splitted strings
      */
     public static String[] parseActionCode (String input)

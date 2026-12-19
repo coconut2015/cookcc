@@ -460,8 +460,10 @@ public class TaskTest
      * Sets up an annotation grammar that imports a class from a library
      * outside the source directory, and compiles that library.
      *
-     * @param   srcDir  the source directory of the grammar.
-     * @param   libDir  the class output directory of the library.
+     * @param   srcDir
+     *          the source directory of the grammar.
+     * @param   libDir
+     *          the class output directory of the library.
      */
     private static void createGrammarWithLibrary (File srcDir, File libDir) throws IOException
     {

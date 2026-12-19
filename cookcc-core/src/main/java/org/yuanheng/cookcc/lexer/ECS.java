@@ -73,7 +73,8 @@ public class ECS
     /**
      * Adds a single character as its own group.
      *
-     * @param   ch  the character.
+     * @param   ch
+     *          the character.
      */
     public void add (int ch)
     {
@@ -84,7 +85,8 @@ public class ECS
     /**
      * Adds a character set as a group.
      *
-     * @param   ccl the character set.
+     * @param   ccl
+     *          the character set.
      */
     public void add (boolean[] ccl)
     {
@@ -103,7 +105,8 @@ public class ECS
      * All non-zero values are treated as a group.  This function
      * is for computing DFA compression error group.
      *
-     * @param   error   an error vector
+     * @param   error
+     *          an error vector
      */
     public void add (short[] error)                // for computing ecs for error array
     {

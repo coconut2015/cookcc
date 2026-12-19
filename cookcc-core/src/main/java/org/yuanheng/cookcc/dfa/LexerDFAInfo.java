@@ -129,7 +129,8 @@ public class LexerDFAInfo
      * Gets the equivalent character classes for a table with pre-multiplied
      * row offsets: each class plus 1.
      *
-     * @param   ecs the character classes.
+     * @param   ecs
+     *          the character classes.
      * @return  the character classes, each plus 1.
      */
     public static int[] getPremulEcs (int[] ecs)
@@ -182,9 +183,12 @@ public class LexerDFAInfo
      * Gets an ecs or full DFA table as one flat array with the accept value
      * of each state in column 0 (see {@link #getPremulTable ()}).
      *
-     * @param   rows    the rows of the table.
-     * @param   accept  the accept value of each state.
-     * @param   width   the width of each row.
+     * @param   rows
+     *          the rows of the table.
+     * @param   accept
+     *          the accept value of each state.
+     * @param   width
+     *          the width of each row.
      * @return  the flat table.
      */
     public static int[] getPremulTable (int[][] rows, int[] accept, int width)
@@ -264,7 +268,8 @@ public class LexerDFAInfo
     /**
      * Checks if any pattern has named groups.
      *
-     * @param   cases   the lexer rules.
+     * @param   cases
+     *          the lexer rules.
      * @return  true if the lexer needs the code for named groups.
      */
     public static boolean hasGroups (RuleDoc[] cases)
@@ -295,7 +300,8 @@ public class LexerDFAInfo
     /**
      * Checks if any named group has to be searched for in the matched text.
      *
-     * @param   cases   the lexer rules.
+     * @param   cases
+     *          the lexer rules.
      * @return  true if the lexer needs the code for the search.
      */
     public static boolean hasGroupScans (RuleDoc[] cases)
@@ -333,7 +339,8 @@ public class LexerDFAInfo
      * Checks if any pattern has trailing context where neither part has a
      * fixed length.
      *
-     * @param   cases   the lexer rules.
+     * @param   cases
+     *          the lexer rules.
      * @return  true if the lexer needs the code that finds where such a
      *          pattern ends.
      */
@@ -367,7 +374,8 @@ public class LexerDFAInfo
      * Checks if the place of any named group is a number of whole characters
      * from another place.
      *
-     * @param   cases   the lexer rules.
+     * @param   cases
+     *          the lexer rules.
      * @return  true if the lexer needs the code to count whole characters.
      */
     public static boolean hasGroupWholeChars (RuleDoc[] cases)

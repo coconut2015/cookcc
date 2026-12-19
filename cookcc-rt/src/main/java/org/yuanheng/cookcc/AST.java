@@ -32,10 +32,11 @@ public abstract class AST
     /**
      * Set the integer value of the symbol.
      *
-     * @param   symbol      the integer representation of a symbol in the AST.
-     * @param   symbolName  the symbol name of the AST.  The parser being generated
-     *                      will attempt to re-use the same string as much as
-     *                      possible to reduce the memory usage.
+     * @param   symbol
+     *          the integer representation of a symbol in the AST.
+     * @param   symbolName
+     *          the symbol name of the AST.  The parser being generated will attempt to re-use the
+     *          same string as much as possible to reduce the memory usage.
      */
     public AST (int symbol, String symbolName)
     {
@@ -67,13 +68,20 @@ public abstract class AST
      * Set where the text of this node is in the input.  The parser calls this
      * function if it is generated with the position option.
      *
-     * @param   inputName   the name of the input, or null.
-     * @param   line        the line of the first character, starting from 1.
-     * @param   column      the column of the first character, starting from 1.
-     * @param   offset      the offset of the first character.
-     * @param   endLine     the line right after the last character.
-     * @param   endColumn   the column right after the last character.
-     * @param   endOffset   the offset right after the last character.
+     * @param   inputName
+     *          the name of the input, or null.
+     * @param   line
+     *          the line of the first character, starting from 1.
+     * @param   column
+     *          the column of the first character, starting from 1.
+     * @param   offset
+     *          the offset of the first character.
+     * @param   endLine
+     *          the line right after the last character.
+     * @param   endColumn
+     *          the column right after the last character.
+     * @param   endOffset
+     *          the offset right after the last character.
      * @since   1.0.0
      */
     public void setPosition (String inputName, int line, int column, int offset,

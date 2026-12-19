@@ -27,7 +27,8 @@ class Utils
      * special meaning in XML is wrapped in a CDATA section, and any
      * <code>]]&gt;</code> inside it is split across two sections.
      *
-     * @param   inputStr    the text.  It can be null.
+     * @param   inputStr
+     *          the text.  It can be null.
      * @return  the text, ready to be put in an XML element.
      */
     public static String translate (String inputStr)
@@ -49,7 +50,8 @@ class Utils
     /**
      * Gets the id attribute of an element.
      *
-     * @param   id  the id of the element.  It can be null.
+     * @param   id
+     *          the id of the element.  It can be null.
      * @return  <code> id="..."</code>, or an empty string if there is no id.
      */
     public static String id (String id)
@@ -64,7 +66,8 @@ class Utils
     /**
      * Escapes text for use as an XML attribute value in double quotes.
      *
-     * @param   inputStr    the text.  It can be null.
+     * @param   inputStr
+     *          the text.  It can be null.
      * @return  the escaped text.
      */
     public static String attr (String inputStr)

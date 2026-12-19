@@ -43,8 +43,10 @@ public interface OptionHandler
      * the number of arguments being read.  Otherwise, just return
      * 0 to indicate that it was not handled.
      *
-     * @param   value       the argument for the option
-     * @throws  Exception   in case of error.
+     * @param   value
+     *          the argument for the option
+     * @throws  Exception
+     *          in case of error.
      */
     public void handleOption (String value) throws Exception;
 }

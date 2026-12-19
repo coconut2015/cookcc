@@ -82,7 +82,8 @@ public class Task extends org.apache.tools.ant.Task
      * annotation grammars import, such as the classes of the project's
      * libraries.
      *
-     * @param   classpath   the class path.
+     * @param   classpath
+     *          the class path.
      */
     public void setClasspath (Path classpath)
     {
@@ -93,7 +94,8 @@ public class Task extends org.apache.tools.ant.Task
      * Sets the class path of Java annotation grammars to a path defined
      * elsewhere in the build file.
      *
-     * @param   ref the reference to the path.
+     * @param   ref
+     *          the reference to the path.
      */
     public void setClasspathRef (Reference ref)
     {
@@ -261,7 +263,8 @@ public class Task extends org.apache.tools.ant.Task
      * relative to the project's base directory, like other file attributes
      * in Ant, not to the directory Ant was started from.
      *
-     * @param   fileName    the file name.
+     * @param   fileName
+     *          the file name.
      * @return  the path of the file.
      */
     protected String resolveFile (String fileName)
@@ -287,7 +290,8 @@ public class Task extends org.apache.tools.ant.Task
     /**
      * Run javac with the CookCC annotation processor.
      *
-     * @param   classes the names of the classes to be processed.
+     * @param   classes
+     *          the names of the classes to be processed.
      */
     protected void executeApt (String[] classes)
     {
@@ -384,7 +388,8 @@ public class Task extends org.apache.tools.ant.Task
     /**
      * Execute a command.
      *
-     * @param   cmd the command to be executed.
+     * @param   cmd
+     *          the command to be executed.
      * @return  true if the command could not be started or exited with a
      *          non-zero code; false if it succeeded.
      */

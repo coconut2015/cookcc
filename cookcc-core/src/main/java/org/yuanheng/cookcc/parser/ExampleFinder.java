@@ -64,9 +64,10 @@ class ExampleFinder
     private int m_order;
 
     /**
-     * @param   parser      the parser, with its tables.
-     * @param   noReduces   for each state, the columns of the tokens on which precedence rules out
-     *                      a reduction.
+     * @param   parser
+     *          the parser, with its tables.
+     * @param   noReduces
+     *          for each state, the columns of the tokens on which precedence rules out a reduction.
      */
     ExampleFinder (Parser parser, Map<Integer, BitSet> noReduces)
     {
@@ -166,8 +167,10 @@ class ExampleFinder
     /**
      * Gets the state after a symbol.
      *
-     * @param   state   the state.
-     * @param   column  the column of the symbol.
+     * @param   state
+     *          the state.
+     * @param   column
+     *          the column of the symbol.
      * @return  the next state, or 0 or less if the state does not shift the symbol.
      */
     private int getNext (int state, int column)
@@ -182,10 +185,14 @@ class ExampleFinder
     /**
      * Finds an input with two parse trees.
      *
-     * @param   state   the state with the conflict.
-     * @param   token   the token with the conflict.
-     * @param   first   the rule that the first choice reduces, or null if it shifts the token.
-     * @param   second  the rule that the second choice reduces.
+     * @param   state
+     *          the state with the conflict.
+     * @param   token
+     *          the token with the conflict.
+     * @param   first
+     *          the rule that the first choice reduces, or null if it shifts the token.
+     * @param   second
+     *          the rule that the second choice reduces.
      * @return  the example, or null if none was found.
      */
     ConflictExample findAmbiguous (int state, int token, Production first, Production second)
@@ -205,9 +212,12 @@ class ExampleFinder
     /**
      * Finds an input for one of the choices.
      *
-     * @param   state   the state with the conflict.
-     * @param   token   the token with the conflict.
-     * @param   reduce  the rule to reduce, or null to shift the token.
+     * @param   state
+     *          the state with the conflict.
+     * @param   token
+     *          the token with the conflict.
+     * @param   reduce
+     *          the rule to reduce, or null to shift the token.
      * @return  the input with the rules in brackets, or null if none was found.
      */
     String find (int state, int token, Production reduce)
@@ -434,10 +444,13 @@ class ExampleFinder
     /**
      * Gets the input of a tree.
      *
-     * @param   tree        the tree.
-     * @param   shift       whether the choice is to shift the token, so the dot is before it.
-     *                      Otherwise it is at the end of the rule that is reduced.
-     * @param   brackets    whether to put the rules in the tree in brackets.
+     * @param   tree
+     *          the tree.
+     * @param   shift
+     *          whether the choice is to shift the token, so the dot is before it. Otherwise it is
+     *          at the end of the rule that is reduced.
+     * @param   brackets
+     *          whether to put the rules in the tree in brackets.
      */
     private String getText (ExampleTree tree, boolean shift, boolean brackets)
     {

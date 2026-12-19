@@ -42,10 +42,11 @@ public class XtxReader
      * Parses an XTX document.  A DOCTYPE line is allowed, but the DTD is
      * not read.
      *
-     * @param   xtx the document.
+     * @param   xtx
+     *          the document.
      * @return  the root element.
-     * @throws  Exception   if the document cannot be parsed, or its version
-     *                      is not one this reader knows.
+     * @throws  Exception
+     *          if the document cannot be parsed, or its version is not one this reader knows.
      */
     public static Element parse (String xtx) throws Exception
     {
@@ -68,8 +69,10 @@ public class XtxReader
     /**
      * Gets the child elements with a tag name.
      *
-     * @param   parent  the parent element.
-     * @param   tag     the tag name.
+     * @param   parent
+     *          the parent element.
+     * @param   tag
+     *          the tag name.
      * @return  the child elements, in document order.
      */
     public static List<Element> children (Element parent, String tag)
@@ -94,8 +97,10 @@ public class XtxReader
     /**
      * Gets the first child element with a tag name.
      *
-     * @param   parent  the parent element.
-     * @param   tag     the tag name.
+     * @param   parent
+     *          the parent element.
+     * @param   tag
+     *          the tag name.
      * @return  the child element, or null if there is none.
      */
     public static Element child (Element parent, String tag)
@@ -107,8 +112,10 @@ public class XtxReader
     /**
      * Gets an attribute value.
      *
-     * @param   elm     the element.
-     * @param   name    the attribute name.
+     * @param   elm
+     *          the element.
+     * @param   name
+     *          the attribute name.
      * @return  the value, or null if the element does not have it.
      */
     public static String attr (Element elm, String name)
@@ -129,7 +136,8 @@ public class XtxReader
     /**
      * Parses numbers separated by white space.
      *
-     * @param   text    the numbers.
+     * @param   text
+     *          the numbers.
      * @return  the numbers.
      */
     public static int[] ints (String text)
@@ -146,7 +154,8 @@ public class XtxReader
     /**
      * Turns numbers separated by white space into the string of those chars.
      *
-     * @param   text    the numbers.
+     * @param   text
+     *          the numbers.
      * @return  the string.
      */
     public static String chars (String text)
@@ -164,7 +173,8 @@ public class XtxReader
      * Reads the arrays of a lexer or parser element, checking the size, min
      * and max of each.
      *
-     * @param   parent  the lexer or parser element.
+     * @param   parent
+     *          the lexer or parser element.
      * @return  the arrays by name.
      */
     public static Map<String, int[]> arrays (Element parent)
@@ -193,8 +203,10 @@ public class XtxReader
     /**
      * Gets a two-dimensional array as rows.
      *
-     * @param   parent  the lexer or parser element.
-     * @param   name    the array name.
+     * @param   parent
+     *          the lexer or parser element.
+     * @param   name
+     *          the array name.
      * @return  the rows, or null if there is no such array with rows.
      */
     public static int[][] rows (Element parent, String name)

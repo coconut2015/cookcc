@@ -102,7 +102,8 @@ public class GeneratedIncludeTest
     /**
      * Writes an include file.
      *
-     * @param   text    the ASCII content of the file.
+     * @param   text
+     *          the ASCII content of the file.
      * @return  the absolute path of the file.
      */
     private static String includeFile (String text) throws IOException

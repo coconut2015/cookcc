@@ -56,9 +56,12 @@ public class XtxRoundTrip
      * Replaces the lexer and the parser in the data of a code generator with
      * what XTX holds of them.
      *
-     * @param   map the data of the code generator.
-     * @param   doc the grammar.
-     * @throws  Exception   if the XTX cannot be read.
+     * @param   map
+     *          the data of the code generator.
+     * @param   doc
+     *          the grammar.
+     * @throws  Exception
+     *          if the XTX cannot be read.
      */
     public static void apply (Map<String, Object> map, Document doc) throws Exception
     {

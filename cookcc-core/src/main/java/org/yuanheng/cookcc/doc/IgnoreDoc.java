@@ -47,8 +47,10 @@ public class IgnoreDoc extends TreeDoc
     /**
      * Sets the tokens that the parser skips.
      *
-     * @param   token       the list of tokens.
-     * @throws  IOException if there is an error in the list.
+     * @param   token
+     *          the list of tokens.
+     * @throws  IOException
+     *          if there is an error in the list.
      */
     public void setList (String token) throws IOException
     {
@@ -72,8 +74,10 @@ public class IgnoreDoc extends TreeDoc
     /**
      * Sets the skipped tokens that are kept with the next token.
      *
-     * @param   token       the list of tokens.
-     * @throws  IOException if there is an error in the list.
+     * @param   token
+     *          the list of tokens.
+     * @throws  IOException
+     *          if there is an error in the list.
      */
     public void setCapture (String token) throws IOException
     {

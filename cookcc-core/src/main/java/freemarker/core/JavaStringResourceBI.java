@@ -92,8 +92,8 @@ public class JavaStringResourceBI extends BuiltIn
     /**
      * Gets the expression that joins the string fields declared for an array.
      *
-     * @param   key the array, which must be the same instance passed to
-     *              <code>?stringresource</code>.
+     * @param   key
+     *          the array, which must be the same instance passed to <code>?stringresource</code>.
      * @return  the expression, such as <code>s_s1.toString () + s_s2.toString ()</code>,
      *          or null if no fields were declared for the array.
      */

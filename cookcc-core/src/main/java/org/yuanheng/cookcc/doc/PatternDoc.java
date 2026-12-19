@@ -102,7 +102,8 @@ public class PatternDoc extends TreeDoc
     /**
      * Set the case value in the lexer.  This function is for internal use.
      *
-     * @param   caseValue   Computed caes value in DFA.
+     * @param   caseValue
+     *          Computed caes value in DFA.
      */
     public void setCaseValue (int caseValue)
     {
@@ -129,7 +130,8 @@ public class PatternDoc extends TreeDoc
      * This is an internal function which is called after processing the pattern
      * to determine the trail context.
      *
-     * @param   trailContext    the trail context of the pattern.
+     * @param   trailContext
+     *          the trail context of the pattern.
      */
     public void setTrailContext (int trailContext)
     {
@@ -155,7 +157,8 @@ public class PatternDoc extends TreeDoc
      * This is an internal function which is called after processing the pattern
      * to tell what its trail length counts.
      *
-     * @param   wholeChars  whether the trail length is in whole characters.
+     * @param   wholeChars
+     *          whether the trail length is in whole characters.
      */
     public void setTrailWholeChars (boolean wholeChars)
     {
@@ -178,8 +181,10 @@ public class PatternDoc extends TreeDoc
      * to set the tables that find where the pattern ends, when neither the
      * pattern nor its trailing context has a fixed length.
      *
-     * @param   head    the DFA of the pattern, which reads forward.
-     * @param   tail    the DFA of the trailing context, which reads backward.
+     * @param   head
+     *          the DFA of the pattern, which reads forward.
+     * @param   tail
+     *          the DFA of the trailing context, which reads backward.
      */
     public void setTrailTables (String head, String tail)
     {
@@ -214,7 +219,8 @@ public class PatternDoc extends TreeDoc
      * This is an internal function which is called after processing the pattern
      * to tell if it can match a '\n'.
      *
-     * @param   newLine whether the text that the pattern matches can have a '\n'.
+     * @param   newLine
+     *          whether the text that the pattern matches can have a '\n'.
      */
     public void setNewLine (boolean newLine)
     {
@@ -237,7 +243,8 @@ public class PatternDoc extends TreeDoc
      * This is an internal function which is called after processing the pattern
      * to set its named groups.
      *
-     * @param   groups  the named groups of the pattern.
+     * @param   groups
+     *          the named groups of the pattern.
      */
     public void setGroups (List<PatternGroup> groups)
     {

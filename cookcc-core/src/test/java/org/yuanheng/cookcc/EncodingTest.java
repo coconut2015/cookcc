@@ -76,7 +76,8 @@ public class EncodingTest
     /**
      * Builds a lexer grammar whose first pattern and action hold an e acute.
      *
-     * @param   declaration the XML declaration, or an empty string for none.
+     * @param   declaration
+     *          the XML declaration, or an empty string for none.
      * @return  the grammar text.
      */
     private static String latinGrammar (String declaration)

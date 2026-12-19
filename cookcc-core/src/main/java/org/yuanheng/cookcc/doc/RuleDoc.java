@@ -37,8 +37,10 @@ public class RuleDoc extends TreeDoc
      * all inputs have some meaningful action.  In a Unicode lexer, they also
      * cover the surrogates that are not part of a pair, which .|\n does not.
      *
-     * @param   lexer   the parent LexerDoc
-     * @param   unicode whether the lexer reads Unicode characters
+     * @param   lexer
+     *          the parent LexerDoc
+     * @param   unicode
+     *          whether the lexer reads Unicode characters
      * @return  a rule that covers the internal patterns.
      */
     public static RuleDoc createInternalRule (LexerDoc lexer, boolean unicode)
@@ -97,7 +99,8 @@ public class RuleDoc extends TreeDoc
      * Sets the id of the rule.  Its patterns that have no id of their own
      * get it too.
      *
-     * @param   id  the id, or null for none.
+     * @param   id
+     *          the id, or null for none.
      */
     @Override
     public void setCallerId (String id)
@@ -140,7 +143,8 @@ public class RuleDoc extends TreeDoc
     /**
      * Add a comma separated list of states that this pattern applies to.
      *
-     * @param   states  a comma separated list of states
+     * @param   states
+     *          a comma separated list of states
      */
     public void addStates (String states)
     {

@@ -291,8 +291,9 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
      * output needs no extra library.  The annotation processor sets this to
      * {@code org.yuanheng.cookcc.Generated}.
      *
-     * @param   annotationClass the fully qualified name of the annotation type, or {@code null}
-     *                          to declare a nested {@code Generated} annotation.
+     * @param   annotationClass
+     *          the fully qualified name of the annotation type, or {@code null} to declare a nested
+     *          {@code Generated} annotation.
      */
     public void setGeneratedAnnotation (String annotationClass)
     {
@@ -318,7 +319,8 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
      * backslash, the letter u and four hex digits), so that the generated
      * file compiles the same whatever source encoding javac uses.
      *
-     * @param   code    the generated Java code.
+     * @param   code
+     *          the generated Java code.
      * @return  the code with only ASCII characters.
      */
     static String toAscii (String code)

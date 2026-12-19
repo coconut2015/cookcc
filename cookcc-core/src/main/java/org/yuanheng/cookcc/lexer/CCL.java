@@ -127,7 +127,8 @@ public class CCL
      * Gets the characters of a class escape: <code>\d</code>, <code>\s</code>,
      * <code>\w</code>, or the upper case form, which is all other characters.
      *
-     * @param   text    the escape sequence: a backslash followed by the letter
+     * @param   text
+     *          the escape sequence: a backslash followed by the letter
      * @return  a new set, which the caller can change
      */
     boolean[] getEscapeClass (String text)
@@ -154,10 +155,14 @@ public class CCL
      * Checks an escape sequence for a single character.  A letter without a
      * meaning is an error, since it may have one in other regular expressions.
      *
-     * @param   text            the escape sequence: a backslash followed by a character
-     * @param   lineNumber      the line number of the pattern, for the error message
-     * @param   pattern         the pattern, for the error message
-     * @throws  LexerException  if the escape sequence is not for a character
+     * @param   text
+     *          the escape sequence: a backslash followed by a character
+     * @param   lineNumber
+     *          the line number of the pattern, for the error message
+     * @param   pattern
+     *          the pattern, for the error message
+     * @throws  LexerException
+     *          if the escape sequence is not for a character
      */
     static void checkEscape (String text, long lineNumber, String pattern)
     {
@@ -198,11 +203,15 @@ public class CCL
     /**
      * Parses an octal escape sequence such as <code>\101</code>.
      *
-     * @param   text            the escape sequence: a backslash followed by 1 to 3 digits
-     * @param   lineNumber      the line number of the pattern, for the error message
-     * @param   pattern         the pattern, for the error message
+     * @param   text
+     *          the escape sequence: a backslash followed by 1 to 3 digits
+     * @param   lineNumber
+     *          the line number of the pattern, for the error message
+     * @param   pattern
+     *          the pattern, for the error message
      * @return  the character value
-     * @throws  LexerException  if a digit is 8 or 9
+     * @throws  LexerException
+     *          if a digit is 8 or 9
      */
     static int parseOct (String text, long lineNumber, String pattern)
     {
@@ -222,7 +231,8 @@ public class CCL
     /**
      * Gets the value of a hexadecimal digit.
      *
-     * @param   ch  the character.
+     * @param   ch
+     *          the character.
      * @return  the value, or -1 if it is not a hexadecimal digit.
      */
     private static int hexValue (char ch)
@@ -245,12 +255,15 @@ public class CCL
     /**
      * Compute the escape sequence character.
      *
-     * @param   input                   input char array
-     * @param   currentPos              an array size 1 of the current position to be scanned.  New
-     *                                  position after scan is stored back into this array.
+     * @param   input
+     *          input char array
+     * @param   currentPos
+     *          an array size 1 of the current position to be scanned.  New position after scan is
+     *          stored back into this array.
      * @return  the character scanned, or -1 on error (end of input etc).  pos
      *          also stores the scanned position.
-     * @throws  EscapeSequenceException when the input has invalid format or is empty
+     * @throws  EscapeSequenceException
+     *          when the input has invalid format or is empty
      */
     public static char esc (String input, int[] currentPos) throws EscapeSequenceException
     {
@@ -428,7 +441,8 @@ public class CCL
      * Changes a set to the characters that are not in it.  The halves of
      * surrogate pairs are not characters, so the new set has none of them.
      *
-     * @param   c   the set.
+     * @param   c
+     *          the set.
      * @return  the same set.
      */
     public static boolean[] negate (boolean[] c)
@@ -441,7 +455,8 @@ public class CCL
     /**
      * Checks if a value is half of a surrogate pair.
      *
-     * @param   ch  the value.
+     * @param   ch
+     *          the value.
      * @return  true if it is from U+D800 to U+DFFF.
      */
     static boolean isSurrogate (int ch)
@@ -536,7 +551,8 @@ public class CCL
     /**
      * Convert a CCL map to a string representation for debugging purpose.
      *
-     * @param   ccl the character class map to be converted.
+     * @param   ccl
+     *          the character class map to be converted.
      * @return  the string representation of the character class.
      */
     public String toString (boolean[] ccl)

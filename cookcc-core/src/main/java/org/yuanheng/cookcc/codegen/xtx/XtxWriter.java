@@ -51,14 +51,20 @@ public class XtxWriter
     /**
      * Writes an XTX document.
      *
-     * @param   doc         the grammar.
-     * @param   lexer       the lexer tables, or null if there is no lexer.
-     * @param   parser      the parser tables, or null if there is no parser.
-     * @param   unicode     whether the lexer reads Unicode characters.
-     * @param   messages    the errors and warnings; with an error, lexer and
-     *                      parser are not written.
-     * @param   doctype     whether to write a DOCTYPE line.
-     * @param   generator   the version of CookCC.
+     * @param   doc
+     *          the grammar.
+     * @param   lexer
+     *          the lexer tables, or null if there is no lexer.
+     * @param   parser
+     *          the parser tables, or null if there is no parser.
+     * @param   unicode
+     *          whether the lexer reads Unicode characters.
+     * @param   messages
+     *          the errors and warnings; with an error, lexer and parser are not written.
+     * @param   doctype
+     *          whether to write a DOCTYPE line.
+     * @param   generator
+     *          the version of CookCC.
      * @return  the document.
      */
     public static String write (Document doc, LexerDFAInfo lexer, ParserDFAInfo parser, boolean unicode,
@@ -191,7 +197,8 @@ public class XtxWriter
      * is quoted, such as <code>'+'</code>, and others as
      * <code>'\x0a'</code>.
      *
-     * @param   token   the token.
+     * @param   token
+     *          the token.
      * @return  the name.
      */
     static String getTokenName (Token token)
@@ -347,7 +354,8 @@ public class XtxWriter
     /**
      * Gets the kind of a pattern CookCC adds to every lexer.
      *
-     * @param   pattern the pattern of the internal rule.
+     * @param   pattern
+     *          the pattern of the internal rule.
      * @return  default, surrogate or eof.
      */
     static String getInternalKind (PatternDoc pattern)
@@ -548,7 +556,8 @@ public class XtxWriter
      * Writes the characters of a string as numbers, since XML cannot hold
      * every character, such as \0.
      *
-     * @param   s   the string.
+     * @param   s
+     *          the string.
      * @return  the code of each char, separated by spaces.
      */
     private static String numbers (String s)
@@ -575,7 +584,8 @@ public class XtxWriter
      * hold control characters other than tab, line feed and carriage return,
      * so those become U+FFFD.
      *
-     * @param   s   the text.
+     * @param   s
+     *          the text.
      * @return  the escaped text.
      */
     static String attr (String s)

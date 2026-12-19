@@ -42,7 +42,8 @@ public abstract class CookCCChar
     /**
      * Set whether or not the next token at the beginning of the line.
      *
-     * @param   bol the bol status
+     * @param   bol
+     *          the bol status
      */
     public void setBOL (boolean bol)
     {
@@ -103,10 +104,11 @@ public abstract class CookCCChar
      * <p>
      * This function is only available if a pattern has a named group.
      *
-     * @param   name    the name of the group.
+     * @param   name
+     *          the name of the group.
      * @return  the text of the group, which can be empty.
-     * @throws  IllegalArgumentException if the pattern that matched has no
-     *                                  group with the name.
+     * @throws  IllegalArgumentException
+     *          if the pattern that matched has no group with the name.
      * @since   1.0.0
      */
     public String yyText (String name)
@@ -223,7 +225,8 @@ public abstract class CookCCChar
      * Call this function to start the scanning of the input.
      *
      * @return  a token or status value.
-     * @throws  java.io.IOException in case of I/O error.
+     * @throws  java.io.IOException
+     *          in case of I/O error.
      */
     protected int yyLex () throws IOException
     {
@@ -240,7 +243,8 @@ public abstract class CookCCChar
     /**
      * This function can only be called before lexing or after lexing has ended.
      *
-     * @param   bufferSize  the new buffer size.
+     * @param   bufferSize
+     *          the new buffer size.
      */
     public void setBufferSize (int bufferSize)
     {
@@ -263,7 +267,8 @@ public abstract class CookCCChar
      * yyLess (0) is allowed, but be sure to change the state some how to avoid
      * an endless loop.
      *
-     * @param   n   The number of characters.
+     * @param   n
+     *          The number of characters.
      */
     protected void yyLess (int n)
     {
@@ -272,7 +277,8 @@ public abstract class CookCCChar
     /**
      * This function is used to change the initial state for the lexer.
      *
-     * @param   state   the state value
+     * @param   state
+     *          the state value
      */
     protected void begin (int state)
     {
@@ -281,7 +287,8 @@ public abstract class CookCCChar
     /**
      * This function is used to change the initial state for the lexer.
      *
-     * @param   state   the name of the state
+     * @param   state
+     *          the name of the state
      */
     protected void begin (String state)
     {
@@ -291,7 +298,8 @@ public abstract class CookCCChar
      * Push the current state onto lexer state onto stack and
      * begin the new state specified by the user.
      *
-     * @param   newState    the new state.
+     * @param   newState
+     *          the new state.
      */
     protected void yyPushLexerState (int newState)
     {
@@ -301,7 +309,8 @@ public abstract class CookCCChar
      * Push the current state onto lexer state onto stack and
      * begin the new state specified by the user.
      *
-     * @param   newState    the new state.
+     * @param   newState
+     *          the new state.
      */
     protected void yyPushLexerState (String newState)
     {
@@ -318,7 +327,8 @@ public abstract class CookCCChar
      * Call this function to start parsing.
      *
      * @return  0 if everything is okay, or 1 if an error occurred.
-     * @throws  IOException in case of error
+     * @throws  IOException
+     *          in case of error
      */
     public int yyParse () throws IOException
     {
@@ -339,7 +349,8 @@ public abstract class CookCCChar
     /**
      * Check if the terminal is not handled by the parser.
      *
-     * @param   terminal    terminal obtained from calling yyLex ()
+     * @param   terminal
+     *          terminal obtained from calling yyLex ()
      * @return  true if the terminal is not handled by the parser.
      *          false otherwise.
      * @since   0.4
@@ -372,7 +383,8 @@ public abstract class CookCCChar
      * position option, the message starts with the position of the token, such as
      * "line 3, column 14: ".
      *
-     * @param   terminal    the terminal that caused the error.
+     * @param   terminal
+     *          the terminal that caused the error.
      * @return  the message.
      * @since   1.0.0
      */
@@ -389,11 +401,13 @@ public abstract class CookCCChar
      * The generated version prints {@link #yyGetErrorMessage(int)} to {@code System.err}.
      * Override this function to report errors in another way.
      *
-     * @param   terminal    the terminal that caused the error.
+     * @param   terminal
+     *          the terminal that caused the error.
      * @return  true if irrecoverable error occurred.  Or simply throw an IOException.
      *          false if the parsing can be continued to check for specific
      *          error tokens.
-     * @throws  IOException in case of error.
+     * @throws  IOException
+     *          in case of error.
      */
     protected boolean yyParseError (int terminal) throws IOException
     {
@@ -403,7 +417,8 @@ public abstract class CookCCChar
     /**
      * Gets the object value associated with the symbol at the argument's position.
      *
-     * @param   arg the symbol position starting from 1.
+     * @param   arg
+     *          the symbol position starting from 1.
      * @return  the object value associated with symbol.
      */
     protected Object yyGetValue (int arg)
@@ -419,7 +434,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the line of the first character of the symbol.
      * @since   1.0.0
      */
@@ -433,7 +449,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the column of the first character of the symbol.
      * @since   1.0.0
      */
@@ -447,7 +464,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the offset of the first character of the symbol.
      * @since   1.0.0
      */
@@ -461,7 +479,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the line on which the symbol ends.
      * @since   1.0.0
      */
@@ -475,7 +494,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the column after the symbol.
      * @since   1.0.0
      */
@@ -489,7 +509,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the offset after the symbol.
      * @since   1.0.0
      */
@@ -503,7 +524,8 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   arg the symbol position starting from 1, or 0 for the whole rule.
+     * @param   arg
+     *          the symbol position starting from 1, or 0 for the whole rule.
      * @return  the name given to setInput () or yyPushInput (), or null if there was none.
      * @since   1.0.0
      */
@@ -515,7 +537,8 @@ public abstract class CookCCChar
     /**
      * Set the object value for the current non-terminal being reduced.
      *
-     * @param   value   the object value for the current non-terminal.
+     * @param   value
+     *          the object value for the current non-terminal.
      */
     protected void yySetValue (Object value)
     {
@@ -527,7 +550,8 @@ public abstract class CookCCChar
      * Each Object[] contains two values.  The first is the {@link Integer} value
      * of the terminal.  The second value is the value associated with the terminal.
      *
-     * @param   arg the symbol position starting from 1.
+     * @param   arg
+     *          the symbol position starting from 1.
      * @return  the captured terminals associated with the symbol
      * @since   0.4
      */
@@ -540,7 +564,8 @@ public abstract class CookCCChar
      * Obtain the string representation for a symbol, which includes terminals
      * and non-terminals.
      *
-     * @param   symbol  The integer value of a symbol
+     * @param   symbol
+     *          The integer value of a symbol
      * @return  the string representation of the symbol
      * @since   0.4
      */
@@ -553,7 +578,8 @@ public abstract class CookCCChar
      * Get the name of a token for error messages.  This function is only generated if
      * the grammar uses {@link TokenName}.  Override it to show other names.
      *
-     * @param   token   the value of the token.  0 is the end of the input.
+     * @param   token
+     *          the value of the token.  0 is the end of the input.
      * @return  the readable name, or the same as {@link #getSymbolName(int)} if the
      *          token does not have one.
      * @since   1.0.0
@@ -566,7 +592,8 @@ public abstract class CookCCChar
     /**
      * Get the debugging string that represent the current parsing stack.
      *
-     * @param   states  the current stack
+     * @param   states
+     *          the current stack
      * @return  a string representation of the parsing stack.
      * @since   0.4
      */
@@ -598,7 +625,8 @@ public abstract class CookCCChar
      * encountered.
      *
      * @return  true to indicate no more inputs.
-     * @throws  IOException in case of an IO error
+     * @throws  IOException
+     *          in case of an IO error
      */
     protected boolean yyWrap () throws IOException
     {
@@ -608,7 +636,8 @@ public abstract class CookCCChar
     /**
      * Set the current input.
      *
-     * @param   reader  the new input.
+     * @param   reader
+     *          the new input.
      */
     public void setInput (Reader reader)
     {
@@ -620,9 +649,10 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   reader  the new input.
-     * @param   name    the name that {@link #yyInputName()} returns, such as a file
-     *                  name, or null.
+     * @param   reader
+     *          the new input.
+     * @param   name
+     *          the name that {@link #yyInputName()} returns, such as a file name, or null.
      * @since   1.0.0
      */
     public void setInput (Reader reader, String name)
@@ -643,7 +673,8 @@ public abstract class CookCCChar
      * Switch the current input to the new input.  The old input and already
      * buffered characters are pushed onto the stack.
      *
-     * @param   reader  the new input
+     * @param   reader
+     *          the new input
      */
     public void yyPushInput (Reader reader)
     {
@@ -658,9 +689,10 @@ public abstract class CookCCChar
      * <p>
      * This function is only available with the position option.
      *
-     * @param   reader  the new input.
-     * @param   name    the name that {@link #yyInputName()} returns, such as a file
-     *                  name, or null.
+     * @param   reader
+     *          the new input.
+     * @param   name
+     *          the name that {@link #yyInputName()} returns, such as a file name, or null.
      * @since   1.0.0
      */
     public void yyPushInput (Reader reader, String name)

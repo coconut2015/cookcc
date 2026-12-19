@@ -54,11 +54,16 @@ public abstract class InternalSymbol extends AbstractSymbol
     /**
      * Adds the helper rules that the operator stands for.
      *
-     * @param   rules       the list to add the rules to.
-     * @param   library     the symbols of the grammar.
-     * @param   lineNumber  the line number of the rule that has the operator.
-     * @param   parserDoc   the parser specification, which gets the rules too.
-     * @param   counter     the counter for the rule numbers.
+     * @param   rules
+     *          the list to add the rules to.
+     * @param   library
+     *          the symbols of the grammar.
+     * @param   lineNumber
+     *          the line number of the rule that has the operator.
+     * @param   parserDoc
+     *          the parser specification, which gets the rules too.
+     * @param   counter
+     *          the counter for the rule numbers.
      */
     abstract void addHelperRules (ArrayList<SingleRule> rules, SymbolLibrary library, long lineNumber, ParserDoc parserDoc, ProductionCounter counter);
 }

@@ -167,10 +167,13 @@ class PatternParser extends PatternScanner
 	/**
 	 * Parses a pattern that does not ignore case.
 	 *
-	 * @param    precedence the precedence of the lexer pattern
-	 * @param    lineNumber the line number of the pattern
-	 * @param    text the text form of the regular expression
-	 * @return The lexer pattern
+	 * @param   precedence
+	 *          the precedence of the lexer pattern
+	 * @param   lineNumber
+	 *          the line number of the pattern
+	 * @param   text
+	 *          the text form of the regular expression
+	 * @return  The lexer pattern
 	 */
 	public LexerPattern parse (int precedence, long lineNumber, String text) throws IOException
 	{
@@ -181,14 +184,18 @@ class PatternParser extends PatternScanner
 	 * This is the main function to generate LexerPattern from the
 	 * text form of a regular expression.
 	 *
-	 * @param    precedence the precedence of the lexer pattern
-	 * @param    lineNumber the line number in which this regular expression was at.  It
-	 * is used in error reports.
-	 * @param    text the text form of the regular expression
-	 * @param    nocase whether the pattern ignores case
-	 * @return The lexer pattern which is the parse tree format of the
-	 * regular expression.  It can be used to construct the
-	 * NFA.
+	 * @param   precedence
+	 *          the precedence of the lexer pattern
+	 * @param   lineNumber
+	 *          the line number in which this regular expression was at.  It is used in error
+	 *          reports.
+	 * @param   text
+	 *          the text form of the regular expression
+	 * @param   nocase
+	 *          whether the pattern ignores case
+	 * @return  The lexer pattern which is the parse tree format of the
+	 *          regular expression.  It can be used to construct the
+	 *          NFA.
 	 */
 	public LexerPattern parse (int precedence, long lineNumber, String text, boolean nocase) throws IOException
 	{

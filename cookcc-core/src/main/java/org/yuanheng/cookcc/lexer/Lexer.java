@@ -243,9 +243,12 @@ public class Lexer
      * Warns about some patterns.  With <code>-lang xtx</code>, each pattern
      * gets a message of its own, with its id.
      *
-     * @param   type        the kind of warning.
-     * @param   header      the warning.
-     * @param   patterns    the patterns of each lexer state, or null.
+     * @param   type
+     *          the kind of warning.
+     * @param   header
+     *          the warning.
+     * @param   patterns
+     *          the patterns of each lexer state, or null.
      */
     private static void warnPatterns (String type, String header, Map<LexerStateDoc, Collection<PatternDoc>> patterns)
     {
@@ -279,7 +282,8 @@ public class Lexer
      * Prints a warning the same way as {@link Main#warn(String)}: to {@code System.err},
      * unless the {@code -quiet} option is set.
      *
-     * @param   msg the warning message.
+     * @param   msg
+     *          the warning message.
      */
     public void warn (String msg)
     {

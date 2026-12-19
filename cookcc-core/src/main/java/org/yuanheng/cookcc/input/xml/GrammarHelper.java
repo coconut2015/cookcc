@@ -45,7 +45,8 @@ public class GrammarHelper implements NoAdd
      * id of their own get it.  The id is not kept on the grammar itself,
      * because several &lt;grammar&gt; elements can add to one nonterminal.
      *
-     * @param   id  the id, or null for none.
+     * @param   id
+     *          the id, or null for none.
      */
     public void setCallerId (String id)
     {

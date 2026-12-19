@@ -207,7 +207,8 @@ public class Calculator extends Parser
     /**
      * If the return type of the function is void, then _yyValue is null.
      *
-     * @param   node    the statement node
+     * @param   node
+     *          the statement node
      */
     @Rule (lhs = "function", rhs = "function stmt", args = "2")
     protected void parseFunction (Node node)
@@ -240,7 +241,8 @@ public class Calculator extends Parser
     /**
      * Stack several {@link Rule} on one method when they share the action.
      *
-     * @param   expr    the expression node
+     * @param   expr
+     *          the expression node
      * @return  the expression node
      */
     @Rule (lhs = "stmt", rhs = "expr SEMICOLON", args = "1")

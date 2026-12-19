@@ -471,11 +471,15 @@ public class Main
     /**
      * Checks a lexer or parser table choice.
      *
-     * @param   kind                        "lexer" or "parser", for the error message.
-     * @param   table                       the table choice, in any letter case.
-     * @param   choices                     the valid choices, in lower case.
+     * @param   kind
+     *          "lexer" or "parser", for the error message.
+     * @param   table
+     *          the table choice, in any letter case.
+     * @param   choices
+     *          the valid choices, in lower case.
      * @return  the table choice in lower case.
-     * @throws  IllegalArgumentException    if the table choice is not valid.
+     * @throws  IllegalArgumentException
+     *          if the table choice is not valid.
      * @since   1.0.0
      */
     public static String checkTable (String kind, String table, String[] choices)
@@ -495,9 +499,11 @@ public class Main
     /**
      * Checks an end-of-buffer (EOB) choice.
      *
-     * @param   value                       the choice, in any letter case.
+     * @param   value
+     *          the choice, in any letter case.
      * @return  the choice in lower case.
-     * @throws  IllegalArgumentException    if the choice is not valid.
+     * @throws  IllegalArgumentException
+     *          if the choice is not valid.
      * @since   1.0.0
      */
     public static String checkEob (String value)
@@ -576,10 +582,10 @@ public class Main
      * the same thread are cleared first.  The map is not changed.  Runs on
      * other threads are not affected.
      *
-     * @param   options     the options, mapped to their values.  An option
-     *                      without a value maps to null.
-     * @throws  Exception   if the output language is unknown or an option
-     *                      value is invalid.
+     * @param   options
+     *          the options, mapped to their values.  An option without a value maps to null.
+     * @throws  Exception
+     *          if the output language is unknown or an option value is invalid.
      */
     public static void parseOptions (Map<String, String> options) throws Exception
     {
@@ -645,7 +651,8 @@ public class Main
      * for the selected output language if needed.
      *
      * @return  the code generator.
-     * @throws  Exception   if the output language is unknown.
+     * @throws  Exception
+     *          if the output language is unknown.
      */
     public static CodeGen getCodeGen () throws Exception
     {
@@ -674,7 +681,8 @@ public class Main
      * Errors are printed even with <code>-quiet</code>.  A stack trace is printed only for an
      * unexpected error, which is a bug in CookCC, not for a mistake in the input or the options.
      *
-     * @param   args    the command line arguments.
+     * @param   args
+     *          the command line arguments.
      */
     public static void main (String[] args)
     {
@@ -704,7 +712,8 @@ public class Main
      * Checks if an exception describes a mistake in the user's input or
      * options, whose message is enough, rather than a bug in CookCC.
      *
-     * @param   t   the exception.
+     * @param   t
+     *          the exception.
      * @return  true if the exception is a user error.
      */
     static boolean isUserError (Throwable t)
@@ -723,9 +732,10 @@ public class Main
      * <p>
      * Each call has options of its own, so runs on different threads do not affect each other.
      *
-     * @param   args                the command line arguments.
-     * @throws  FatalErrorException if CookCC cannot generate its output.  The message describes the
-     *                              error.
+     * @param   args
+     *          the command line arguments.
+     * @throws  FatalErrorException
+     *          if CookCC cannot generate its output.  The message describes the error.
      * @since   1.0
      */
     public static void run (String[] args)
@@ -854,9 +864,10 @@ public class Main
     /**
      * Stops CookCC with an error caused by an exception.
      *
-     * @param   ex                  the cause.
-     * @throws  FatalErrorException always.  {@link #main(String[])} prints it and exits with code
-     *                              1.
+     * @param   ex
+     *          the cause.
+     * @throws  FatalErrorException
+     *          always.  {@link #main(String[])} prints it and exits with code 1.
      */
     public static void error (Exception ex)
     {
@@ -866,9 +877,10 @@ public class Main
     /**
      * Stops CookCC with an error message.
      *
-     * @param   msg                 the error message.
-     * @throws  FatalErrorException always.  {@link #main(String[])} prints it and exits with code
-     *                              1.
+     * @param   msg
+     *          the error message.
+     * @throws  FatalErrorException
+     *          always.  {@link #main(String[])} prints it and exits with code 1.
      */
     public static void error (String msg)
     {
@@ -878,7 +890,8 @@ public class Main
     /**
      * Prints a warning to {@code System.err}, unless <code>-quiet</code> is set.
      *
-     * @param   msg the warning.
+     * @param   msg
+     *          the warning.
      */
     public static void warn (String msg)
     {
@@ -925,7 +938,8 @@ public class Main
      * Adds a message to the output, when {@link #isCollectingMessages()}.  A
      * warning is left out with <code>-quiet</code>.
      *
-     * @param   message the message.
+     * @param   message
+     *          the message.
      * @since   1.0
      */
     public static void addMessage (XtxMessage message)
@@ -941,12 +955,16 @@ public class Main
     /**
      * Adds a warning to the output, when {@link #isCollectingMessages()}.
      *
-     * @param   section     the part of the grammar, such as "lexer".
-     * @param   type        the kind of warning, such as "shift-reduce".
-     * @param   callerId    the id the grammar gave the pattern or production
-     *                      the warning is about, or null.
-     * @param   text        the warning.
-     * @param   lineNumber  the line number in the grammar, or 0.
+     * @param   section
+     *          the part of the grammar, such as "lexer".
+     * @param   type
+     *          the kind of warning, such as "shift-reduce".
+     * @param   callerId
+     *          the id the grammar gave the pattern or production the warning is about, or null.
+     * @param   text
+     *          the warning.
+     * @param   lineNumber
+     *          the line number in the grammar, or 0.
      * @since   1.0
      */
     public static void warn (String section, String type, String callerId, String text, long lineNumber)
@@ -958,13 +976,14 @@ public class Main
      * Notes the pattern or production that an error was found in, for the
      * messages of <code>-lang xtx</code>.
      *
-     * @param   type        "pattern" or "rhs", or null to forget the last
-     *                      one.
-     * @param   callerId    the id the grammar gave the pattern or production,
-     *                      or null.
-     * @param   offset      where in the pattern the error was found, in chars,
-     *                      or -1.
-     * @param   lineNumber  the line of the pattern or production, or 0.
+     * @param   type
+     *          "pattern" or "rhs", or null to forget the last one.
+     * @param   callerId
+     *          the id the grammar gave the pattern or production, or null.
+     * @param   offset
+     *          where in the pattern the error was found, in chars, or -1.
+     * @param   lineNumber
+     *          the line of the pattern or production, or 0.
      * @since   1.0
      */
     public static void setErrorSource (String type, String callerId, int offset, long lineNumber)
@@ -1026,8 +1045,10 @@ public class Main
      * Reports a warning about a line of the grammar, unless <code>-quiet</code> is set.  It is
      * printed to {@code System.err} if there is no handler for it.
      *
-     * @param   lines       the lines of the warning.
-     * @param   lineNumber  the line number in the grammar.
+     * @param   lines
+     *          the lines of the warning.
+     * @param   lineNumber
+     *          the line number in the grammar.
      * @since   1.0.0
      */
     public static void warn (List<String> lines, long lineNumber)
@@ -1057,7 +1078,8 @@ public class Main
     /**
      * Joins lines of a message.
      *
-     * @param   lines   the lines.
+     * @param   lines
+     *          the lines.
      * @return  the lines, separated by new lines.
      * @since   1.0
      */
@@ -1078,7 +1100,8 @@ public class Main
     /**
      * Sets the handler for warnings about a line of the grammar, for the current run.
      *
-     * @param   handler the handler, or null to print the warnings.
+     * @param   handler
+     *          the handler, or null to print the warnings.
      * @since   1.0.0
      */
     public static void setWarningHandler (WarningHandler handler)
@@ -1118,8 +1141,10 @@ public class Main
      * Gets an analysis file in the directory that <code>-analysisdir</code>
      * selects, or in the working directory.
      *
-     * @param   options     the code generator's options.
-     * @param   fileName    the name of the analysis file.
+     * @param   options
+     *          the code generator's options.
+     * @param   fileName
+     *          the name of the analysis file.
      * @return  the analysis file.
      */
     private static File getAnalysisFile (OptionMap options, String fileName)
@@ -1157,10 +1182,13 @@ public class Main
      * not given or is <code>auto</code>, the sentinel is used for the
      * compressed table only, where it helps the most.
      *
-     * @param   options the options of the code generator.
-     * @param   table   the lexer table format.
+     * @param   options
+     *          the options of the code generator.
+     * @param   table
+     *          the lexer table format.
      * @return  true if the lexer uses the end-of-buffer sentinel.
-     * @throws  IllegalArgumentException    if the option value is not valid.
+     * @throws  IllegalArgumentException
+     *          if the option value is not valid.
      * @since   1.0.0
      */
     public static boolean isEob (OptionMap options, String table)

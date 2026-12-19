@@ -679,11 +679,13 @@ public class YaccParser extends YaccLexer
 	 * Reads a file as UTF-8 text.  A byte order mark at the start of the file
 	 * is dropped.
 	 *
-	 * @param   file                the file to read.
+	 * @param   file
+	 *          the file to read.
 	 * @return  the content of the file.
-	 * @throws  IOException         if the file cannot be read.
-	 * @throws  FatalErrorException if the file does not exist or is not
-	 *                              valid UTF-8.
+	 * @throws  IOException
+	 *          if the file cannot be read.
+	 * @throws  FatalErrorException
+	 *          if the file does not exist or is not valid UTF-8.
 	 */
 	static String readUTF8 (File file) throws IOException
 	{

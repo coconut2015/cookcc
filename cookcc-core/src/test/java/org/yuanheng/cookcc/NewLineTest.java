@@ -73,11 +73,14 @@ public class NewLineTest
      * Scans the input with a new instance of the lexer for this parameter
      * combination.
      *
-     * @param   method          the method of the grammar that scans the input.
-     * @param   fallThrough     whether the actions fall through instead of
-     *                          returning a token.
-     * @param   newLineAction   what the action for \n does before that.
-     * @param   input           the text to scan.
+     * @param   method
+     *          the method of the grammar that scans the input.
+     * @param   fallThrough
+     *          whether the actions fall through instead of returning a token.
+     * @param   newLineAction
+     *          what the action for \n does before that.
+     * @param   input
+     *          the text to scan.
      * @return  the "out" list that the grammar actions add to.
      */
     private List<String> scan ( String  method,

@@ -50,10 +50,14 @@ public class XtxLexerInfo
     /**
      * Reads the lexer of an XTX document.
      *
-     * @param   root        the XTX root element.
-     * @param   doc         the grammar, for the code.
-     * @param   patterns    the patterns of the grammar by their id.
-     * @param   unicode     whether the lexer reads Unicode characters.
+     * @param   root
+     *          the XTX root element.
+     * @param   doc
+     *          the grammar, for the code.
+     * @param   patterns
+     *          the patterns of the grammar by their id.
+     * @param   unicode
+     *          whether the lexer reads Unicode characters.
      */
     public XtxLexerInfo (Element root, Document doc, Map<String, PatternDoc> patterns, boolean unicode)
     {

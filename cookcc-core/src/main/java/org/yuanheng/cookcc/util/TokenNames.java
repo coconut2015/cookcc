@@ -31,9 +31,11 @@ public class TokenNames
     /**
      * Checks that a name can be shown in a one line message.
      *
-     * @param   name    the name.
+     * @param   name
+     *          the name.
      * @return  the name.
-     * @throws  IllegalArgumentException    if the name is blank or has control characters.
+     * @throws  IllegalArgumentException
+     *          if the name is blank or has control characters.
      */
     public static String check (String name)
     {
@@ -54,11 +56,12 @@ public class TokenNames
     /**
      * Reads a name from its string.
      *
-     * @param   text    the name in double quotes.  <code>\"</code> is a double quote and
-     *                  <code>\\</code> is a backslash.
+     * @param   text
+     *          the name in double quotes.  <code>\"</code> is a double quote and <code>\\</code> is
+     *          a backslash.
      * @return  the name.
-     * @throws  IllegalArgumentException    if the name has another escape sequence, or cannot be
-     *                                      the name of a token.
+     * @throws  IllegalArgumentException
+     *          if the name has another escape sequence, or cannot be the name of a token.
      */
     public static String unquote (String text)
     {
@@ -84,7 +87,8 @@ public class TokenNames
     /**
      * Writes a name as a string.
      *
-     * @param   name    the name.
+     * @param   name
+     *          the name.
      * @return  the name in double quotes, which {@link #unquote(String)} can read.
      */
     public static String quote (String name)

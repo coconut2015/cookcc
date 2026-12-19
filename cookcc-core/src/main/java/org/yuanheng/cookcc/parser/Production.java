@@ -37,9 +37,12 @@ public class Production implements Comparable<Production>
     /**
      * Creates a production with its symbols, such as one read back from XTX.
      *
-     * @param   symbol      the symbol on the left side.
-     * @param   id          the rule number.
-     * @param   production  the symbols on the right side.
+     * @param   symbol
+     *          the symbol on the left side.
+     * @param   id
+     *          the rule number.
+     * @param   production
+     *          the symbols on the right side.
      */
     public Production (int symbol, short id, int[] production)
     {

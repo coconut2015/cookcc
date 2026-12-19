@@ -72,8 +72,10 @@ class NFAFactory
     /**
      * Adds the states that match a character.
      *
-     * @param   start   the state to start from.
-     * @param   ch      the character.
+     * @param   start
+     *          the state to start from.
+     * @param   ch
+     *          the character.
      * @return  the end state.
      */
     public NFA constructChar (NFA start, int ch)
@@ -94,9 +96,10 @@ class NFAFactory
      * Adds the states that match any character in a set.  The characters above
      * U+FFFF become surrogate pairs.
      *
-     * @param   start   the state to start from.
-     * @param   chars   the character set.  It is not changed, since it can be
-     *                  shared with other patterns.
+     * @param   start
+     *          the state to start from.
+     * @param   chars
+     *          the character set.  It is not changed, since it can be shared with other patterns.
      * @return  the end state.
      */
     public NFA constructSet (NFA start, boolean[] chars)
@@ -161,7 +164,8 @@ class NFAFactory
     /**
      * Gets the surrogate pairs of the characters above U+FFFF in a set.
      *
-     * @param   chars   the character set.
+     * @param   chars
+     *          the character set.
      * @return  the first halves that go with each set of second halves.  The
      *          second halves are numbered from 0.
      */
@@ -197,10 +201,13 @@ class NFAFactory
     /**
      * Sets the bytes or <code>char</code>s that lead out of a state.
      *
-     * @param   nfa the state.
-     * @param   ch  the byte or <code>char</code>, the end of the input, or
-     *              {@link NFA#ISCCL} to use the set.
-     * @param   ccl the set, or null.
+     * @param   nfa
+     *          the state.
+     * @param   ch
+     *          the byte or <code>char</code>, the end of the input, or {@link NFA#ISCCL} to use the
+     *          set.
+     * @param   ccl
+     *          the set, or null.
      */
     public void setNFA (NFA nfa, int ch, boolean[] ccl)
     {
@@ -224,7 +231,8 @@ class NFAFactory
      * key <code>k</code>, and <code>I</code>, <code>i</code> and U+0130 all
      * have the key <code>i</code>.
      *
-     * @param   ch  the character.
+     * @param   ch
+     *          the character.
      * @return  the case folding key.
      */
     private static int getFoldKey (int ch)
@@ -288,8 +296,8 @@ class NFAFactory
     /**
      * Adds the case partners of every character in a set.
      *
-     * @param   ccl the character set.  It is not changed, since it can be
-     *              shared with other patterns.
+     * @param   ccl
+     *          the character set.  It is not changed, since it can be shared with other patterns.
      * @return  a new character set with the case partners added.
      */
     private boolean[] foldCase (boolean[] ccl)

@@ -45,9 +45,10 @@ public class GroupPosition
     /**
      * Creates a position from the start of the match.
      *
-     * @param   offset      the distance from the start.
-     * @param   wholeChars  whether the distance is in whole characters, not
-     *                      in bytes or <code>char</code>s.
+     * @param   offset
+     *          the distance from the start.
+     * @param   wholeChars
+     *          whether the distance is in whole characters, not in bytes or <code>char</code>s.
      * @return  the position.
      */
     public static GroupPosition atStart (int offset, boolean wholeChars)
@@ -58,9 +59,10 @@ public class GroupPosition
     /**
      * Creates a position from the end of the match.
      *
-     * @param   offset      the distance back from the end.
-     * @param   wholeChars  whether the distance is in whole characters, not
-     *                      in bytes or <code>char</code>s.
+     * @param   offset
+     *          the distance back from the end.
+     * @param   wholeChars
+     *          whether the distance is in whole characters, not in bytes or <code>char</code>s.
      * @return  the position.
      */
     public static GroupPosition atEnd (int offset, boolean wholeChars)
@@ -71,9 +73,10 @@ public class GroupPosition
     /**
      * Creates the position a fixed distance after this one.
      *
-     * @param   length      the distance.
-     * @param   wholeChars  whether the distance is in whole characters, not
-     *                      in bytes or <code>char</code>s.
+     * @param   length
+     *          the distance.
+     * @param   wholeChars
+     *          whether the distance is in whole characters, not in bytes or <code>char</code>s.
      * @return  the new position, or null if the distances cannot be added up.
      */
     public GroupPosition skip (int length, boolean wholeChars)
@@ -100,8 +103,8 @@ public class GroupPosition
      * Creates the position of the first character, at or after this position,
      * that is in a set.
      *
-     * @param   chars   the first and the last character of each range in the
-     *                  set.
+     * @param   chars
+     *          the first and the last character of each range in the set.
      * @return  the new position.
      */
     public GroupPosition scan (String chars)

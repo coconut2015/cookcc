@@ -37,10 +37,14 @@ public class XtxMessage
     /**
      * Creates a message.
      *
-     * @param   error   true for an error, false for a warning.
-     * @param   section input, lexer, parser, grammar or internal.
-     * @param   type    the kind of message, such as unreachable.
-     * @param   text    the message.
+     * @param   error
+     *          true for an error, false for a warning.
+     * @param   section
+     *          input, lexer, parser, grammar or internal.
+     * @param   type
+     *          the kind of message, such as unreachable.
+     * @param   text
+     *          the message.
      */
     public XtxMessage (boolean error, String section, String type, String text)
     {
@@ -53,7 +57,8 @@ public class XtxMessage
     /**
      * Checks if a list of messages has an error.
      *
-     * @param   messages    the messages.
+     * @param   messages
+     *          the messages.
      * @return  true if any of them is an error.
      */
     public static boolean hasError (List<XtxMessage> messages)

@@ -31,7 +31,8 @@ class LR0Closure implements Closure
      * Does epsilon closure for LR(0) items.
      * Only consider spontaneously generated tokens
      *
-     * @param   itemSet the ItemSet to perform closure operation on
+     * @param   itemSet
+     *          the ItemSet to perform closure operation on
      */
     public void closure (ItemSet itemSet)
     {

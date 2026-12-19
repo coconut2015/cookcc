@@ -33,7 +33,8 @@ public interface ParserInterface
      * This function is used by the parser get the input from the lexer.
      *
      * @return  a status value.
-     * @throws  IOException in case of I/O error.
+     * @throws  IOException
+     *          in case of I/O error.
      */
     int yyLex () throws IOException;
 

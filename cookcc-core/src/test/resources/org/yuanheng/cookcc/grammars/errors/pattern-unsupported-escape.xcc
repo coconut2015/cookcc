@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: a\R, Unsupported escape sequence \R; use \r for a carriage return, or \r?\n for the end of a line. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA[a\R]]></pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

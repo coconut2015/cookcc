@@ -124,6 +124,78 @@ public class CCL
     }
 
     /**
+     * Gets the characters of a class escape: <code>\d</code>, <code>\s</code>,
+     * <code>\w</code>, or the upper case form, which is all other characters.
+     *
+     * @param   text    the escape sequence: a backslash followed by the letter
+     * @return  a new set, which the caller can change
+     */
+    boolean[] getEscapeClass (String text)
+    {
+        char ch = text.charAt (1);
+        boolean[] ccl;
+        switch (Character.toLowerCase (ch))
+        {
+            case 'd':
+                ccl = DIGIT;
+                break;
+            case 's':
+                ccl = SPACE;
+                break;
+            default:
+                ccl = WORD;
+                break;
+        }
+        ccl = ccl.clone ();
+        return Character.isUpperCase (ch) ? negate (ccl) : ccl;
+    }
+
+    /**
+     * Checks an escape sequence for a single character.  A letter without a
+     * meaning is an error, since it may have one in other regular expressions.
+     *
+     * @param   text            the escape sequence: a backslash followed by a character
+     * @param   lineNumber      the line number of the pattern, for the error message
+     * @param   pattern         the pattern, for the error message
+     * @throws  LexerException  if the escape sequence is not for a character
+     */
+    static void checkEscape (String text, long lineNumber, String pattern)
+    {
+        char ch = text.charAt (1);
+        if (!(ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z') || "abefnrtv".indexOf (ch) >= 0)
+        {
+            return;
+        }
+        if ("dswDSW".indexOf (ch) >= 0)
+        {
+            throw new LexerException (lineNumber, pattern, text + " is a character class, which cannot be in quotes" +
+                                      (ch == 's' ? "; use a space" : ""));
+        }
+        String hint;
+        switch (ch)
+        {
+            case 'E':
+            case 'F':
+            case 'T':
+                hint = "; use \\" + Character.toLowerCase (ch);
+                break;
+            case 'N':
+                hint = "; use \\n for a new line, or [^\\n] for any other character";
+                break;
+            case 'R':
+                hint = "; use \\r for a carriage return, or \\r?\\n for the end of a line";
+                break;
+            case 'h':
+                hint = "; use [ \\t] for a space or a tab";
+                break;
+            default:
+                hint = "";
+                break;
+        }
+        throw new LexerException (lineNumber, pattern, "Unsupported escape sequence " + text + hint);
+    }
+
+    /**
      * Parses an octal escape sequence such as <code>\101</code>.
      *
      * @param   text            the escape sequence: a backslash followed by 1 to 3 digits
@@ -401,8 +473,8 @@ public class CCL
                 j = 'r';
                 break;
             case ' ':
-                j = 's';
-                break;
+                // visible, unlike the space itself
+                return "\\x20";
             case '"':
             case '\'':
             case '\\':

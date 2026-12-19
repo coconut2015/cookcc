@@ -470,10 +470,19 @@ class PatternParser extends PatternScanner
 		throw new EscapeSequenceException (yyText ());
 	}
 
+	// not in quotes, where every token is a single character
+	@Lex (pattern = "'\\\\'[dDsSwW]", token = "CHARCLASS")
+	boolean[] scanEscapeClass ()
+	{
+		mark ();
+		return m_ccl.getEscapeClass (yyText ());
+	}
+
 	@Lex (pattern = "'\\\\'.", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanEscape ()
 	{
 		mark ();
+		CCL.checkEscape (yyText (), m_lineNumber, m_input);
 		return (int)CCL.esc (yyText (), new int[1]);
 	}
 

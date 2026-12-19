@@ -1,0 +1,14 @@
+digits: 12
+space: 1
+word: ab-1
+space: 4
+tag: <a.b>
+word: d
+other: <
+word: a
+space: 1
+word: b
+other: >
+word: s
+other: ;
+space: 1

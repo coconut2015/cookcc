@@ -141,8 +141,6 @@ Escape sequences
      - Tab.
    * - ``\v``
      - Vertical tab (``\013``). (Since 1.0; before, the letter ``v``.)
-   * - ``\s``
-     - Space.
    * - ``\\``
      - Backslash.
    * - ``\"``
@@ -162,17 +160,134 @@ Escape sequences
      - The Unicode character with hexadecimal code ``1f600`` (1 to 6
        digits). (Since 1.0.)
 
-``\B``, ``\E``, ``\F``, ``\N``, ``\R``, ``\S`` and ``\T`` are the same as
-their lower case forms. An octal escape ends at the first character that is
+An octal escape ends at the first character that is
 not an octal digit, and a ``\x`` escape at the first that is not a hexadecimal
 digit, so ``\x4g`` is ``\x04`` followed by ``g``. ``\8``, ``\9``, ``\x`` without a digit
 and ``\u`` without four digits are errors.
 
-A backslash before any other character means that character itself, without
-its special meaning. For example, ``\*`` matches ``*``.
+These escapes are character classes. They also work inside ``[]``, as in
+``[\w-]``, but not in quotes.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Escape
+     - Same as
+   * - ``\d``
+     - ``[0-9]``. (Since 1.0.)
+   * - ``\s``
+     - ``[ \t\n\v\f\r]``, any white space. (Since 1.0; before, only the space.)
+   * - ``\w``
+     - ``[a-zA-Z0-9_]``. (Since 1.0.)
+   * - ``\D``, ``\S``, ``\W``
+     - ``[^\d]``, ``[^\s]``, ``[^\w]``: any other character. ``\D`` and ``\W``
+       match ``\n`` too. (Since 1.0.)
+
+They hold ASCII characters only, in Unicode lexers too, as in Java's regular
+expressions.
+
+A backslash before any other letter is an error. Before any other character, it
+means that character itself, without its special meaning. For example, ``\*``
+matches ``*``.
 
 In a byte lexer, a character above ``\xff`` is an error. See :ref:`lexer-unicode`
 for the characters above ``\uffff``.
+
+.. _lexer-escape-differences:
+
+Differences from other regular expressions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+These escapes mean something else, or nothing, in flex or in the regular
+expressions of languages such as Java, C# and Perl. Where those languages
+differ, the table says which one it is about. The escapes of flex, ``\a``,
+``\b``, ``\f``, ``\n``, ``\r``, ``\t``, ``\v``, ``\123`` and ``\x2a``, are the same in
+CookCC. In flex, a backslash before any other letter is that letter.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 30 16 22 18
+
+   * - Escape
+     - Regular expressions
+     - flex
+     - CookCC 1.0
+     - CookCC before 1.0
+   * - ``\s``
+     - White space
+     - ``s``
+     - White space
+     - Space only
+   * - ``\S``
+     - Not white space
+     - ``S``
+     - Not white space
+     - Space
+   * - ``\d``, ``\w``
+     - Digit, word character
+     - ``d``, ``w``
+     - Digit, word character
+     - ``d``, ``w``
+   * - ``\D``, ``\W``
+     - The opposite
+     - ``D``, ``W``
+     - The opposite
+     - ``D``, ``W``
+   * - ``\b``
+     - Word boundary
+     - Backspace
+     - Backspace
+     - Backspace
+   * - ``\1``
+     - The text of group 1
+     - Octal code
+     - Octal code
+     - Octal code
+   * - ``\v``
+     - Vertical tab; any vertical white space in Java and Perl
+     - Vertical tab
+     - Vertical tab
+     - ``v``
+   * - ``\h``
+     - Horizontal white space (Java, Perl)
+     - ``h``
+     - Error; use ``[ \t]``
+     - ``h``
+   * - ``\R``
+     - Any line ending (Java, Perl)
+     - ``R``
+     - Error; use ``\r?\n``
+     - Carriage return
+   * - ``\N``
+     - Not a line feed (Perl)
+     - ``N``
+     - Error; use ``[^\n]``
+     - Line feed
+   * - ``\p{L}``
+     - A Unicode property
+     - ``p``, then ``{L}``
+     - Error
+     - ``p``, then ``{L}``
+   * - ``\A``, ``\z``, ``\G``
+     - Start, end, last match
+     - The letter
+     - Error; ``^`` and ``<<EOF>>`` are similar to the first two
+     - The letter
+   * - ``\B``, ``\E``, ``\F``, ``\T``
+     - ``\B`` is not a word boundary; the others vary
+     - The letter
+     - Error; use the lower case form
+     - The same as the lower case form
+
+.. versionchanged:: 1.0
+   ``\s`` matches any white space, not only the space, and ``\d``, ``\w``, ``\D``,
+   ``\S`` and ``\W`` are classes as well. To match only a space, write a space, or
+   ``" "`` where it has to be easy to see. Other letters without a meaning are errors
+   instead of the letter itself, and so are the upper case forms of the escapes.
+
+   When upgrading, look for ``\s`` in patterns: if it can now match a ``\n``, tokens
+   can span lines. In quotes, ``\s`` is an error, so CookCC finds those itself.
 
 POSIX character classes
 -----------------------
@@ -268,7 +383,7 @@ CookCC's own and do not work in flex.
      - ``[a-zA-Z0-9_]``. (Since 0.4.)
      -
      - No
-     - CookCC; ``\w`` in Perl
+     - CookCC; the same as ``\w``
 
 The classes hold ASCII characters only, in Unicode lexers too: ``[:alpha:]``
 does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``.

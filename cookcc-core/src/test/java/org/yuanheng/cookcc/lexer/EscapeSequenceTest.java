@@ -20,6 +20,8 @@ import java.util.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import org.yuanheng.cookcc.exception.LexerException;
+
 /**
  * Tests every escape sequence of a backslash and a letter or a digit, in a
  * pattern, in a quoted string and in a character class.
@@ -29,8 +31,8 @@ import org.junit.jupiter.api.Test;
 public class EscapeSequenceTest
 {
     /**
-     * The character of each escape, or -1 if the escape is an error.  Letters
-     * that are not listed are the letter itself.
+     * The character of each escape.  Letters that are not listed are errors,
+     * except for the classes (testClassEscapes).
      */
     private static final Map<Character, Integer> s_escapes = new HashMap<Character, Integer> ();
 
@@ -42,27 +44,13 @@ public class EscapeSequenceTest
         s_escapes.put ('f', 12);
         s_escapes.put ('n', 10);
         s_escapes.put ('r', 13);
-        s_escapes.put ('s', 32);
         s_escapes.put ('t', 9);
         s_escapes.put ('v', 11);
-        // these need digits
-        s_escapes.put ('u', -1);
-        s_escapes.put ('x', -1);
-        // upper case forms of some of them
-        s_escapes.put ('B', 8);
-        s_escapes.put ('E', 27);
-        s_escapes.put ('F', 12);
-        s_escapes.put ('N', 10);
-        s_escapes.put ('R', 13);
-        s_escapes.put ('S', 32);
-        s_escapes.put ('T', 9);
         // octal digits
         for (char ch = '0'; ch <= '7'; ++ch)
         {
             s_escapes.put (ch, ch - '0');
         }
-        s_escapes.put ('8', -1);
-        s_escapes.put ('9', -1);
     }
 
     /**
@@ -88,10 +76,6 @@ public class EscapeSequenceTest
     {
         Integer expected = s_escapes.get (ch);
         if (expected == null)
-        {
-            expected = (int)ch;
-        }
-        if (expected < 0)
         {
             Assertions.assertThrows (Exception.class, () -> match (pattern), pattern);
         }
@@ -119,10 +103,97 @@ public class EscapeSequenceTest
         }
         for (char ch : chars.toString ().toCharArray ())
         {
-            check (ch, "\\" + ch);
             check (ch, "\"\\" + ch + "\"");
-            check (ch, "[\\" + ch + "]");
+            if ("dDsSwW".indexOf (ch) < 0)
+            {
+                check (ch, "\\" + ch);
+                check (ch, "[\\" + ch + "]");
+            }
         }
+        // anything that is not a letter or a digit is itself
+        for (char ch = '!'; ch <= '~'; ++ch)
+        {
+            if (!Character.isLetterOrDigit (ch))
+            {
+                Assertions.assertEquals (Collections.singleton ((int)ch), match ("\\" + ch));
+                Assertions.assertEquals (Collections.singleton ((int)ch), match ("[\\" + ch + "]"));
+            }
+        }
+    }
+
+    /**
+     * The classes are the same as in Java's regular expressions.
+     */
+    @Test
+    public void testClassEscapes () throws Exception
+    {
+        for (String text : new String[]{ "\\d", "\\D", "\\s", "\\S", "\\w", "\\W" })
+        {
+            Set<Integer> expected = new TreeSet<Integer> ();
+            Set<Integer> others = new TreeSet<Integer> ();
+            for (int ch = 0; ch < 256; ++ch)
+            {
+                (String.valueOf ((char)ch).matches (text) ? expected : others).add (ch);
+            }
+            Assertions.assertEquals (expected, match (text), text);
+            Assertions.assertEquals (expected, match ("[" + text + "]"), text);
+            Assertions.assertEquals (others, match ("[^" + text + "]"), text);
+            Assertions.assertEquals (expected, match ("(?i:" + text + ")"), text);
+        }
+        Assertions.assertEquals (range (9, 13, ' ', ' '), match ("\\s"));
+        Assertions.assertEquals (range ('0', '9', 'a', 'f'), match ("[\\da-f]"));
+        Assertions.assertEquals (range (0, 255), match ("[\\s\\S]"));
+        Assertions.assertEquals (range ('-', '-', '0', '9'), match ("[\\d-]"));
+        Assertions.assertEquals (range ('-', '-', '0', '9'), match ("[-\\d]"));
+
+        // the operators do not change the class itself
+        Assertions.assertEquals (range ('1', '9'), match ("\\d{-}[0]"));
+        Assertions.assertEquals (range ('0', '9', 'x', 'x'), match ("\\d{+}[x]"));
+        CCL ccl = CCL.getByteCCL ();
+        PatternParser parser = new PatternParser (null, ccl);
+        parser.parse (0, 1, "\\d{-}[0]");
+        parser.parse (0, 1, "\\s{+}[x]");
+        Assertions.assertEquals ("[0-9]", parser.parse (0, 1, "\\d").toString ());
+        Assertions.assertEquals ("[\\t-\\r\\x20]", parser.parse (0, 1, "\\s").toString ());
+    }
+
+    /**
+     * In Unicode lexers, the classes are ASCII only, and the upper case ones
+     * do not match half of a character.
+     */
+    @Test
+    public void testUnicodeClassEscapes () throws Exception
+    {
+        CCL ccl = CCL.getCharacterCCL ();
+        Assertions.assertFalse (ccl.getEscapeClass ("\\w")[0xe9]);
+        Assertions.assertFalse (ccl.getEscapeClass ("\\s")[0xa0]);
+        boolean[] set = ccl.getEscapeClass ("\\W");
+        Assertions.assertTrue (set[0xe9]);
+        Assertions.assertTrue (set[0x1f600]);
+        Assertions.assertFalse (set[0xd83d]);
+        Assertions.assertFalse (set[set.length - 1]);
+    }
+
+    private static void checkError (String pattern, String message)
+    {
+        LexerException ex = Assertions.assertThrows (LexerException.class, () -> match (pattern), pattern);
+        Assertions.assertTrue (ex.toString ().contains (message), ex.toString ());
+    }
+
+    @Test
+    public void testUnsupportedEscapes ()
+    {
+        checkError ("\\p{L}", "Unsupported escape sequence \\p");
+        checkError ("[\\h]", "Unsupported escape sequence \\h; use [ \\t]");
+        checkError ("a\\R", "Unsupported escape sequence \\R; use \\r for");
+        checkError ("\\N", "Unsupported escape sequence \\N; use \\n for");
+        checkError ("\\T", "Unsupported escape sequence \\T; use \\t");
+        checkError ("'\\A'", "Unsupported escape sequence \\A");
+        checkError ("'a\\s'", "\\s is a character class, which cannot be in quotes; use a space");
+        checkError ("\"\\D\"", "\\D is a character class, which cannot be in quotes");
+        // a class cannot be part of a range
+        checkError ("[\\d-z]", "a - must be between two characters");
+        checkError ("[a-\\d]", "a - must be between two characters");
     }
 
     @Test

@@ -83,7 +83,7 @@ class CCLParser extends CCLScanner
 	/**
 	 * Checks that a - followed by something other than the closing ] comes
 	 * after a single character.  As in flex, it cannot follow a range or a
-	 * POSIX class.
+	 * class.
 	 */
 	private void checkRange (boolean valid)
 	{
@@ -119,6 +119,18 @@ class CCLParser extends CCLScanner
 			m_cclSet[ch] = true;
 			m_rangeStart = ch;
 		}
+		m_first = false;
+	}
+
+	/**
+	 * Adds a class, such as [:alpha:] or \d, to the set.  It cannot be the end
+	 * of a range.
+	 */
+	private void addClass (boolean[] ccl)
+	{
+		checkRange (!m_hasRange);
+		CCL.merge (m_cclSet, ccl);
+		m_rangeStart = -1;
 		m_first = false;
 	}
 
@@ -192,9 +204,16 @@ class CCLParser extends CCLScanner
 		throw new EscapeSequenceException (yyText ());
 	}
 
+	@Lex (pattern = "'\\\\'[dDsSwW]")
+	void scanEscapeClass ()
+	{
+		addClass (m_ccl.getEscapeClass (yyText ()));
+	}
+
 	@Lex (pattern = "'\\\\'.")
 	void scanEscape ()
 	{
+		CCL.checkEscape (yyText (), m_lineNumber, m_input);
 		char ch = CCL.esc (yyText (), new int[1]);
 		updateToChar (ch);
 	}
@@ -214,10 +233,7 @@ class CCLParser extends CCLScanner
 		{
 			throw new InvalidPOSIXCharacterClassException (m_lineNumber, yyText ());
 		}
-		checkRange (!m_hasRange);
-		CCL.merge (m_cclSet, posixCCL);
-		m_rangeStart = -1;
-		m_first = false;
+		addClass (posixCCL);
 	}
 
 	@Lex (pattern = "'-'")

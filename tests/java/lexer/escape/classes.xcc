@@ -1,0 +1,32 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<lexer>
+		<rule>
+			<!-- \s is any white space, not only the space -->
+			<pattern>\s+</pattern>
+			<action>System.out.println ("space: " + yyText ().length ());</action>
+		</rule>
+		<rule>
+			<pattern>\d+</pattern>
+			<action>System.out.println ("digits: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[\w-]+</pattern>
+			<action>System.out.println ("word: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>"&lt;"[^\s&gt;]*"&gt;"</pattern>
+			<action>System.out.println ("tag: " + yyText ());</action>
+		</rule>
+		<rule>
+			<!-- a digit or white space never gets here -->
+			<pattern>\D</pattern>
+			<action>System.out.println ("other: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

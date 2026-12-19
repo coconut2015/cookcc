@@ -196,7 +196,8 @@ public class Calculator extends Parser
     /**
      * If the return type of the function is void, then _yyValue is null.
      *
-     * @param   node    the statement node
+     * @param   node
+     *          the statement node
      */
     @Rule (lhs = "function", rhs = "function stmt", args = "2")
     protected void parseFunction (Node node)

@@ -371,9 +371,12 @@ public class Parser implements SymbolLibrary
      * were made from, such as the one with <code>A+</code> for the rules of
      * <code>A+</code>.
      *
-     * @param   rules   the internal rules.
-     * @param   start   the first new rule.
-     * @param   origin  the right-hand side in the grammar.
+     * @param   rules
+     *          the internal rules.
+     * @param   start
+     *          the first new rule.
+     * @param   origin
+     *          the right-hand side in the grammar.
      */
     private void setOrigin (ArrayList<SingleRule> rules, int start, RhsDoc origin)
     {
@@ -386,7 +389,8 @@ public class Parser implements SymbolLibrary
     /**
      * Generate production from a SingleRule
      *
-     * @param   singleRule  a single parsed SingleRule
+     * @param   singleRule
+     *          a single parsed SingleRule
      * @return  corresponding production in integer values.
      */
     private Production generateProduction (SingleRule singleRule)
@@ -440,7 +444,8 @@ public class Parser implements SymbolLibrary
      * It assumes that all the SingleRule are added in a way LHS are
      * grouped together.
      *
-     * @param   rules   the parsed SingleRule rules
+     * @param   rules
+     *          the parsed SingleRule rules
      */
     private void generateProductions (ArrayList<SingleRule> rules)
     {
@@ -930,7 +935,8 @@ public class Parser implements SymbolLibrary
     /**
      * Dummy items are for searching purpose.
      *
-     * @param   production  the production to be used, can be null.
+     * @param   production
+     *          the production to be used, can be null.
      * @return  a dummy Item with null lookahead and first
      */
     Item createDummyItem (Production production)
@@ -1445,7 +1451,8 @@ public class Parser implements SymbolLibrary
     /**
      * Gets the precedence of a terminal.
      *
-     * @param   terminal    the terminal value.
+     * @param   terminal
+     *          the terminal value.
      * @return  the token with the precedence.  Its level is 0 if the terminal has none.
      */
     Token getPrecedence (int terminal)
@@ -1457,7 +1464,8 @@ public class Parser implements SymbolLibrary
     /**
      * Gets the name of a symbol for messages.
      *
-     * @param   symbol  the symbol value.
+     * @param   symbol
+     *          the symbol value.
      * @return  the name.  For a symbol that CookCC made up, it is what the user wrote, such as A+.
      */
     String getDisplayName (int symbol)

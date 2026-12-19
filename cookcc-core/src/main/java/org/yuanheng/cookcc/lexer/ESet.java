@@ -111,7 +111,8 @@ class ESet implements Comparable<ESet>
     /**
      * Sets whether or not this state is reached via '\n' character.
      * 
-     * @param   eol whether or not this state is reached via '\n' character.
+     * @param   eol
+     *          whether or not this state is reached via '\n' character.
      */
     public void setEol (boolean eol)
     {

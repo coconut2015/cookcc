@@ -88,8 +88,10 @@ class LexerPattern
      * string.  A match of the whole pattern then can leave no text, and the
      * lexer matches the same place again and again.
      *
-     * @param   ccl     the character set of the lexer.
-     * @param   nocase  whether the pattern ignores case.
+     * @param   ccl
+     *          the character set of the lexer.
+     * @param   nocase
+     *          whether the pattern ignores case.
      * @return  true if there is trailing context and the pattern before it
      *          can match the empty string.
      */
@@ -106,10 +108,14 @@ class LexerPattern
      * Builds the tables that find where the pattern ends in a match that
      * includes its trailing context.
      *
-     * @param   ccl         the character set of the lexer.
-     * @param   nocase      whether the pattern ignores case.
-     * @param   lineNumber  the line number of the pattern, for errors.
-     * @param   input       the pattern, for errors.
+     * @param   ccl
+     *          the character set of the lexer.
+     * @param   nocase
+     *          whether the pattern ignores case.
+     * @param   lineNumber
+     *          the line number of the pattern, for errors.
+     * @param   input
+     *          the pattern, for errors.
      * @return  the DFA of the pattern, which reads forward, and the DFA of
      *          the trailing context, which reads backward.  See
      *          {@link TrailSplitter}.

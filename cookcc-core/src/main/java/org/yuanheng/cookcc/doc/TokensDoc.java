@@ -54,8 +54,10 @@ public class TokensDoc extends TreeDoc
     /**
      * Sets the tokens from a list, where a string after a token is its readable name.
      *
-     * @param   tokens      the list, such as {@code INTEGER "number" LE "'<='"}.
-     * @throws  IOException if there is an error in the list.
+     * @param   tokens
+     *          the list, such as {@code INTEGER "number" LE "'<='"}.
+     * @throws  IOException
+     *          if there is an error in the list.
      */
     public void setTokens (String tokens) throws IOException
     {
@@ -66,7 +68,8 @@ public class TokensDoc extends TreeDoc
     /**
      * Gets the readable name of a token, which syntax error messages show.
      *
-     * @param   token   the token.
+     * @param   token
+     *          the token.
      * @return  the name, or null if the token does not have one.
      */
     public String getName (String token)
@@ -82,8 +85,10 @@ public class TokensDoc extends TreeDoc
     /**
      * Adds the tokens in a list to the ones already here.
      *
-     * @param   token       the list of tokens.
-     * @throws  IOException if there is an error in the list.
+     * @param   token
+     *          the list of tokens.
+     * @throws  IOException
+     *          if there is an error in the list.
      */
     public void addTokens (String token) throws IOException
     {

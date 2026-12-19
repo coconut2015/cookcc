@@ -26,8 +26,10 @@ public interface WarningHandler
     /**
      * Reports a warning.
      *
-     * @param   message     the warning, which can have several lines.
-     * @param   lineNumber  the line number in the grammar.
+     * @param   message
+     *          the warning, which can have several lines.
+     * @param   lineNumber
+     *          the line number in the grammar.
      */
     public void warn (String message, long lineNumber);
 }

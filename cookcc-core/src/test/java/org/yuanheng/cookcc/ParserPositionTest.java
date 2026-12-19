@@ -102,8 +102,9 @@ public class ParserPositionTest
     /**
      * Gets the positions recorded for a symbol, in the order of the reductions.
      *
-     * @param   name    the rule name, followed by the number of a symbol in it if
-     *                  it is not for the whole rule.
+     * @param   name
+     *          the rule name, followed by the number of a symbol in it if it is not for the whole
+     *          rule.
      */
     private static List<String> getPositions (GeneratedCode parser, String name) throws Exception
     {

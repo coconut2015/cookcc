@@ -53,9 +53,12 @@ public class XtxParserInfo
     /**
      * Reads the parser of an XTX document.
      *
-     * @param   root    the XTX root element.
-     * @param   doc     the grammar, for the code.
-     * @param   rhsById the productions of the grammar by their id.
+     * @param   root
+     *          the XTX root element.
+     * @param   doc
+     *          the grammar, for the code.
+     * @param   rhsById
+     *          the productions of the grammar by their id.
      */
     public XtxParserInfo (Element root, Document doc, Map<String, RhsDoc> rhsById)
     {
@@ -93,7 +96,8 @@ public class XtxParserInfo
     /**
      * Reads the tokens of an XTX document.
      *
-     * @param   root    the XTX root element.
+     * @param   root
+     *          the XTX root element.
      * @return  the tokens.
      */
     static List<Token> readTokens (Element root)

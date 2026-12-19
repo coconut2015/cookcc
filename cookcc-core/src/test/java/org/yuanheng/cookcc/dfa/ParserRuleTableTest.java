@@ -57,7 +57,8 @@ public class ParserRuleTableTest
     /**
      * Builds the parser for a grammar and checks the numbers of its rules.
      *
-     * @param   grammars    the &lt;grammar&gt; elements.
+     * @param   grammars
+     *          the &lt;grammar&gt; elements.
      */
     private void check (String grammars) throws Exception
     {

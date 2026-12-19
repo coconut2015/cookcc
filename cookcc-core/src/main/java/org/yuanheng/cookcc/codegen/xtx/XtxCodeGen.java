@@ -94,10 +94,13 @@ public class XtxCodeGen extends TemplatedCodeGen implements CodeGen
     /**
      * Gets the XTX document of a grammar.
      *
-     * @param   doc         the grammar.
-     * @param   messages    the errors and warnings found.
+     * @param   doc
+     *          the grammar.
+     * @param   messages
+     *          the errors and warnings found.
      * @return  the XTX document.
-     * @throws  Exception   if the tables cannot be built.
+     * @throws  Exception
+     *          if the tables cannot be built.
      */
     public String getXtx (Document doc, List<XtxMessage> messages) throws Exception
     {
@@ -181,14 +184,16 @@ public class XtxCodeGen extends TemplatedCodeGen implements CodeGen
     /**
      * Writes an XTX document with only an error, and stops CookCC.
      *
-     * @param   section     the section of the error, such as
-     *                      {@link #SECTION_INPUT}.
-     * @param   type        the type of the error.
-     * @param   error       the error, whose message goes into the XTX.
-     * @param   cause       the exception that the error came from, for the
-     *                      line number; or null.
-     * @throws  Exception   always: the error, marked as reported, or an
-     *                      exception from writing the output.
+     * @param   section
+     *          the section of the error, such as {@link #SECTION_INPUT}.
+     * @param   type
+     *          the type of the error.
+     * @param   error
+     *          the error, whose message goes into the XTX.
+     * @param   cause
+     *          the exception that the error came from, for the line number; or null.
+     * @throws  Exception
+     *          always: the error, marked as reported, or an exception from writing the output.
      */
     public void reportError (String section, String type, FatalErrorException error, Throwable cause) throws Exception
     {

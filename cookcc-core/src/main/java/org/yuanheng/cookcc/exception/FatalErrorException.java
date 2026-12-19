@@ -44,10 +44,13 @@ public class FatalErrorException extends RuntimeException
      * Creates an error that may already have been reported, such as in the
      * output of <code>-lang xtx</code>.
      *
-     * @param   msg         the message.
-     * @param   cause       the cause, or null.
-     * @param   reported    whether the error has been reported, so that the
-     *                      command line does not print it again.
+     * @param   msg
+     *          the message.
+     * @param   cause
+     *          the cause, or null.
+     * @param   reported
+     *          whether the error has been reported, so that the command line does not print it
+     *          again.
      */
     public FatalErrorException (String msg, Throwable cause, boolean reported)
     {

@@ -29,9 +29,12 @@ public class PatternGroup
     private final GroupPosition m_end;
 
     /**
-     * @param   name    the name of the group.
-     * @param   start   where the group starts.
-     * @param   end     where the group ends.
+     * @param   name
+     *          the name of the group.
+     * @param   start
+     *          where the group starts.
+     * @param   end
+     *          where the group ends.
      */
     public PatternGroup (String name, GroupPosition start, GroupPosition end)
     {

@@ -60,10 +60,14 @@ class GroupLocator
     private final BitSet m_nocaseItems = new BitSet ();
 
     /**
-     * @param   ccl         the character set of the lexer.
-     * @param   lineNumber  the line number of the pattern, for error messages.
-     * @param   input       the text of the pattern, for error messages.
-     * @param   nocase      whether the pattern ignores case.
+     * @param   ccl
+     *          the character set of the lexer.
+     * @param   lineNumber
+     *          the line number of the pattern, for error messages.
+     * @param   input
+     *          the text of the pattern, for error messages.
+     * @param   nocase
+     *          whether the pattern ignores case.
      */
     GroupLocator (CCL ccl, long lineNumber, String input, boolean nocase)
     {
@@ -76,10 +80,11 @@ class GroupLocator
     /**
      * Finds the named groups in a pattern.
      *
-     * @param   pattern the pattern, without its trailing context.
+     * @param   pattern
+     *          the pattern, without its trailing context.
      * @return  the groups, in the order that they start.
-     * @throws  LexerException  if the position of a group cannot be found, or
-     *                          if two groups have the same name.
+     * @throws  LexerException
+     *          if the position of a group cannot be found, or if two groups have the same name.
      */
     List<PatternGroup> locate (Pattern pattern)
     {
@@ -123,8 +128,10 @@ class GroupLocator
     /**
      * Splits a pattern into items, and finds which items are in each group.
      *
-     * @param   pattern the pattern.
-     * @param   nocase  whether the pattern ignores case.
+     * @param   pattern
+     *          the pattern.
+     * @param   nocase
+     *          whether the pattern ignores case.
      */
     private void addItems (Pattern pattern, boolean nocase)
     {
@@ -210,8 +217,8 @@ class GroupLocator
      * Finds the other positions from the ones before them, with as few scans
      * as possible.
      *
-     * @param   positions   the positions to fill in.  The ones that cannot be
-     *                      found stay null.
+     * @param   positions
+     *          the positions to fill in.  The ones that cannot be found stay null.
      */
     private void findPositions (GroupPosition[] positions)
     {
@@ -279,11 +286,14 @@ class GroupLocator
      * Collects the characters of an NFA.  The end of the input is not one of
      * them, because it adds nothing to the matched text.
      *
-     * @param   start   the state to start from.
-     * @param   chars   the set to add the characters to.
-     * @param   first   whether to collect only the characters that can come
-     *                  first.
-     * @param   visited the states that were reached.
+     * @param   start
+     *          the state to start from.
+     * @param   chars
+     *          the set to add the characters to.
+     * @param   first
+     *          whether to collect only the characters that can come first.
+     * @param   visited
+     *          the states that were reached.
      */
     private void addChars (NFA start, BitSet chars, boolean first, Set<NFA> visited)
     {

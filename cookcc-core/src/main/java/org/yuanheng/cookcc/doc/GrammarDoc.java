@@ -39,7 +39,8 @@ public class GrammarDoc extends TreeDoc
     /**
      * Internally called for internally generated grammar rules.
      *
-     * @param   type    One of 'n', '?', '+', '*', '|', 'g'.
+     * @param   type
+     *          One of 'n', '?', '+', '*', '|', 'g'.
      */
     public void internalSetType (char type)
     {
@@ -49,7 +50,8 @@ public class GrammarDoc extends TreeDoc
     /**
      * Internally called for setting the symbol for the rule.
      *
-     * @param   symbol  integer value of the symbol
+     * @param   symbol
+     *          integer value of the symbol
      */
     public void internalSetSymbol (int symbol)
     {

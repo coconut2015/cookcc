@@ -118,7 +118,8 @@ public class Document extends TreeDoc
     /**
      * Set if AST runtime should be used.
      *
-     * @param   rt  true or false
+     * @param   rt
+     *          true or false
      * @since   0.4
      */
     public void setRT (boolean rt)

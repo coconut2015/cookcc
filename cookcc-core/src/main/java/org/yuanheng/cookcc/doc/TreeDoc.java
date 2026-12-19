@@ -30,7 +30,8 @@ public abstract class TreeDoc
      * does not interpret it; it only copies it to its output and to messages
      * about the element.
      *
-     * @param   id  the id, or null for none.
+     * @param   id
+     *          the id, or null for none.
      * @since   1.0
      */
     public void setCallerId (String id)

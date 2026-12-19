@@ -118,7 +118,8 @@ public class MainTest
     /**
      * Runs a grammar with a conflict.
      *
-     * @param   option  an extra option.
+     * @param   option
+     *          an extra option.
      * @return  what is printed to System.err.
      */
     private String runConflict (String option) throws Exception

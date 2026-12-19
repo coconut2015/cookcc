@@ -97,7 +97,8 @@ class NFA implements Comparable<NFA>
     /**
      * Checks if any text that this NFA matches can have the character.
      *
-     * @param   ch  the character to look for.
+     * @param   ch
+     *          the character to look for.
      * @return  true if a state that can be reached from this one takes the character.
      */
     boolean canMatch (char ch)
@@ -142,7 +143,8 @@ class NFA implements Comparable<NFA>
     /**
      * Debugging function.  Print only this NFA to the buffer.
      *
-     * @param   buffer  the output string buffer.
+     * @param   buffer
+     *          the output string buffer.
      */
     void toString (StringBuffer buffer)
     {

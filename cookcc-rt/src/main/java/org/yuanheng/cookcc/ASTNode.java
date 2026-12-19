@@ -32,11 +32,13 @@ public class ASTNode extends AST implements Collection<Object>
     /**
      * Set the integer value of the symbol.
      *
-     * @param   symbol      the integer representation of a symbol in the AST.
-     * @param   symbolName  the symbol name of the AST.  The parser being generated
-     *                      will attempt to re-use the same string as much as
-     *                      possible to reduce the memory usage.
-     * @param   rule        the grammar that generated this ASTNode.
+     * @param   symbol
+     *          the integer representation of a symbol in the AST.
+     * @param   symbolName
+     *          the symbol name of the AST.  The parser being generated will attempt to re-use the
+     *          same string as much as possible to reduce the memory usage.
+     * @param   rule
+     *          the grammar that generated this ASTNode.
      */
     public ASTNode (int symbol, String symbolName, int rule)
     {

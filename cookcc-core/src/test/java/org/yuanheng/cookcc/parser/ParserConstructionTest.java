@@ -50,8 +50,10 @@ public class ParserConstructionTest
     /**
      * Builds the parser for a yacc grammar.
      *
-     * @param   declarations    the yacc declarations before the first %%.
-     * @param   rules           the grammar rules.
+     * @param   declarations
+     *          the yacc declarations before the first %%.
+     * @param   rules
+     *          the grammar rules.
      * @return  the parser.
      */
     private Parser build (String declarations, String rules) throws Exception
@@ -74,8 +76,10 @@ public class ParserConstructionTest
     /**
      * Builds the parser for a grammar in XML format.
      *
-     * @param   tokens      the &lt;tokens&gt; elements.
-     * @param   grammars    the &lt;grammar&gt; elements.
+     * @param   tokens
+     *          the &lt;tokens&gt; elements.
+     * @param   grammars
+     *          the &lt;grammar&gt; elements.
      * @return  the parser.
      */
     private Parser buildXml (String tokens, String grammars) throws Exception
@@ -94,9 +98,12 @@ public class ParserConstructionTest
      * Checks if any state of the parse table reduces the given rule on the
      * given terminal.
      *
-     * @param   parser      the parser.
-     * @param   rule        the right hand side of the rule, as terminal values.
-     * @param   terminal    the terminal value.
+     * @param   parser
+     *          the parser.
+     * @param   rule
+     *          the right hand side of the rule, as terminal values.
+     * @param   terminal
+     *          the terminal value.
      * @return  true if some state reduces the rule on the terminal.
      */
     private boolean reducesOn (Parser parser, int[] rule, int terminal)

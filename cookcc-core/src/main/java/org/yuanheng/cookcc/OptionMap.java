@@ -57,7 +57,8 @@ public class OptionMap
      * actually change the state of the option.  The CodeGen that handles the options
      * should try to consult the OptionMap as much as possible.
      *
-     * @param   option  the option to be removed.
+     * @param   option
+     *          the option to be removed.
      */
     public void removeOption (String option)
     {

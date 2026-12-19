@@ -55,8 +55,10 @@ class ConflictReport
     /**
      * Adds a state that does not reduce on a token because of precedence.
      *
-     * @param   state   the state.
-     * @param   column  the column of the token.
+     * @param   state
+     *          the state.
+     * @param   column
+     *          the column of the token.
      */
     void addNoReduce (int state, int column)
     {
@@ -72,9 +74,12 @@ class ConflictReport
     /**
      * Adds a conflict between shifting a token and reducing a rule.
      *
-     * @param   state   the state with the conflict.
-     * @param   token   the token.
-     * @param   reduce  the rule.
+     * @param   state
+     *          the state with the conflict.
+     * @param   token
+     *          the token.
+     * @param   reduce
+     *          the rule.
      */
     void addShiftReduce (int state, int token, Production reduce)
     {
@@ -94,11 +99,15 @@ class ConflictReport
     /**
      * Adds a conflict between reducing several rules.
      *
-     * @param   state   the state with the conflict.
-     * @param   token   the token.
-     * @param   reduces the rules, the earliest first.
-     * @param   action  what the parser does on the token: positive for a shift, negative for
-     *                  reducing the earliest rule, or 0 for a syntax error.
+     * @param   state
+     *          the state with the conflict.
+     * @param   token
+     *          the token.
+     * @param   reduces
+     *          the rules, the earliest first.
+     * @param   action
+     *          what the parser does on the token: positive for a shift, negative for reducing the
+     *          earliest rule, or 0 for a syntax error.
      */
     void addReduceReduce (int state, int token, Collection<Production> reduces, int action)
     {
@@ -169,7 +178,8 @@ class ConflictReport
     /**
      * Describes the conflicts.
      *
-     * @param   all whether to describe everything, instead of only what fits in a warning.
+     * @param   all
+     *          whether to describe everything, instead of only what fits in a warning.
      * @return  the lines of the description.
      */
     List<String> describe (boolean all)
@@ -285,7 +295,8 @@ class ConflictReport
     /**
      * Gets a simple way to resolve an ambiguity.
      *
-     * @param   conflict    the conflict.
+     * @param   conflict
+     *          the conflict.
      * @return  the hint, or null if there is no simple way.
      */
     private String getHint (Conflict conflict)
@@ -316,7 +327,8 @@ class ConflictReport
      * Gets the operators without precedence, if all the rules are for operators, such as
      * E : E '+' E.
      *
-     * @param   conflict    the conflict.
+     * @param   conflict
+     *          the conflict.
      * @return  the tokens, or null if some of the rules are something else.
      */
     private Set<Integer> getOperators (Conflict conflict)
@@ -361,7 +373,8 @@ class ConflictReport
     /**
      * Gets the terminal that a rule without a precedence level gets its precedence from.
      *
-     * @param   production  the rule.
+     * @param   production
+     *          the rule.
      * @return  the terminal, or -1 if there is none.
      */
     private int getPrecedenceTerminal (Production production)
@@ -478,8 +491,10 @@ class ConflictReport
     /**
      * Gets the text of a rule.
      *
-     * @param   production  the rule.
-     * @param   position    how many of its symbols the parser has read, which is marked with a dot.
+     * @param   production
+     *          the rule.
+     * @param   position
+     *          how many of its symbols the parser has read, which is marked with a dot.
      * @return  the text, with the line number of the rule if it is known.
      */
     private String getRule (Production production, int position)

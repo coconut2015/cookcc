@@ -63,7 +63,8 @@ class TokenSet implements Comparable<TokenSet>
     /**
      * Perform or equals operation and check if anything changed.
      *
-     * @param   tokenSet    the input token set
+     * @param   tokenSet
+     *          the input token set
      * @return  true if any items has been changed
      */
     boolean or (TokenSet tokenSet)

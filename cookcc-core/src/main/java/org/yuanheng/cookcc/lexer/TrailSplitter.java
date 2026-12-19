@@ -61,9 +61,12 @@ class TrailSplitter
     private final List<List<Move>> m_moves = new ArrayList<List<Move>> ();
 
     /**
-     * @param   ccl         the character set of the lexer.
-     * @param   lineNumber  the line number of the pattern, for errors.
-     * @param   input       the pattern, for errors.
+     * @param   ccl
+     *          the character set of the lexer.
+     * @param   lineNumber
+     *          the line number of the pattern, for errors.
+     * @param   input
+     *          the pattern, for errors.
      */
     TrailSplitter (CCL ccl, long lineNumber, String input)
     {
@@ -75,8 +78,10 @@ class TrailSplitter
     /**
      * Builds the DFA for a pattern, which reads the text forward.
      *
-     * @param   pattern the pattern.
-     * @param   nocase  whether the pattern ignores case.
+     * @param   pattern
+     *          the pattern.
+     * @param   nocase
+     *          whether the pattern ignores case.
      * @return  the DFA as a string.
      */
     String buildForward (ChainPattern pattern, boolean nocase)
@@ -99,8 +104,10 @@ class TrailSplitter
      * Builds the DFA for a pattern, which reads the text backward from its
      * end.
      *
-     * @param   pattern the pattern.
-     * @param   nocase  whether the pattern ignores case.
+     * @param   pattern
+     *          the pattern.
+     * @param   nocase
+     *          whether the pattern ignores case.
      * @return  the DFA as a string.
      */
     String buildBackward (ChainPattern pattern, boolean nocase)
@@ -138,8 +145,10 @@ class TrailSplitter
     /**
      * Checks if a pattern can match the empty string.
      *
-     * @param   pattern the pattern.
-     * @param   nocase  whether the pattern ignores case.
+     * @param   pattern
+     *          the pattern.
+     * @param   nocase
+     *          whether the pattern ignores case.
      * @return  true if the pattern can match the empty string.
      */
     boolean matchesEmpty (ChainPattern pattern, boolean nocase)
@@ -236,10 +245,14 @@ class TrailSplitter
      * Turns an NFA into a DFA by the subset construction, and writes the DFA
      * as a string.
      *
-     * @param   starts  the start states of the NFA.
-     * @param   accepts the accepting states of the NFA.
-     * @param   empty   the empty moves of each state.
-     * @param   moves   the moves on characters of each state.
+     * @param   starts
+     *          the start states of the NFA.
+     * @param   accepts
+     *          the accepting states of the NFA.
+     * @param   empty
+     *          the empty moves of each state.
+     * @param   moves
+     *          the moves on characters of each state.
      * @return  the DFA as a string.
      */
     private String build (BitSet starts, BitSet accepts, List<List<Integer>> empty, List<List<Move>> moves)

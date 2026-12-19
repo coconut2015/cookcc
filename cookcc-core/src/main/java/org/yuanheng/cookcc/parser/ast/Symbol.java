@@ -19,9 +19,10 @@ public interface Symbol
     /**
      * Gets the integer value associated with the token.
      *
-     * @param   library     symbolLibrary used to obtain the integer value if the value was
-     *                      not obtained before.
-     * @param   lineNumber  the line number associated with the token.
+     * @param   library
+     *          symbolLibrary used to obtain the integer value if the value was not obtained before.
+     * @param   lineNumber
+     *          the line number associated with the token.
      * @return  the integer value associated with the token.
      */
     public int getValue (SymbolLibrary library, long lineNumber);

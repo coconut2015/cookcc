@@ -106,7 +106,8 @@ public class LexerDoc extends TreeDoc
     /**
      * Whether or not to use line mode in lexer.
      *
-     * @param   lineMode    whether or not to use line mode in lexer.
+     * @param   lineMode
+     *          whether or not to use line mode in lexer.
      */
     public void setLineMode (boolean lineMode)
     {
@@ -127,7 +128,8 @@ public class LexerDoc extends TreeDoc
      * Set whether the lexer tracks the line, column and offset of each token.
      * By default, this option is false.
      *
-     * @param   position    whether or not to track token positions.
+     * @param   position
+     *          whether or not to track token positions.
      */
     public void setPosition (boolean position)
     {
@@ -149,7 +151,8 @@ public class LexerDoc extends TreeDoc
      * this option would force the generated code to maintain BOL status even
      * if no patterns required the BOL information.
      *
-     * @param   bol the global bol option
+     * @param   bol
+     *          the global bol option
      */
     public void setBol (boolean bol)
     {
@@ -171,7 +174,8 @@ public class LexerDoc extends TreeDoc
      * Set a global option that warns the occurance of backup lexer states.
      * By default, this option is false.
      *
-     * @param   warnBackup  the warning option
+     * @param   warnBackup
+     *          the warning option
      */
     public void setWarnBackup (boolean warnBackup)
     {
@@ -191,7 +195,8 @@ public class LexerDoc extends TreeDoc
     /**
      * Set if yywrap function should be called when EOF is encountered.
      *
-     * @param   yywrap  if yywrap function should be called when EOF is encountered.
+     * @param   yywrap
+     *          if yywrap function should be called when EOF is encountered.
      */
     public void setYywrap (boolean yywrap)
     {

@@ -179,7 +179,8 @@ public class LexerPositionTest
     /**
      * Writes the included files and scans MAIN to its end.
      *
-     * @param   bufferSize  the buffer size, or 0 for the default one.
+     * @param   bufferSize
+     *          the buffer size, or 0 for the default one.
      * @return  the lexer at the end of the input.
      */
     private GeneratedCode scan (int bufferSize) throws Exception

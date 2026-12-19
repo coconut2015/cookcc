@@ -4,7 +4,8 @@ Lexer Overview
 The lexer (scanner) splits its input into tokens. It is described by a list
 of rules, each a :doc:`pattern <patterns>` with an action, and CookCC turns
 the rules into a minimized DFA. The lexer works the way flex does, so flex
-experience carries over.
+experience carries over. A few escapes in patterns differ; see
+:ref:`lexer-escape-differences`.
 
 How matching works
 ------------------

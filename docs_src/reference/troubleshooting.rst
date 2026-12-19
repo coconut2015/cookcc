@@ -19,6 +19,21 @@ Java processes escape sequences in string literals before CookCC sees the
 pattern, so every backslash must be doubled: ``"[ \\t\\r\\n]+"``. A single
 ``"\n"`` puts a real newline character into the pattern.
 
+``Unsupported escape sequence``
+-------------------------------
+
+Since 1.0, a backslash before a letter that has no meaning in CookCC is an
+error, as in ``\p`` or ``\h``; before, it was the letter itself. If you want the
+letter, leave out the backslash. :ref:`lexer-escape-differences` lists what to
+write for the escapes of other regular expressions.
+
+Tokens contain new lines after upgrading to 1.0
+-----------------------------------------------
+
+``\s`` now matches any white space, ``\r`` and ``\n`` included; before, it matched
+only a space. Write a space, or ``[ \t]`` for white space within a line. See
+:ref:`lexer-escape-differences`.
+
 ``The following states do not have patterns that cover all character sets``
 ---------------------------------------------------------------------------
 

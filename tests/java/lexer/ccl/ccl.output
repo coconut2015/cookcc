@@ -44,4 +44,7 @@ OK: range-:ab-c@range-@
 
 OK: not-:a+b@not-@
 
+OK: ^alpha-nl:1
+2@alpha-nl@
+
 ALL OK.

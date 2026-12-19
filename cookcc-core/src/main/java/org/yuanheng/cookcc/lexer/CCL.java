@@ -118,7 +118,7 @@ public class CCL
         if (name.startsWith ("[:^"))
         {
             boolean[] ccl = m_posixCCL.get ("[:" + name.substring (3));
-            return ccl == null ? null : subtract (ANY.clone (), ccl);
+            return ccl == null ? null : negate (ccl.clone ());
         }
         return m_posixCCL.get (name);
     }

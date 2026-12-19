@@ -40,6 +40,16 @@ Patterns
      - A negated character class: any character except an uppercase letter.
    * - ``[^A-Z\n]``
      - Any character except an uppercase letter or a newline.
+   * - ``\d``
+     - A digit: ``[0-9]``. (Since 1.0.)
+   * - ``\s``
+     - A white space character: ``[ \t\n\v\f\r]``. (Since 1.0; before, only the
+       space.)
+   * - ``\w``
+     - A word character: ``[a-zA-Z0-9_]``. (Since 1.0.)
+   * - ``\D``, ``\S``, ``\W``
+     - Any character that ``\d``, ``\s`` or ``\w`` does not match. (Since 1.0.) See
+       `Character class escapes`_.
    * - ``r*``
      - Zero or more ``r``, where ``r`` is any pattern.
    * - ``r+``
@@ -165,8 +175,18 @@ not an octal digit, and a ``\x`` escape at the first that is not a hexadecimal
 digit, so ``\x4g`` is ``\x04`` followed by ``g``. ``\8``, ``\9``, ``\x`` without a digit
 and ``\u`` without four digits are errors.
 
+A backslash before any other letter is an error, except for the character
+classes below. Before any other character, it means that character itself,
+without its special meaning. For example, ``\*`` matches ``*``.
+
+In a byte lexer, a character above ``\xff`` is an error. See :ref:`lexer-unicode`
+for the characters above ``\uffff``.
+
+Character class escapes
+-----------------------
+
 These escapes are character classes. They also work inside ``[]``, as in
-``[\w-]``, but not in quotes.
+``[\w-]``, but not in quotes, where only single characters are possible.
 
 .. list-table::
    :header-rows: 1
@@ -187,17 +207,15 @@ These escapes are character classes. They also work inside ``[]``, as in
 They hold ASCII characters only, in Unicode lexers too, as in Java's regular
 expressions.
 
-A backslash before any other letter is an error. Before any other character, it
-means that character itself, without its special meaning. For example, ``\*``
-matches ``*``.
-
-In a byte lexer, a character above ``\xff`` is an error. See :ref:`lexer-unicode`
-for the characters above ``\uffff``.
+For example, ``\d+`` matches a number, ``\s+`` any white space between tokens, new
+lines included, and ``"<"[^\s>]+">"`` a tag without white space. For white space
+within a line, use ``[ \t]+``. In a Java annotation, the backslash is doubled:
+``"\\d+"``.
 
 .. _lexer-escape-differences:
 
 Differences from other regular expressions
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+------------------------------------------
 
 These escapes mean something else, or nothing, in flex or in the regular
 expressions of languages such as Java, C# and Perl. Where those languages
@@ -391,7 +409,8 @@ does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``.
 .. versionchanged:: 1.0
    ``[:print:]`` includes the space, as in POSIX; before, it was the same as
    ``[:graph:]``. ``[:cntrl:]`` and ``[:ascii:]`` hold every character listed
-   above; before, they held only a few of them.
+   above; before, they held only a few of them. ``[:^name:]`` matches ``\n`` unless
+   the class ``name`` has it; before, it never did.
 
 For example, ``[[:alnum:]]``, ``[[:alpha:][:digit:]]``, ``[[:alpha:]0-9]``
 and ``[a-zA-Z0-9]`` are all the same class.

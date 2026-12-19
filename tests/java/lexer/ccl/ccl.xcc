@@ -20,6 +20,9 @@
 			<pattern>^"^cntrl:"[[:^cntrl:]]+@cntrl@\n</pattern>
 			<pattern>^"^xdigit:"[[:^xdigit:]]+@xdigit@\n</pattern>
 
+			<!-- a negated class has the new line -->
+			<pattern>^"^alpha-nl:"[[:^alpha:]]+@alpha-nl@\n</pattern>
+
 			<!-- class operators -->
 			<pattern>^"a-d:"[[:alpha:]]{-}[[:digit:]]+@a-d@\n</pattern>
 			<pattern>^"l-xyz:"([[:lower:]]{-}[xyz])+@l-xyz@\n</pattern>

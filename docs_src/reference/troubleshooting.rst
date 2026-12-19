@@ -32,7 +32,7 @@ Tokens contain new lines after upgrading to 1.0
 
 ``\s`` now matches any white space, ``\r`` and ``\n`` included; before, it matched
 only a space. Write a space, or ``[ \t]`` for white space within a line. See
-:ref:`lexer-escape-differences`.
+:doc:`upgrading` for all the changes.
 
 ``The following states do not have patterns that cover all character sets``
 ---------------------------------------------------------------------------

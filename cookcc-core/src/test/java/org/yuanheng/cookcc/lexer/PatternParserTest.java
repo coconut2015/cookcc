@@ -155,8 +155,8 @@ public class PatternParserTest
         Assertions.assertEquals ("(\\'ab\\')", pattern.toString ());
         pattern = parser.parse (0, 1, "'\"ab\"'");
         Assertions.assertEquals ("(\\\"ab\\\")", pattern.toString ());
-        pattern = parser.parse (0, 1, "'\\s\\t'");
-        Assertions.assertEquals ("(\\s\\t)", pattern.toString ());
+        pattern = parser.parse (0, 1, "' \\t'");
+        Assertions.assertEquals ("(\\x20\\t)", pattern.toString ());
     }
 
     /**

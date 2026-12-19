@@ -26,7 +26,7 @@ NFA:
 
 case 4: [ \t\r]
 NFA:
-[16]: CCL next = 17			CCL = [\t\r\s]
+[16]: CCL next = 17			CCL = [\t\r\x20]
 [17]: --- accept state true		
 
 case 5: [();]
@@ -63,7 +63,7 @@ NFA:
 State ID: 0	INITIAL Start
 [5]: '/' next = 6		
 [11]: CCL next = 12			CCL = [A-Z_a-z]
-[16]: CCL next = 17			CCL = [\t\r\s]
+[16]: CCL next = 17			CCL = [\t\r\x20]
 [18]: CCL next = 19			CCL = [();]
 [20]: \n  next = 21		
 [22]: .   next = 23		
@@ -75,7 +75,7 @@ State ID: 1	BOL
 [0]: '#' next = 1		
 [5]: '/' next = 6		
 [11]: CCL next = 12			CCL = [A-Z_a-z]
-[16]: CCL next = 17			CCL = [\t\r\s]
+[16]: CCL next = 17			CCL = [\t\r\x20]
 [18]: CCL next = 19			CCL = [();]
 [20]: \n  next = 21		
 [22]: .   next = 23		

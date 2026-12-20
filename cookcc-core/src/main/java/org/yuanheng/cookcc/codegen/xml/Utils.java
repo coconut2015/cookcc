@@ -64,6 +64,34 @@ class Utils
     }
 
     /**
+     * Gets an attribute that is only written if it is set.
+     *
+     * @param   name
+     *          the name of the attribute.
+     * @param   value
+     *          the value of the attribute.
+     * @return  <code> name="true"</code>, or an empty string if value is false.
+     */
+    public static String flag (String name, boolean value)
+    {
+        return value ? " " + name + "=\"true\"" : "";
+    }
+
+    /**
+     * Gets an attribute with any value.
+     *
+     * @param   name
+     *          the name of the attribute.
+     * @param   value
+     *          the value of the attribute.  It can be null.
+     * @return  the attribute, or an empty string if value is null.
+     */
+    public static String attribute (String name, Object value)
+    {
+        return value == null ? "" : " " + name + "=\"" + attr (value.toString ()) + "\"";
+    }
+
+    /**
      * Escapes text for use as an XML attribute value in double quotes.
      *
      * @param   inputStr

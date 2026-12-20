@@ -15,11 +15,8 @@
  */
 package org.yuanheng.cookcc.codegen.xml;
 
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.io.Writer;
 import java.util.Map;
 
 import org.yuanheng.cookcc.OptionMap;
@@ -49,7 +46,7 @@ public class XmlCodeGen implements CodeGen
             String[] ts = tokens.getTokens ();
             if (ts == null)
                 continue;
-            p.print ("\t<tokens" + (tokens.getType () == null ? "" : " type=\"" + Utils.attr (tokens.getType ()) + "\"") + "><![CDATA[");
+            p.print ("\t<tokens" + (tokens.getType () == null ? "" : " type=\"" + Utils.attr (tokens.getType ()) + "\"") + Utils.id (tokens.getCallerId ()) + "><![CDATA[");
             for (int i = 0; i < ts.length; ++i)
             {
                 if ((i % 5) > 0)
@@ -76,7 +73,8 @@ public class XmlCodeGen implements CodeGen
     {
         p.println ("<?xml version = \"1.0\" encoding=\"UTF-8\"?>");
         p.println ("<!DOCTYPE cookcc PUBLIC \"-//CookCC//1.0\" \"https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd\">");
-        p.println ("<cookcc>");
+        p.println ("<cookcc" + (doc.getMain () == null ? "" : " main=\"" + doc.getMain () + "\"") +
+            Utils.flag ("unicode", doc.isUnicode ()) + ">");
 
         Map<String, String> codeMap = doc.getCode ();
 
@@ -95,34 +93,11 @@ public class XmlCodeGen implements CodeGen
 
     public void generateOutput (Document doc) throws Exception
     {
-        PrintWriter p;
-        StringWriter sw;
-        if (m_outputOption.getOutput () == null)
-        {
-            p = new PrintWriter (System.out);
-            sw = null;
-        }
-        else
-        {
-            sw = new StringWriter ();
-            p = new PrintWriter (sw);
-        }
+        StringWriter writer = new StringWriter ();
+        PrintWriter p = new PrintWriter (writer);
         printDocument (doc, p);
         p.flush ();
-        p.close ();
-        if (sw != null)
-        {
-            // the document declares UTF-8
-            Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
-            try
-            {
-                fw.write (sw.toString ());
-            }
-            finally
-            {
-                fw.close ();
-            }
-        }
+        m_outputOption.write (writer.toString ());
     }
 
     public OptionMap getOptions ()

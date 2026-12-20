@@ -30,6 +30,12 @@ error: nosuchdir does not exist.
 ### cookcc -d
 exit=1
 error: Missing argument for option -d
+### cookcc -quiet -public -lang plain cli.xcc
+exit=1
+error: -lang plain must come before the options of the output language.
+### cookcc -quiet cli.xcc -public
+exit=1
+error: unexpected argument after the input file: -public.  Options must come before the file.
 ### cookcc malformed.xcc
 exit=1
 error: malformed.xcc:8:4: The element type "rule" must be terminated by the matching end-tag "</rule>".

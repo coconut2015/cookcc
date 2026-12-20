@@ -67,7 +67,14 @@ class XmlLexerOutput
     {
         if (lexer == null)
             return;
-        p.println ("\t<lexer>");
+        p.println ("\t<lexer" +
+            Utils.attribute ("table", lexer.getProperty (LexerDoc.PROP_TABLE_TYPE)) +
+            Utils.flag ("bol", lexer.isBol ()) +
+            Utils.flag ("linemode", lexer.isLineMode ()) +
+            Utils.flag ("position", lexer.isPosition ()) +
+            Utils.flag ("warnbackup", lexer.isWarnBackup ()) +
+            Utils.flag ("yywrap", lexer.isYywrap ()) +
+            ">");
 
         ShortcutDoc[] shortcuts = lexer.getShortcuts ();
         for (int i = 0; i < shortcuts.length; ++i)

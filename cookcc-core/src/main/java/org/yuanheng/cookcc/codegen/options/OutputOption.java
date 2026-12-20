@@ -16,6 +16,9 @@
 package org.yuanheng.cookcc.codegen.options;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
@@ -61,5 +64,31 @@ public class OutputOption implements OptionHandler
     public void setOutput (File output)
     {
         m_output = output;
+    }
+
+    /**
+     * Writes the generated text in UTF-8 to the output file, or to the console
+     * if there is none.  The console is not closed.
+     *
+     * @param   text
+     *          the text to write.
+     * @throws  IOException
+     *          in case of I/O errors.
+     */
+    public void write (String text) throws IOException
+    {
+        OutputStream os = m_output == null ? System.out : new FileOutputStream (m_output);
+        try
+        {
+            os.write (text.getBytes ("UTF-8"));
+            os.flush ();
+        }
+        finally
+        {
+            if (m_output != null)
+            {
+                os.close ();
+            }
+        }
     }
 }

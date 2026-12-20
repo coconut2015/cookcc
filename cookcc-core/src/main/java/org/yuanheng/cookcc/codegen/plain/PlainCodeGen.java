@@ -48,33 +48,10 @@ public class PlainCodeGen extends TemplatedCodeGen implements CodeGen
             return;
 
         Map<String, Object> map = new HashMap<String, Object> ();
-        Writer writer;
-        boolean bufferFirst;
-        if (m_outputOption.getOutput () == null)
-        {
-            writer = new OutputStreamWriter (System.out);
-            bufferFirst = false;
-        }
-        else
-        {
-            bufferFirst = true;
-            writer = new StringWriter ();
-        }
+        StringWriter writer = new StringWriter ();
         setup (map, doc);
         TemplateCoverage.process (PlainResources.template, map, writer);
-        writer.close ();
-        if (bufferFirst)
-        {
-            Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
-            try
-            {
-                fw.write (writer.toString ());
-            }
-            finally
-            {
-                fw.close ();
-            }
-        }
+        m_outputOption.write (writer.toString ());
     }
 
     @Override

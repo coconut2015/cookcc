@@ -190,6 +190,14 @@ it, which can matter for characters that are not ASCII:
 Command line and builds
 -----------------------
 
+- Arguments after the input file are an error. Before, they were ignored, so in
+  ``cookcc Calc.xcc -public`` the option had no effect. Put the options first.
+- ``-lang`` after an option of another output language is an error. Before, ``-public
+  -lang plain`` still wrote Java. Put ``-lang`` first.
+- ``-lang plain``, ``-lang xcc`` and ``-lang yacc`` write UTF-8 to the console too, and not
+  only to a file. Before, they used the encoding of the system.
+- ``-lang xcc`` writes the settings that it left out before, such as ``precedence`` and
+  ``<ignore>``.
 - **Java 8 or later is required** to run CookCC. 0.4.3 also runs on older
   versions.
 - ``-lang xml`` is now ``-lang xcc``. The old name is an error.

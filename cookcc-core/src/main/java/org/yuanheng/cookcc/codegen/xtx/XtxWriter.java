@@ -440,7 +440,7 @@ public class XtxWriter
         char type = grammar.getType ();
         if (type != 'n')
         {
-            b.append (" internal=\"").append (type == 'g' ? "group" : String.valueOf (type)).append ('"');
+            b.append (" internal=\"").append (type).append ('"');
         }
         else if (rhs.getCallerId () != null)
         {

@@ -339,7 +339,7 @@ public class Parser implements SymbolLibrary
                 String precedence = rhsDoc.getPrecedence ();
                 SingleRule singleRule = new SingleRule (lhs, symbols.toArray (new Symbol[symbols.size ()]), precedence, lineNumber, productionCounter, rhsDoc);
                 rules.add (singleRule);
-                if (hasInternalSymbols (symbols))
+                if (productionParser.hasParentheses () || hasInternalSymbols (symbols))
                 {
                     rhsDoc.internalSetTranslatedTerms (singleRule.getTerms ());
                 }

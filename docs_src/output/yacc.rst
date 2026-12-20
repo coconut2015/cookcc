@@ -31,11 +31,12 @@ Extended grammar
 ~~~~~~~~~~~~~~~~
 
 The :doc:`extended grammar operators <../parser/extended-grammar>` (``?``,
-``*``, ``+``, ``|`` and grouping) are expanded into plain yacc rules, named
+``*``, ``+`` and ``|``) are expanded into plain yacc rules, named
 ``cc_ebnf_1``, ``cc_ebnf_2``, and so on (with ``_`` appended if the name is
 already used by a rule or token). Their actions build
 ``org.yuanheng.cookcc.ASTNode`` and ``org.yuanheng.cookcc.ASTListNode`` values,
-just as the generated Java parser does.
+just as the generated Java parser does. Parentheses without an operator are
+flattened, as in the generated parser.
 
 Tokens
 ~~~~~~

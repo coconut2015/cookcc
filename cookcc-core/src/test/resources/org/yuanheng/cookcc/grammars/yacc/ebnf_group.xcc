@@ -6,6 +6,8 @@
 		<grammar rule="start">
 			<rhs>A (B C)</rhs>
 			<action>$$ = $2;</action>
+			<rhs>(A (B) C) '('</rhs>
+			<rhs>'(' A ')'</rhs>
 		</grammar>
 	</parser>
 </cookcc>

@@ -47,8 +47,9 @@
 				print ("numbers", $4);
 				print ("marks", $5);
 				print ("marks", 5);
-				print ("pair", $7);
-				print ("choice", $9);
+				print ("pair", 7);
+				print ("number", $9);
+				print ("choice", $11);
 			</action>
 		</grammar>
 	</parser>

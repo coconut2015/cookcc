@@ -55,15 +55,15 @@ abstract class ProductionScanner
 	@org.yuanheng.cookcc.Generated
 	private final static class cc_parser
 	{
-		private final static char[] rule = ("\000\001\000\001\001\001\001\001\002\002\002\002\003\003\003\003\001\002\002\002\002\002\002").toCharArray ();
+		private final static char[] rule = ("\000\001\000\001\001\001\001\002\002\003\003\003\003\001\002\002\002\002\002\002").toCharArray ();
 		private final static char[] ecs = ("\000\001\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\003\004\005\006\007\010\011").toCharArray ();
-		private final static char[] base = ("\024\040\017\025\000\003\001\026\000\000\000\000\005\045\000\045\000\000\000\000\000\050\000\000\000\013\015\002\045\062\063\064\014\065\066\067\070\040\071\041\044\072\101\115\074\115\115\103\115\105\115\115\115\115\115\115\075\115\115\112\115\115\115\115\115\115\115\115\115\115").toCharArray ();
-		private final static char[] next = ("\ufffd\ufffc\ufff0\ufffb\ufff0\000\016\021\ufffb\ufffb\027\ufff4\ufff5\ufff3\ufff5\000\ufff4\ufff4\ufff3\ufff3\ufffe\uffff\ufffa\001\002\001\002\ufffa\ufffa\022\023\024\ufff7\ufff2\ufff7\ufff2\ufff1\ufff9\ufff1\011\012\013\030\021\022\023\024\022\023\024\uffeb\uffed\uffef\ufff6\uffea\uffec\uffee\ufff8\000\000\000\000\014\031\015\000\003\004\005\006\007\010\017\020\025\026\032\000\000\000\000\000\000\000").toCharArray ();
-		private final static char[] check = ("\004\006\033\005\033\014\004\006\005\005\014\031\040\032\040\002\031\031\032\032\000\003\007\000\000\007\007\007\007\007\007\007\045\047\045\047\050\034\050\001\001\001\015\015\017\017\017\025\025\025\035\036\037\041\042\043\044\046\051\051\051\054\054\070\054\070\052\052\052\052\052\052\057\057\061\061\073\105\105\105\105\105\105\105").toCharArray ();
-		private final static char[] defaults = ("\051\033\000\051\051\000\051\051\034\035\036\037\004\014\002\040\041\002\042\043\044\045\046\047\050\051\051\051\051\051\051\051\051\051\051\051\051\051\051\051\051\051").toCharArray ();
+		private final static char[] base = ("\017\025\002\005\000\001\030\000\000\000\000\035\003\000\035\000\000\000\000\000\000\000\004\013\014\024\015\047\050\051\025\052\053\054\055\030\031\056\060\076\065\076\065\076\076\076\076\076\076\000\076\071\076\076\073\076\076\076\076\076\000\000\076").toCharArray ();
+		private final static char[] next = ("\ufffd\ufffc\000\000\ufff7\uffff\015\020\025\ufff7\ufff7\ufff6\ufff3\ufffb\ufff3\ufffe\ufff6\ufff6\001\002\ufffa\ufff8\ufffa\ufff8\ufff5\ufff4\ufff5\ufff4\010\011\012\021\022\023\024\015\021\022\023\uffee\ufff0\ufff2\ufff9\uffed\uffef\ufff1\000\000\000\003\004\005\006\007\000\013\014\016\017\026\000\027\000\000\000\000\000\000").toCharArray ();
+		private final static char[] check = ("\004\005\002\014\026\003\004\005\014\026\026\027\030\032\030\000\027\027\000\000\031\036\031\036\043\044\043\044\001\001\001\006\006\006\013\013\016\016\016\033\034\035\037\040\041\042\045\045\045\046\046\046\046\046\050\050\050\052\052\063\063\066\076\076\076\076\076\076").toCharArray ();
+		private final static char[] defaults = ("\045\030\000\045\000\045\031\032\033\034\035\002\005\002\036\037\002\040\041\042\043\044\000\000\045\045\045\045\045\045\045\045\045\045\045\045\045\045").toCharArray ();
 		private final static char[] meta = ("\000\001\001\000\000\000\000\002\002\002").toCharArray ();
-		private final static char[] gotoDefault = ("\105\105\052\105\105\105\105\105\105\105\105\105\105\105\054\105\105\070\105\105\105\105\105\105\105\105\105\105").toCharArray ();
-		private final static char[] lhs = ("\000\012\013\013\013\014\014\015\015\015\015\015\016\016\017\017\020\020\020\020\020\020\020").toCharArray ();
+		private final static char[] gotoDefault = ("\076\076\046\076\076\076\076\076\076\076\076\052\076\050\076\076\063\076\076\076\076\076\052\052\076").toCharArray ();
+		private final static char[] lhs = ("\000\012\013\013\013\014\014\014\014\015\015\016\016\017\017\017\017\017\017\017").toCharArray ();
 	}
 
 	@org.yuanheng.cookcc.Generated
@@ -71,7 +71,7 @@ abstract class ProductionScanner
 	{
 		private final static String[] symbols =
 		{
-			"SYMBOL","LPAREN","RPAREN","OR","QUESTION","STAR","PLUS","@start","start","rule","sequence","orRule","parenRule","symbol"
+			"SYMBOL","LPAREN","RPAREN","OR","QUESTION","STAR","PLUS","@start","start","rule","orRule","parenRule","symbol"
 		};
 	}
 
@@ -713,7 +713,7 @@ abstract class ProductionScanner
 			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 			{
 				cc_toState = cc_default[cc_toState];
-				if (cc_toState >= 27)
+				if (cc_toState >= 24)
 					cc_symbol = cc_meta[cc_symbol];
 			}
 			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
@@ -782,10 +782,10 @@ abstract class ProductionScanner
 				cc_toState = 0;			// reset the parser
 			else
 			{
-				cc_toState = cc_fromState + 42;
+				cc_toState = cc_fromState + 38;
 				int cc_tmpCh = cc_lhs[cc_ruleState] - 10;
 				while (cc_check[cc_tmpCh + cc_base[cc_toState]] != cc_toState)
-					cc_toState = cc_gotoDefault[cc_toState - 42];
+					cc_toState = cc_gotoDefault[cc_toState - 38];
 				cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
 			}
 
@@ -800,127 +800,109 @@ abstract class ProductionScanner
 				{
 					m_this.parseStart ();
 				}
-				case 24: break;
+				case 21: break;
 				case 3:	// start : rule
 
 				{
 					m_this.parseStart ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 25: break;
+				case 22: break;
 				case 4:	// start : orRule
 
 				{
 					m_this.parseStart ((org.yuanheng.cookcc.parser.ast.OrSymbol)yyGetValue (1));
 				}
-				case 26: break;
-				case 5:	// rule : sequence
+				case 23: break;
+				case 5:	// rule : symbol
+
+				{
+					_yyValue = m_this.parseRule ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
+				}
+				case 24: break;
+				case 6:	// rule : parenRule
 
 				{
 					_yyValue = m_this.parseRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
+				case 25: break;
+				case 7:	// rule : rule symbol
+
+				{
+					_yyValue = m_this.parseRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (2));
+				}
+				case 26: break;
+				case 8:	// rule : rule parenRule
+
+				{
+					_yyValue = m_this.parseRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (2));
+				}
 				case 27: break;
-				case 6:	// rule : parenRule
-
-				{
-					_yyValue = m_this.parseWholeParenRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
-				}
-				case 28: break;
-				case 7:	// sequence : symbol
-
-				{
-					_yyValue = m_this.parseSequence ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
-				}
-				case 29: break;
-				case 8:	// sequence : parenRule symbol
-
-				{
-					_yyValue = m_this.parseGroupFirst ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (2));
-				}
-				case 30: break;
-				case 9:	// sequence : parenRule parenRule
-
-				{
-					_yyValue = m_this.parseGroupFirst ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (2));
-				}
-				case 31: break;
-				case 10:	// sequence : sequence symbol
-
-				{
-					_yyValue = m_this.parseSequence ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (2));
-				}
-				case 32: break;
-				case 11:	// sequence : sequence parenRule
-
-				{
-					_yyValue = m_this.parseSequence ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (2));
-				}
-				case 33: break;
-				case 12:	// orRule : rule OR rule
+				case 9:	// orRule : rule OR rule
 
 				{
 					_yyValue = m_this.parseOr ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (3));
 				}
-				case 34: break;
-				case 13:	// orRule : orRule OR rule
+				case 28: break;
+				case 10:	// orRule : orRule OR rule
 
 				{
 					_yyValue = m_this.parseOr ((org.yuanheng.cookcc.parser.ast.OrSymbol)yyGetValue (1), (java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (3));
 				}
-				case 35: break;
-				case 14:	// parenRule : LPAREN rule RPAREN
+				case 29: break;
+				case 11:	// parenRule : LPAREN rule RPAREN
 
 				{
 					_yyValue = m_this.parseParenRule ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (2));
 				}
-				case 36: break;
-				case 15:	// parenRule : LPAREN orRule RPAREN
+				case 30: break;
+				case 12:	// parenRule : LPAREN orRule RPAREN
 
 				{
 					_yyValue = m_this.parseParenRule ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (2));
 				}
-				case 37: break;
-				case 16:	// symbol : SYMBOL
+				case 31: break;
+				case 13:	// symbol : SYMBOL
 
 				{
 					_yyValue = m_this.parseSymbol ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 38: break;
-				case 17:	// symbol : SYMBOL PLUS
+				case 32: break;
+				case 14:	// symbol : SYMBOL PLUS
 
 				{
 					_yyValue = m_this.parsePlus ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 39: break;
-				case 18:	// symbol : parenRule PLUS
+				case 33: break;
+				case 15:	// symbol : parenRule PLUS
 
 				{
 					_yyValue = m_this.parsePlus ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 40: break;
-				case 19:	// symbol : SYMBOL STAR
+				case 34: break;
+				case 16:	// symbol : SYMBOL STAR
 
 				{
 					_yyValue = m_this.parseStar ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 41: break;
-				case 20:	// symbol : parenRule STAR
+				case 35: break;
+				case 17:	// symbol : parenRule STAR
 
 				{
 					_yyValue = m_this.parseStar ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 42: break;
-				case 21:	// symbol : SYMBOL QUESTION
+				case 36: break;
+				case 18:	// symbol : SYMBOL QUESTION
 
 				{
 					_yyValue = m_this.parseQuestion ((org.yuanheng.cookcc.parser.ast.Symbol)yyGetValue (1));
 				}
-				case 43: break;
-				case 22:	// symbol : parenRule QUESTION
+				case 37: break;
+				case 19:	// symbol : parenRule QUESTION
 
 				{
 					_yyValue = m_this.parseQuestion ((java.util.ArrayList<org.yuanheng.cookcc.parser.ast.Symbol>)yyGetValue (1));
 				}
-				case 44: break;
+				case 38: break;
 				default:
 					throw new IOException ("Internal error in ProductionScanner parser.");
 			}
@@ -1117,16 +1099,16 @@ abstract class ProductionScanner
  * compressed table = 65688
  *
  * parser properties:
- * symbols = 14
+ * symbols = 13
  * max terminal = 262
  * used terminals = 10
- * non-terminals = 7
- * rules = 22
+ * non-terminals = 6
+ * rules = 19
  * shift/reduce conflicts = 0
  * reduce/reduce conflicts = 0
  *
  * memory usage:
- * ecs table = 722
- * compressed table = 581
+ * ecs table = 647
+ * compressed table = 535
  */
 }

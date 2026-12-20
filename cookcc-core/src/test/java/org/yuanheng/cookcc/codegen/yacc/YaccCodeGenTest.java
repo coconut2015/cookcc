@@ -113,11 +113,8 @@ public class YaccCodeGenTest
     {
         String yacc = exportYacc ("ebnf_group.xcc");
         Assertions.assertTrue (yacc.contains ("%token A B C\n"), yacc);
-        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t\t{$$ = $2;}\n\t;\n"), yacc);
-        Assertions.assertTrue (yacc.contains (
-            "cc_ebnf_1\n\t:\tB C\n"
-            + "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (261, \"@1\", 3);"
-            + " ast.add ($1); ast.add ($2); $$ = ast;}\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA B C\n\t\t{$$ = $2;}\n\t|\tA B C '('\n\t|\t'(' A ')'\n\t;\n"), yacc);
+        Assertions.assertFalse (yacc.contains ("cc_ebnf"), yacc);
     }
 
     @Test

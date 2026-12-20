@@ -380,8 +380,6 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
         int n = rhs.getTermCount ();
         switch (type)
         {
-            case 'g':
-                return buildAstNodeAction (grammar, rhs);
             case '?':
                 if (rhsIndex == 0)
                 {

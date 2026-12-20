@@ -7,7 +7,7 @@ the ``org.yuanheng.cookcc`` package of the small ``cookcc-rt`` library (see
 :doc:`../getting-started/installation`):
 
 ``ASTNode``
-   The values of a group of symbols, such as ``(A B)``.
+   The values of several symbols, such as those of ``(A B)?``.
 
 ``ASTListNode``
    The values of a list, ``A*`` or ``A+``. It is a subclass of ``ASTNode``.
@@ -34,8 +34,8 @@ What each operator gives
    * - ``A+``, ``(A B)+``
      - An ``ASTListNode``.
    * - ``(A B)``, ``(A)``
-     - An ``ASTNode``, unless the parentheses are around the whole rule, where
-       they change nothing.
+     - No node. Without an operator, the parentheses are flattened, and each
+       symbol keeps its own value.
    * - ``(A | B)``
      - The value of the symbol that was there.
    * - ``(A | B C)``

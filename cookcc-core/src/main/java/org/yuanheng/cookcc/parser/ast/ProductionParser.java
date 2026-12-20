@@ -51,10 +51,12 @@ public class ProductionParser extends ProductionScanner
 	private SymbolLibrary m_lib;
 	private long m_lineNumber;
 	private ArrayList<Symbol> m_rule;
+	private boolean m_parentheses;
 
 	public ArrayList<Symbol> parse (SymbolLibrary lib, long lineNumber, String rule) throws IOException
 	{
 		m_rule = null;
+		m_parentheses = false;
 		reset ();
 
 		m_lib = lib;
@@ -64,6 +66,17 @@ public class ProductionParser extends ProductionScanner
 		yyParse ();
 
 		return m_rule;
+	}
+
+	/**
+	 * Check if the last rule that was parsed has parentheses.  Its text is
+	 * then not the same as the names of its symbols.
+	 *
+	 * @return	true if the rule has parentheses
+	 */
+	public boolean hasParentheses ()
+	{
+		return m_parentheses;
 	}
 
 	////////////////////////////////////////////////////////////////////////
@@ -178,80 +191,33 @@ public class ProductionParser extends ProductionScanner
 		m_rule.add (symbol);
 	}
 
-	@Rule (lhs = "rule", rhs = "sequence")
+	@Rule (lhs = "rule", rhs = "symbol")
+	ArrayList<Symbol> parseRule (Symbol symbol)
+	{
+		ArrayList<Symbol> symbols = new ArrayList<Symbol> ();
+		symbols.add (symbol);
+		return symbols;
+	}
+
+	@Rule (lhs = "rule", rhs = "parenRule")
 	ArrayList<Symbol> parseRule (ArrayList<Symbol> symbols)
 	{
 		return symbols;
 	}
 
-	/**
-	 * Parentheses around a whole rule, alternative or group change nothing.
-	 *
-	 * @param	symbols
-	 *			the symbols in the parentheses
-	 * @return	the same symbols
-	 */
-	@Rule (lhs = "rule", rhs = "parenRule")
-	ArrayList<Symbol> parseWholeParenRule (ArrayList<Symbol> symbols)
-	{
-		return symbols;
-	}
-
-	@Rule (lhs = "sequence", rhs = "symbol")
-	ArrayList<Symbol> parseSequence (Symbol symbol)
-	{
-		ArrayList<Symbol> symbols = new ArrayList<Symbol> ();
-		symbols.add (symbol);
-		return symbols;
-	}
-
-	@Rule (lhs = "sequence", rhs = "parenRule symbol")
-	ArrayList<Symbol> parseGroupFirst (ArrayList<Symbol> group, Symbol symbol)
-	{
-		ArrayList<Symbol> symbols = new ArrayList<Symbol> ();
-		symbols.add (createGroup (group));
-		symbols.add (symbol);
-		return symbols;
-	}
-
-	@Rule (lhs = "sequence", rhs = "parenRule parenRule")
-	ArrayList<Symbol> parseGroupFirst (ArrayList<Symbol> group1, ArrayList<Symbol> group2)
-	{
-		ArrayList<Symbol> symbols = new ArrayList<Symbol> ();
-		symbols.add (createGroup (group1));
-		symbols.add (createGroup (group2));
-		return symbols;
-	}
-
-	@Rule (lhs = "sequence", rhs = "sequence symbol")
-	ArrayList<Symbol> parseSequence (ArrayList<Symbol> symbols, Symbol symbol)
+	@Rule (lhs = "rule", rhs = "rule symbol")
+	ArrayList<Symbol> parseRule (ArrayList<Symbol> symbols, Symbol symbol)
 	{
 		symbols.add (symbol);
 		return symbols;
 	}
 
-	@Rule (lhs = "sequence", rhs = "sequence parenRule")
-	ArrayList<Symbol> parseSequence (ArrayList<Symbol> symbols, ArrayList<Symbol> group)
+	@Rule (lhs = "rule", rhs = "rule parenRule")
+	ArrayList<Symbol> parseRule (ArrayList<Symbol> s1, ArrayList<Symbol> s2)
 	{
-		symbols.add (createGroup (group));
-		return symbols;
-	}
-
-	/**
-	 * Make one symbol of the symbols in parentheses.
-	 *
-	 * @param	symbols
-	 *			the symbols in the parentheses
-	 * @return	the symbol for the group
-	 */
-	private Symbol createGroup (ArrayList<Symbol> symbols)
-	{
-		// Optimize a bit.  If the size is 1, then skip the casing with GroupSymbol
-		if (symbols.size () == 1 && symbols.get (0).isInternal ())
-		{
-			return symbols.get (0);
-		}
-		return new GroupSymbol (m_lib.createInternalSymbol (), symbols.toArray (new Symbol[symbols.size ()]));
+		// parentheses without an operator change nothing
+		s1.addAll (s2);
+		return s1;
 	}
 
 	@Rule (lhs = "orRule", rhs = "rule OR rule", args = "1 3")
@@ -273,6 +239,7 @@ public class ProductionParser extends ProductionScanner
 	@Rule (lhs = "parenRule", rhs = "LPAREN rule RPAREN", args = "2")
 	ArrayList<Symbol> parseParenRule (ArrayList<Symbol> symbols)
 	{
+		m_parentheses = true;
 		return symbols;
 	}
 

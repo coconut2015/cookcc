@@ -175,9 +175,10 @@ Attributes of ``<parser>``: ``table`` (``ecs`` or ``compressed``),
   one per production. ``value`` is its case; ``symbols`` the symbol values of
   its right side, ``length`` of them. ``internal`` marks a production CookCC
   adds for the :doc:`extended grammar <../parser/extended-grammar>`: ``?``,
-  ``*``, ``+``, ``|`` or ``group``, with its symbols in ``terms``.
-  ``translated`` is the right side of a production that uses such parts,
-  with each part replaced by the name of its nonterminal.
+  ``*``, ``+`` or ``|``, with its symbols in ``terms``.
+  ``translated`` is the right side of a production that uses such parts or
+  parentheses, with each part replaced by the name of its nonterminal and
+  without the parentheses.
 * Arrays: ``ecs`` (the class of each token), ``reverse`` (the token of each
   class), ``rules`` (the length of each production), ``lhs`` (the class of
   each production's left side); with ``ecs``, ``next``; with ``compressed``,

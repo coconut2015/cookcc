@@ -42,12 +42,14 @@
 			<action>
 				System.out.println ("@1 = " + $1);
 				System.out.println ("@2 = " + $2);
+				System.out.println ("@3 = " + $3);
 			</action>
 			<rhs>( B ) ( A C ) D</rhs>
 			<action>
 				System.out.println ("@1 = " + $1);
 				System.out.println ("@2 = " + $2);
 				System.out.println ("@3 = " + $3);
+				System.out.println ("@4 = " + $4);
 			</action>
 			<rhs>( C A B )</rhs>
 			<action>
@@ -59,6 +61,19 @@
 			<action>
 				System.out.println ("@1 = " + $1);
 				System.out.println ("@2 = " + $2);
+			</action>
+			<rhs>A ( D ( B C ) )+ A</rhs>
+			<action>
+				System.out.println ("@1 = " + $1);
+				System.out.println ("@2 = " + $2);
+				System.out.println ("@3 = " + $3);
+			</action>
+			<rhs>A ( C ) ( ( B ) C )? D</rhs>
+			<action>
+				System.out.println ("@1 = " + $1);
+				System.out.println ("@2 = " + $2);
+				System.out.println ("@3 = " + $3);
+				System.out.println ("@4 = " + $4);
 			</action>
 		</grammar>
 	</parser>

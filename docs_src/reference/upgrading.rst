@@ -14,8 +14,8 @@ Before you upgrade
    ``[]``. Most of these change their meaning without an error.
 3. Look for groups of tokens without a type or with ``nonassoc``, and read
    `Grammars`_ below.
-4. Look for rules that start with a group in parentheses, such as ``(A B) C``, and
-   read `Grammars`_ below. The numbers of their symbols change.
+4. Look for parentheses without an operator in your rules, such as ``C (A B)``, and
+   read `Grammars`_ below. The numbers of the symbols can change.
 5. Generate the code again and run your tests. Code that 0.4.3 generated keeps
    working as it is until you do.
 
@@ -122,15 +122,13 @@ to guess at, with an example.
   annotations. Since a missing precedence no longer counts as the lowest one, its
   conflicts are now reported, and the parser shifts. Put a group with the other
   tokens before it. ``%nonassoc`` in a ``.y`` file has a precedence in any place.
-- **A group at the start of a rule is one symbol**, as it is in any other place.
-  Before, its parentheses were ignored: ``(A B) C`` had the values ``$1`` to ``$3``. Now
-  ``$1`` is an ``ASTNode`` with the values of ``A`` and ``B``, and ``$2`` is the value of ``C``.
-  In ``(A) B``, ``$1`` is an ``ASTNode`` too. This also applies to the ``args`` and the
-  parameters of a ``@Rule`` method, and to groups and alternatives that start with
-  a group. The parser needs ``cookcc-rt`` on its class path for the ``ASTNode``. Take
-  the parentheses out to keep the old numbers, also if CookCC now reports a
-  conflict for the rule. Groups with ``?``, ``*``, ``+`` or ``|``, and parentheses
-  around a whole rule, work as before.
+- **Parentheses without an operator are flattened**, since they have no effect. In
+  ``C (A B)``, ``$2`` was an ``ASTNode`` with the values of ``A`` and ``B``. Now the rule is
+  the same as ``C A B``, with ``$1`` to ``$3``, as ``(A B) C`` already was. This also
+  applies to the ``args`` and the parameters of a ``@Rule`` method, and to
+  parentheses inside other groups: ``(C (A B))*`` gives a list with three values
+  each time, not two. Change the numbers, or give ``A B`` a rule of its own whose
+  action returns one value. Groups with ``?``, ``*``, ``+`` or ``|`` work as before.
 - **A list of tokens to capture keeps all of them.** With several tokens in
   ``capture``, 0.4.3 captured only one kind and dropped the others, so
   ``getCapturedTerminals`` can now return more tokens.

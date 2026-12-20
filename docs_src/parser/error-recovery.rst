@@ -130,6 +130,15 @@ How recovery works in Java
    ``error`` in the production. Otherwise it discards input tokens until it
    finds one that it can continue with (the ``';'`` above), or until the end
    of the input.
+5. If the same token is an error again and recovery comes back to the same place in
+   the grammar, the parser skips the token. This happens after a rule such as
+   ``stmt : error`` if the token cannot start the next statement either.
+   ``yyParseError`` and the action of the rule are then called twice for the token.
+   The end of the input cannot be skipped, so ``yyParse ()`` returns ``1`` there.
+
+.. versionchanged:: 1.0
+   In earlier versions, the parser does not skip the token and repeats the
+   same steps forever, unless the action calls ``yyPopLookahead ()``.
 
 Two methods help inside error productions:
 

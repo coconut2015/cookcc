@@ -21,7 +21,9 @@ import java.util.ArrayList;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.doc.ShortcutDoc;
-import org.yuanheng.cookcc.exception.*;
+import org.yuanheng.cookcc.exception.EscapeSequenceException;
+import org.yuanheng.cookcc.exception.LexerException;
+import org.yuanheng.cookcc.exception.UnknownNameException;
 
 /**
  * @author Heng Yuan
@@ -81,6 +83,10 @@ class PatternParser extends PatternScanner
 
 	/** Names of the shortcuts being expanded, one per pushed input. */
 	private final ArrayList<String> m_shortcuts = new ArrayList<String> ();
+	/** The most shortcuts that are expanded for one pattern. */
+	private final static int MAX_EXPANSIONS = 10000;
+	/** The number of shortcuts that were expanded for this pattern. */
+	private int m_expansions;
 
 	/** Where the current token starts in the pattern, in chars. */
 	private int m_tokenStart;
@@ -203,6 +209,7 @@ class PatternParser extends PatternScanner
 		m_input = text;
 		setInput (new StringReader (text));
 		m_shortcuts.clear ();
+		m_expansions = 0;
 		m_tokenStart = 0;
 		m_tokenEnd = 0;
 		if (m_cclBuffer != null)
@@ -520,6 +527,14 @@ class PatternParser extends PatternScanner
 		if (m_shortcuts.contains (name))
 		{
 			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself");
+		}
+		// The scanner can leave several inputs at once, so the check above does
+		// not see every shortcut that refers to itself.
+		if (++m_expansions > MAX_EXPANSIONS)
+		{
+			// where it is in the pattern is not known any more
+			m_tokenStart = -1;
+			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself, or is used too many times");
 		}
 		if (m_shortcuts.isEmpty ())
 		{

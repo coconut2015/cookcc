@@ -94,6 +94,21 @@ the line number did not increase and ``^`` did not match.
 If your actions made up for this, for example by adding to the line number, take
 that code out. A call of ``setBOL (true)`` before the ``return`` does no harm.
 
+Actions
+-------
+
+- ``yyLength ()`` and ``_yyLength`` change with ``yyLess (n)``. Before, they kept
+  the length of the whole match, while ``yyText ()`` was already shorter. Read the
+  length before the call if you need the old one.
+- ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
+  depended on what was in the buffer.
+- ``setBOL (false)`` also works in the action of a token that ends in ``\n``. Before,
+  it did nothing there.
+- With ``yywrap``, the lexer goes back through :ref:`pushed inputs
+  <java-input-stack>` one at a time. Before, it could leave several at once and call
+  ``yyWrap ()`` before it matched the rest of an input, so that
+  ``yyInputStackSize ()`` and ``getInput ()`` were wrong.
+
 Grammars
 --------
 
@@ -149,6 +164,10 @@ Syntax errors at run time
   you already do, nothing changes. See :ref:`parser-error-messages`.
 - **Unknown token values are syntax errors.** A value that the grammar does not
   know was an ``ArrayIndexOutOfBoundsException`` if it was too large or negative.
+- **Error recovery always ends.** With a rule such as ``stmt : error``, a token
+  that still cannot continue the input after the recovery made the parser repeat
+  the same steps forever. Now the parser skips the token. See
+  :doc:`../parser/error-recovery`.
 - **Parsers made with** ``-defaultreduce`` **no longer accept input that is not
   complete**, such as ``n+`` in a calculator.
 

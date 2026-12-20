@@ -163,6 +163,22 @@ public class Parser implements SymbolLibrary
         if (analysisFile != null)
             m_out = new PrintStream (new FileOutputStream (analysisFile));
 
+        try
+        {
+            build ();
+        }
+        finally
+        {
+            if (m_out != null)
+            {
+                m_out.close ();
+                m_out = null;
+            }
+        }
+    }
+
+    private void build () throws IOException
+    {
         m_terminals.put (s_finish.name, s_finish);
         m_terminals.put (s_error.name, s_error);
         m_terminals.put (s_unhandled.name, s_unhandled);
@@ -245,12 +261,6 @@ public class Parser implements SymbolLibrary
         new LALR (this).build ();
 
         reduce ();
-
-        if (m_out != null)
-        {
-            m_out.close ();
-            m_out = null;
-        }
     }
 
     private boolean isIgnored (int terminal)
@@ -871,15 +881,8 @@ public class Parser implements SymbolLibrary
         for (int i = 0; i < count; ++i)
             m_symbolGroups[vec[i]] = i;
 
-        // now compute the reverse look up
-        int[] reverse = new int[count];
-        for (int i = 0; i < m_symbolGroups.length; ++i)
-        {
-            int ecs = m_symbolGroups[i];
-            reverse[ecs] = i;
-        }
-        reverse[UNHANDLED] = UNHANDLED;
-        m_reverseECS = reverse;
+        // each group has one symbol that is used, whose value is the reverse look up
+        m_reverseECS = m_usedSymbols.clone ();
 
         // now we deal with unhandled list
         ArrayList<Integer> unusedList = new ArrayList<Integer> ();

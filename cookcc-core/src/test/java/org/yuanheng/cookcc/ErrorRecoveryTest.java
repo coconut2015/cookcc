@@ -1,0 +1,181 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.yuanheng.cookcc;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.time.Duration;
+import java.util.List;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Tests that error recovery always ends, also when the parser cannot continue
+ * with the token that caused the error.
+ *
+ * @author  Heng Yuan
+ */
+public class ErrorRecoveryTest
+{
+    @TempDir
+    public File m_folder;
+
+    private int m_count;
+
+    /**
+     * Generates a parser whose tokens are the characters of the input.
+     *
+     * @param   attributes
+     *          the attributes of the lexer.
+     * @param   grammars
+     *          the &lt;grammar&gt; elements.  An action calls <code>add (String)</code>.
+     */
+    private GeneratedCode parser (String attributes, String grammars) throws Exception
+    {
+        File dir = new File (m_folder, "parser" + m_count++);
+        Assertions.assertTrue (dir.mkdir ());
+        File file = new File (dir, "parser.xcc");
+        String text = "<cookcc><lexer" + attributes + "><rule><pattern>.|\\n</pattern><action>return yyText ().charAt (0);</action></rule>" +
+                      "<rule><pattern>&lt;&lt;EOF>></pattern><action>return 0;</action></rule></lexer><parser>" + grammars + "</parser>" +
+                      "<code>public java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; (); " +
+                      "private void add (String text) { out.add (text); } " +
+                      "protected boolean yyParseError (int token) { out.add (\"error \" + (char)(token == 0 ? '$' : token)); return false; }</code></cookcc>";
+        Files.write (file.toPath (), text.replace ("<parser>", "<parser parseerror=\"false\">").getBytes ("UTF-8"));
+        return GeneratedCode.generate (GeneratedCode.parseXml (file), dir, "RecoveryParser");
+    }
+
+    private static void check (GeneratedCode parser, String input, int result, String... out)
+    {
+        Assertions.assertTimeoutPreemptively (Duration.ofSeconds (10), () ->
+        {
+            GeneratedCode code = parser.newInstance ();
+            int actual = code.parse (input);
+            List<String> messages = code.getOut ();
+            Assertions.assertEquals (GeneratedCode.list (out), messages, input);
+            Assertions.assertEquals (result, actual, input);
+        }, input);
+    }
+
+    /**
+     * A rule with only error, which leaves the token that caused the error.
+     */
+    @Test
+    public void testErrorOnly () throws Exception
+    {
+        for (String attributes : new String[]{ "", " position=\"true\"" })
+        {
+            GeneratedCode parser = parser (attributes, "<grammar rule=\"s\"><rhs>'a' 'b'</rhs><action>add (\"ab\");</action>" +
+                                                       "<rhs>error</rhs><action>add (\"bad\");</action></grammar>");
+            check (parser, "ab", 0, "ab");
+            // the token is skipped when it is an error for the second time
+            check (parser, "b", 0, "error b", "bad", "error b", "bad");
+            check (parser, "bb", 0, "error b", "bad", "error b", "bad", "error b", "bad", "error b", "bad");
+            check (parser, "a", 0, "error $", "bad");
+            check (parser, "", 0, "error $", "bad");
+        }
+    }
+
+    /**
+     * The end of the input cannot be skipped.
+     */
+    @Test
+    public void testEndOfInput () throws Exception
+    {
+        GeneratedCode parser = parser ("", "<grammar rule=\"prog\"><rhs>a b</rhs><action>add (\"prog\");</action></grammar>" +
+                                           "<grammar rule=\"a\"><rhs>'x'</rhs><action>add (\"x\");</action><rhs>error</rhs><action>add (\"bad\");</action></grammar>" +
+                                           "<grammar rule=\"b\"><rhs>'y'</rhs><action>add (\"y\");</action></grammar>");
+        check (parser, "xy", 0, "x", "y", "prog");
+        check (parser, "zy", 0, "error z", "bad", "error z", "bad", "y", "prog");
+        check (parser, "", 1, "error $", "bad", "error $");
+        check (parser, "xx", 1, "error x", "bad", "error x", "bad", "error $", "bad", "error $");
+    }
+
+    /**
+     * After a rule with error, the next rule can recover at the same token.
+     */
+    @Test
+    public void testNextRule () throws Exception
+    {
+        String prog = "<grammar rule=\"prog\"><rhs>a b</rhs><action>add (\"prog\");</action></grammar>" +
+                      "<grammar rule=\"a\"><rhs>'1'</rhs><action>add (\"1\");</action><rhs>error</rhs><action>add (\"bad a\");</action></grammar>";
+        GeneratedCode parser = parser ("", prog + "<grammar rule=\"b\"><rhs>'2'</rhs><action>add (\"2\");</action><rhs>error 'x'</rhs><action>add (\"bad b\");</action></grammar>");
+        check (parser, "12", 0, "1", "2", "prog");
+        check (parser, "x", 0, "error x", "bad a", "error x", "bad b", "prog");
+        check (parser, "yx", 0, "error y", "bad a", "error y", "bad b", "prog");
+        check (parser, "", 1, "error $", "bad a", "error $");
+        parser = parser ("", prog + "<grammar rule=\"b\"><rhs>'2'</rhs><action>add (\"2\");</action><rhs>error</rhs><action>add (\"bad b\");</action></grammar>");
+        check (parser, "", 0, "error $", "bad a", "error $", "bad b", "prog");
+    }
+
+    /**
+     * The list is on the right, so that the number of states grows with each
+     * error, and not forever.
+     */
+    @Test
+    public void testRightList () throws Exception
+    {
+        GeneratedCode parser = parser ("", "<grammar rule=\"list\"><rhs>item list</rhs><action></action><rhs>item '.'</rhs><action>add (\"end\");</action></grammar>" +
+                                           "<grammar rule=\"item\"><rhs>'a'</rhs><action>add (\"a\");</action><rhs>error</rhs><action>add (\"bad\");</action></grammar>");
+        check (parser, "aa.", 0, "a", "a", "end");
+        check (parser, "b.", 0, "error b", "bad", "error b", "bad", "error b", "bad", "end");
+        check (parser, "", 1, "error $", "bad", "error $", "bad", "error $");
+    }
+
+    /**
+     * A token that is skipped belongs to the error.
+     */
+    @Test
+    public void testPosition () throws Exception
+    {
+        GeneratedCode parser = parser (" position=\"true\"", "<grammar rule=\"s\"><rhs>'a' 'b'</rhs><action></action>" +
+                                       "<rhs>error</rhs><action>add (yyGetColumn (0) + \"-\" + yyGetEndColumn (0));</action></grammar>");
+        check (parser, "b", 0, "error b", "1-1", "error b", "1-2");
+    }
+
+    /**
+     * A list that goes on after each error.
+     */
+    @Test
+    public void testList () throws Exception
+    {
+        GeneratedCode parser = parser ("", "<grammar rule=\"list\"><rhs></rhs><action></action><rhs>list item</rhs><action></action></grammar>" +
+                                           "<grammar rule=\"item\"><rhs>'a' ';'</rhs><action>add (\"a\");</action><rhs>error</rhs><action>add (\"bad\");</action></grammar>");
+        check (parser, "a;a;", 0, "a", "a");
+        // the error is at the 'a' that can start the next item, so it is kept
+        check (parser, "aa;", 0, "error a", "bad", "a");
+        check (parser, ";a;", 0, "error ;", "bad", "error ;", "bad", "a");
+        check (parser, "a;b", 0, "error b", "a", "bad", "error b", "bad");
+    }
+
+    /**
+     * The same token can be an error again in a rule further out.  This is not
+     * the same place, so the token is kept.
+     */
+    @Test
+    public void testOuterRule () throws Exception
+    {
+        GeneratedCode parser = parser ("", "<grammar rule=\"s\"><rhs>'[' e ']'</rhs><action>add (\"list\");</action><rhs>error 'x'</rhs><action>add (\"outer\");</action></grammar>" +
+                                           "<grammar rule=\"e\"><rhs>'n' 'm'</rhs><action>add (\"nm\");</action><rhs>'n' error</rhs><action>add (\"inner\");</action></grammar>");
+        check (parser, "[nm]", 0, "nm", "list");
+        check (parser, "[n]", 0, "error ]", "inner", "list");
+        check (parser, "[nx", 0, "error x", "inner", "error x", "outer");
+        // other tokens are skipped up to the 'x'
+        check (parser, "[nyzx", 0, "error y", "inner", "error y", "outer");
+        check (parser, "[ny", 1, "error y", "inner", "error y");
+    }
+}

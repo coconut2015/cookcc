@@ -201,7 +201,7 @@ class TableCompressor
         return minMax[1] - minMax[0] + 1;
     }
 
-    private static void checkLimit (int value, String what)
+    static void checkLimit (int value, String what)
     {
         if (value > Short.MAX_VALUE)
         {

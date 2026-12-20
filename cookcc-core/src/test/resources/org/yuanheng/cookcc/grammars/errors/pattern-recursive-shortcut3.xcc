@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 8: pattern: {b}, Shortcut b refers to itself, or is used too many times. -->
+<cookcc>
+	<lexer>
+		<shortcut name="a">x</shortcut>
+		<shortcut name="b">{a}{b}</shortcut>
+		<rule>
+			<pattern>{b}</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

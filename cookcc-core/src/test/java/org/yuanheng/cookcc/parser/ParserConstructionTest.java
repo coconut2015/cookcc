@@ -95,6 +95,22 @@ public class ParserConstructionTest
     }
 
     /**
+     * The symbol of each group of symbols, also when some tokens are not used.
+     */
+    @Test
+    public void testReverseECS () throws Exception
+    {
+        Parser parser = buildXml ("<tokens>UNUSED A B</tokens>", "<grammar rule=\"E\"><rhs>A '+' E</rhs><rhs>A</rhs></grammar>");
+        int[] reverse = parser.getReverseECS ();
+        int[] groups = parser.getSymbolGroups ();
+        Assertions.assertEquals (0, reverse[0]);
+        for (int i = 0; i < parser.getUsedSymbolCount (); ++i)
+        {
+            Assertions.assertEquals (i, groups[reverse[i]], "group " + i);
+        }
+    }
+
+    /**
      * Checks if any state of the parse table reduces the given rule on the
      * given terminal.
      *

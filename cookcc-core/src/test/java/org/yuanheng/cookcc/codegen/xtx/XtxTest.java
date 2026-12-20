@@ -243,6 +243,13 @@ public class XtxTest
         Element error = firstMessage (xtx, "error");
         Assertions.assertEquals ("r", error.getAttribute ("id"));
         Assertions.assertFalse (error.hasAttribute ("offset"), xtx);
+
+        // a shortcut that refers to itself after another one
+        xtx = xtx (writeFile ("shortcut.xcc", lexerGrammar ("z{b}").replace ("<lexer>",
+            "<lexer><shortcut name=\"a\">x</shortcut><shortcut name=\"b\">{a}{b}</shortcut>")));
+        error = firstMessage (xtx, "error");
+        Assertions.assertTrue (xtx.contains ("Shortcut b refers to itself"), xtx);
+        Assertions.assertFalse (error.hasAttribute ("offset"), xtx);
     }
 
     private String parserGrammar (String rhs)

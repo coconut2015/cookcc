@@ -27,7 +27,9 @@ in
 <again:5:1@30 line 8 SET c to 33>
 
 <again:6:1@35 line 9 DROP>
-5
+=4
+<again:8:1@49 line 11 SET e to 5>
+
 
 <again:10:1@54 line 13 SET f to 6>
 

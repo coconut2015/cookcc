@@ -447,6 +447,11 @@ ${generated}
 <#if parser.recovery>
 	// flag that indicates error
 	private boolean _yyInError;
+	// the token that the last error token was shifted for, the smallest number of
+	// states when that was done, and the states it was done in since then
+	private YYParserState _yyFailedToken;
+	private int _yyFailedSize;
+	private final ArrayList<Integer> _yyFailedStates = new ArrayList<Integer> ();
 <#if parser.parseError>
 	// the last token that yyParseError () printed a message for
 	private YYParserState _yyErrorToken;
@@ -518,6 +523,8 @@ ${generated}
 	// we need to track beginning of line (BOL) status
 	private boolean _yyIsNextBOL = true;
 	private boolean _yyBOL = true;
+	// whether the action of the last token called setBOL ()
+	private boolean _yyBOLSet;
 </#if>
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
@@ -1082,6 +1089,8 @@ ${generated}
 	public void setBOL (boolean bol)
 	{
 		_yyIsNextBOL = bol;
+		// before the first token, or when the last one was checked, there is nothing to keep it from
+		_yyBOLSet = _yyTokenUnchecked;
 	}
 </#if>
 <#if lexer.lineMode>
@@ -1266,10 +1275,20 @@ ${generated}
 	protected void yyLess (int n)
 	{
 		if (n < 0)
-			throw new IllegalArgumentException ("yyLess function requires a non-zero value.");
+		{
+			throw new IllegalArgumentException ("yyLess function requires a value that is not negative.");
+		}
 		if (n > (_yyMatchStart - _yyTextStart))
 			throw new IndexOutOfBoundsException ("yyLess function called with a too large index value " + n + ".");
 		_yyMatchStart = _yyTextStart + n;
+		_yyLength = n;
+<#if lexer.bol>
+		if (n == 0 && !_yyBOLSet)
+		{
+			// the next token is at the same place
+			setBOL (_yyBOL);
+		}
+</#if>
 	}
 
 	/**
@@ -1331,7 +1350,10 @@ ${generated}
 		if (_yyNewLineSaved || (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n'))
 		{
 	<#if lexer.bol>
-			_yyIsNextBOL = true;
+			if (!_yyBOLSet)
+			{
+				_yyIsNextBOL = true;
+			}
 	</#if>
 	<#if lexer.lineMode>
 			// if the token is empty, the '\n' is from the token before it
@@ -1345,6 +1367,9 @@ ${generated}
 		_yyLineNumber += _yyDroppedLines;
 		_yyDroppedLines = 0;
 	</#if>
+<#if lexer.bol>
+		_yyBOLSet = false;
+</#if>
 		_yyTokenUnchecked = false;
 		_yyNewLineSaved = false;
 	}
@@ -1422,10 +1447,10 @@ ${generated}
 		else if (readSize < 0 && !yyWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
 		{
 			// yyWrap () may have restored characters into the buffer, such as
-			// the ones yyPopInput () brings back after an include.  Then it is
-			// not EOF yet even if the restored input itself is at EOF.
-			boolean refresh = yyRefreshBuffer ();
-			return refresh || (_yyBufferEnd - _yyMatchStart) > pending;
+			// the ones yyPopInput () brings back after an include.  Use them
+			// first: the restored input can be at EOF too, and reading it now
+			// would call yyWrap () before they are matched.
+			return (_yyBufferEnd - _yyMatchStart) > pending || yyRefreshBuffer ();
 		}
 	</#if>
 		return readSize >= 0;
@@ -1518,6 +1543,7 @@ ${generated}
 		_yyValue = null;
 <#if parser.recovery>
 		_yyInError = false;
+		_yyFailedToken = null;
 </#if>
 </#if>
 
@@ -1553,6 +1579,7 @@ ${generated}
 <#if lexer.bol>
 		_yyIsNextBOL = true;
 		_yyBOL = true;
+		_yyBOLSet = false;
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
@@ -1864,6 +1891,9 @@ ${generated}
 						// The match ends with the \0 that led to this state, so
 						// take the match back.
 						_yyMatchStart = _yyTextStart;
+<#if lexer.bol || lexer.lineMode>
+						_yyTokenUnchecked = false;
+</#if>
 
 						// The usual case: the end-of-buffer sentinel.  Read more
 						// input and match the token again from its start.
@@ -2455,6 +2485,37 @@ ${generated}
 			//
 			if (cc_toState > 0)
 			{
+<#if parser.recovery>
+				if (cc_ch == 1 && cc_lookaheadStack.size () > 1)
+				{
+					YYParserState cc_failed = cc_lookaheadStack.get (cc_lookaheadStack.size () - 2);
+					if (cc_failed != _yyFailedToken || cc_stateStack.size () < _yyFailedSize)
+					{
+						_yyFailedToken = cc_failed;
+						_yyFailedSize = cc_stateStack.size ();
+						_yyFailedStates.clear ();
+						_yyFailedStates.add (cc_fromState);
+					}
+					else if (!_yyFailedStates.contains (cc_fromState))
+					{
+						// another rule can go on with this token
+						_yyFailedStates.add (cc_fromState);
+					}
+					else
+					{
+						// The last recovery did not get past this token.  Skip
+						// it, or the parser would repeat the same steps forever.
+						if (cc_failed.token == 0)
+						{
+							return 1;
+						}
+<#if positions>
+						cc_lookahead.cover (cc_failed, false);
+</#if>
+						cc_lookaheadStack.remove (cc_lookaheadStack.size () - 2);
+					}
+				}
+</#if>
 				// shift
 				cc_lookahead.state = cc_toState;
 				cc_stateStack.add (cc_lookahead);

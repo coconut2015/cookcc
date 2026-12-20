@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -110,6 +110,11 @@ class GotoTableCompressor
         for (i = 0; i < column.length; ++i)
             if (column[i] != SHORT_MIN)
                 break;
+        if (i == column.length)
+        {
+            // the same as the row it is compared with
+            return 0;
+        }
         minMax[0] = i;
 
         for (i = column.length - 1; i > 0; --i)
@@ -143,6 +148,7 @@ class GotoTableCompressor
     void doFill (int row, int min, int max, int pos)
     {
         int bound = pos + max - min + 1;
+        TableCompressor.checkLimit (bound, "table entries");
         // allocate space if necessary
         if (bound > m_next.length)
         {
@@ -187,7 +193,7 @@ class GotoTableCompressor
                 return;
             }
         }
-        doFill (row, min, max, m_next.length);
+        doFill (row, min, max, Math.max (min, m_next.length));
     }
 
     void doInsertState (short state, short cmpState)
@@ -252,6 +258,7 @@ class GotoTableCompressor
 
         m_baseAdd = m_base.length;
 
+        TableCompressor.checkLimit (m_base.length + m_dfaCopy.size () + 1, "states");
         m_base = TableCompressor.resize (m_base, m_base.length + m_dfaCopy.size () + 1, SHORT_MIN);
         m_default = TableCompressor.resize (m_default, m_dfaCopy.size () + 1, SHORT_MIN);
 
@@ -298,6 +305,7 @@ class GotoTableCompressor
                 break;
         }
         ++end;
+        TableCompressor.checkLimit (end + m_dfa.get (0).length, "table entries");
         m_next = TableCompressor.resize (m_next, end + m_dfa.get (0).length, (short)0);
         m_check = TableCompressor.resize (m_check, end + m_dfa.get (0).length, defaultState);
         for (int i = end; i < m_check.length; ++i)

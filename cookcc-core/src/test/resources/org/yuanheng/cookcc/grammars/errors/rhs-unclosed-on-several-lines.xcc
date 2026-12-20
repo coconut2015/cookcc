@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 15: Unexpected end of the rule: A (B | A B. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>return A;</action>
+		</rule>
+	</lexer>
+	<parser>
+		<grammar rule="s">
+			<rhs>A (B
+				| A
+				B</rhs>
+		</grammar>
+	</parser>
+</cookcc>

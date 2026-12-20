@@ -18,3 +18,5 @@ E8.y :
 error: [7]: invalid character: #
 E9.y :
 error: Error: terminal '\0' is out of range.
+E10.y :
+error: [8]: invalid character: (

@@ -32,6 +32,7 @@ xtx parser-quiet.xtx 0 -quiet parser.xcc
 xtx error-pattern.xtx 1 error-pattern.xcc
 xtx error-shortcut.xtx 1 error-shortcut.xcc
 xtx error-rhs.xtx 1 error-rhs.xcc
+xtx error-rhs-syntax.xtx 1 error-rhs-syntax.xcc
 xtx error-xml.xtx 1 error-xml.xcc
 
 # with -o, the XTX goes to the file, also on an error

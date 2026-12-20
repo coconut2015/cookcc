@@ -1,0 +1,10 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- A syntax error in a production. -->
+<cookcc>
+	<tokens>A</tokens>
+	<parser start="s">
+		<grammar rule="s" id="s">
+			<rhs>(A A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

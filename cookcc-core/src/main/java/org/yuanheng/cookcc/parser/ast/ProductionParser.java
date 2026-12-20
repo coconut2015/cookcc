@@ -50,6 +50,7 @@ public class ProductionParser extends ProductionScanner
 
 	private SymbolLibrary m_lib;
 	private long m_lineNumber;
+	private String m_text;
 	private ArrayList<Symbol> m_rule;
 	private boolean m_parentheses;
 
@@ -61,6 +62,7 @@ public class ProductionParser extends ProductionScanner
 
 		m_lib = lib;
 		m_lineNumber = lineNumber;
+		m_text = rule;
 
 		setInput (new StringReader (rule));
 		yyParse ();
@@ -151,7 +153,11 @@ public class ProductionParser extends ProductionScanner
 	@Lex (pattern = "\\n|\\r\\n")
 	void scanNewLine ()
 	{
-		++m_lineNumber;
+		// 0 is an unknown line
+		if (m_lineNumber > 0)
+		{
+			++m_lineNumber;
+		}
 	}
 
 	@Lex (pattern = ".")
@@ -171,6 +177,26 @@ public class ProductionParser extends ProductionScanner
 	// Parser section
 	//
 	////////////////////////////////////////////////////////////////////////
+
+	/**
+	 * Report a syntax error in the rule.  There is no error recovery, so this
+	 * is always the first error.
+	 *
+	 * @param	terminal
+	 *			the terminal that is not expected, or 0 at the end of the rule
+	 * @return	never returns
+	 */
+	@Override
+	protected boolean yyParseError (int terminal)
+	{
+		// show a rule on several lines as one line
+		String rule = m_text.trim ().replaceAll ("[ \\t\\f\\r]*\\n[ \\t\\f\\r\\n]*", " ");
+		if (terminal == 0)
+		{
+			throw new ParserException (m_lineNumber, "Unexpected end of the rule: " + rule);
+		}
+		throw new ParserException (m_lineNumber, "Unexpected " + yyText () + " in the rule: " + rule);
+	}
 
 	@Rule (lhs = "start", rhs = "")
 	void parseStart ()

@@ -35,10 +35,11 @@ public class ProductionParserTest
         Assertions.assertEquals (output, AbstractSymbol.toString (symbols));
     }
 
-    private void testErrorCase (ProductionParser parser, String rule) throws IOException
+    private void testErrorCase (ProductionParser parser, String rule, String message)
     {
         SymbolLibrary lib = new DummySymbolLib ();
-        Assertions.assertNull (parser.parse (lib, 1, rule));
+        ParserException ex = Assertions.assertThrows (ParserException.class, () -> parser.parse (lib, 1, rule), rule);
+        Assertions.assertEquals ("Error on line 1: " + message + ".", ex.toString ());
     }
 
     @Test
@@ -192,16 +193,45 @@ public class ProductionParserTest
     public void testError () throws IOException
     {
         ProductionParser parser = new ProductionParser ();
-        testErrorCase (parser, "a (b");
-        testErrorCase (parser, "a ) b");
-        testErrorCase (parser, "a ( b ) + *");
+        testErrorCase (parser, "a (b", "Unexpected end of the rule: a (b");
+        testErrorCase (parser, "a ) b", "Unexpected ) in the rule: a ) b");
+        testErrorCase (parser, "a ( b ) + *", "Unexpected * in the rule: a ( b ) + *");
 
-        testErrorCase (parser, "(a | b | )");
+        testErrorCase (parser, "(a | b | )", "Unexpected ) in the rule: (a | b | )");
 
-        testErrorCase (parser, "() a");
-        testErrorCase (parser, "a ()");
-        testErrorCase (parser, "(a b c");
-        testErrorCase (parser, "(a b)) c");
-        testErrorCase (parser, "(a b) + * c");
+        testErrorCase (parser, "() a", "Unexpected ) in the rule: () a");
+        testErrorCase (parser, "a ()", "Unexpected ) in the rule: a ()");
+        testErrorCase (parser, "(a b c", "Unexpected end of the rule: (a b c");
+        testErrorCase (parser, "(a b)) c", "Unexpected ) in the rule: (a b)) c");
+        testErrorCase (parser, "(a b) + * c", "Unexpected * in the rule: (a b) + * c");
+
+        testErrorCase (parser, "| a", "Unexpected | in the rule: | a");
+        testErrorCase (parser, "?", "Unexpected ? in the rule: ?");
+        testErrorCase (parser, "a '(' ) b", "Unexpected ) in the rule: a '(' ) b");
+        testErrorCase (parser, "a |", "Unexpected end of the rule: a |");
+        testErrorCase (parser, "a | b |", "Unexpected end of the rule: a | b |");
+        testErrorCase (parser, "(| a)", "Unexpected | in the rule: (| a)");
+        testErrorCase (parser, "(+ a)", "Unexpected + in the rule: (+ a)");
+        testErrorCase (parser, "a + *", "Unexpected * in the rule: a + *");
+        testErrorCase (parser, "a ? ?", "Unexpected ? in the rule: a ? ?");
+        testErrorCase (parser, "a | * b", "Unexpected * in the rule: a | * b");
+        testErrorCase (parser, "'\t'  )", "Unexpected ) in the rule: '\t'  )");
+    }
+
+    /**
+     * The parser can be used again after an error.  The line is that of the
+     * error, and the rule is shown on one line.
+     */
+    @Test
+    public void testAfterError () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        SymbolLibrary lib = new DummySymbolLib ();
+        ParserException ex = Assertions.assertThrows (ParserException.class, () -> parser.parse (lib, 3, "a\r\n\t(b ) )\n c"));
+        Assertions.assertEquals ("Error on line 4: Unexpected ) in the rule: a (b ) ) c.", ex.toString ());
+        // 0 is an unknown line
+        ex = Assertions.assertThrows (ParserException.class, () -> parser.parse (lib, 0, "a\n(b"));
+        Assertions.assertEquals ("Error: Unexpected end of the rule: a (b.", ex.toString ());
+        testCase (parser, "a (b c)+", "a (b c)+");
     }
 }

@@ -13,6 +13,15 @@ UTF-8, as its XML declaration says.
 *New in 1.0.0:* this language was called ``xml``; ``-lang xml`` is now an
 error that points to ``-lang xcc``.
 
+The output has all of the grammar: reading it back gives the same lexer and
+parser. Comments are not kept, and a rule that belongs to several lexer states
+is written once for each state. Options of the command line, such as
+``-unicode``, are not added to the grammar.
+
+.. versionchanged:: 1.0.0
+   Earlier versions leave out ``precedence``, ``<ignore>``, and the attributes of
+   ``<cookcc>`` and ``<lexer>``, as well as ``table`` and ``defaultreduce`` of ``<parser>``.
+
 Options
 -------
 

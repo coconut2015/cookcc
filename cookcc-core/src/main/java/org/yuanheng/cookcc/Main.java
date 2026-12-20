@@ -541,6 +541,7 @@ public class Main
         }
 
         CodeGen codeGen = getCodeGenInstance ();
+        String lang = m_lang;
         optionParsers = codeGen.getOptions ();
         for (; i < args.length; )
         {
@@ -554,6 +555,11 @@ public class Main
             count = m_options.handleOption (args, i);
             if (count > 0)
             {
+                if (!m_lang.equals (lang))
+                {
+                    // the options before it were read as those of another language
+                    error (OPTION_LANG + " " + m_lang + " must come before the options of the output language.");
+                }
                 i += count;
             }
             else
@@ -784,6 +790,11 @@ public class Main
         if (args[fileIndex].startsWith ("-") && args[fileIndex].length () > 1)
         {
             error (args[fileIndex] + " is not an option of CookCC or of -lang " + m_lang + ".");
+        }
+
+        if (fileIndex + 1 < args.length)
+        {
+            error ("unexpected argument after the input file: " + args[fileIndex + 1] + ".  Options must come before the file.");
         }
 
         File file = new File (args[fileIndex]);

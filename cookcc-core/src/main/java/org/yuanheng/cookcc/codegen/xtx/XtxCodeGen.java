@@ -178,7 +178,7 @@ public class XtxCodeGen extends TemplatedCodeGen implements CodeGen
             reportError (section, type, error, cause);
             return;
         }
-        write (xtx);
+        m_outputOption.write (xtx);
     }
 
     /**
@@ -226,29 +226,8 @@ public class XtxCodeGen extends TemplatedCodeGen implements CodeGen
             messages = new ArrayList<XtxMessage> ();
         }
         messages.add (message);
-        write (getXtx (null, messages));
+        m_outputOption.write (getXtx (null, messages));
         throw new FatalErrorException (error.getMessage (), error.getCause (), true);
-    }
-
-    private void write (String xtx) throws Exception
-    {
-        OutputStream os = m_outputOption.getOutput () == null ? System.out : new FileOutputStream (m_outputOption.getOutput ());
-        Writer writer = new OutputStreamWriter (os, "UTF-8");
-        try
-        {
-            writer.write (xtx);
-        }
-        finally
-        {
-            if (os == System.out)
-            {
-                writer.flush ();
-            }
-            else
-            {
-                writer.close ();
-            }
-        }
     }
 
     @Override

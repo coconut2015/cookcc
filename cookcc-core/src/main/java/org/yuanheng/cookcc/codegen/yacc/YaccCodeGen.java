@@ -15,10 +15,7 @@
  */
 package org.yuanheng.cookcc.codegen.yacc;
 
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.io.StringWriter;
-import java.io.Writer;
 import java.text.MessageFormat;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -60,33 +57,10 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
 
         Parser.getParser (doc, getOptions ());
 
-        Writer writer;
-        boolean bufferFirst;
-        if (m_outputOption.getOutput () == null)
-        {
-            writer = new OutputStreamWriter (System.out);
-            bufferFirst = false;
-        }
-        else
-        {
-            bufferFirst = true;
-            writer = new StringWriter ();
-        }
+        StringWriter writer = new StringWriter ();
         Map<String, Object> map = buildModel (doc);
         TemplateCoverage.process (YaccResources.template, map, writer);
-        writer.close ();
-        if (bufferFirst)
-        {
-            Writer fw = new OutputStreamWriter (new FileOutputStream (m_outputOption.getOutput ()), "UTF-8");
-            try
-            {
-                fw.write (writer.toString ());
-            }
-            finally
-            {
-                fw.close ();
-            }
-        }
+        m_outputOption.write (writer.toString ());
     }
 
     private static Map<String, Object> buildModel (Document doc)
@@ -343,7 +317,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
             }
             else
             {
-                lines.add ("/* type format \"" + pattern + "\": " + symBuf.toString () + " */");
+                lines.add ("/* type format \"" + pattern.replace ("*/", "* /") + "\": " + symBuf.toString () + " */");
             }
         }
         return lines;
@@ -363,6 +337,11 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
                 String rawTerms = rhs.getTranslatedTerms () != null ? rhs.getTranslatedTerms () : rhs.getTerms ();
                 String terms = renameTerms (rawTerms, renameMap);
                 String action = grammar.getType () == 'n' ? rhs.getAction () : buildInternalAction (grammar, rhs, i);
+                if (action != null && action.substring (action.lastIndexOf ('\n') + 1).contains ("//"))
+                {
+                    // the } after the action must not be in the comment
+                    action = action + "\n";
+                }
                 rhsList.add (new RhsView (terms, renameTerms (rhs.getPrecedence (), renameMap), action));
             }
             list.add (new GrammarView (ruleName, rhsList));

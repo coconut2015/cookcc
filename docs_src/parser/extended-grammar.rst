@@ -32,7 +32,8 @@ symbol and the rule of the node.
 The `extended grammar tests
 <https://github.com/coconut2015/cookcc/tree/master/tests/java/parser/ext>`__
 have more examples. The examples here are in XML; the same operators work in
-the ``rhs`` of ``@Rule`` and in yacc input.
+the ``rhs`` of ``@Rule``. A yacc file (``.y``) cannot use them, since they are not
+part of the yacc format.
 
 Optional: ``?``
 ---------------

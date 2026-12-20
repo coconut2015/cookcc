@@ -395,6 +395,27 @@ public class XtxTest
     }
 
     /**
+     * Parentheses without an operator add no rule and no symbol.
+     */
+    @Test
+    public void testPlainParentheses () throws Exception
+    {
+        String xtx = xtx (writeFile ("plain.xcc", parserGrammar ("<rhs>A (A 'b')</rhs>\n<rhs>('c' A) 'd'</rhs>\n<rhs>'(' A ')'</rhs>")),
+                          "-doctype");
+        validate (xtx, "plain");
+        List<Element> rules = XtxReader.children (XtxReader.child (XtxReader.parse (xtx), "parser"), "rule");
+        Assertions.assertEquals (3, rules.size (), xtx);
+        String[] translated = { "A A 'b'", "'c' A 'd'", null };
+        for (int i = 0; i < translated.length; ++i)
+        {
+            Element rule = rules.get (i);
+            Assertions.assertEquals ("3", rule.getAttribute ("length"), xtx);
+            Assertions.assertFalse (rule.hasAttribute ("internal"), xtx);
+            Assertions.assertEquals (translated[i], XtxReader.attr (rule, "translated"), xtx);
+        }
+    }
+
+    /**
      * The Java code is the same with and without the trip through XTX, with
      * each kind of table.
      */

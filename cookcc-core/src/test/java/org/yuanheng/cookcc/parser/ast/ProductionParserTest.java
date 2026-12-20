@@ -149,6 +149,8 @@ public class ProductionParserTest
         testCase (parser, "(a (b c))+", "(a b c)+");
         testCase (parser, "a ((b) c)* d", "a (b c)* d");
         testCase (parser, "((a b))?", "(a b)?");
+        testCase (parser, "a ((b))? c", "a b? c");
+        testCase (parser, "(a (b c))*", "(a b c)*");
     }
 
     /**
@@ -172,6 +174,12 @@ public class ProductionParserTest
         SymbolLibrary lib = new DummySymbolLib ();
         parser.parse (lib, 1, "a (b c)");
         Assertions.assertTrue (parser.hasParentheses ());
+        parser.parse (lib, 1, "(a) b");
+        Assertions.assertTrue (parser.hasParentheses ());
+        parser.parse (lib, 1, "(a | b)");
+        Assertions.assertTrue (parser.hasParentheses ());
+        parser.parse (lib, 1, "a b+ | c");
+        Assertions.assertFalse (parser.hasParentheses ());
         // the terminals '(' and ')' are not parentheses, and neither are
         // those of the last rule
         parser.parse (lib, 1, "'(' a ')'");

@@ -1,0 +1,11 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<tokens>A</tokens>
+	<parser start="start">
+		<ignore list="'\s'" capture="'\s'"/>
+		<grammar rule="start">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

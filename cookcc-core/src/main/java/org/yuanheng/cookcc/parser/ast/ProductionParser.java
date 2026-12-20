@@ -246,6 +246,7 @@ public class ProductionParser extends ProductionScanner
 	@Rule (lhs = "parenRule", rhs = "LPAREN orRule RPAREN", args = "2")
 	ArrayList<Symbol> parseParenRule (Symbol orSymbol)
 	{
+		m_parentheses = true;
 		ArrayList<Symbol> symbols = new ArrayList<Symbol> ();
 		symbols.add (orSymbol);
 		return symbols;

@@ -122,13 +122,15 @@ to guess at, with an example.
   annotations. Since a missing precedence no longer counts as the lowest one, its
   conflicts are now reported, and the parser shifts. Put a group with the other
   tokens before it. ``%nonassoc`` in a ``.y`` file has a precedence in any place.
-- **Parentheses without an operator are flattened**, since they have no effect. In
-  ``C (A B)``, ``$2`` was an ``ASTNode`` with the values of ``A`` and ``B``. Now the rule is
-  the same as ``C A B``, with ``$1`` to ``$3``, as ``(A B) C`` already was. This also
-  applies to the ``args`` and the parameters of a ``@Rule`` method, and to
-  parentheses inside other groups: ``(C (A B))*`` gives a list with three values
-  each time, not two. Change the numbers, or give ``A B`` a rule of its own whose
-  action returns one value. Groups with ``?``, ``*``, ``+`` or ``|`` work as before.
+- **Parentheses without an operator are flattened**, since they have no effect.
+  In ``C (A B)``, ``$2`` was an ``ASTNode`` with the values of ``A`` and ``B``.
+  Now the rule is the same as ``C A B``, with ``$1`` to ``$3``, as ``(A B) C``
+  already was. In ``A (B) C``, the numbers stay the same, but ``$2`` is the
+  value of ``B``, without an ``ASTNode`` around it. This also applies to the
+  ``args`` and the parameters of a ``@Rule`` method, and to parentheses inside
+  other groups: ``(C (A B))*`` gives a list with three values each time, not
+  two. Change the numbers, or give ``A B`` a rule of its own whose action
+  returns one value. Groups with ``?``, ``*``, ``+`` or ``|`` work as before.
 - **A list of tokens to capture keeps all of them.** With several tokens in
   ``capture``, 0.4.3 captured only one kind and dropped the others, so
   ``getCapturedTerminals`` can now return more tokens.

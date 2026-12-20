@@ -117,6 +117,43 @@ public class YaccCodeGenTest
         Assertions.assertFalse (yacc.contains ("cc_ebnf"), yacc);
     }
 
+    /**
+     * Parentheses without an operator are left out in the helper rules too,
+     * and a space is a character that yacc knows.  The result can be read
+     * again.
+     */
+    @Test
+    public void testEbnfNestedGroup () throws Exception
+    {
+        File file = exportYaccFile ("ebnf_nested.xcc");
+        String yacc = new String (Files.readAllBytes (file.toPath ()), "UTF-8").replace ("\r\n", "\n");
+        Assertions.assertTrue (yacc.contains ("start\n\t:\tA cc_ebnf_1\n\t|\tB cc_ebnf_2\n\t|\tC ' ' '\\'' ' '\n\t;\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_1\n\t:\tB C ' '\n"
+            + "\t\t{org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (261, \"@1\", 3);"
+            + " ast.add ($1); ast.add ($2); ast.add ($3); $$ = ast;}\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "cc_ebnf_2\n\t:\tA\n\t\t{$$ = $1;}\n\t|\tB C\n"), yacc);
+        Assertions.assertNotNull (YaccParser.parse (file));
+    }
+
+    /**
+     * A space is written as ' ' in every place, also without helper rules.
+     */
+    @Test
+    public void testSpace () throws Exception
+    {
+        File file = exportYaccFile ("space.xcc");
+        String yacc = new String (Files.readAllBytes (file.toPath ()), "UTF-8").replace ("\r\n", "\n");
+        Assertions.assertTrue (yacc.startsWith ("%token A 's' \"\\\\s\"\n%left ' ' \"space\" '\\\\'\n%type <String> ' '\n%start start\n"), yacc);
+        Assertions.assertTrue (yacc.contains (
+            "start\n\t:\tA A ' '\n\t|\t's' ' ' %prec ' '\n\t|\t' ' '\\\\' 's'\n\t;\n"), yacc);
+        Assertions.assertNotNull (YaccParser.parse (file));
+
+        yacc = exportYacc ("space_ignore.xcc");
+        Assertions.assertTrue (yacc.contains ("%ignore ' '\n%capture ' '\n"), yacc);
+    }
+
     @Test
     public void testEbnfOptional () throws Exception
     {

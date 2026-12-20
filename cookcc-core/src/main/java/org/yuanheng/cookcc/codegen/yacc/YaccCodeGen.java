@@ -105,12 +105,12 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
             String[] ignoreList = ignoreDoc.getList ();
             if (ignoreList != null && ignoreList.length > 0)
             {
-                map.put ("ignoreLine", joinDirective ("%ignore", ignoreList));
+                map.put ("ignoreLine", joinDirective ("%ignore", convertTerms (ignoreList)));
             }
             String[] captureList = ignoreDoc.getCapture ();
             if (captureList != null && captureList.length > 0)
             {
-                map.put ("captureLine", joinDirective ("%capture", captureList));
+                map.put ("captureLine", joinDirective ("%capture", convertTerms (captureList)));
             }
         }
 
@@ -172,9 +172,29 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
         return mapped != null ? mapped : symbol;
     }
 
+    private static String[] convertTerms (String[] terms)
+    {
+        String[] converted = new String[terms.length];
+        for (int i = 0; i < terms.length; ++i)
+        {
+            converted[i] = renameTerms (terms[i], Collections.<String, String>emptyMap ());
+        }
+        return converted;
+    }
+
+    /**
+     * Converts terms to yacc: gives the helper rules their new names, and
+     * writes a space as ' ', since yacc does not know '\s'.
+     *
+     * @param   terms
+     *          the terms of a right-hand side, or a single symbol.
+     * @param   renameMap
+     *          the new names of the helper rules.
+     * @return  the terms for yacc.
+     */
     private static String renameTerms (String terms, Map<String, String> renameMap)
     {
-        if (terms == null || terms.length () == 0 || renameMap.isEmpty ())
+        if (terms == null || terms.length () == 0)
         {
             return terms;
         }
@@ -192,6 +212,13 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
                 while (i < len)
                 {
                     char c = terms.charAt (i);
+                    if (c == '\\' && i + 1 < len && (terms.charAt (i + 1) == 's' || terms.charAt (i + 1) == 'S'))
+                    {
+                        // yacc has no escape for a space
+                        sb.append (' ');
+                        i += 2;
+                        continue;
+                    }
                     sb.append (c);
                     ++i;
                     if (c == '\\' && i < len)
@@ -264,11 +291,12 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
      */
     private static String[] addNames (TokensDoc tokensDoc, String[] tokens)
     {
+        String[] converted = convertTerms (tokens);
         String[] named = new String[tokens.length];
         for (int i = 0; i < tokens.length; ++i)
         {
             String name = tokensDoc.getName (tokens[i]);
-            named[i] = name == null ? tokens[i] : tokens[i] + " " + TokenNames.quote (name);
+            named[i] = name == null ? converted[i] : converted[i] + " " + TokenNames.quote (name);
         }
         return named;
     }
@@ -306,7 +334,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
                 {
                     symBuf.append (' ');
                 }
-                symBuf.append (renameSymbol (symbols[i], renameMap));
+                symBuf.append (renameTerms (symbols[i], renameMap));
             }
             Matcher matcher = CAST_FORMAT_PATTERN.matcher (pattern);
             if (matcher.matches ())
@@ -335,7 +363,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
                 String rawTerms = rhs.getTranslatedTerms () != null ? rhs.getTranslatedTerms () : rhs.getTerms ();
                 String terms = renameTerms (rawTerms, renameMap);
                 String action = grammar.getType () == 'n' ? rhs.getAction () : buildInternalAction (grammar, rhs, i);
-                rhsList.add (new RhsView (terms, rhs.getPrecedence (), action));
+                rhsList.add (new RhsView (terms, renameTerms (rhs.getPrecedence (), renameMap), action));
             }
             list.add (new GrammarView (ruleName, rhsList));
         }

@@ -5,7 +5,9 @@ XTX (XML Table Exchange)
 code generator for another language can write the lexer and parser itself.
 CookCC computes the tables; the other tool writes the code. *New in 1.0.0.*
 
-A tool that uses XTX works like this:
+`cookcc-cpp <https://github.com/coconut2015/cookcc-cpp>`__ (C++) and
+`cookcc-cs <https://github.com/coconut2015/cookcc-cs>`__ (C#) are two such
+tools. A tool that uses XTX works like this:
 
 #. It writes the grammar as a ``.xcc`` file, giving each pattern, rule and
    production an ``id`` (see :ref:`xcc-ids`) so that it can find its own code

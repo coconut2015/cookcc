@@ -45,6 +45,20 @@ apt_error BadLexer.java "BadLexer.java:13: error: Error on line 13: pattern: [a-
 # the same error with stacked @Lex annotations, which javac packs into @Lexs
 apt_error BadStacked.java "BadStacked.java:12: error: Error on line 12: pattern: [a-, Unexpected end of input."
 apt_error BadArgs.java "BadArgs.java:10: error: Method parseS(java.lang.Object) does not have the same number of arguments (2 vs 1) as specified."
+apt_error BadArgsWord.java "BadArgsWord.java:10: error: Invalid args in @Rule: a is not the position of a symbol.  The first one is 1."
+apt_error BadArgsZero.java "BadArgsZero.java:10: error: Invalid args in @Rule: 0 is not the position of a symbol.  The first one is 1."
+apt_error BadArgsNegative.java "BadArgsNegative.java:10: error: Invalid args in @Rule: -1 is not the position of a symbol.  The first one is 1."
+apt_error BadArgsRange.java 'BadArgsRange.java:9: error: Error on line 9: $2 is used in the action of a rule of s that has only $1.'
+
+# a class that does not extend the class to generate, a token enum that does not exist
+apt_error NoSuperClass.java "NoSuperClass.java:4: error: NoSuperClass must extend the class to be generated."
+if [ -e java ]; then
+	testerror "NoSuperClass.java (java/lang/Object.java)"
+fi
+apt_error NoTokenClass.java "NoTokenClass.java:4: error: Unable to find the token class NoSuchEnum"
+
+# nothing is generated after an error in the options
+COOKCC_JAVAC_OPTS="$COOKCC_JAVAC_OPTS -Alexertable=bad" apt_error BadLexer.java "error: invalid lexer table: bad.  Valid choices are ecs, full, compressed."
 
 # token names that are not in the token enum: each is reported on its own @Lex,
 # and names that are not in the enum on purpose ($, error, ';') are accepted

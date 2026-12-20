@@ -186,7 +186,10 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
 - an unknown tag or attribute in an ``.xcc`` file
 - a character that is not allowed in the declarations or rules of a ``.y`` file
 - a ``.y`` file that is not UTF-8. Save it as UTF-8.
-- in a Java annotation, a ``@Lex`` token that is not in the token enum
+- in a Java annotation, a ``@Lex`` token that is not in the token enum, a position in
+  ``args`` that the rule does not have, and a ``tokenClass`` that does not exist
+- a ``@CookCCOption`` class that does not extend another class. CookCC wrote a file
+  ``java/lang/Object.java``.
 - a repeat count with its minimum above its maximum, such as ``a{3,2}``
 - a range in the wrong order, such as ``[z-a]``, which only matched ``z``
 - more than one ``<lexer>``, ``<parser>`` or ``<ignore>``, two shortcuts with the same

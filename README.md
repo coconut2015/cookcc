@@ -10,7 +10,7 @@ CookCC is a combined lexer and LALR(1) parser generator for Java.  Lexer pattern
 
 ## C++ and C#
 
-Two sister projects bring the same approach to other languages, with patterns and grammar rules written as attributes on your own methods.  Both use CookCC to compute the tables.  They are in development and have no release yet.
+Two sister projects bring the same approach to other languages, with patterns and grammar rules written as attributes on your own methods.  Both use CookCC to compute the tables.
 
 - [cookcc-cpp](https://github.com/coconut2015/cookcc-cpp) for C++17 and later
 - [cookcc-cs](https://github.com/coconut2015/cookcc-cs) for C# with the .NET SDK 8 and later

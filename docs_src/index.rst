@@ -64,8 +64,7 @@ grammar rules are written in your own code, on the methods that act on them.
 
 Both run CookCC during the build to compute the tables, which they read as
 :doc:`XTX <output/xtx>`, and then write the lexer and parser in their own
-language. The build needs Java, but the finished program does not. Both are in
-development and have no release yet.
+language. The build needs Java, but the finished program does not.
 
 Requirements
 ------------

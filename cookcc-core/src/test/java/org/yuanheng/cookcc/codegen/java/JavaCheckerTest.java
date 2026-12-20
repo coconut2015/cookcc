@@ -124,7 +124,9 @@ public class JavaCheckerTest
     @Test
     public void testErrorInTemplate ()
     {
-        checkError ("Error on line 2: Invalid token name: 1.", lexer ("1a", "B"));
+        // the tests through XTX find it before the template does
+        String prefix = Boolean.getBoolean ("cookcc.viaxtx") ? "XTX round trip failed: " : "";
+        checkError (prefix + "Error on line 2: Invalid token name: 1.", lexer ("1a", "B"));
     }
 
     /**

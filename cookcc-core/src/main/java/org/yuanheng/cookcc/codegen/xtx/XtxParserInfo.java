@@ -120,7 +120,7 @@ public class XtxParserInfo
         {
             String lhs = elm.getAttribute ("lhs");
             String internal = XtxReader.attr (elm, "internal");
-            char type = internal == null ? 'n' : ("group".equals (internal) ? 'g' : internal.charAt (0));
+            char type = internal == null ? 'n' : internal.charAt (0);
             if (last == null || !last.getRule ().equals (lhs))
             {
                 last = new GrammarDoc (lhs);

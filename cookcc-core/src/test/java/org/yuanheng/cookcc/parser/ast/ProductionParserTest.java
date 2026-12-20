@@ -46,7 +46,7 @@ public class ProductionParserTest
     {
         ProductionParser parser = new ProductionParser ();
         testCase (parser, "a b", "a b");
-        testCase (parser, "a (b) c (d)", "a (b) c (d)");
+        testCase (parser, "a (b) c (d)", "a b c d");
         testCase (parser, "a b +", "a b+");
         testCase (parser, "a ( b ) +", "a b+");
         testCase (parser, "(a b)", "a b");
@@ -56,7 +56,7 @@ public class ProductionParserTest
         testCase (parser, "a ( b c d ) +", "a (b c d)+");
         testCase (parser, "a ( b c d ) *", "a (b c d)*");
         testCase (parser, "a ( b c d ) ?", "a (b c d)?");
-        testCase (parser, "a ( b c d ) * (e f g)", "a (b c d)* (e f g)");
+        testCase (parser, "a ( b c d ) * (e f g)", "a (b c d)* e f g");
     }
 
     @Test
@@ -127,6 +127,67 @@ public class ProductionParserTest
         testCase (parser, "(a | b (c d)+)", "(a | b (c d)+)");
     }
 
+    /**
+     * Parentheses without an operator change nothing, wherever they are.
+     */
+    @Test
+    public void testPlainGroup () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        testCase (parser, "(a)", "a");
+        testCase (parser, "((a b))", "a b");
+        testCase (parser, "(a b) c", "a b c");
+        testCase (parser, "a (b c)", "a b c");
+        testCase (parser, "a (b c) d", "a b c d");
+        testCase (parser, "(a b) (c d)", "a b c d");
+        testCase (parser, "((a b) c) d", "a b c d");
+        testCase (parser, "a (b (c d))", "a b c d");
+        testCase (parser, "(a+) (b c)", "a+ b c");
+        // in an alternative and in a group with an operator
+        testCase (parser, "a (b c) | (d)", "(a b c | d)");
+        testCase (parser, "a (b | (c d) e)", "a (b | c d e)");
+        testCase (parser, "(a (b c))+", "(a b c)+");
+        testCase (parser, "a ((b) c)* d", "a (b c)* d");
+        testCase (parser, "((a b))?", "(a b)?");
+        testCase (parser, "a ((b))? c", "a b? c");
+        testCase (parser, "(a (b c))*", "(a b c)*");
+    }
+
+    /**
+     * Groups with an operator and alternatives are still one symbol.
+     */
+    @Test
+    public void testGroupWithOperator () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        testCase (parser, "(a b)+ c", "(a b)+ c");
+        testCase (parser, "(a b)? (c d)?", "(a b)? (c d)?");
+        testCase (parser, "(a | b) c", "(a | b) c");
+        testCase (parser, "a (b | c) (d | e)", "a (b | c) (d | e)");
+        testCase (parser, "((a b)?) c", "(a b)? c");
+    }
+
+    @Test
+    public void testHasParentheses () throws IOException
+    {
+        ProductionParser parser = new ProductionParser ();
+        SymbolLibrary lib = new DummySymbolLib ();
+        parser.parse (lib, 1, "a (b c)");
+        Assertions.assertTrue (parser.hasParentheses ());
+        parser.parse (lib, 1, "(a) b");
+        Assertions.assertTrue (parser.hasParentheses ());
+        parser.parse (lib, 1, "(a | b)");
+        Assertions.assertTrue (parser.hasParentheses ());
+        parser.parse (lib, 1, "a b+ | c");
+        Assertions.assertFalse (parser.hasParentheses ());
+        // the terminals '(' and ')' are not parentheses, and neither are
+        // those of the last rule
+        parser.parse (lib, 1, "'(' a ')'");
+        Assertions.assertFalse (parser.hasParentheses ());
+        parser.parse (lib, 1, "");
+        Assertions.assertFalse (parser.hasParentheses ());
+    }
+
     @Test
     public void testError () throws IOException
     {
@@ -136,5 +197,11 @@ public class ProductionParserTest
         testErrorCase (parser, "a ( b ) + *");
 
         testErrorCase (parser, "(a | b | )");
+
+        testErrorCase (parser, "() a");
+        testErrorCase (parser, "a ()");
+        testErrorCase (parser, "(a b c");
+        testErrorCase (parser, "(a b)) c");
+        testErrorCase (parser, "(a b) + * c");
     }
 }

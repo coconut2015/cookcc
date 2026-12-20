@@ -136,8 +136,8 @@
 	<!ATTLIST symbol    name CDATA #REQUIRED>
 
 	<!-- one per production.  internal, for productions CookCC adds for the
-		 extended grammar: one of * + ? | group (CDATA, since a DTD cannot
-		 list those characters as values) -->
+		 extended grammar: one of * + ? | (CDATA, since a DTD cannot list
+		 those characters as values) -->
 	<!ELEMENT rule      EMPTY>
 	<!ATTLIST rule      value CDATA #REQUIRED>
 	<!ATTLIST rule      id CDATA #IMPLIED>

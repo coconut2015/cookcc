@@ -1,0 +1,12 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<tokens>A B C</tokens>
+	<parser start="start">
+		<grammar rule="start">
+			<rhs>A (B (C ' '))+</rhs>
+			<rhs>B (A | B (C))</rhs>
+			<rhs>C (' ' '\'') '\s'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

@@ -51,10 +51,12 @@ public class ProductionParser extends ProductionScanner
 	private SymbolLibrary m_lib;
 	private long m_lineNumber;
 	private ArrayList<Symbol> m_rule;
+	private boolean m_parentheses;
 
 	public ArrayList<Symbol> parse (SymbolLibrary lib, long lineNumber, String rule) throws IOException
 	{
 		m_rule = null;
+		m_parentheses = false;
 		reset ();
 
 		m_lib = lib;
@@ -64,6 +66,17 @@ public class ProductionParser extends ProductionScanner
 		yyParse ();
 
 		return m_rule;
+	}
+
+	/**
+	 * Check if the last rule that was parsed has parentheses.  Its text is
+	 * then not the same as the names of its symbols.
+	 *
+	 * @return	true if the rule has parentheses
+	 */
+	public boolean hasParentheses ()
+	{
+		return m_parentheses;
 	}
 
 	////////////////////////////////////////////////////////////////////////
@@ -202,16 +215,8 @@ public class ProductionParser extends ProductionScanner
 	@Rule (lhs = "rule", rhs = "rule parenRule")
 	ArrayList<Symbol> parseRule (ArrayList<Symbol> s1, ArrayList<Symbol> s2)
 	{
-		// Optimize a bit.  If s2 size is 1, then skip the casing with GroupSymbol
-		if (s2.size () == 1 && s2.get (0).isInternal ())
-		{
-			s1.add (s2.get (0));
-		}
-		else
-		{
-			GroupSymbol symbol = new GroupSymbol (m_lib.createInternalSymbol (), s2.toArray (new Symbol[s2.size ()]));
-			s1.add (symbol);
-		}
+		// parentheses without an operator change nothing
+		s1.addAll (s2);
 		return s1;
 	}
 
@@ -234,12 +239,14 @@ public class ProductionParser extends ProductionScanner
 	@Rule (lhs = "parenRule", rhs = "LPAREN rule RPAREN", args = "2")
 	ArrayList<Symbol> parseParenRule (ArrayList<Symbol> symbols)
 	{
+		m_parentheses = true;
 		return symbols;
 	}
 
 	@Rule (lhs = "parenRule", rhs = "LPAREN orRule RPAREN", args = "2")
 	ArrayList<Symbol> parseParenRule (Symbol orSymbol)
 	{
+		m_parentheses = true;
 		ArrayList<Symbol> symbols = new ArrayList<Symbol> ();
 		symbols.add (orSymbol);
 		return symbols;

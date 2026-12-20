@@ -1,0 +1,14 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<tokens>A 's' "\\s"</tokens>
+	<tokens type="left">'\s' "space" '\\'</tokens>
+	<parser start="start">
+		<type format="((String){0})">'\s'</type>
+		<grammar rule="start">
+			<rhs>A (A ' ')</rhs>
+			<rhs precedence="'\s'">'s' '\S'</rhs>
+			<rhs>' ' '\\' 's'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

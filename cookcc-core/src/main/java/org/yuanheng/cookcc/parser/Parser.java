@@ -15,7 +15,10 @@
  */
 package org.yuanheng.cookcc.parser;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
 import java.text.MessageFormat;
 import java.util.*;
 
@@ -339,7 +342,7 @@ public class Parser implements SymbolLibrary
                 String precedence = rhsDoc.getPrecedence ();
                 SingleRule singleRule = new SingleRule (lhs, symbols.toArray (new Symbol[symbols.size ()]), precedence, lineNumber, productionCounter, rhsDoc);
                 rules.add (singleRule);
-                if (hasInternalSymbols (symbols))
+                if (productionParser.hasParentheses () || hasInternalSymbols (symbols))
                 {
                     rhsDoc.internalSetTranslatedTerms (singleRule.getTerms ());
                 }

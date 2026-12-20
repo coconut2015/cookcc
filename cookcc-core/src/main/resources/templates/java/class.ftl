@@ -2560,27 +2560,6 @@ ${generated}
 				}
 				case ${p.caseValue + parser.caseCount}: break;
 </#list>
-<#elseif i.type == 'g'>
-<#list i.rhs as p>
-				// internally generated group rule
-				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
-				{
-					org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					<#if p.termCount == 1>
-					ast.add (yyGetValue (1));
-					<#else>
-					for (int i = 0; i < ${p.termCount}; ++i)
-					{
-						ast.add (yyGetValue (i + 1));
-					}
-					</#if>
-<#if positions>
-<@cc_astPosition/>
-</#if>
-					_yyValue = ast;
-					break;
-				}
-</#list>
 <#elseif i.type == '?'>
 <#list i.rhs as p>
 				// internally generated optional rule

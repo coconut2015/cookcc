@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ public class GrammarDoc extends TreeDoc
      * Internally called for internally generated grammar rules.
      *
      * @param   type
-     *          One of 'n', '?', '+', '*', '|', 'g'.
+     *          One of 'n', '?', '+', '*', '|'.
      */
     public void internalSetType (char type)
     {

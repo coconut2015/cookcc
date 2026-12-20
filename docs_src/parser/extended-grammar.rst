@@ -17,8 +17,7 @@ style of EBNF, to save writing helper rules by hand:
    * - ``X*``
      - Zero or more ``X``.
    * - ``(X Y)``
-     - Groups symbols, usually so that another operator applies to all of
-       them.
+     - Groups symbols, so that another operator applies to all of them.
    * - ``(X | Y)``
      - Either ``X`` or ``Y``.
 
@@ -33,7 +32,8 @@ symbol and the rule of the node.
 The `extended grammar tests
 <https://github.com/coconut2015/cookcc/tree/master/tests/java/parser/ext>`__
 have more examples. The examples here are in XML; the same operators work in
-the ``rhs`` of ``@Rule`` and in yacc input.
+the ``rhs`` of ``@Rule``. A yacc file (``.y``) cannot use them, since they are not
+part of the yacc format.
 
 Optional: ``?``
 ---------------
@@ -143,8 +143,10 @@ Parentheses group symbols:
 
 - They must contain at least one symbol; ``()`` is not allowed.
 - They are mostly used with the other operators, as shown above.
-- On their own, as in ``A (B) C``, they collect the values of the enclosed
-  symbols in an ``ASTNode``.
+- Without an operator they have no effect, and CookCC flattens them:
+  ``A (B) C``, ``(A B) C`` and ``A (B C)`` are all the same as ``A B C``, with the values
+  ``$1`` to ``$3``. To get one value for several symbols, give them a rule of their
+  own.
 - They can be nested, as in ``((A))``, although that is rarely useful.
 
 Alternatives: ``|``

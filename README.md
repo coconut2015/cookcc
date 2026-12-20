@@ -2,7 +2,7 @@
 [![Coverage](https://codecov.io/gh/coconut2015/cookcc/branch/master/graph/badge.svg)](https://codecov.io/gh/coconut2015/cookcc)
 [![Maven Central](https://img.shields.io/maven-central/v/org.yuanheng.cookcc/cookcc)](https://central.sonatype.com/artifact/org.yuanheng.cookcc/cookcc)
 [![Java 8+](https://img.shields.io/badge/Java-8%2B-blue.svg)](https://coconut2015.github.io/cookcc/dev/getting-started/installation.html)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE-2.0.txt)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 # CookCC
 
@@ -22,4 +22,4 @@ CookCC 1.0 is in development on the `master` branch.  The current release is [0.
 
 ## License
 
-CookCC is licensed under the [Apache License 2.0](LICENSE-2.0.txt).  The license only applies to CookCC itself: the code it generates belongs to you.
+CookCC is licensed under the [Apache License 2.0](LICENSE).  The license only applies to CookCC itself: the code it generates belongs to you.

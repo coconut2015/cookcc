@@ -85,7 +85,8 @@ Beginning and end of line
 -------------------------
 
 ``^r`` matches ``r`` only at the beginning of a line (or the start of the
-input), and ``r$`` matches ``r`` only just before a ``\n``. ``^`` makes the
+input). It has this meaning only at the start of the pattern; anywhere else, ``^``
+is a character. ``r$`` matches ``r`` only just before a ``\n``. ``^`` makes the
 DFA slightly larger and the lexer slightly slower. ``$`` does not treat
 ``\r`` as part of the line ending, so on files with DOS (CRLF) line endings,
 match an optional ``\r`` yourself, for example ``r\r?$``.

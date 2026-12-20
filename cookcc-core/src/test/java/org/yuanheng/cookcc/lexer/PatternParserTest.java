@@ -198,6 +198,30 @@ public class PatternParserTest
         PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
         Assertions.assertTrue (parser.parse (0, 1, "(?#x)(?#y)^a").isBol ());
         Assertions.assertFalse (parser.parse (0, 1, "b(?#x)^a").isBol ());
+        Assertions.assertTrue (parser.parse (0, 1, "(?#x\n)^a").isBol ());
+    }
+
+    /**
+     * Only a ^ at the start of the pattern means the beginning of a line.
+     * Anywhere else, also after a new line in the pattern, it is a character.
+     */
+    @Test
+    public void testBOL () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
+        Assertions.assertTrue (parser.parse (0, 1, "^a").isBol ());
+        Assertions.assertTrue (parser.parse (0, 1, "^^a").isBol ());
+        for (String pattern : new String[]{ "a\n^b", "\n^b", "a|\n^b", "'\n'^b", "\\^a", "a^", "'^'a", "(^a)" })
+        {
+            Assertions.assertFalse (parser.parse (0, 1, pattern).isBol (), pattern);
+        }
+        Assertions.assertEquals (ccl ("a\\n\\^b"), ccl ("a\n^b"));
+        Assertions.assertEquals (ccl ("\\^a"), ccl ("^^a"));
+        // an error leaves nothing behind
+        Assertions.assertThrows (LexerException.class, () -> parser.parse (0, 1, "^["));
+        Assertions.assertFalse (parser.parse (0, 1, "a").isBol ());
+        Assertions.assertThrows (LexerException.class, () -> parser.parse (0, 1, "(?#a"));
+        Assertions.assertTrue (parser.parse (0, 1, "^a").isBol ());
     }
 
     @Test

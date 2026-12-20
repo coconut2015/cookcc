@@ -205,6 +205,8 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
 - an octal escape with an ``8`` or ``9`` in a rule, such as ``'\8'`` or ``'\18'``
 - a constant in the token enum that cannot be a token name, such as ``PLUS$``
 
+- a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns.
+
 An error in a list of tokens, such as an unknown escape, is reported as well;
 before, the tokens of the list were lost without a message.
 

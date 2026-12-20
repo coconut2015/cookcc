@@ -19,6 +19,10 @@ editors add, is skipped. A file that is not valid UTF-8, such as one saved in
 Windows-1252, is an error that names the line of the first bad byte; save the
 file as UTF-8 to fix it.
 
+Directives such as ``%token`` and ``%start`` can be indented, and several can be on
+one line. An unknown directive at the beginning of a line is ignored with a
+warning. Anywhere else, it is an error.
+
 Code sections
 -------------
 
@@ -135,6 +139,5 @@ the parser should skip:
   token that is not ignored. It is the same as the ``capture`` attribute of
   ``<ignore>``, and needs an ``%ignore`` line.
 
-Each directive starts a line (leading spaces or tabs are allowed) and is
-followed by one or more token names, like ``%token``. Each can appear at most
-once. Yacc and bison do not understand these directives.
+Each directive is followed by one or more token names, like ``%token``, and can
+appear at most once. Yacc and bison do not understand these directives.

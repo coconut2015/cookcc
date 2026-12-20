@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -54,7 +54,10 @@ public class ECSTable
                 short[] states = dfa.getRow (i).getStates ();
                 int[] array = table[i];
                 for (int j = 0; j < cols; ++j)
-                    array[j] = states[j];
+                {
+                    // more than 32767 states are negative in a short
+                    array[j] = states[j] & 0xffff;
+                }
             }
             m_table = table;
         }

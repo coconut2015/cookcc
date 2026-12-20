@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.yuanheng.cookcc.OptionMap;
+import org.yuanheng.cookcc.dfa.ECSTable;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.LexerStateDoc;
 import org.yuanheng.cookcc.doc.PatternDoc;
@@ -219,5 +220,30 @@ public class LexerConstructionTest
     public void testUnterminatedCharacterClass () throws Exception
     {
         Assertions.assertThrows (LexerException.class, () -> build ("[ab"));
+    }
+
+    /**
+     * The state numbers have 16 bits in the tables.
+     */
+    @Test
+    public void testManyStates () throws Exception
+    {
+        // 2^15 combinations of the last 15 characters, and a few more
+        Lexer lexer = build ("[ab]*a[ab]{14}", ".|\\n");
+        int size = lexer.getDFA ().size ();
+        Assertions.assertTrue (size > Short.MAX_VALUE, "" + size);
+        int max = 0;
+        for (int[] row : new ECSTable (lexer).getTable ())
+        {
+            for (int state : row)
+            {
+                Assertions.assertTrue (state >= 0 && state < size, "" + state);
+                max = Math.max (max, state);
+            }
+        }
+        Assertions.assertEquals (size - 1, max);
+
+        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> build ("[ab]*a[ab]{15}", ".|\\n"));
+        Assertions.assertTrue (ex.getMessage ().startsWith ("The lexer has more than 65536 states."), ex.getMessage ());
     }
 }

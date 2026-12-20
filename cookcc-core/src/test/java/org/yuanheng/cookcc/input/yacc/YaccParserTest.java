@@ -36,6 +36,7 @@ import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.doc.TypeDoc;
 import org.yuanheng.cookcc.exception.FatalErrorException;
+import org.yuanheng.cookcc.exception.ParserException;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.parser.Parser;
 
@@ -225,6 +226,53 @@ public class YaccParserTest
         checkError ("[1]: missing \" at the end of token name \"a", "%token A \"a\n%%\na : A ;\n");
         checkError ("[2]: token name \"a\" is only allowed in %token, %left, %right and %nonassoc.",
                     "%token A\n%ignore A \"a\"\n%%\na : A ;\n");
+    }
+
+    /**
+     * Each directive can be indented, or follow something else on its line.
+     */
+    @Test
+    public void testDirectivePlaces () throws Exception
+    {
+        String[] spaces = { "", "  ", "\t", "/* comment */ ", "%{ code %} " };
+        for (String space : spaces)
+        {
+            String text = space + "%token A\n" + space + "%left B\n" + space + "%right C\n" + space + "%nonassoc D WS\n"
+                + space + "%type <String> b\n" + space + "%start b\n" + space + "%ignore WS\n" + space + "%capture WS\n"
+                + "%%\na : A ;\nb : a B C D ;\n";
+            Document doc = YaccParser.parse (write ("places.y", text));
+            Assertions.assertEquals ("b", doc.getParser ().getStart (), text);
+            Assertions.assertEquals ("((String){0})", getTypeFormat (doc, "b"), text);
+            Assertions.assertEquals (4, doc.getTokens ().length, text);
+            Assertions.assertEquals (10, doc.getParser ().getGrammar ("a").getRhs ()[0].getLineNumber (), text);
+        }
+        Document doc = YaccParser.parse (write ("line.y", "%token A %left B %start b %type <String> b\n%%\na : A ;\nb : a B ;\n"));
+        Assertions.assertEquals ("b", doc.getParser ().getStart ());
+        Assertions.assertEquals (2, doc.getTokens ().length);
+    }
+
+    /**
+     * An unknown directive does not change the line numbers after it.
+     */
+    @Test
+    public void testDirectiveErrors () throws Exception
+    {
+        checkError ("[3]: invalid character: #", "%nosuch\n  %startx\n#\n%%\na : A ;\n");
+        checkError ("[2]: unknown directive: %nosuch", "%token A\n%left B %nosuch\n%%\na : A ;\n");
+        checkError ("[1]: unknown directive: %startx", "%token A %startx\n%%\na : A ;\n");
+        checkError ("[1]: invalid character: %", "%token A % B\n%%\na : A ;\n");
+        checkError ("[3]: invalid character: %", "%token A\n%%\na : %start A ;\n");
+
+        String[][] errors = {
+            { "%token A\n%ignore A\n%ignore A\n\n\n%%\na : A ;\n", "Error on line 3: multiple %ignore lines." },
+            { "%token A\n%capture A\n%capture A\n\n\n%%\na : A ;\n", "Error on line 3: multiple %capture lines." },
+            { "%token A\n%capture A\n\n\n%%\na : A ;\n", "Error on line 2: %capture needs an %ignore list." } };
+        for (String[] c : errors)
+        {
+            File file = write ("lines.y", c[0]);
+            ParserException ex = Assertions.assertThrows (ParserException.class, () -> YaccParser.parse (file), c[0]);
+            Assertions.assertEquals (c[1], ex.toString ());
+        }
     }
 
     /**

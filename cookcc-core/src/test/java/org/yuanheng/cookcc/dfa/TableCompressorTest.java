@@ -15,17 +15,8 @@
  */
 package org.yuanheng.cookcc.dfa;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
-import java.util.Set;
-import java.util.TreeSet;
+import java.io.*;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
@@ -504,9 +495,9 @@ public class TableCompressorTest
         try
         {
             new TableCompressor (table).compute ();
-            Assertions.fail ("Expected IllegalStateException");
+            Assertions.fail ("Expected IllegalArgumentException");
         }
-        catch (IllegalStateException ex)
+        catch (IllegalArgumentException ex)
         {
             Assertions.assertTrue (ex.getMessage () != null && ex.getMessage ().contains ("table entries"),
                 ex.getMessage ());
@@ -528,9 +519,9 @@ public class TableCompressorTest
         try
         {
             new TableCompressor (table).compute ();
-            Assertions.fail ("Expected IllegalStateException");
+            Assertions.fail ("Expected IllegalArgumentException");
         }
-        catch (IllegalStateException ex)
+        catch (IllegalArgumentException ex)
         {
             Assertions.assertTrue (ex.getMessage () != null && ex.getMessage ().contains ("states"),
                 ex.getMessage ());

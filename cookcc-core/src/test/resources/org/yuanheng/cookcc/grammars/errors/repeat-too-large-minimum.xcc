@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: a{99999999999,}, the count 99999999999 is too large. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a{99999999999,}</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

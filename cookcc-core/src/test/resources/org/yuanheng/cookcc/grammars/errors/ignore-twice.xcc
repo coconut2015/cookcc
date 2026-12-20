@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: ignore-twice.xcc:7: Parser already has an ignore list. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<ignore list="B"/>
+		<ignore list="B"/>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

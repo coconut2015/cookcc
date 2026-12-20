@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-grammar-without-rule-or-rhs.xcc:6: <grammar> needs a rule attribute -->
+<cookcc>
+	<tokens>A</tokens>
+	<parser>
+		<grammar/>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

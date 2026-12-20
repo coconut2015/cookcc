@@ -205,7 +205,7 @@ class TableCompressor
     {
         if (value > Short.MAX_VALUE)
         {
-            throw new IllegalStateException (
+            throw new IllegalArgumentException (
                 "The DFA is too large for the compressed table format (" +
                 what + " " + value + " > " + Short.MAX_VALUE +
                 "). Use the ecs table instead.");

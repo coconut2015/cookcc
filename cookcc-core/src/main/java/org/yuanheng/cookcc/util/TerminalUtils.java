@@ -33,6 +33,35 @@ public class TerminalUtils
 
     public final static int INIT_MAX_TERMINALS = 255;
 
+    /** the parser uses the values up to this one for tokens of its own, such as error */
+    private final static int MAX_RESERVED = 4;
+
+    /**
+     * Checks that a character can be a token.
+     *
+     * @param   lineNumber
+     *          the line number of the token.
+     * @param   name
+     *          the token as it is written in the grammar.
+     * @param   ch
+     *          the character.
+     * @throws  ParserException
+     *          if the character cannot be a token.
+     */
+    public static void checkCharacter (long lineNumber, String name, char ch)
+    {
+        // 0 is the end of the input, and values above 255 are the named tokens
+        if (ch == 0 || ch > INIT_MAX_TERMINALS)
+        {
+            throw new ParserException (lineNumber, "terminal " + name + " is out of range");
+        }
+        // the parser would treat them as an error, an unknown token or an ignored one
+        if (ch <= MAX_RESERVED)
+        {
+            throw new ParserException (lineNumber, "terminal " + name + " has a value that the parser uses itself");
+        }
+    }
+
     public static String checkTerminalName (long lineNumber, String name, int[] value, boolean noInternal, Map<Integer, String> symbolMap)
     {
         try
@@ -45,11 +74,7 @@ public class TerminalUtils
                 char ch = CCL.esc (str, pos);
                 if (str.length () == pos[0])
                 {
-                    // 0 is the end of the input, and values above 255 are the named tokens
-                    if (ch == 0 || ch > INIT_MAX_TERMINALS)
-                    {
-                        throw new ParserException (lineNumber, "terminal " + name + " is out of range");
-                    }
+                    checkCharacter (lineNumber, name, ch);
                     value[0] = ch;
 
                     if (symbolMap.get ((int)ch) == null)
@@ -113,6 +138,11 @@ public class TerminalUtils
                 String readableName = tokensDoc.getName (name);
                 name = checkTerminalName (tokensDoc.getLineNumber (), name, checkValue, true, symbolMap);
                 int v = checkValue[0];
+                // the same character can be written in several ways
+                if (v != 0 && terminalMap.containsKey (v))
+                {
+                    throw new ParserException (tokensDoc.getLineNumber (), "Duplicate token " + symbolMap.get (v) + " specified");
+                }
                 if (v == 0)
                     v = ++maxTerminalValue;
                 Token token = new Token (name, level, v, tokensDoc.getType (), readableName);

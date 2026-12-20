@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-action-before-rhs.xcc:7: <action> must come after an <rhs> -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="s">
+			<action>;</action>
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

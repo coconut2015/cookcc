@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-type-without-format.xcc:6: <type> needs a format attribute -->
+<cookcc>
+	<tokens>A</tokens>
+	<parser>
+		<type>s</type>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

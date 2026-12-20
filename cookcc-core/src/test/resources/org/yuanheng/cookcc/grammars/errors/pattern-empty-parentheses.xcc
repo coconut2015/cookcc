@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: (), parse error. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>()</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

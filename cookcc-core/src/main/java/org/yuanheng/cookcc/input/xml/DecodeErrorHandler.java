@@ -76,10 +76,10 @@ class DecodeErrorHandler implements ExceptionHandler
             SetterException setterEx = (SetterException)ex;
             error = "invalid attribute " + setterEx.attribute + "=\"" + setterEx.value + "\" in <" + setterEx.tag + ">";
         }
-        else if (ex.getCause () != null && ex.getCause ().getMessage () != null)
+        else if (getRootMessage (ex) != null)
         {
             // such as an error that a creator threw
-            error = ex.getCause ().getMessage ();
+            error = getRootMessage (ex);
         }
         else if (msg != null)
         {
@@ -98,5 +98,21 @@ class DecodeErrorHandler implements ExceptionHandler
         }
         builder.append (": ").append (error);
         throw new FatalErrorException (builder.toString ());
+    }
+
+    /**
+     * Gets the message of the exception at the bottom of the causes.  Those
+     * above it only describe the objects inside CookXml.
+     *
+     * @return  the message, or null if there is no cause, or it has no message.
+     */
+    private static String getRootMessage (Exception ex)
+    {
+        Throwable root = ex;
+        while (root.getCause () != null)
+        {
+            root = root.getCause ();
+        }
+        return root == ex ? null : root.getMessage ();
     }
 }

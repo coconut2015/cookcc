@@ -165,9 +165,9 @@ public class EscapeSequenceTest
     public void testUnicodeClassEscapes () throws Exception
     {
         CCL ccl = CCL.getCharacterCCL ();
-        Assertions.assertFalse (ccl.getEscapeClass ("\\w")[0xe9]);
-        Assertions.assertFalse (ccl.getEscapeClass ("\\s")[0xa0]);
-        boolean[] set = ccl.getEscapeClass ("\\W");
+        Assertions.assertFalse (ccl.getEscapeClass ("\\w", false)[0xe9]);
+        Assertions.assertFalse (ccl.getEscapeClass ("\\s", false)[0xa0]);
+        boolean[] set = ccl.getEscapeClass ("\\W", false);
         Assertions.assertTrue (set[0xe9]);
         Assertions.assertTrue (set[0x1f600]);
         Assertions.assertFalse (set[0xd83d]);
@@ -262,7 +262,7 @@ public class EscapeSequenceTest
         Assertions.assertEquals (range ('\n', '\n', 'a', 'a'), match ("[[:^alpha:]a]{-}[\\0-\\x09\\x0b-`b-\\xff]"));
 
         // not half of a character in a Unicode lexer
-        boolean[] set = CCL.getCharacterCCL ().getPosixCCL ("[:^alpha:]");
+        boolean[] set = CCL.getCharacterCCL ().getPosixCCL ("[:^alpha:]", false);
         Assertions.assertTrue (set['\n']);
         Assertions.assertTrue (set[0x1f600]);
         Assertions.assertFalse (set[0xd83d]);

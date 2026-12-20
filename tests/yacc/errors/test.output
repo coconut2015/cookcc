@@ -11,7 +11,7 @@ warning: [4]: unknown directive: %nosuch
 warning: Following terminals are specified but not used:
 warning: 	B
 E6.y :
-error: [7]: empty grammar.
+error: [7]: the first rule is missing or has a syntax error.
 E7.y :
 error: [9]: unclosed type.
 E8.y :

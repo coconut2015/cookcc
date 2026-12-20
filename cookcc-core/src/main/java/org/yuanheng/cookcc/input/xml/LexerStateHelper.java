@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +38,18 @@ public class LexerStateHelper implements NoAdd
 
     public void add (RuleDoc ruleDoc)
     {
+        checkName ();
         ruleDoc.addStates (m_name);
+    }
+
+    /**
+     * Checks that there is at least one state name.
+     */
+    void checkName ()
+    {
+        if (m_name == null || m_name.replace (',', ' ').trim ().length () == 0)
+        {
+            throw new IllegalArgumentException ("<state> needs a name");
+        }
     }
 }

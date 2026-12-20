@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,7 +32,16 @@ public class TokensCreator implements Creator
     {
         decodeEngine.setDoAdd (false);
         TokensDoc tokens = new TokensDoc ();
-        tokens.setTokens (TextUtils.getText (elm));
+        String text = TextUtils.getText (elm);
+        if (text != null)
+        {
+            tokens.setTokens (text);
+        }
+        // a text with only commas has no tokens either
+        if (tokens.getTokens () == null || tokens.getTokens ().length == 0)
+        {
+            throw new IllegalArgumentException ("<tokens> is empty");
+        }
         Integer lineNum = (Integer)elm.getUserData ("line");
         if (lineNum != null)
             tokens.setLineNumber (lineNum.intValue ());

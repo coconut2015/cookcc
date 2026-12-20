@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-rhs-two-actions.xcc:9: <rhs> has more than one <action> -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A</rhs>
+			<action>;</action>
+			<action>;</action>
+		</grammar>
+	</parser>
+</cookcc>

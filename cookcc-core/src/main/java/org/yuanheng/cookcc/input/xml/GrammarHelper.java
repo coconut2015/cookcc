@@ -55,11 +55,23 @@ public class GrammarHelper implements NoAdd
 
     public void add (RhsDoc rhs)
     {
+        checkRule ();
         if (rhs.getCallerId () == null)
         {
             rhs.setCallerId (m_id);
         }
         m_grammar.addRhs (rhs);
+    }
+
+    /**
+     * Checks that the grammar has a name.
+     */
+    void checkRule ()
+    {
+        if (m_grammar == null)
+        {
+            throw new IllegalArgumentException ("<grammar> needs a rule attribute");
+        }
     }
 
     public GrammarDoc getGrammar ()

@@ -77,6 +77,6 @@ public class CCLTest
         checkRange ("[\\u{10fffe}\\u{10ffff}]", 0x10fffe, 0x10ffff);
         checkRange ("[\\ud83d]", 0xd83d, 0xd83d);
         checkRange ("[\\ud800-\\udfff]", 0xd800, 0xdfff);
-        Assertions.assertNull (CCL.getCharacterCCL ().getPosixCCL ("[:^none:]"));
+        Assertions.assertNull (CCL.getCharacterCCL ().getPosixCCL ("[:^none:]", false));
     }
 }

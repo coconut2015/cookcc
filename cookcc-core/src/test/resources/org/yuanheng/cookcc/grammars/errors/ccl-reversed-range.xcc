@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: [z-a], the range that ends with a is in the wrong order. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>[z-a]</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

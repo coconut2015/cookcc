@@ -21,8 +21,6 @@ import java.io.StringReader;
 import org.yuanheng.cookcc.CookCCOption;
 import org.yuanheng.cookcc.Lex;
 import org.yuanheng.cookcc.Lexs;
-import org.yuanheng.cookcc.exception.CCLException;
-import org.yuanheng.cookcc.exception.EscapeSequenceException;
 import org.yuanheng.cookcc.exception.InvalidPOSIXCharacterClassException;
 import org.yuanheng.cookcc.exception.LexerException;
 
@@ -35,6 +33,7 @@ class CCLParser extends CCLScanner
 	private long m_lineNumber;
 	private String m_input;
 
+	private boolean m_nocase;
 	private boolean m_notCCL;
 	private boolean[] m_cclSet;
 	/** the last character if it can start a range, or -1 */
@@ -49,8 +48,24 @@ class CCLParser extends CCLScanner
 		m_ccl = ccl;
 	}
 
-	public boolean[] parse (String input, long lineNumber) throws IOException
+	/**
+	 * Parses a character class.
+	 *
+	 * @param	input
+	 *			the character class, from [ to ]
+	 * @param	lineNumber
+	 *			the line number of the pattern
+	 * @param	nocase
+	 *			whether the pattern ignores case there.  The set then has both
+	 *			cases of each letter, or neither.
+	 * @return	the characters that the class matches
+	 */
+	public boolean[] parse (String input, long lineNumber, boolean nocase) throws IOException
 	{
+		// an error in the last pattern can leave something behind
+		reset ();
+
+		m_nocase = nocase;
 		m_lineNumber = lineNumber;
 		m_input = input;
 
@@ -58,9 +73,14 @@ class CCLParser extends CCLScanner
 		setInput (new StringReader (input));
 		if (yyLex () != 0)
 		{
-			throw new CCLException (m_input, null);
+			throw new LexerException (m_lineNumber, m_input, "invalid character class");
 		}
 		boolean[] cclSet = m_cclSet;
+		if (nocase)
+		{
+			// before it is negated: [^a] must not match A
+			cclSet = m_ccl.foldCase (cclSet);
+		}
 		if (m_notCCL)
 		{
 			cclSet = CCL.negate (cclSet);
@@ -102,6 +122,10 @@ class CCLParser extends CCLScanner
 		if (m_hasRange)
 		{
 			checkRange (m_rangeStart >= 0);
+			if (m_rangeStart > ch)
+			{
+				throw new LexerException (m_lineNumber, m_input, "the range that ends with " + yyText () + " is in the wrong order");
+			}
 			for (int i = m_rangeStart; i <= ch; ++i)
 			{
 				// a range of whole characters that goes above U+FFFF does not
@@ -201,13 +225,13 @@ class CCLParser extends CCLScanner
 	})
 	void scanEscapeError ()
 	{
-		throw new EscapeSequenceException (yyText ());
+		throw new LexerException (m_lineNumber, m_input, "invalid escape sequence " + yyText ());
 	}
 
 	@Lex (pattern = "'\\\\'[dDsSwW]")
 	void scanEscapeClass ()
 	{
-		addClass (m_ccl.getEscapeClass (yyText ()));
+		addClass (m_ccl.getEscapeClass (yyText (), m_nocase));
 	}
 
 	@Lex (pattern = "'\\\\'.")
@@ -222,13 +246,13 @@ class CCLParser extends CCLScanner
 	@Lex (pattern = "'\\\\'")
 	void scanEscapeError2 ()
 	{
-		throw new EscapeSequenceException (yyText ());
+		throw new LexerException (m_lineNumber, m_input, "invalid escape sequence " + yyText ());
 	}
 
 	@Lex (pattern = "'[:'('^'?)([a-zA-Z]+)':]'")
 	void scanPosixCCL ()
 	{
-		boolean[] posixCCL = m_ccl.getPosixCCL (yyText ());
+		boolean[] posixCCL = m_ccl.getPosixCCL (yyText (), m_nocase);
 		if (posixCCL == null)
 		{
 			throw new InvalidPOSIXCharacterClassException (m_lineNumber, yyText ());

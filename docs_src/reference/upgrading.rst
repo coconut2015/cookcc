@@ -78,6 +78,10 @@ Patterns
      - A character class such as ``[é]`` did not match ``É``.
      - Matches both cases.
      - Nothing.
+   * - ``nocase`` with ``[^a]`` and other negated classes
+     - Also matched the letters of the class, so ``[^a]`` matched ``a`` and ``A``.
+     - Matches neither case.
+     - Nothing, unless a rule relied on it.
 
 In a Unicode lexer, a character above U+FFFF, such as an emoji, is now one
 character. ``.`` and ``[^a]`` match all of it, where they matched one half of it
@@ -131,6 +135,9 @@ to guess at, with an example.
   other groups: ``(C (A B))*`` gives a list with three values each time, not
   two. Change the numbers, or give ``A B`` a rule of its own whose action
   returns one value. Groups with ``?``, ``*``, ``+`` or ``|`` work as before.
+- **A** ``<type>`` **applies to all of its symbols.** Those after a character, such as
+  ``list`` in ``<type format="((Integer){0})">'c' list</type>``, were left out, so their
+  values had no cast in the actions.
 - **A list of tokens to capture keeps all of them.** With several tokens in
   ``capture``, 0.4.3 captured only one kind and dropped the others, so
   ``getCapturedTerminals`` can now return more tokens.
@@ -161,6 +168,19 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
 - a character that is not allowed in the declarations or rules of a ``.y`` file
 - a ``.y`` file that is not UTF-8. Save it as UTF-8.
 - in a Java annotation, a ``@Lex`` token that is not in the token enum
+- a repeat count with its minimum above its maximum, such as ``a{3,2}``
+- a range in the wrong order, such as ``[z-a]``, which only matched ``z``
+- more than one ``<lexer>``, ``<parser>`` or ``<ignore>``, two shortcuts with the same
+  name, and more than one ``<action>`` for a ``<rule>`` or ``<rhs>``. Only one of them was
+  used. Put the parts together.
+- an ``<action>`` before the first ``<rhs>``, a ``<shortcut>`` or ``<state>`` without a name,
+  a ``<grammar>`` without a ``rule``,
+  a ``<tokens>`` or ``<type>`` that is empty, a ``<type>`` without a ``format``, and an ``<ignore>`` without a list
+- a character that is declared as a token twice, such as ``'a' '\x61'``
+- ``'\0'`` in a rule, which is the end of the input, and the characters ``'\1'`` to ``'\4'``,
+  which the parser uses itself. ``'\2'`` matched every unknown token, for example.
+  Return the value of a named token instead.
+- an octal escape with an ``8`` or ``9`` in a rule, such as ``'\8'`` or ``'\18'``
 - a constant in the token enum that cannot be a token name, such as ``PLUS$``
 
 An error in a list of tokens, such as an unknown escape, is reported as well;

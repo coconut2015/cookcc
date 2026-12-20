@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-shortcut-twice.xcc:6: Duplicate shortcut name: x -->
+<cookcc>
+	<lexer>
+		<shortcut name="x">a</shortcut>
+		<shortcut name="x">b</shortcut>
+		<rule>
+			<pattern>{x}</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

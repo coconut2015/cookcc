@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: LexerException: Error on line 6: pattern: a{3,2}, {3,2} has a minimum above its maximum. -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a{3,2}</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

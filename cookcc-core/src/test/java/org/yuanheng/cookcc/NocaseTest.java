@@ -17,6 +17,8 @@ package org.yuanheng.cookcc;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,7 +27,8 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Tests nocase patterns with characters whose lower case does not map back
  * to them, and with non-ASCII letters in character classes
- * (grammars/nocase.xcc).
+ * (grammars/nocase.xcc), and character sets that are negated
+ * (grammars/nocase-negated.xcc).
  *
  * @author  Heng Yuan
  */
@@ -63,6 +66,46 @@ public class NocaseTest
                                      lexer.newInstance ().lex ("\u00e9\u00c9e"), table);
             Assertions.assertEquals (GeneratedCode.list ("AB:ab", "AB:aB", "AB:AB", "CHAR:x"),
                                      lexer.newInstance ().lex ("abaBABx"), table);
+        }
+    }
+
+    /**
+     * A negated set that ignores case matches neither case of its letters.
+     */
+    @Test
+    public void testNegated () throws Exception
+    {
+        for (String option : new String[]{ "-nogenerated", "-unicode" })
+        {
+            File dir = new File (m_folder, "negated" + option);
+            Assertions.assertTrue (dir.mkdir ());
+            GeneratedCode lexer = GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar ("nocase-negated.xcc")),
+                                                          dir, "NegatedLexer", option);
+            for (String text : new String[]{ "1b", "1B", "1\n" })
+            {
+                Assertions.assertEquals (GeneratedCode.list ("CCL:" + text), lexer.newInstance ().lex (text), option);
+            }
+            Assertions.assertEquals (GeneratedCode.list ("UPPER:2b", "POSIX:3-", "ESCAPE:4-", "MINUS:5a", "MINUS:5C", "FLAG:6bA",
+                                                         "NOFLAG:7Ab", "SHORTCUT:8B", "SHORTCUT2:9b"),
+                                     lexer.newInstance ().lex ("2b3-4-5a5C6bA7Ab8B9b"), option);
+            Assertions.assertEquals (GeneratedCode.list ("INSIDE:0-"), lexer.newInstance ().lex ("0-"), option);
+            if ("-unicode".equals (option))
+            {
+                // the Kelvin sign U+212A is a K too
+                for (String text : new String[]{ "3\u212a", "4\u212a", "0\u212a" })
+                {
+                    Assertions.assertEquals (GeneratedCode.list ("CHAR:" + text.charAt (0), "CHAR:\u212a"), lexer.newInstance ().lex (text), text);
+                }
+            }
+            for (String text : new String[]{ "0k", "0K", "1a", "1A", "2a", "2A", "3a", "3A", "4k", "4K", "4_", "5b", "5B", "6Ab", "6ba", "7ab", "7bA", "8a", "8A", "9a", "9A" })
+            {
+                List<String> expected = new ArrayList<String> ();
+                for (int i = 0; i < text.length (); ++i)
+                {
+                    expected.add ("CHAR:" + text.charAt (i));
+                }
+                Assertions.assertEquals (expected, lexer.newInstance ().lex (text), option + " " + text);
+            }
         }
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-two-lexers.xcc:10: there can be only one lexer -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+	<lexer>
+		<rule>
+			<pattern>b</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: ignore-without-list.xcc:6: Ignore list cannot be empty. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<ignore/>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

@@ -193,7 +193,8 @@ above, ``{word}`` expands to ``({nonws})+``, which expands to
 
 Groups rules that belong to the lexer states listed in ``name``, separated by
 commas. Rules outside any ``<state>`` belong to ``INITIAL``, the state that
-the lexer starts in. See :ref:`lexer-states`.
+the lexer starts in. See :ref:`lexer-states`. In generated Java code, each state is a constant, so its name
+must be a valid Java name that is not also the name of a token.
 
 ``<rule>``
 ~~~~~~~~~~

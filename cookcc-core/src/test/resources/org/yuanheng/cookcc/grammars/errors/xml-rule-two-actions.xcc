@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-rule-two-actions.xcc:8: <rule> has more than one <action> -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>;</action>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

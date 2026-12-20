@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 package org.yuanheng.cookcc.input.xml;
+
+import java.text.MessageFormat;
 
 import org.w3c.dom.Element;
 import org.yuanheng.cookcc.doc.ParserDoc;
@@ -32,12 +34,26 @@ public class TypeCreator implements Creator
     {
         decodeEngine.setDoAdd (false);
         TypeDoc type = new TypeDoc ();
-        type.setSymbols (TextUtils.getText (elm));
+        String text = TextUtils.getText (elm);
+        if (text != null)
+        {
+            type.setSymbols (text);
+        }
+        // a text with only commas has no symbols either
+        if (type.getSymbols () == null || type.getSymbols ().length == 0)
+        {
+            throw new IllegalArgumentException ("<type> is empty");
+        }
         return type;
     }
 
     public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
     {
+        MessageFormat format = ((TypeDoc)obj).getFormat ();
+        if (format == null || format.toPattern ().trim ().length () == 0)
+        {
+            throw new IllegalArgumentException ("<type> needs a format attribute");
+        }
         ((ParserDoc)parentObj).addType ((TypeDoc)obj);
         return obj;
     }

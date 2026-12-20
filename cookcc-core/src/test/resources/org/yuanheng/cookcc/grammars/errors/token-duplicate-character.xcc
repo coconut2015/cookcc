@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 4: Duplicate token 'a' specified. -->
+<cookcc>
+	<tokens>'a' '\x61'</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>'a'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

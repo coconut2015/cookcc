@@ -25,7 +25,10 @@
 <#macro cc_stateNum e><#if premul>${e} / ${premulWidth}<#else>${e}</#if></#macro>
 <#-- one end of a named group, as a distance from the start of the token -->
 <#-- javac reads \u in comments too, so add a \ if what follows is not a code or is a line break -->
-<#function cc_comment text><#return text?replace("(?<!\\\\)((?:\\\\\\\\)*)\\\\u(?=\\{|000[aAdD])", "$1\\\\\\\\u", "r")></#function>
+<#-- and a line break would end the comment -->
+<#function cc_comment text><#return text?replace("\r\n?", "\n", "r")?replace("\n", "\\n")?replace("(?<!\\\\)((?:\\\\\\\\)*)\\\\(?=u+(?:000[aAdD]|(?!u|[0-9a-fA-F]{4})))", "$1\\\\\\\\", "r")></#function>
+<#-- the terms of a rule for a comment, on one line -->
+<#function cc_terms text><#return cc_comment (text?replace("\\s*[\r\n]\\s*", " ", "r"))></#function>
 <#macro groupPosition p><#list p.scans?reverse as s><#if s.wholeChars>yyMoveChars (</#if>yyGroupScan (</#list><#if p.wholeChars>yyMoveChars (<#if p.fromEnd>_yyGroupLength, -<#else>0, </#if>${p.offset})<#else><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}</#if><#list p.scans as s>, "${s.chars?j_string}")<#if s.wholeChars>, ${s.skip})<#elseif s.skip != 0> + ${s.skip}</#if></#list></#macro>
 <#-- whether the parser keeps the position of each symbol, which it gets from the lexer -->
 <#assign positions = (lexer?has_content && parser?has_content)?then(lexer.position, false)>
@@ -2553,8 +2556,8 @@ ${generated}
 <#list parser.cases as i>
 <#if i.type == 'n'>
 <#list i.rhs as p>
-				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
-<#if p.translatedTerms??>					// converted to ${i.rule} : ${p.translatedTerms} </#if>
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
+<#if p.translatedTerms??>					// converted to ${i.rule} : ${cc_terms (p.translatedTerms)} </#if>
 				{
 					<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
 				}
@@ -2563,7 +2566,7 @@ ${generated}
 <#elseif i.type == '?'>
 <#list i.rhs as p>
 				// internally generated optional rule
-				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 				{
 				<#if p_index == 0>
 					_yyValue = null;
@@ -2588,7 +2591,7 @@ ${generated}
 <#elseif i.type == '*'>
 <#list i.rhs as p>
 				// internally generated optional list rule
-				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 				{
 				<#if p_index == 0>
 <#if positions>
@@ -2615,7 +2618,7 @@ ${generated}
 <#elseif i.type == '+'>
 <#list i.rhs as p>
 				// internally generated list rule
-				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 				{
 				<#if p_index == 0>
 					org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
@@ -2644,7 +2647,7 @@ ${generated}
 <#elseif i.type == '|'>
 <#list i.rhs as p>
 				// internally generated or rule
-				case ${p.caseValue}:	// ${i.rule} : ${p.terms}
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 				{
 					<#if p.termCount == 1>
 					_yyValue = yyGetValue (1);

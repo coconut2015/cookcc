@@ -58,15 +58,19 @@ public class PatternParserTest
     }
 
     /**
-     * Documents current behaviour: a repeat range whose minimum is above its
-     * maximum is accepted instead of being reported as an error.
+     * The minimum of a repeat range can be the same as its maximum, but not
+     * above it.
      */
     @Test
-    public void testReversedRepeatRange () throws Exception
+    public void testRepeatRange () throws Exception
     {
         PatternParser parser = new PatternParser (null, CCL.getByteCCL ());
-        LexerPattern pattern = parser.parse (0, 1, "a{3,1}");
-        Assertions.assertEquals ("a{3,1}", pattern.toString ());
+        Assertions.assertEquals ("a{3}", parser.parse (0, 1, "a{3,3}").toString ());
+        Assertions.assertEquals ("a{0}", parser.parse (0, 1, "a{0,0}").toString ());
+        LexerException ex = Assertions.assertThrows (LexerException.class, () -> parser.parse (0, 1, "a{3,1}"));
+        Assertions.assertEquals ("Error on line 1: pattern: a{3,1}, {3,1} has a minimum above its maximum.", ex.toString ());
+        // the parser can be used again after the error
+        Assertions.assertEquals ("a{1,3}", parser.parse (0, 1, "a{1,3}").toString ());
     }
 
     @Test

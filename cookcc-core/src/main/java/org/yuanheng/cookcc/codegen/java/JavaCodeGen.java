@@ -219,6 +219,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
             }
         }
         setup (map, doc);
+        new JavaChecker (doc).check ();
         StringWriter sw = new StringWriter ();
         // String resource field names (s_s1, s_s2, ...) are numbered per class.
         JavaStringResourceBI.reset ();

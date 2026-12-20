@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-tokens-only-comma.xcc:4: <tokens> is empty -->
+<cookcc>
+	<tokens>,</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 4: terminal '\4' has a value that the parser uses itself. -->
+<cookcc>
+	<tokens>A '\4'</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

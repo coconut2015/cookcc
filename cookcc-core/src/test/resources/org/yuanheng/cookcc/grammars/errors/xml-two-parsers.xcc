@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-two-parsers.xcc:10: there can be only one parser -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+	<parser>
+		<grammar rule="t">
+			<rhs>B</rhs>
+		</grammar>
+	</parser>
+</cookcc>

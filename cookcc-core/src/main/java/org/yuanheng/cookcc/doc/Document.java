@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,10 @@
  */
 package org.yuanheng.cookcc.doc;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.Map;
 
 /**
  * This is the parsed tree from cookcc input.  It is the internal structure which lexer/parser
@@ -61,11 +64,19 @@ public class Document extends TreeDoc
 
     public void setLexer (LexerDoc lexerDoc)
     {
+        if (m_lexer != null)
+        {
+            throw new IllegalArgumentException ("there can be only one lexer");
+        }
         m_lexer = lexerDoc;
     }
 
     public void setParser (ParserDoc parserDoc)
     {
+        if (m_parser != null)
+        {
+            throw new IllegalArgumentException ("there can be only one parser");
+        }
         m_parser = parserDoc;
     }
 

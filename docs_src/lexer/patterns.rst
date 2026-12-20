@@ -115,7 +115,8 @@ on ``i`` and turns off ``s``.
    * - ``i``
      - Ignore case. For example, ``0(?i:x[0-9a-f]+)`` matches ``0x1F`` and
        ``0X1f``. The ``nocase`` attribute of a pattern does the same for the
-       whole pattern, and ``(?-i:r)`` turns it off for a part.
+       whole pattern, and ``(?-i:r)`` turns it off for a part. A negated
+       class matches neither case: ``(?i:[^a])`` does not match ``a`` or ``A``.
    * - ``s``
      - ``.`` also matches ``\n``.
 

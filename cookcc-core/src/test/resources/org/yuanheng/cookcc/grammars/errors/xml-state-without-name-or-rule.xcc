@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-state-without-name-or-rule.xcc:5: <state> needs a name -->
+<cookcc>
+	<lexer>
+		<state/>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

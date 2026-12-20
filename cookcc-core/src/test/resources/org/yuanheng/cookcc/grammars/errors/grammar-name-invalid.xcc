@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 7: Invalid token name: a-b. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="a-b">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

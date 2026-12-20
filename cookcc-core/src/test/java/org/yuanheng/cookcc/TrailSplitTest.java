@@ -19,6 +19,7 @@ import static org.yuanheng.cookcc.GeneratedCode.list;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.io.TempDir;
@@ -87,5 +88,28 @@ public class TrailSplitTest
         }
         String head = text.substring (0, text.length () - 1);
         check (text.append ("yy").toString (), "HEAD:" + head, "TAIL:xyy");
+    }
+
+    /**
+     * A pattern that only matches the empty string, with trailing context
+     * that has no fixed length.  The action changes the state, since the next
+     * match would be at the same place.  yyText () returns null for no text.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "-nogenerated", "-unicode" })
+    public void testEmptyHead (String option) throws Exception
+    {
+        File file = new File (m_folder, "emptyhead" + option + ".xcc");
+        String grammar = "<cookcc><lexer>" +
+                         "<rule><pattern>a{0}/b+</pattern><action>out.add (\"EMPTY:\" + yyText ()); begin (B);</action></rule>" +
+                         "<rule state=\"B\"><pattern>b+</pattern><action>out.add (\"B:\" + yyText ()); begin (INITIAL);</action></rule>" +
+                         "<rule state=\"INITIAL, B\"><pattern>.|\\n</pattern><action>out.add (\"CHAR:\" + yyText ());</action></rule>" +
+                         "<rule state=\"INITIAL, B\"><pattern>&lt;&lt;EOF>></pattern><action>return 0;</action></rule></lexer>" +
+                         "<code>public java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();</code></cookcc>";
+        Files.write (file.toPath (), grammar.getBytes ("UTF-8"));
+        m_lexer = GeneratedCode.generate (GeneratedCode.parseXml (file), m_folder, "EmptyHeadLexer", option);
+        check ("bbbc", "EMPTY:null", "B:bbb", "CHAR:c");
+        check ("cb", "CHAR:c", "EMPTY:null", "B:b");
+        check ("c", "CHAR:c");
     }
 }

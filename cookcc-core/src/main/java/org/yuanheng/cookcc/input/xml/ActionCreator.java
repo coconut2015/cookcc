@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 package org.yuanheng.cookcc.input.xml;
 
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.yuanheng.cookcc.doc.RuleDoc;
 
 import cookxml.core.DecodeEngine;
@@ -30,7 +31,32 @@ class ActionCreator implements Creator
     public Object create (String parentNS, String parentTag, Element elm, Object parentObj, DecodeEngine decodeEngine) throws Exception
     {
         decodeEngine.setDoAdd (false);
+        checkPlace (parentTag, elm);
         return TextUtils.getText (elm);
+    }
+
+    /**
+     * Checks that an action is the only one of its &lt;rule&gt; or &lt;rhs&gt;.
+     * Otherwise, all but the last action would be lost.
+     */
+    private void checkPlace (String parentTag, Element elm)
+    {
+        boolean inGrammar = "grammar".equals (parentTag);
+        for (Node node = elm.getPreviousSibling (); node != null; node = node.getPreviousSibling ())
+        {
+            if ("action".equals (node.getNodeName ()))
+            {
+                throw new IllegalArgumentException ((inGrammar ? "<rhs>" : "<rule>") + " has more than one <action>");
+            }
+            if (inGrammar && "rhs".equals (node.getNodeName ()))
+            {
+                return;
+            }
+        }
+        if (inGrammar)
+        {
+            throw new IllegalArgumentException ("<action> must come after an <rhs>");
+        }
     }
 
     public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception

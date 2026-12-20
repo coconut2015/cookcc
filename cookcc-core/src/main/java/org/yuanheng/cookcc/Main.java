@@ -20,6 +20,8 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 
+import freemarker.template.TemplateException;
+
 import org.xml.sax.SAXException;
 
 import org.yuanheng.cookcc.codegen.xtx.XtxCodeGen;
@@ -824,6 +826,18 @@ public class Main
         {
             // such as OutOfMemoryError; not a CookCC error
             throw (Error)t;
+        }
+        if (t instanceof TemplateException)
+        {
+            // an error in the grammar that a template ran into, such as a DFA
+            // that is too large, and not one in the template
+            for (Throwable cause = t.getCause (); cause != null; cause = cause.getCause ())
+            {
+                if (isUserError (cause))
+                {
+                    return toFatalError (cause);
+                }
+            }
         }
         String msg = t.getMessage ();
         if (msg == null)

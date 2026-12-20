@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,6 +37,11 @@ class ShortcutCreator implements Creator
 
     public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
     {
+        String name = ((ShortcutDoc)obj).getName ();
+        if (name == null || name.trim ().length () == 0)
+        {
+            throw new IllegalArgumentException ("<shortcut> needs a name");
+        }
         decodeEngine.addChild (parentNS, parentTag, elm, parentObj, obj);
         return obj;
     }

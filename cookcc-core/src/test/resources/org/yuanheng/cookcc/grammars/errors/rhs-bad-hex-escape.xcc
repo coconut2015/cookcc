@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 7: invalid escape sequence in '\x'. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A '\x'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

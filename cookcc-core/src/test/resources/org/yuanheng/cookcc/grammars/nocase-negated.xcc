@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cookcc>
+	<lexer>
+		<shortcut name="notA">[^a]</shortcut>
+		<rule>
+			<pattern nocase="true"><![CDATA[1[^a]]]></pattern>
+			<action>out.add ("CCL:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[2[^A]]]></pattern>
+			<action>out.add ("UPPER:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[3[[:^lower:]]]]></pattern>
+			<action>out.add ("POSIX:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[4\W]]></pattern>
+			<action>out.add ("ESCAPE:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[5[a-c]{-}[B]]]></pattern>
+			<action>out.add ("MINUS:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[6(?i:[^a])[^a]]]></pattern>
+			<action>out.add ("FLAG:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[7(?-i:[^a])[^a]]]></pattern>
+			<action>out.add ("NOFLAG:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[8{notA}]]></pattern>
+			<action>out.add ("SHORTCUT:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[9(?i:{notA})]]></pattern>
+			<action>out.add ("SHORTCUT2:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern nocase="true"><![CDATA[0[\W]]]></pattern>
+			<action>out.add ("INSIDE:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[.|\n]]></pattern>
+			<action>out.add ("CHAR:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

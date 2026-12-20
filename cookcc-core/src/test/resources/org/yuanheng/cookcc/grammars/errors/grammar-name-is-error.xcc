@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 7: error is a token, so it cannot have rules. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="error">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-empty-type.xcc:6: <type> is empty -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<type format="((Integer){0})"></type>
+		<grammar rule="s">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

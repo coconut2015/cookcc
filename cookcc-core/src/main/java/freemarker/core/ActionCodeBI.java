@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -92,7 +92,8 @@ public class ActionCodeBI extends BuiltIn
             {
                 content.add (input.substring (index, start));
             }
-            spliter.add (input.substring (start + 1, end));
+            // a number that starts with 0 would be octal in the generated code
+            spliter.add (input.substring (start + 1, end).replaceFirst ("^0+(?=[0-9])", ""));
             index = end;
         }
         if (index < input.length ())

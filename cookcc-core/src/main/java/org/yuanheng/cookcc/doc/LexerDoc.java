@@ -79,7 +79,9 @@ public class LexerDoc extends TreeDoc
     public void addShortcut (ShortcutDoc shortcut)
     {
         if (m_shortcutMap.get (shortcut.getName ()) != null)
-            throw new RuntimeException ("Duplicate pattern name: " + shortcut);
+        {
+            throw new RuntimeException ("Duplicate shortcut name: " + shortcut.getName ());
+        }
         m_shortcutMap.put (shortcut.getName (), shortcut);
     }
 

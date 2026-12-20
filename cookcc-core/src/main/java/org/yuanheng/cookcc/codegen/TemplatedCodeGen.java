@@ -37,6 +37,7 @@ import freemarker.core.*;
 import freemarker.template.Configuration;
 import freemarker.template.ObjectWrapper;
 import freemarker.template.Template;
+import freemarker.template.TemplateExceptionHandler;
 
 /**
  * A utility class for code generators.
@@ -56,6 +57,9 @@ public abstract class TemplatedCodeGen implements CodeGen
         TypeBI.init ();
 
         Configuration cfg = new Configuration ();
+        // an exception is thrown to Main, which reports it, so do not print it too
+        cfg.setLogTemplateExceptions (false);
+        cfg.setTemplateExceptionHandler (TemplateExceptionHandler.RETHROW_HANDLER);
         cfg.setTemplateLoader (new TemplateLoader ()
         {
             public Object findTemplateSource (String name) throws IOException

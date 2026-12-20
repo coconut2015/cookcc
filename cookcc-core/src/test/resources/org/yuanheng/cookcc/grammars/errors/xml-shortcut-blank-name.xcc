@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-shortcut-blank-name.xcc:5: <shortcut> needs a name -->
+<cookcc>
+	<lexer>
+		<shortcut name=" ">a</shortcut>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

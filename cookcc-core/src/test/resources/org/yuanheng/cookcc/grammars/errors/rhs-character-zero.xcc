@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 7: terminal '\0' is out of range. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser>
+		<grammar rule="s">
+			<rhs>A '\0'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

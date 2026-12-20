@@ -131,17 +131,18 @@ public class ProductionParser extends ProductionScanner
 			{
 				int[] pos = new int[1];
 				ch = CCL.esc (str, pos);
+				if (pos[0] != str.length ())
+				{
+					// such as \18, since 8 is not an octal digit
+					throw new IllegalArgumentException ();
+				}
 			}
 			catch (Exception ex)
 			{
-				throw new ParserException (m_lineNumber, ex.getMessage ());
+				throw new ParserException (m_lineNumber, "invalid escape sequence in " + terminal);
 			}
 		}
-		// values above 255 are the named tokens
-		if (ch > TerminalUtils.INIT_MAX_TERMINALS)
-		{
-			throw new ParserException (m_lineNumber, "terminal " + terminal + " is out of range");
-		}
+		TerminalUtils.checkCharacter (m_lineNumber, terminal, ch);
 		return m_lib.getSymbol (ch);
 	}
 

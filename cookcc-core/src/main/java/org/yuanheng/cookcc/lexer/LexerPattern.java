@@ -59,8 +59,11 @@ class LexerPattern
         {
             return NFA.TRAIL_VAR;
         }
-        if (m_pattern.getLength () > 0)
+        // a pattern such as a{0} has the length 0
+        if (m_pattern.getLength () > 0 || m_pattern.getLength () == 0 && m_trailPattern.getLength () < 0)
+        {
             return NFA.getTrailContext (m_pattern.getLength (), true, false);
+        }
         if (!isTrailWholeChars ())
             return NFA.getTrailContext (m_trailPattern.getLength (), false, true);
         if (m_pattern.getCharCount () > 0)
@@ -135,7 +138,7 @@ class LexerPattern
      */
     public boolean isTrailWholeChars ()
     {
-        return m_trailPattern != null && m_pattern.getLength () <= 0 && m_trailPattern.getLength () < 0 &&
+        return m_trailPattern != null && m_pattern.getLength () < 0 && m_trailPattern.getLength () < 0 &&
                (m_pattern.getCharCount () > 0 || m_trailPattern.getCharCount () >= 0);
     }
 

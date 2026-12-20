@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cookcc>
+	<tokens>A B 'c'</tokens>
+	<lexer>
+		<rule>
+			<pattern>a
+b</pattern>
+			<action>return A;</action>
+		</rule>
+		<rule>
+			<pattern>b</pattern>
+			<action>return B;</action>
+		</rule>
+		<rule>
+			<pattern>c</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser>
+		<!-- a name after a character has its type too -->
+		<type format="((Integer){0})">'c' list</type>
+		<grammar rule="start">
+			<rhs>
+				A
+				list
+			</rhs>
+			<action>int count = $2; result = count;</action>
+		</grammar>
+		<grammar rule="list">
+			<rhs>list
+				(B
+				| 'c')</rhs>
+			<action>$$ = $1 + 1;</action>
+			<rhs></rhs>
+			<action>$$ = 0;</action>
+		</grammar>
+	</parser>
+	<code>
+		public int result = -1;
+	</code>
+</cookcc>

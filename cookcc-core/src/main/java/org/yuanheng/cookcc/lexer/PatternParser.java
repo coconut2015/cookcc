@@ -75,8 +75,10 @@ class PatternParser extends PatternScanner
 	private boolean m_bol;
 	/** Whether . matches \n too. */
 	private boolean m_dotAll;
-	/** The value of m_dotAll outside each open parenthesis. */
-	private final ArrayList<Boolean> m_dotAllStack = new ArrayList<Boolean> ();
+	/** Whether the pattern ignores case here. */
+	private boolean m_nocase;
+	/** The values of m_dotAll and m_nocase outside each open parenthesis. */
+	private final ArrayList<boolean[]> m_flagStack = new ArrayList<boolean[]> ();
 	private LexerPattern m_pattern;
 
 	/** Names of the shortcuts being expanded, one per pushed input. */
@@ -116,6 +118,25 @@ class PatternParser extends PatternScanner
 			throw new LexerException (m_lineNumber, m_input, "Character " + text + " is out of range");
 		}
 		return ch;
+	}
+
+	/**
+	 * Parses a count in {n}, {n,}, {,m} or {n,m}.
+	 *
+	 * @param	text
+	 *			the digits, which can have white space around them
+	 * @return	the count
+	 */
+	private int parseCount (String text)
+	{
+		try
+		{
+			return Integer.parseInt (text.trim ());
+		}
+		catch (NumberFormatException ex)
+		{
+			throw new LexerException (m_lineNumber, m_input, "the count " + text.trim () + " is too large");
+		}
 	}
 
 	private void validateLexerPattern (ChainPattern pattern, ChainPattern trailPattern)
@@ -199,9 +220,12 @@ class PatternParser extends PatternScanner
 	 */
 	public LexerPattern parse (int precedence, long lineNumber, String text, boolean nocase) throws IOException
 	{
+		// an error in the last pattern can leave something behind
+		reset ();
+
 		m_lineNumber = lineNumber;
 		m_input = text;
-		setInput (new StringReader (text));
+		m_nocase = nocase;
 		m_shortcuts.clear ();
 		m_tokenStart = 0;
 		m_tokenEnd = 0;
@@ -209,6 +233,11 @@ class PatternParser extends PatternScanner
 		{
 			m_cclBuffer.setLength (0);
 		}
+		if (text == null || text.length () == 0)
+		{
+			throw new LexerException (lineNumber, "", "the pattern is empty");
+		}
+		setInput (new StringReader (text));
 		if (yyParse () != 0)
 		{
 			throw new LexerException (lineNumber, text, "parse error");
@@ -229,7 +258,8 @@ class PatternParser extends PatternScanner
 		m_pattern = null;
 		m_bol = false;
 		m_dotAll = false;
-		m_dotAllStack.clear ();
+		m_nocase = false;
+		m_flagStack.clear ();
 	}
 
 	////////////////////////////////////////////////////////////////////////
@@ -276,16 +306,18 @@ class PatternParser extends PatternScanner
 	void scanLeftParen ()
 	{
 		mark ();
-		m_dotAllStack.add (m_dotAll);
+		m_flagStack.add (new boolean[]{ m_dotAll, m_nocase });
 	}
 
 	@Lex (pattern = "')'", token = "RPAREN")
 	void scanRightParen ()
 	{
 		mark ();
-		if (!m_dotAllStack.isEmpty ())
+		if (!m_flagStack.isEmpty ())
 		{
-			m_dotAll = m_dotAllStack.remove (m_dotAllStack.size () - 1);
+			boolean[] flags = m_flagStack.remove (m_flagStack.size () - 1);
+			m_dotAll = flags[0];
+			m_nocase = flags[1];
 		}
 	}
 
@@ -299,7 +331,7 @@ class PatternParser extends PatternScanner
 	Boolean scanFlagsStart ()
 	{
 		mark ();
-		m_dotAllStack.add (m_dotAll);
+		m_flagStack.add (new boolean[]{ m_dotAll, m_nocase });
 
 		Boolean nocase = null;
 		Boolean on = Boolean.TRUE;
@@ -312,6 +344,7 @@ class PatternParser extends PatternScanner
 			else if (ch == 'i')
 			{
 				nocase = on;
+				m_nocase = on;
 			}
 			else if (ch == 's')
 			{
@@ -333,7 +366,7 @@ class PatternParser extends PatternScanner
 	String scanGroupStart ()
 	{
 		mark ();
-		m_dotAllStack.add (m_dotAll);
+		m_flagStack.add (new boolean[]{ m_dotAll, m_nocase });
 		String text = yyText ();
 		return text.substring (3, text.length () - 1);    // remove (?< and >
 	}
@@ -474,7 +507,7 @@ class PatternParser extends PatternScanner
 	void scanEscapeError ()
 	{
 		mark ();
-		throw new EscapeSequenceException (yyText ());
+		throw new LexerException (m_lineNumber, m_input, "invalid escape sequence " + yyText ());
 	}
 
 	// not in quotes, where every token is a single character
@@ -482,7 +515,7 @@ class PatternParser extends PatternScanner
 	boolean[] scanEscapeClass ()
 	{
 		mark ();
-		return m_ccl.getEscapeClass (yyText ());
+		return m_ccl.getEscapeClass (yyText (), m_nocase);
 	}
 
 	@Lex (pattern = "'\\\\'.", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
@@ -490,7 +523,7 @@ class PatternParser extends PatternScanner
 	{
 		mark ();
 		CCL.checkEscape (yyText (), m_lineNumber, m_input);
-		return (int)CCL.esc (yyText (), new int[1]);
+		return checkChar (CCL.esc (yyText (), new int[1]), yyText ());
 	}
 
 	// This is the case where escape character is the last character in the pattern
@@ -498,7 +531,7 @@ class PatternParser extends PatternScanner
 	void scanEscapeError2 ()
 	{
 		mark ();
-		throw new EscapeSequenceException (yyText ());
+		throw new LexerException (m_lineNumber, m_input, "invalid escape sequence " + yyText ());
 	}
 
 	@Lex (pattern = "'{'[a-zA-Z_][a-zA-Z0-9_]*'}'")
@@ -534,7 +567,7 @@ class PatternParser extends PatternScanner
 	{
 		mark ();
 		String text = yyText ();
-		int count = Integer.parseInt (text.substring (1, text.length () - 1).trim ());
+		int count = parseCount (text.substring (1, text.length () - 1));
 		return new Repeat (count, count);
 	}
 
@@ -545,7 +578,7 @@ class PatternParser extends PatternScanner
 		String text = yyText ();
 		text = text.substring (1, text.length () - 1).trim ();    // remove { }
 		text = text.substring (1);    // remove ,
-		int count = Integer.parseInt (text.trim ());
+		int count = parseCount (text);
 		return new Repeat (0, count);
 	}
 
@@ -556,7 +589,7 @@ class PatternParser extends PatternScanner
 		String text = yyText ();
 		text = text.substring (1, text.length () - 1).trim ();    // remove { }
 		text = text.substring (0, text.length () - 1);    // remove ,
-		int count = Integer.parseInt (text.trim ());
+		int count = parseCount (text);
 		return new Repeat (count, Integer.MAX_VALUE);
 	}
 
@@ -567,7 +600,13 @@ class PatternParser extends PatternScanner
 		String text = yyText ();
 		text = text.substring (1, text.length () - 1).trim ();    // remove { }
 		String[] texts = text.split (",");
-		return new Repeat (Integer.parseInt (texts[0].trim ()), Integer.parseInt (texts[1].trim ()));
+		int min = parseCount (texts[0]);
+		int max = parseCount (texts[1]);
+		if (min > max)
+		{
+			throw new LexerException (m_lineNumber, m_input, yyText () + " has a minimum above its maximum");
+		}
+		return new Repeat (min, max);
 	}
 
 	@Lex (pattern = "'{'", token = "error")
@@ -614,7 +653,7 @@ class PatternParser extends PatternScanner
 		mark ();
 		begin ("INITIAL");
 		m_cclBuffer.append (']');
-		boolean[] cclSet = m_cclParser.parse (m_cclBuffer.toString (), m_lineNumber);
+		boolean[] cclSet = m_cclParser.parse (m_cclBuffer.toString (), m_lineNumber, m_nocase);
 		m_cclBuffer.setLength (0);
 		return cclSet;
 	}
@@ -644,7 +683,7 @@ class PatternParser extends PatternScanner
 		String str = yyText ();
 		if (str.equals ("\n") || str.equals ("\r"))
 			str = "new line";
-		throw new LexerException (m_lineNumber, m_input, "Unexpected " + str + " + in CCL");
+		throw new LexerException (m_lineNumber, m_input, "Unexpected " + str + " in CCL");
 	}
 
 	////////////////////////////////////////////////////////////////////////

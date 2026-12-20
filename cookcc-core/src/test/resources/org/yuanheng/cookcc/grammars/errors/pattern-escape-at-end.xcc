@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: EscapeSequenceException: invalid escape sequence \ -->
+<!-- expect: LexerException: Error on line 6: pattern: a\, invalid escape sequence \. -->
 <cookcc>
 	<lexer>
 		<rule>
-			<pattern><![CDATA[a\]]></pattern>
+			<pattern>a\</pattern>
 			<action>return 1;</action>
 		</rule>
 	</lexer>

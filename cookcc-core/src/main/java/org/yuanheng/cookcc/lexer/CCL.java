@@ -15,7 +15,9 @@
  */
 package org.yuanheng.cookcc.lexer;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 import org.yuanheng.cookcc.exception.CCLException;
 import org.yuanheng.cookcc.exception.EscapeSequenceException;
@@ -70,6 +72,9 @@ public class CCL
 
     private final HashMap<String, boolean[]> m_posixCCL;
 
+    /** characters with case partners, grouped by their case folding keys; built when first needed */
+    private volatile Map<Integer, int[]> m_foldGroups;
+
     CCL (int maxSymbol, int maxChar)
     {
         MAX_SYMBOL = maxSymbol + 1;
@@ -113,14 +118,21 @@ public class CCL
         m_posixCCL.put ("[:word:]", WORD);
     }
 
-    public boolean[] getPosixCCL (String name)
+    /**
+     * Gets the characters of a POSIX class, such as <code>[:alpha:]</code>, or
+     * of a negated one, such as <code>[:^alpha:]</code>.
+     *
+     * @param   name
+     *          the class, with its brackets and colons.
+     * @param   nocase
+     *          whether the pattern ignores case.  The set then has both cases of each letter, or neither.
+     * @return  a new set, which the caller can change, or null if there is no such class.
+     */
+    boolean[] getPosixCCL (String name, boolean nocase)
     {
-        if (name.startsWith ("[:^"))
-        {
-            boolean[] ccl = m_posixCCL.get ("[:" + name.substring (3));
-            return ccl == null ? null : negate (ccl.clone ());
-        }
-        return m_posixCCL.get (name);
+        boolean negative = name.startsWith ("[:^");
+        boolean[] ccl = m_posixCCL.get (negative ? "[:" + name.substring (3) : name);
+        return ccl == null ? null : copy (ccl, nocase, negative);
     }
 
     /**
@@ -129,9 +141,11 @@ public class CCL
      *
      * @param   text
      *          the escape sequence: a backslash followed by the letter
+     * @param   nocase
+     *          whether the pattern ignores case.  The set then has both cases of each letter, or neither.
      * @return  a new set, which the caller can change
      */
-    boolean[] getEscapeClass (String text)
+    boolean[] getEscapeClass (String text, boolean nocase)
     {
         char ch = text.charAt (1);
         boolean[] ccl;
@@ -147,8 +161,17 @@ public class CCL
                 ccl = WORD;
                 break;
         }
-        ccl = ccl.clone ();
-        return Character.isUpperCase (ch) ? negate (ccl) : ccl;
+        return copy (ccl, nocase, Character.isUpperCase (ch));
+    }
+
+    /**
+     * Copies a set, and changes the copy if asked to.  The case is folded
+     * first: a negated set must not match either case of a letter in the set.
+     */
+    private boolean[] copy (boolean[] ccl, boolean nocase, boolean negative)
+    {
+        boolean[] copy = nocase ? foldCase (ccl) : ccl.clone ();
+        return negative ? negate (copy) : copy;
     }
 
     /**
@@ -336,6 +359,10 @@ public class CCL
                 }
                 default:
                 {
+                    if (ch == '8' || ch == '9')
+                    {
+                        throw new EscapeSequenceException (input.substring (start, pos));
+                    }
                     if (ch < '0' || ch > '7')
                     {
                         return ch;
@@ -450,6 +477,120 @@ public class CCL
         for (int i = 0; i < (c.length - 1); ++i)    // does not count EOF
             c[i] = !c[i] && !isSurrogate (i);
         return c;
+    }
+
+    /**
+     * Gets the case folding key of a character.  Two characters match each
+     * other in a nocase pattern when their keys are the same.  This is the
+     * rule that java.util.regex uses with UNICODE_CASE: for example,
+     * <code>K</code>, <code>k</code> and the Kelvin sign U+212A all have the
+     * key <code>k</code>, and <code>I</code>, <code>i</code> and U+0130 all
+     * have the key <code>i</code>.
+     *
+     * @param   ch
+     *          the character.
+     * @return  the case folding key.
+     */
+    private static int getFoldKey (int ch)
+    {
+        return Character.toLowerCase (Character.toUpperCase (ch));
+    }
+
+    /**
+     * Groups the characters in the character set by their case folding keys.
+     * Only groups with more than one character are kept.  Case partners
+     * outside the character set, such as U+0178 for \xff in byte mode, are
+     * left out, like flex does.
+     *
+     * @return  the groups, mapped by their case folding keys.
+     */
+    private Map<Integer, int[]> getFoldGroups ()
+    {
+        if (m_foldGroups != null)
+        {
+            return m_foldGroups;
+        }
+        HashMap<Integer, ArrayList<Integer>> groups = new HashMap<Integer, ArrayList<Integer>> ();
+        for (int i = 0; i < CHAR_COUNT; ++i)
+        {
+            int key = getFoldKey (i);
+            if (key == i)
+            {
+                // it is added with its first partner
+                continue;
+            }
+            ArrayList<Integer> group = groups.get (key);
+            if (group == null)
+            {
+                group = new ArrayList<Integer> (2);
+                groups.put (key, group);
+                if (key < CHAR_COUNT && getFoldKey (key) == key)
+                {
+                    group.add (key);
+                }
+            }
+            group.add (i);
+        }
+        // the other threads that use this character set only see the full map
+        HashMap<Integer, int[]> foldGroups = new HashMap<Integer, int[]> ();
+        for (Map.Entry<Integer, ArrayList<Integer>> entry : groups.entrySet ())
+        {
+            ArrayList<Integer> group = entry.getValue ();
+            if (group.size () < 2)
+            {
+                continue;
+            }
+            int[] partners = new int[group.size ()];
+            for (int i = 0; i < partners.length; ++i)
+            {
+                partners[i] = group.get (i).intValue ();
+            }
+            foldGroups.put (entry.getKey (), partners);
+        }
+        m_foldGroups = foldGroups;
+        return m_foldGroups;
+    }
+
+    /**
+     * Checks if a nocase pattern with a character matches other characters too.
+     *
+     * @param   ch
+     *          the character.
+     * @return  true if another character in this character set has the same case folding key.
+     */
+    boolean hasCasePartners (int ch)
+    {
+        return getFoldGroups ().containsKey (getFoldKey (ch));
+    }
+
+    /**
+     * Adds the case partners of every character in a set.
+     *
+     * @param   ccl
+     *          the character set.  It is not changed, since it can be shared with other patterns.
+     * @return  a new character set with the case partners added.
+     */
+    boolean[] foldCase (boolean[] ccl)
+    {
+        Map<Integer, int[]> foldGroups = getFoldGroups ();
+        boolean[] folded = ccl.clone ();
+        for (int i = 0; i < CHAR_COUNT; ++i)
+        {
+            if (!ccl[i])
+            {
+                continue;
+            }
+            int[] partners = foldGroups.get (Integer.valueOf (getFoldKey (i)));
+            if (partners == null)
+            {
+                continue;
+            }
+            for (int partner : partners)
+            {
+                folded[partner] = true;
+            }
+        }
+        return folded;
     }
 
     /**

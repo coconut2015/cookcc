@@ -585,7 +585,7 @@ public class YaccParser extends YaccLexer
 	@Rule (lhs = "rules", rhs = "error")
 	void parseRulesError ()
 	{
-		error ("empty grammar.");
+		error ("the first rule is missing or has a syntax error.");
 	}
 
 	@Rule (lhs = "rule", rhs = "TOKEN rhsList ';'", args = "1 2")

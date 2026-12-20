@@ -324,7 +324,14 @@ public class Parser implements SymbolLibrary
         {
             GrammarDoc grammar = parserDoc.getGrammar (grammarId);
             Symbol lhs = getSymbol (grammar.getRule ());
-            grammar.internalSetSymbol (lhs.getValue (this, 0));
+            RhsDoc[] rhsDocs = grammar.getRhs ();
+            long firstLine = rhsDocs.length == 0 ? 0 : rhsDocs[0].getLineNumber ();
+            int lhsValue = lhs.getValue (this, firstLine);
+            if (lhsValue <= m_maxTerminal)
+            {
+                throw new ParserException (firstLine, grammar.getRule () + " is a token, so it cannot have rules");
+            }
+            grammar.internalSetSymbol (lhsValue);
             for (RhsDoc rhsDoc : grammar.getRhs ())
             {
                 String rhs = rhsDoc.getTerms ();
@@ -1601,6 +1608,7 @@ public class Parser implements SymbolLibrary
             MessageFormat format = typeDoc.getFormat ();
             for (String name : typeDoc.getSymbols ())
             {
+                value[0] = 0;   // it is only set for a character
                 checkTerminalName (0, name, value);
                 if (value[0] > 0)
                     m_formats.put (value[0], format);

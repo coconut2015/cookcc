@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Documents current behaviour: an empty pattern is not reported as a grammar error. -->
-<!-- expect: NullPointerException: java.lang.NullPointerException -->
+<!-- expect: LexerException: Error on line 6: pattern: , the pattern is empty. -->
 <cookcc>
 	<lexer>
 		<rule>

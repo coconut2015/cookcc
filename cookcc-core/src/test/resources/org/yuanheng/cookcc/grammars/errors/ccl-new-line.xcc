@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- expect: LexerException: Error on line 7: pattern: [a
-b], Unexpected new line + in CCL. -->
+b], Unexpected new line in CCL. -->
 <cookcc>
 	<lexer>
 		<rule>

@@ -50,6 +50,8 @@ in patterns must be doubled, because Java string escapes apply first.
 
 See :doc:`java-annotations`.
 
+For the same approach in other languages, see :ref:`cpp-csharp`.
+
 XML
 ---
 

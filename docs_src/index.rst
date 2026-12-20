@@ -37,6 +37,36 @@ Other input formats are supported too: an XML grammar format (``.xcc``) and
 traditional yacc / bison files. Besides Java, CookCC can export a grammar as
 yacc, as XML, or as plain-text tables.
 
+.. _cpp-csharp:
+
+C++ and C#
+----------
+
+Two sister projects bring the same approach to other languages: patterns and
+grammar rules are written in your own code, on the methods that act on them.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 15 60
+
+   * - Language
+     - Project
+     - How the grammar is written
+   * - C++17 or later
+     - `cookcc-cpp <https://github.com/coconut2015/cookcc-cpp>`__
+     - Attributes such as ``[[cookcc::lex (...)]]`` and
+       ``[[cookcc::rule (...)]]`` on member functions. See its
+       `user guide <https://coconut2015.github.io/cookcc-cpp/>`__.
+   * - C# (.NET SDK 8 or later)
+     - `cookcc-cs <https://github.com/coconut2015/cookcc-cs>`__
+     - Attributes such as ``[Lex (...)]`` and ``[Rule (...)]`` on the methods
+       of a partial class.
+
+Both run CookCC during the build to compute the tables, which they read as
+:doc:`XTX <output/xtx>`, and then write the lexer and parser in their own
+language. The build needs Java, but the finished program does not. Both are in
+development and have no release yet.
+
 Requirements
 ------------
 
@@ -147,6 +177,7 @@ Where to go next
 - New to CookCC? Start with :doc:`getting-started/installation` and the
   :doc:`getting-started/quick-start`.
 - Not sure which grammar format to use? Read :doc:`grammars/choosing`.
+- Working in another language? See :ref:`cpp-csharp`.
 - Adding CookCC to a build? See :doc:`build/maven`, :doc:`build/ant` or
   :doc:`build/command-line`.
 - Upgrading from 0.4.3? See :doc:`reference/upgrading`.

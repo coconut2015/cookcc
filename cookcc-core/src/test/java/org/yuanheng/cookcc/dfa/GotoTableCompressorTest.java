@@ -93,7 +93,7 @@ public class GotoTableCompressorTest
         rows.add (row);
         short[] next = new short[entries];
         short[] check = new short[entries];
-        IllegalStateException ex = Assertions.assertThrows (IllegalStateException.class,
+        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class,
             () -> new GotoTableCompressor (rows).compute (new short[states], next, check));
         Assertions.assertTrue (ex.getMessage ().contains (message), ex.getMessage ());
     }

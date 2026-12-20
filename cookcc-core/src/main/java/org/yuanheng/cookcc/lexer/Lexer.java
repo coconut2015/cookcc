@@ -542,17 +542,35 @@ public class Lexer
         int nulGroup = getECS ().getGroup (0);
         int size = m_dfa.size ();
         int eobState = size;
+        checkStateCount (size + 1);
         m_nul = new int[size + 1];
         for (int i = 0; i < size; ++i)
         {
             DFARow row = m_dfa.getRow (i);
-            m_nul[i] = row.getStates ()[nulGroup];
+            m_nul[i] = row.getStates ()[nulGroup] & 0xffff;
             row.setState (nulGroup, eobState);
         }
 
         DFARow eobRow = new DFARow (getECS ().getGroupCount ());
         eobRow.setCaseValue (getEobCase ());
         m_dfa.add (eobRow);
+    }
+
+    /**
+     * Checks that the state numbers fit in the tables, which have 16 bits for each.
+     *
+     * @param   count
+     *          the number of states.
+     * @throws  IllegalArgumentException
+     *          if there are too many.
+     */
+    private static void checkStateCount (int count)
+    {
+        if (count > Character.MAX_VALUE + 1)
+        {
+            throw new IllegalArgumentException ("The lexer has more than " + (Character.MAX_VALUE + 1) +
+                                                " states.  Use simpler patterns, for example with smaller repeat counts.");
+        }
     }
 
     // just unmark a list of nfa states
@@ -798,6 +816,7 @@ public class Lexer
                 {
                     m_dfaStates.add (U);
                     statesSet.put (U, new Integer (m_dfaStates.size () - 1));
+                    checkStateCount (m_dfaStates.size ());
                     toState = m_dfaStates.size () - 1;
                     U.setStateId (toState);
 

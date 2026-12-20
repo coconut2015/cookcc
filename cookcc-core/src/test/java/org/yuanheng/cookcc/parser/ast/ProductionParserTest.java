@@ -106,9 +106,17 @@ public class ProductionParserTest
     {
         ProductionParser parser = new ProductionParser ();
         testCase (parser, "'\\a' '\\v' '\\x4f'", "'\\x7' '\\xb' 'O'");
+        testCase (parser, "'\\u0041' '\\u004F'", "'A' 'O'");
         SymbolLibrary lib = new DummySymbolLib ();
         ParserException ex = Assertions.assertThrows (ParserException.class, () -> new ProductionParser ().parse (lib, 5, "'\\x4g'"));
         Assertions.assertEquals ("Error on line 5: Unexpected character: '.", ex.toString ());
+        for (String rule : new String[]{ "'\\u41'", "'\\u00411'", "'\\u004g'" })
+        {
+            ex = Assertions.assertThrows (ParserException.class, () -> new ProductionParser ().parse (lib, 5, rule), rule);
+            Assertions.assertEquals ("Error on line 5: Unexpected character: '.", ex.toString (), rule);
+        }
+        ex = Assertions.assertThrows (ParserException.class, () -> new ProductionParser ().parse (lib, 5, "'\\u0141'"));
+        Assertions.assertEquals ("Error on line 5: terminal '\\u0141' is out of range.", ex.toString ());
     }
 
     @Test

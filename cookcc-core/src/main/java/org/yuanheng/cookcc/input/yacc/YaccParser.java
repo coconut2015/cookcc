@@ -259,10 +259,10 @@ public class YaccParser extends YaccLexer
 	}
 
 	@Lexs (patterns = {
-		@Lex (pattern = "^{OPTWS}%token", token = "TOKENTYPE", state = "INITIAL"),
-		@Lex (pattern = "^{OPTWS}%left", token = "TOKENTYPE", state = "INITIAL"),
-		@Lex (pattern = "^{OPTWS}%right", token = "TOKENTYPE", state = "INITIAL"),
-		@Lex (pattern = "^{OPTWS}%nonassoc", token = "TOKENTYPE", state = "INITIAL")
+		@Lex (pattern = "{OPTWS}%token", token = "TOKENTYPE", state = "INITIAL"),
+		@Lex (pattern = "{OPTWS}%left", token = "TOKENTYPE", state = "INITIAL"),
+		@Lex (pattern = "{OPTWS}%right", token = "TOKENTYPE", state = "INITIAL"),
+		@Lex (pattern = "{OPTWS}%nonassoc", token = "TOKENTYPE", state = "INITIAL")
 	})
 	String scanTokenDirective () throws IOException
 	{
@@ -273,14 +273,15 @@ public class YaccParser extends YaccLexer
 	}
 
 	@Lexs (patterns = {
-		@Lex (pattern = "%start", token = "START", state = "INITIAL"),
-		@Lex (pattern = "%type", token = "TYPE", state = "INITIAL"),
-		@Lex (pattern = "^{OPTWS}%ignore", token = "IGNORE", state = "INITIAL"),
-		@Lex (pattern = "^{OPTWS}%capture", token = "CAPTURE", state = "INITIAL")
+		@Lex (pattern = "{OPTWS}%start", token = "START", state = "INITIAL"),
+		@Lex (pattern = "{OPTWS}%type", token = "TYPE", state = "INITIAL"),
+		@Lex (pattern = "{OPTWS}%ignore", token = "IGNORE", state = "INITIAL"),
+		@Lex (pattern = "{OPTWS}%capture", token = "CAPTURE", state = "INITIAL")
 	})
-	void scanDirective ()
+	Integer scanDirective ()
 	{
 		m_inDeclaration = false;
+		return m_lineNum;
 	}
 
 	@Lex (pattern = "[\"]([^\"\\\\\\n]|\\\\.)*[\"]", state = "INITIAL")
@@ -368,8 +369,13 @@ public class YaccParser extends YaccLexer
 	@Lex (pattern = "^{OPTWS}%{NAME}")
 	void unknownDirective ()
 	{
-		warn ("unknown directive: " + yyText ());
-		++m_lineNum;
+		warn ("unknown directive: " + yyText ().trim ());
+	}
+
+	@Lex (pattern = "{OPTWS}%{NAME}")
+	void unknownDirectiveInLine ()
+	{
+		error ("unknown directive: " + yyText ().trim ());
 	}
 
 	@Lex (pattern = "<<EOF>>", state = "INITIAL")
@@ -546,26 +552,26 @@ public class YaccParser extends YaccLexer
 		m_parser.setStart (start);
 	}
 
-	@Rule (lhs = "ignore", rhs = "IGNORE tokenList", args = "2")
-	void parseIgnore (String tokenList)
+	@Rule (lhs = "ignore", rhs = "IGNORE tokenList", args = "1 2")
+	void parseIgnore (Integer lineNumber, String tokenList)
 	{
 		if (m_ignoreList != null)
 		{
-			throw new ParserException (m_lineNum, "multiple %ignore lines");
+			throw new ParserException (lineNumber, "multiple %ignore lines");
 		}
 		m_ignoreList = tokenList;
-		m_ignoreLineNum = m_lineNum;
+		m_ignoreLineNum = lineNumber;
 	}
 
-	@Rule (lhs = "capture", rhs = "CAPTURE tokenList", args = "2")
-	void parseCapture (String tokenList)
+	@Rule (lhs = "capture", rhs = "CAPTURE tokenList", args = "1 2")
+	void parseCapture (Integer lineNumber, String tokenList)
 	{
 		if (m_captureList != null)
 		{
-			throw new ParserException (m_lineNum, "multiple %capture lines");
+			throw new ParserException (lineNumber, "multiple %capture lines");
 		}
 		m_captureList = tokenList;
-		m_captureLineNum = m_lineNum;
+		m_captureLineNum = lineNumber;
 	}
 
 	@Rules (rules = {

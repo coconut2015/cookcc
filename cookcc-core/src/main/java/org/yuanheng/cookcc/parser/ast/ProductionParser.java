@@ -109,6 +109,7 @@ public class ProductionParser extends ProductionScanner
 		@Lex (pattern = "['][^'\\\\\\r\\n][']", token = "SYMBOL"),
 		@Lex (pattern = "[']\\\\.[']", token = "SYMBOL"),
 		@Lex (pattern = "[']\\\\x([0-9a-fA-F]{1,2})[']", token = "SYMBOL"),
+		@Lex (pattern = "[']\\\\u([0-9a-fA-F]{4})[']", token = "SYMBOL"),
 		@Lex (pattern = "[']\\\\([0-9]{1,3})[']", token = "SYMBOL")
 	})
 	Symbol scanTerminal () throws ParserException

@@ -1,5 +1,7 @@
 [![CI](https://github.com/coconut2015/cookcc/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/coconut2015/cookcc/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/coconut2015/cookcc/branch/master/graph/badge.svg)](https://codecov.io/gh/coconut2015/cookcc)
+[![Maven Central](https://img.shields.io/maven-central/v/org.yuanheng.cookcc/cookcc)](https://central.sonatype.com/artifact/org.yuanheng.cookcc/cookcc)
+[![Java 8+](https://img.shields.io/badge/Java-8%2B-blue.svg)](https://coconut2015.github.io/cookcc/dev/getting-started/installation.html)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE-2.0.txt)
 
 # CookCC

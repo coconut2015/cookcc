@@ -57,5 +57,8 @@ apt_error BadTokenClass.java "BadTokenClass.java:6: error: Unknown token NUMBR."
 apt_error BadTokenName.java 'BadTokenName.java:10: error: Invalid token name PLUS$: Invalid character: $'
 apt_error BadIgnore.java "BadIgnore.java:19: error: Invalid character: #"
 
+# a syntax error in a rule
+apt_error BadRule.java "BadRule.java:14: error: Error on line 14: Unexpected end of the rule: A (B."
+
 rm -f Lexer.java Parser.java
 rm -f *.class

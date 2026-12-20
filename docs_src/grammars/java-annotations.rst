@@ -146,7 +146,8 @@ Tokens
 Mark an enum with ``@CookCCToken`` to declare the tokens. Every constant in
 it is a terminal. The enum can be nested in your class, or declared elsewhere
 and referenced with ``@CookCCOption (tokenClass = ...)``. If you only need a
-lexer, you can skip this section.
+lexer, you can skip this section. If no enum in your class has ``@CookCCToken``,
+the first one is used.
 
 ``@TokenGroup`` on a constant starts a new precedence level, and its ``type``
 sets the associativity: ``TokenType.LEFT``, ``TokenType.RIGHT`` or
@@ -466,7 +467,8 @@ Passing values
 ~~~~~~~~~~~~~~
 
 ``args`` lists the positions of the right-hand side symbols to pass to the
-method, separated by spaces or commas and starting from 1. Values are passed
+method, separated by white space or commas and starting from 1. A position that the
+right-hand side does not have is an error. Values are passed
 in the order listed:
 
 .. code-block:: java

@@ -62,15 +62,37 @@ class ClassVisitor
         return doc.getProperty (PROP_PUBLIC) == Boolean.TRUE;
     }
 
+    /**
+     * Gets the positions in the args of a @Rule.
+     *
+     * @param   args
+     *          the positions, separated by white space or commas.
+     * @return  the positions.
+     * @throws  IllegalArgumentException
+     *          if there is something other than a number above 0.
+     */
     static int[] getArgs (String args)
     {
-        String[] argv = args.split ("[ \\t,]");
+        String[] argv = args.split ("[\\s,]+");
         ArrayList<Integer> list = new ArrayList<Integer> ();
         for (String s : argv)
         {
             if (s == null || s.length () == 0)
                 continue;
-            list.add (Integer.parseInt (s));
+            int position;
+            try
+            {
+                position = Integer.parseInt (s);
+            }
+            catch (NumberFormatException ex)
+            {
+                position = 0;
+            }
+            if (position < 1)
+            {
+                throw new IllegalArgumentException ("Invalid args in @Rule: " + s + " is not the position of a symbol.  The first one is 1.");
+            }
+            list.add (position);
         }
         int[] returnArgv = new int[list.size ()];
         for (int i = 0; i < returnArgv.length; ++i)
@@ -538,12 +560,42 @@ class ClassVisitor
                     getParser ().setProperty (PROP_SUPPRESSING_UNCHECK_WARNING, Boolean.TRUE);
                 }
             }
-            buffer.append ("yyGetValue (").append (v).append (")");
+            // the code generator checks that the rule has this symbol
+            buffer.append ("$").append (v);
         }
         buffer.append (")");
 
         buffer.append (";");
         return buffer.toString ();
+    }
+
+    /**
+     * Finds the token enum in a class.
+     *
+     * @param   typeElem
+     *          the class.
+     * @return  the enum with @CookCCToken.  If there is none, it is the first enum, and null
+     *          if there are no enums.
+     */
+    private static Element findTokenEnum (TypeElement typeElem)
+    {
+        Element first = null;
+        for (Element childElem : typeElem.getEnclosedElements ())
+        {
+            if (childElem.getKind () != ElementKind.ENUM)
+            {
+                continue;
+            }
+            if (childElem.getAnnotation (CookCCToken.class) != null)
+            {
+                return childElem;
+            }
+            if (first == null)
+            {
+                first = childElem;
+            }
+        }
+        return first;
     }
 
     public void visit (CookCCOption option, TypeElement typeElem) throws IOException
@@ -557,6 +609,10 @@ class ClassVisitor
         String inputClass = typeElem.getQualifiedName ().toString ();
         m_doc.setProperty (PROP_INPUT, inputClass);
         TypeElement superClass = (TypeElement)((DeclaredType)typeElem.getSuperclass ()).asElement ();
+        if (superClass.getQualifiedName ().contentEquals ("java.lang.Object"))
+        {
+            throw new IllegalArgumentException (inputClass + " must extend the class to be generated.");
+        }
         m_doc.setProperty (PROP_OUTPUT, superClass.getQualifiedName ().toString ());
 
         if (superClass.getModifiers ().contains (Modifier.PUBLIC))
@@ -582,10 +638,12 @@ class ClassVisitor
         // try to get the class header
         m_doc.addCode ("classheader", generateClassHeader (m_parent.getJavaDoc (superClass)));
 
+        Element tokenEnum = findTokenEnum (typeElem);
+
         // now we can scan the enclosing elements
         for (Element childElem : typeElem.getEnclosedElements ())
         {
-            if (childElem.getKind () == ElementKind.ENUM)
+            if (childElem.equals (tokenEnum))
             {
                 if (m_doc.getProperty (PROP_TOKEN) == null)
                 {

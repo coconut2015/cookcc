@@ -87,6 +87,9 @@ public class CookCCProcessor implements Processor
     /** the documents whose output an earlier round already generated */
     private final Set<Document> m_generated = Collections.newSetFromMap (new IdentityHashMap<Document, Boolean> ());
 
+    /** there is an error in the -A options */
+    private boolean m_badOptions;
+
     public CookCCProcessor ()
     {
     }
@@ -384,13 +387,10 @@ public class CookCCProcessor implements Processor
      */
     private void assignTokensDoc (Collection<Document> docs)
     {
-        if (m_tokens.size () == 0)
-        {
-            return;
-        }
         HashSet<String> usedTokenClass = new HashSet<String> ();
-        for (Document doc : docs)
+        for (Iterator<Document> iter = docs.iterator (); iter.hasNext ();)
         {
+            Document doc = iter.next ();
             if (doc.hasTokens ())
                 continue;
             // check if the user specified a token class
@@ -400,7 +400,13 @@ public class CookCCProcessor implements Processor
                 Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
                 if (tokensDocs == null)
                 {
+                    if (m_tokens.isEmpty () && m_elementUtils.getTypeElement (cl) != null)
+                    {
+                        // a lexer can use a compiled enum, whose tokens are not known here
+                        continue;
+                    }
                     error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
+                    iter.remove ();
                     continue;
                 }
                 addTokens (doc, tokensDocs);
@@ -538,6 +544,7 @@ public class CookCCProcessor implements Processor
         catch (Exception ex)
         {
             // such as an invalid -A option value
+            m_badOptions = true;
             String message = ex.getMessage ();
             error (message == null ? ex.toString () : message);
         }
@@ -602,6 +609,11 @@ public class CookCCProcessor implements Processor
         {
             // the options were set up for this thread in init ()
             Main.endRun ();
+            return false;
+        }
+        if (m_badOptions)
+        {
+            // already reported; the output would not be what the user asked for
             return false;
         }
         try

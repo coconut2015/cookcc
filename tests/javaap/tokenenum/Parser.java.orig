@@ -1,0 +1,5 @@
+import org.yuanheng.cookcc.CookCCByte;
+
+abstract class Parser extends CookCCByte
+{
+}

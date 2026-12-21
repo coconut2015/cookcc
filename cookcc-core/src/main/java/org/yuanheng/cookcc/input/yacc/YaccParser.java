@@ -546,9 +546,13 @@ public class YaccParser extends YaccLexer
 		return token;
 	}
 
-	@Rule (lhs = "start", rhs = "START TOKEN", args = "2")
-	void parseStart (String start)
+	@Rule (lhs = "start", rhs = "START TOKEN", args = "1 2")
+	void parseStart (Integer lineNumber, String start)
 	{
+		if (m_parser.getStart () != null)
+		{
+			throw new ParserException (lineNumber, "%start is given more than once");
+		}
 		m_parser.setStart (start);
 	}
 

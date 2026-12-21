@@ -29,6 +29,9 @@ Directives such as ``%token`` and ``%start`` can be indented, and several can be
 one line. An unknown directive at the beginning of a line is ignored with a
 warning. Anywhere else, it is an error.
 
+``%start`` can be given only once. A second ``%start``, even for the same
+symbol, is an error.
+
 Code sections
 -------------
 

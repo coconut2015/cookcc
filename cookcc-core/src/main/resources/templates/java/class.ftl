@@ -642,8 +642,9 @@ ${generated}
 		position.set (_yyEnd);
 		position.next = _yyNextInput;
 		states[2] = position;
-		_yyEnd.set (new YYPosition (name));
-		_yyNextInput = null;
+		// _yyEnd stays the end of the current token; the next one starts in
+		// the new input
+		_yyNextInput = new YYPosition (name);
 </#if>
 
 		if (_yyInputStack == null)
@@ -805,8 +806,9 @@ ${generated}
 		position.set (_yyEnd);
 		position.next = _yyNextInput;
 		states[2] = position;
-		_yyEnd.set (new YYPosition (name));
-		_yyNextInput = null;
+		// _yyEnd stays the end of the current token; the next one starts in
+		// the new input
+		_yyNextInput = new YYPosition (name);
 </#if>
 
 		if (_yyInputStack == null)
@@ -979,6 +981,32 @@ ${generated}
 		}
 	}
 
+	// Starts the next token where the last one ended, or at an input that
+	// starts there.
+	private void yyStartToken ()
+	{
+		while (_yyNextInput != null && _yyNextInput.distance == 0)
+		{
+			_yyEnd.set (_yyNextInput);
+			_yyNextInput = _yyNextInput.next;
+		}
+		_yyStart.set (_yyEnd);
+	}
+
+<#if positions>
+	// Where the next token starts.
+	private YYPosition yyNextStart ()
+	{
+		yyFindEnd ();
+		YYPosition position = _yyEnd;
+		for (YYPosition input = _yyNextInput; input != null && input.distance == 0; input = input.next)
+		{
+			position = input;
+		}
+		return position.copy ();
+	}
+
+</#if>
 	// Computes _yyEnd for the last time.  Called before the buffer changes and
 	// before the next token.
 	private void yyEndToken ()
@@ -1025,17 +1053,13 @@ ${generated}
 	}
 
 	// Removes the inputs that start within the next length characters, which
-	// yyAdvance () went over.  If one starts right after them, it is where the
-	// next token starts.
+	// yyAdvance () went over.  One that starts right after them stays, with
+	// distance 0, for yyStartToken ().
 	private void yyEnterInputs (int length)
 	{
-		while (_yyNextInput != null && _yyNextInput.distance <= length)
+		while (_yyNextInput != null && _yyNextInput.distance < length)
 		{
 			length -= _yyNextInput.distance;
-			if (length == 0)
-			{
-				_yyEnd.set (_yyNextInput);
-			}
 			_yyNextInput = _yyNextInput.next;
 		}
 		if (_yyNextInput != null)
@@ -1570,7 +1594,13 @@ ${generated}
 			_yyInputStack.clear ();
 
 <#if lexer.position>
-		_yyStart.set (new YYPosition (_yyEnd.name));
+		// the buffer is empty, so the current input is the last one set
+		String name = _yyEnd.name;
+		for (YYPosition input = _yyNextInput; input != null; input = input.next)
+		{
+			name = input.name;
+		}
+		_yyStart.set (new YYPosition (name));
 		_yyEnd.set (_yyStart);
 		_yyNextInput = null;
 		_yyTokenOpen = false;
@@ -1880,7 +1910,7 @@ ${generated}
 				_yyTokenUnchecked = true;
 </#if>
 <#if lexer.position>
-				_yyStart.set (_yyEnd);
+				yyStartToken ();
 				_yyTokenOpen = true;
 				_yyTokenNewLine = false;
 </#if>
@@ -2180,7 +2210,7 @@ ${generated}
 			_yyTokenUnchecked = true;
 </#if>
 <#if lexer.position>
-			_yyStart.set (_yyEnd);
+			yyStartToken ();
 			_yyTokenOpen = true;
 			_yyTokenNewLine = false;
 </#if>
@@ -2401,8 +2431,7 @@ ${generated}
 <#if positions>
 		{
 			YYParserState cc_first = new YYParserState ();
-			yyFindEnd ();
-			cc_first.start = _yyEnd.copy ();
+			cc_first.start = yyNextStart ();
 			cc_first.end = cc_first.start;
 			cc_stateStack.add (cc_first);
 		}

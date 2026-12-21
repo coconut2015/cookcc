@@ -8,6 +8,8 @@
 				String name = yyText ().substring (9);
 				print ("INCLUDE");
 				yyPushInput (open (name), name);
+				// the token keeps its position
+				print ("PUSHED");
 			</action>
 		</rule>
 		<rule>

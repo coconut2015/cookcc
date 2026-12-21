@@ -98,6 +98,13 @@ the line number did not increase and ``^`` did not match.
 If your actions made up for this, for example by adding to the line number, take
 that code out. A call of ``setBOL (true)`` before the ``return`` does no harm.
 
+The :ref:`warning about patterns that span lines <lexer-warnings-multiline>`
+now lists exactly the patterns that can match more text after a ``\n``.
+Before, it also listed some that only end with a ``\n``, such as ``.|\n``, and
+missed some that span lines, depending on the other patterns. A grammar may
+get the warning for a pattern that it did not warn about before, or lose it
+for one that it did: the new list is the one to go by.
+
 Actions
 -------
 

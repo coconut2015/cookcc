@@ -38,7 +38,7 @@ import org.yuanheng.cookcc.input.xml.XmlParser;
 /**
  * Tests the lexer DFA construction and its analysis: DFA minimization,
  * patterns that can never match, states that do not cover all characters,
- * backup, and errors in patterns.
+ * backup, patterns that span lines in line mode, and errors in patterns.
  *
  * @author  Heng Yuan
  */
@@ -57,7 +57,15 @@ public class LexerConstructionTest
      */
     private Lexer build (String... patterns) throws Exception
     {
-        StringBuilder xml = new StringBuilder ("<?xml version=\"1.0\"?>\n<cookcc>\n<lexer>\n");
+        return build (false, patterns);
+    }
+
+    /**
+     * Builds a lexer with one rule per pattern, all in the INITIAL state.
+     */
+    private Lexer build (boolean lineMode, String... patterns) throws Exception
+    {
+        StringBuilder xml = new StringBuilder ("<?xml version=\"1.0\"?>\n<cookcc>\n<lexer linemode=\"" + lineMode + "\">\n");
         xml.append ("<shortcut name=\"digit\">[0-9]</shortcut>\n");
         for (String pattern : patterns)
             xml.append ("<rule><pattern><![CDATA[").append (pattern).append ("]]></pattern><action>return 1;</action></rule>\n");
@@ -114,6 +122,31 @@ public class LexerConstructionTest
     {
         Lexer lexer = build ("abc", "[a-z]+");
         Assertions.assertTrue (patterns (lexer.getUnusedPatterns ()).isEmpty ());
+    }
+
+    @Test
+    public void testPatternsThatSpanLines () throws Exception
+    {
+        // [^a] and . can be a '\n', and the trailing context counts too
+        Lexer lexer = build (true, "a\\nb", "[^a]a", "(a|\\n)+b", "c/\\nd", "e\\n$", "f\\n(g)?", "[^h]\\n\\n");
+        Assertions.assertEquals (Arrays.asList ("a\\nb", "[^a]a", "(a|\\n)+b", "c/\\nd", "e\\n$", "f\\n(g)?", "[^h]\\n\\n"),
+                                 patterns (lexer.getMultiLinePatterns ()));
+    }
+
+    @Test
+    public void testPatternsThatEndAtTheEndOfALine () throws Exception
+    {
+        // a '\n' at the end, as the trailing context or not, keeps the text on one line
+        Lexer lexer = build (true, "a\\n", "\\n", "b$", "c/\\n", "(d\\n)?", ".|\\n", "[^\\n]+", "x\\n?");
+        Assertions.assertTrue (patterns (lexer.getMultiLinePatterns ()).isEmpty ());
+        // nor the default rule, which matches a '\n' too
+        Assertions.assertTrue (patterns (build (true, "[a-z]").getMultiLinePatterns ()).isEmpty ());
+    }
+
+    @Test
+    public void testPatternsThatSpanLinesWithoutLineMode () throws Exception
+    {
+        Assertions.assertTrue (patterns (build (false, "a\\nb", "[^a]a").getMultiLinePatterns ()).isEmpty ());
     }
 
     @Test

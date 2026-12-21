@@ -168,6 +168,20 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
         m_options.registerOptionHandler (m_noGeneratedOption);
     }
 
+    /**
+     * Rejects the full lexer table for a Unicode lexer.  It has 65537 entries
+     * for each state, so even small grammars give megabytes of Java code, and
+     * larger ones exceed the limits of a class file.  ecs is about as fast in Java.
+     */
+    @Override
+    protected void checkLexerTable (String table, boolean unicode)
+    {
+        if (unicode && "full".equals (table))
+        {
+            throw new IllegalArgumentException ("invalid lexer table: full.  A Unicode lexer in Java cannot use the full table; use ecs or compressed.");
+        }
+    }
+
     private void generateTemplateOutput (Document doc, File file) throws Exception
     {
         if (doc.getLexer () == null && doc.getParser () == null)

@@ -94,8 +94,8 @@ public class PremulTableTest
     }
 
     /**
-     * The ecs and byte full lexers use the flat table; a Unicode full lexer
-     * keeps one array per state, since its flat table would need int[].
+     * The ecs and full lexers use the flat table.  Java code is not generated
+     * for a Unicode full lexer.
      */
     @Test
     public void testGeneratedCode () throws Exception
@@ -112,9 +112,8 @@ public class PremulTableTest
         Assertions.assertTrue (code.contains ("next = premul ("));
         Assertions.assertFalse (code.contains ("char[][]"));
 
-        code = generateTable ("full", "-unicode");
-        Assertions.assertFalse (code.contains ("premul"));
-        Assertions.assertTrue (code.contains ("char[][] next"));
+        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> generateTable ("full", "-unicode"));
+        Assertions.assertEquals ("invalid lexer table: full.  A Unicode lexer in Java cannot use the full table; use ecs or compressed.", ex.getMessage ());
     }
 
     private String generateTable (String table, String... extra) throws Exception

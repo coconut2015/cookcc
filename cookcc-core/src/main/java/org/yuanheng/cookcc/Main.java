@@ -724,7 +724,7 @@ public class Main
      *          the exception.
      * @return  true if the exception is a user error.
      */
-    static boolean isUserError (Throwable t)
+    public static boolean isUserError (Throwable t)
     {
         return t instanceof CookCCException ||
             t instanceof CCLException ||

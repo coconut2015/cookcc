@@ -17,7 +17,8 @@ Lexer tables
      - Description
    * - ``full``
      - One row per state with an entry for every character. The fastest
-       lookups, but very large, especially for 16-bit characters.
+       lookups, but very large, especially for 16-bit characters. Java code
+       cannot use it for 16-bit characters: see below.
    * - ``ecs``
      - Characters that always behave the same are merged into *equivalence
        classes*, and the table has one entry per class. Much smaller than
@@ -28,7 +29,13 @@ Lexer tables
        the smallest, at some cost in speed. The default for Java annotation
        grammars.
 
-Both 8-bit and 16-bit (``unicode``) lexers are supported in every format.
+Both 8-bit and 16-bit (``unicode``) lexers are supported in every format, with
+one exception: Java code for a 16-bit lexer cannot use ``full``, and CookCC
+reports an error. A row has 65537 entries there, so even a small lexer gives
+megabytes of Java code, and a larger one does not fit in a class file. Use
+``ecs``, which is about as fast in Java, or ``compressed``. Other outputs, such
+as :doc:`XTX <../output/xtx>` and ``-lang plain``, can still use ``full`` for
+16-bit lexers.
 
 Parser tables
 -------------

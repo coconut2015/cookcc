@@ -162,8 +162,8 @@ Contains the shortcuts and rules of the lexer. All attributes are optional.
    * - ``table``
      - ``ecs``
      - Table format: ``full``, ``ecs`` or ``compressed``. The
-       ``-lexertable`` option overrides it. See
-       :doc:`../reference/table-formats`.
+       ``-lexertable`` option overrides it. Java code for a Unicode lexer
+       cannot use ``full``. See :doc:`../reference/table-formats`.
    * - ``linemode``
      - ``false``
      - Match one line at a time; see :ref:`lexer-line-mode`.

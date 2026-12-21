@@ -36,6 +36,12 @@ WORK=`mktemp -d`
 trap "rm -rf $WORK" EXIT
 
 for table in ecs full compressed; do
+	# Java code for a Unicode lexer cannot use the full table
+	if [ $table = full ]; then
+		case " $OPTS_A $OPTS_B " in
+		*" -unicode "*) continue ;;
+		esac
+	fi
 	rm -rf "$WORK"/*
 	mkdir -p "$WORK/gen/a" "$WORK/gen/b" "$WORK/classes"
 	for v in a b; do

@@ -37,6 +37,26 @@ function apt_error_lines ()
 	rm -f ccoutput
 }
 
+# Like apt_error, but the output must be the error alone, without a stack
+# trace after it.
+function apt_error_only ()
+{
+	local v=$1
+	local expected=$2
+	echo testing $v
+	"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . $v > ccoutput 2>&1
+	local code=$?
+	if [ $code -ne 1 ]; then
+		cat ccoutput
+		testerror "$v (exit code $code)"
+	fi
+	if [ "$(tr -d '\r' < ccoutput | grep -c '^\s*at ')" != "0" ] || [ "$(grep -c "error:" ccoutput)" != "1" ] || ! grep -qF "$expected" ccoutput; then
+		cat ccoutput
+		testerror $v
+	fi
+	rm -f ccoutput
+}
+
 cp Lexer.java.orig Lexer.java
 cp Parser.java.orig Parser.java
 
@@ -72,6 +92,10 @@ apt_error BadTokenName.java 'BadTokenName.java:10: error: Invalid token name PLU
 apt_error BadIgnore.java "BadIgnore.java:19: error: Invalid character: #"
 # a token in @Ignore that a rule uses, reported at that rule
 apt_error BadIgnoreUsed.java "BadIgnoreUsed.java:16: error: Error on line 16: SPACE is in the ignore list, so it cannot be used in a rule."
+
+# a table name that is not known, and the full table for a Unicode lexer
+apt_error_only BadLexerTable.java "BadLexerTable.java:4: error: invalid lexer table: bad.  Valid choices are ecs, full, compressed."
+apt_error_only BadUnicodeFull.java "BadUnicodeFull.java:4: error: invalid lexer table: full.  A Unicode lexer in Java cannot use the full table; use ecs or compressed."
 
 # a syntax error in a rule
 apt_error BadRule.java "BadRule.java:14: error: Error on line 14: Unexpected end of the rule: A (B."

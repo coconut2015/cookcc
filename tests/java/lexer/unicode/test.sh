@@ -32,8 +32,16 @@ do
 	clean
 done
 
+# Java code for a Unicode lexer cannot use the full table
+v=fulltable.xcc
+echo testing $v
+"$java" $COOKCC_JVM_OPTS -jar "${COOKCC}" $v > ccoutput 2>&1 && testerror "$v (no error)"
+[ "$(cat ccoutput)" = "error: invalid lexer table: full.  A Unicode lexer in Java cannot use the full table; use ecs or compressed." ] || { cat ccoutput; testerror $v; }
+rm -f ccoutput
+[ -e Lexer.java ] && testerror "$v (Lexer.java)"
+
 v=wholechars.xcc
-for table in ecs full compressed
+for table in ecs compressed
 do
 	for eob in on off
 	do

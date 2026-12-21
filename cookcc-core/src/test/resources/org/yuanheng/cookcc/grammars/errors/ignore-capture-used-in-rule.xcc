@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 16: COMMENT is in the ignore list, so it cannot be used in a rule. -->
+<!-- a captured token -->
+<cookcc>
+	<tokens>A B WS COMMENT</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>return A;</action>
+		</rule>
+	</lexer>
+	<parser>
+		<ignore list="WS COMMENT" capture="COMMENT"/>
+		<grammar rule="s">
+			<rhs>A</rhs>
+			<rhs>A COMMENT</rhs>
+		</grammar>
+	</parser>
+</cookcc>

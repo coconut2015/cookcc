@@ -20,3 +20,5 @@ E9.y :
 error: Error: terminal '\0' is out of range.
 E10.y :
 error: [8]: invalid character: (
+E11.y :
+error: Error on line 9: SPACE is in the ignore list, so it cannot be used in a rule.

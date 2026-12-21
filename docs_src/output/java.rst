@@ -204,7 +204,24 @@ To read from another input for a while, such as a file named in an
 ``#include``, call ``yyPushInput (InputStream)``. ``yyPopInput ()`` returns to
 the previous input, and ``yyInputStackSize ()`` tells how many inputs are
 saved. With the ``position`` option, inputs can have names; see
-:ref:`lexer-positions`. See the `push input test
+:ref:`lexer-positions`.
+
+Switching inputs does not change whether ``^`` matches at the next token, so
+after ``#include file`` on a line of its own, ``^`` does not match at the start
+of ``file``. The action that switches decides:
+
+.. code-block:: java
+
+   yyPushInput (new FileInputStream (name));
+   setBOL (true);      // ^ matches at the start of the included file
+
+After ``yyPopInput ()``, ``^`` depends on the last token of the included
+file in the same way. To choose, pop the input in the ``<<EOF>>`` action and
+call ``setBOL (false)`` after it if the rest of the old line follows, or
+``setBOL (true)`` if the old input goes on at a new line. ``setBOL ()`` is only
+generated if a pattern uses ``^`` or ``bol`` is on.
+
+See the `push input test
 <https://github.com/coconut2015/cookcc/blob/master/tests/java/lexer/pushinput/pushinput.xcc>`__.
 
 .. _java-unicode:

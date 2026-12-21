@@ -227,6 +227,8 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
   code that ``javac`` rejected even for small grammars (``constant string too long``).
   Use ``ecs``, which is about as fast in Java, or ``compressed``.
   See :doc:`table-formats`.
+- ``%start`` given more than once in a yacc file. The last one was used, without a
+  message. Keep only the ``%start`` you want.
 
 An error in a list of tokens, such as an unknown escape, is reported as well;
 before, the tokens of the list were lost without a message.

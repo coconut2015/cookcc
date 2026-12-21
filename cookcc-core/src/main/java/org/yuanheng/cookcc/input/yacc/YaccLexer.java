@@ -1076,7 +1076,7 @@ abstract class YaccLexer
 				case 17:	// start : START TOKEN
 
 				{
-					m_this.parseStart ((java.lang.String)yyGetValue (2));
+					m_this.parseStart ((java.lang.Integer)yyGetValue (1), (java.lang.String)yyGetValue (2));
 				}
 				case 52: break;
 				case 18:	// ignore : IGNORE tokenList

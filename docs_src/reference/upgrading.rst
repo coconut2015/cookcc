@@ -119,6 +119,10 @@ Actions
   <java-input-stack>` one at a time. Before, it could leave several at once and call
   ``yyWrap ()`` before it matched the rest of an input, so that
   ``yyInputStackSize ()`` and ``getInput ()`` were wrong.
+- ``setBOL ()`` called in ``yyWrap ()``, such as after ``yyPopInput ()``, decides
+  whether ``^`` matches at the next token, as it does in an action. Before, it
+  did nothing: the last token of the included file decided. If your ``yyWrap ()``
+  calls ``setBOL ()``, check that it gives the value you want there.
 
 Grammars
 --------

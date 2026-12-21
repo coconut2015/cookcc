@@ -525,6 +525,12 @@ ${generated}
 	private boolean _yyBOL = true;
 	// whether the action of the last token called setBOL ()
 	private boolean _yyBOLSet;
+	// whether setBOL () was called, so that a call from yyWrap () is noticed
+	private boolean _yyBOLCalled;
+	// whether yyWrap () called setBOL () for the first token after the switch,
+	// and the value it gave
+	private boolean _yyWrapBOLSet;
+	private boolean _yyWrapBOL;
 </#if>
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
@@ -1113,6 +1119,7 @@ ${generated}
 	public void setBOL (boolean bol)
 	{
 		_yyIsNextBOL = bol;
+		_yyBOLCalled = true;
 		// before the first token, or when the last one was checked, there is nothing to keep it from
 		_yyBOLSet = _yyTokenUnchecked;
 	}
@@ -1468,7 +1475,7 @@ ${generated}
 </#if>
 		}
 	<#if lexer.yywrap>
-		else if (readSize < 0 && !yyWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
+		else if (readSize < 0 && !yyCallWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
 		{
 			// yyWrap () may have restored characters into the buffer, such as
 			// the ones yyPopInput () brings back after an include.  Use them
@@ -1480,6 +1487,30 @@ ${generated}
 		return readSize >= 0;
 	}
 
+<#if lexer.yywrap>
+	// Calls yyWrap ().  A setBOL () call in it is for the first token after the
+	// switch, which may come after the token that is being matched.
+	private boolean yyCallWrap () throws IOException
+	{
+<#if lexer.bol>
+		boolean nextBOL = _yyIsNextBOL;
+		boolean bolSet = _yyBOLSet;
+		_yyBOLCalled = false;
+		boolean done = yyWrap ();
+		if (_yyBOLCalled)
+		{
+			_yyWrapBOLSet = true;
+			_yyWrapBOL = _yyIsNextBOL;
+		}
+		_yyIsNextBOL = nextBOL;
+		_yyBOLSet = bolSet;
+		return done;
+<#else>
+		return yyWrap ();
+</#if>
+	}
+
+</#if>
 	/**
 	 * Reset the internal buffer.
 	 */
@@ -1610,6 +1641,7 @@ ${generated}
 		_yyIsNextBOL = true;
 		_yyBOL = true;
 		_yyBOLSet = false;
+		_yyWrapBOLSet = false;
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
@@ -1909,6 +1941,16 @@ ${generated}
 <#if lexer.bol || lexer.lineMode>
 				_yyTokenUnchecked = true;
 </#if>
+<#if lexer.bol && lexer.yywrap>
+				if (_yyWrapBOLSet)
+				{
+					// yyWrap () was called while this token was matched, so its
+					// setBOL () is for the next token
+					_yyIsNextBOL = _yyWrapBOL;
+					_yyBOLSet = true;
+					_yyWrapBOLSet = false;
+				}
+</#if>
 <#if lexer.position>
 				yyStartToken ();
 				_yyTokenOpen = true;
@@ -1931,8 +1973,14 @@ ${generated}
 						if (cc_atEnd && yyRefreshBuffer ())
 						{
 <#if lexer.bol>
-							// keep the BOL status of this token
+							// keep the BOL status of this token, unless yyWrap ()
+							// set it for this token, which has no characters yet
 							_yyIsNextBOL = _yyBOL;
+							if (_yyWrapBOLSet && matchedLength == 1)
+							{
+								_yyIsNextBOL = _yyWrapBOL;
+								_yyWrapBOLSet = false;
+							}
 </#if>
 							continue cc_token;
 						}
@@ -2143,6 +2191,21 @@ ${generated}
 					buffer = _yyBuffer;
 					internalBufferEnd = _yyBufferEnd;
 					lookahead = _yyMatchStart + lookPos;
+<#if lexer.bol && lexer.yywrap>
+					if (_yyWrapBOLSet && lookPos == 0)
+					{
+						// yyWrap () set the BOL status of this token, which has
+						// no characters yet
+						_yyBOL = _yyWrapBOL;
+						_yyWrapBOLSet = false;
+	<#if lexer.bolStates>
+						cc_matchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+		<#if lexer.backup>
+						cc_backupMatchedState = cc_matchedState;
+		</#if>
+	</#if>
+					}
+</#if>
 					if (! refresh)
 					{
 						// <<EOF>>
@@ -2208,6 +2271,16 @@ ${generated}
 
 <#if lexer.bol || lexer.lineMode>
 			_yyTokenUnchecked = true;
+</#if>
+<#if lexer.bol && lexer.yywrap>
+			if (_yyWrapBOLSet)
+			{
+				// yyWrap () was called while this token was matched, so its
+				// setBOL () is for the next token
+				_yyIsNextBOL = _yyWrapBOL;
+				_yyBOLSet = true;
+				_yyWrapBOLSet = false;
+			}
 </#if>
 <#if lexer.position>
 			yyStartToken ();

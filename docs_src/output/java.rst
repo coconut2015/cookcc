@@ -216,9 +216,13 @@ of ``file``. The action that switches decides:
    setBOL (true);      // ^ matches at the start of the included file
 
 After ``yyPopInput ()``, ``^`` depends on the last token of the included
-file in the same way. To choose, pop the input in the ``<<EOF>>`` action and
-call ``setBOL (false)`` after it if the rest of the old line follows, or
-``setBOL (true)`` if the old input goes on at a new line. ``setBOL ()`` is only
+file in the same way. To choose, call ``setBOL (false)`` after it, in
+``yyWrap ()`` or in the ``<<EOF>>`` action, if the rest of the old line follows,
+or ``setBOL (true)`` if the old input goes on at a new line. A call in
+``yyWrap ()`` is for the first token of the old input, also when the end of the
+file is reached while the lexer looks past its last token. When a token goes on
+from the end of the included file into the old input, it is for the token after
+that one. ``setBOL ()`` is only
 generated if a pattern uses ``^`` or ``bol`` is on.
 
 See the `push input test

@@ -53,10 +53,15 @@ character (``a+/b+``), or put a rule first that wins at those places, such as
 ``b+`` in this `example
 <https://github.com/coconut2015/cookcc/tree/master/tests/java/lexer/vartrail/emptyhead.xcc>`__.
 
+.. _lexer-warnings-multiline:
+
 Multi-line patterns in line mode
 --------------------------------
 
 In :ref:`line mode <lexer-line-mode>`, patterns that span lines cannot
-match. Fix this warning first: until it is fixed, the other warnings may not
-be accurate.
+match. CookCC lists each pattern that can match more text after a ``\n``,
+counting its trailing context, such as ``a\nb``, ``a/\nb`` and ``[^a]a``
+(``[^a]`` can be a ``\n``). A pattern that can only end with a ``\n``, such
+as ``a\n`` or ``a$``, is fine. Fix this warning first: until it is fixed, the
+other warnings may not be accurate.
 `Examples <https://github.com/coconut2015/cookcc/tree/master/tests/java/lexer/linemode>`__.

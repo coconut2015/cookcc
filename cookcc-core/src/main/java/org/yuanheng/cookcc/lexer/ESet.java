@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,6 @@ class ESet implements Comparable<ESet>
 {
     private final Set<NFA> m_set = NFA.getSortedSet ();
     private int m_stateId;
-    private boolean m_eol;
 
     public ESet ()
     {
@@ -96,26 +95,5 @@ class ESet implements Comparable<ESet>
             nfa.toString (buffer);
         }
         return buffer.toString ();
-    }
-
-    /**
-     * Is this state reached by '\n' character?
-     * 
-     * @return  Indicates whether or not this state is reached via '\n' character.
-     */
-    public boolean isEol ()
-    {
-        return m_eol;
-    }
-
-    /**
-     * Sets whether or not this state is reached via '\n' character.
-     * 
-     * @param   eol
-     *          whether or not this state is reached via '\n' character.
-     */
-    public void setEol (boolean eol)
-    {
-        m_eol = eol;
     }
 }

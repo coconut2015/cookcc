@@ -152,6 +152,12 @@ public class LexerPositionTest
         return (List<Object[]>)lexer.getField ("tokens");
     }
 
+    @SuppressWarnings ("unchecked")
+    private static List<Object[]> getAfter (GeneratedCode lexer) throws Exception
+    {
+        return (List<Object[]>)lexer.getField ("after");
+    }
+
     /**
      * Gets the current token from the lexer in the form that the grammar records it.
      */
@@ -251,6 +257,8 @@ public class LexerPositionTest
         // the characters left, each with its input and offset
         ArrayDeque<Object[]> chars = new ArrayDeque<Object[]> ();
         pushInput (chars, MAIN);
+        List<Object[]> after = getAfter (lexer);
+        int changes = 0;
         for (Object[] token : getTokens (lexer))
         {
             String text = (String)token[7];
@@ -270,6 +278,12 @@ public class LexerPositionTest
                 end = position (name, offset + 1);
             }
             Assertions.assertEquals (start + end, toString (token), text + " in " + m_inputs);
+            if (text.length () > 2 && text.startsWith ("#"))
+            {
+                // changing the input in the action does not change the position
+                // of the token
+                Assertions.assertEquals (start + end, toString (after.get (changes++)), text + " in " + m_inputs);
+            }
 
             if (text.length () > 2 && text.startsWith ("#") && !"#end;".equals (text))
             {
@@ -277,6 +291,7 @@ public class LexerPositionTest
             }
         }
         Assertions.assertTrue (chars.isEmpty ());
+        Assertions.assertEquals (after.size (), changes);
     }
 
     private static String randomText (Random random, String... more)
@@ -380,6 +395,25 @@ public class LexerPositionTest
         lexer.call ("yyLex");
         lexer.call ("reset");
         Assertions.assertEquals ("main 1 1 0 1 1 0 ", currentToken (lexer));
+    }
+
+    @Test
+    public void testResetAfterSetInput () throws Exception
+    {
+        // the characters still in the buffer are from the old input, and reset ()
+        // drops them
+        GeneratedCode lexer = lexer ();
+        setInput (lexer, "ab cd", "first");
+        Assertions.assertEquals (1, lexer.call ("yyLex"));
+        setInput (lexer, "\nef", "second");
+        lexer.call ("reset");
+        Assertions.assertEquals ("second 1 1 0 1 1 0 ", currentToken (lexer));
+        Assertions.assertEquals (1, lexer.call ("yyLex"));
+        Assertions.assertEquals ("second 2 1 1 2 3 3 ", currentToken (lexer));
+
+        // with no new input, the name stays
+        lexer.call ("reset");
+        Assertions.assertEquals ("second 1 1 0 1 1 0 ", currentToken (lexer));
     }
 
     @Test

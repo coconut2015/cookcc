@@ -16,8 +16,10 @@
 package org.yuanheng.cookcc.lexer;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -124,6 +126,85 @@ class NFA implements Comparable<NFA>
             if (nfa.next2 != null)
             {
                 todo.push (nfa.next2);
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks if a text that this NFA matches can go on after a '\n', counting
+     * the trailing context.  In line mode such a text cannot match, since
+     * the lexer stops at the end of each line.
+     *
+     * @return  true if this NFA can take a character after a '\n' and then
+     *          reach its accept state.
+     */
+    boolean spansLines ()
+    {
+        // phase 0: no '\n' yet; 1: right after a '\n'; 2: a character after it
+        List<ArrayDeque<NFA>> todo = new ArrayList<ArrayDeque<NFA>> ();
+        for (int phase = 0; phase < 3; ++phase)
+        {
+            todo.add (new ArrayDeque<NFA> ());
+        }
+        todo.get (0).push (this);
+        for (int phase = 0; phase < 3; ++phase)
+        {
+            IdentityHashMap<NFA, NFA> visited = new IdentityHashMap<NFA, NFA> ();
+            ArrayDeque<NFA> current = todo.get (phase);
+            while (!current.isEmpty ())
+            {
+                NFA nfa = current.pop ();
+                if (visited.put (nfa, nfa) != null)
+                {
+                    continue;
+                }
+                if (nfa.thisChar == EPSILON)
+                {
+                    if (phase == 2 && nfa.isAccept ())
+                    {
+                        return true;
+                    }
+                    if (nfa.next != null)
+                    {
+                        current.push (nfa.next);
+                    }
+                    if (nfa.next2 != null)
+                    {
+                        current.push (nfa.next2);
+                    }
+                }
+                else if (nfa.next != null && (nfa.thisChar >= 0 || (nfa.thisChar == ISCCL && hasChar (nfa.charSet, -1))))
+                {
+                    if (phase > 0)
+                    {
+                        todo.get (2).push (nfa.next);
+                    }
+                    else
+                    {
+                        if (nfa.thisChar == '\n' || (nfa.thisChar == ISCCL && nfa.charSet['\n']))
+                        {
+                            todo.get (1).push (nfa.next);
+                        }
+                        if (nfa.thisChar == ISCCL ? hasChar (nfa.charSet, '\n') : nfa.thisChar != '\n')
+                        {
+                            current.push (nfa.next);
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // whether the set has a character other than the one given
+    private static boolean hasChar (boolean[] charSet, int except)
+    {
+        for (int i = 0; i < charSet.length; ++i)
+        {
+            if (charSet[i] && i != except)
+            {
+                return true;
             }
         }
         return false;

@@ -21,6 +21,7 @@
 					getInput ().close ();
 					yyPopInput ();
 				}
+				after.add (position (null));
 			</action>
 		</rule>
 		<rule>
@@ -29,8 +30,9 @@
 				token ();
 				String name = yyText ().substring (1, yyLength () - 1);
 				yyPushInput (open (new File (dir, name).getPath ()), name);
-				// the start of the token is still available
+				// the position of the token is still available
 				starts.add (yyInputName () + ":" + yyLine () + ":" + yyColumn ());
+				after.add (position (null));
 			</action>
 		</rule>
 		<rule>
@@ -66,13 +68,21 @@
 		/** the recorded tokens: name, line, column, offset, end line, end column, end offset, text */
 		public final java.util.List&lt;Object[]&gt; tokens = new java.util.ArrayList&lt;Object[]&gt; ();
 		public final java.util.List&lt;String&gt; starts = new java.util.ArrayList&lt;String&gt; ();
+		/** the position of each "#name;" and "#end;" token after its action changed the input, without the text */
+		public final java.util.List&lt;Object[]&gt; after = new java.util.ArrayList&lt;Object[]&gt; ();
 		public File dir;
 
 		private void token ()
 		{
 			String text = yyText ();
-			tokens.add (new Object[] { yyInputName (), yyLine (), yyColumn (), yyOffset (),
-				yyEndLine (), yyEndColumn (), yyEndOffset (), text == null ? "" : text });
+			tokens.add (position (text == null ? "" : text));
+		}
+
+		// yyText () cannot be called after the input changed
+		private Object[] position (String text)
+		{
+			return new Object[] { yyInputName (), yyLine (), yyColumn (), yyOffset (),
+				yyEndLine (), yyEndColumn (), yyEndOffset (), text };
 		}
 
 		protected boolean yyWrap () throws IOException

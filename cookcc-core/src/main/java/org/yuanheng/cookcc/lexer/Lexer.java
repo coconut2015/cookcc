@@ -111,7 +111,6 @@ public class Lexer
     private final boolean m_eob;
     private int[] m_nul;
 
-    public Set<Integer> m_multiLineSet;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_multiLinePatterns;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_backupPatterns;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_unusedPatterns;
@@ -430,7 +429,7 @@ public class Lexer
 
                 m_beginLocations[i] = m_dfaStates.size ();
 
-                buildDFA (startSet, bolSet, lineMode, lexerStates[i].getName ());
+                buildDFA (startSet, bolSet, lexerStates[i].getName ());
 
                 // check shadowed patterns for each state
                 // we do it here because some rules may be used in multiple states
@@ -442,10 +441,9 @@ public class Lexer
                         int caseValue = pattern.getCaseValue ();
 
                         // check multi-line patterns in line mode
-                        if (lineMode &&
-                            m_multiLineSet != null)
+                        if (lineMode && !pattern.isInternal ())
                         {
-                            if (m_multiLineSet.contains (caseValue))
+                            if (((NFA)pattern.getProperty (PROP_NFA)).spansLines ())
                             {
                                 if (m_multiLinePatterns == null)
                                     m_multiLinePatterns = new  HashMap<LexerStateDoc, Collection<PatternDoc>> ();
@@ -706,7 +704,7 @@ public class Lexer
         }
     }
 
-    private int buildDFA (ESet startSet, ESet bolSet, boolean lineMode, String stateName)
+    private int buildDFA (ESet startSet, ESet bolSet, String stateName)
     {
         int j, a;
 
@@ -733,8 +731,6 @@ public class Lexer
             m_dfaStates.add (s1);
             printState ((m_dfaStates.size () - 1), "BOL", s1);
         }
-
-        int nlGroup = ecs.getGroup ('\n');
 
         // while there is an unmarked state T in _Dstates
         for (Mark = esetBase; Mark < m_dfaStates.size (); Mark++)
@@ -785,27 +781,6 @@ public class Lexer
                 {
                     row.setState (j, 0);
                     continue;
-                }
-
-                if (lineMode)
-                {
-                    if (T.isEol ())
-                    {
-                        // We are doing additional matching after encountering '\n',
-                        // so we must be dealing with multi-line patterns.
-                        Set<NFA> nfas = T.getSet ();
-                        for (NFA nfa : nfas)
-                        {
-                            if (m_multiLineSet == null)
-                                m_multiLineSet = new HashSet<Integer> ();
-                            m_multiLineSet.add (nfa.caseValue);
-                        }
-                    }
-
-                    if (j == nlGroup)
-                    {
-                        U.setEol (true);
-                    }
                 }
 
                 // if U is not in _Dstates

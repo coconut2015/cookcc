@@ -92,9 +92,10 @@ whether ``^`` matches next: it depends on the last token before the switch. To
 match ``^`` at the start of an included file, call ``setBOL (true)`` after
 ``yyPushInput ()``; see :ref:`java-input-stack`.
 
-``r$`` matches ``r`` only just before a ``\n``. ``^`` makes the DFA slightly larger and the lexer slightly slower. ``$`` does not treat
-``\r`` as part of the line ending, so on files with DOS (CRLF) line endings,
-match an optional ``\r`` yourself, for example ``r\r?$``.
+``r$`` matches ``r`` only just before a ``\n``. ``^`` makes the DFA slightly
+larger and the lexer slightly slower. ``$`` does not treat ``\r`` as part of
+the line ending, so on files with DOS (CRLF) line endings, match an optional
+``\r`` yourself, for example ``r\r?$``.
 
 .. _lexer-line-mode:
 

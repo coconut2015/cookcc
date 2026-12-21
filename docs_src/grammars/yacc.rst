@@ -1,10 +1,16 @@
 Yacc (``.y``)
 =============
 
-CookCC can read traditional yacc and bison grammar files, so existing grammars
-can be brought over with few changes. A yacc file only describes a parser:
-the lexer has to be written separately, for example as an ``.xcc`` file or as
-Java annotations, or by hand.
+CookCC can read traditional yacc and bison grammar files. This input is mainly
+there to compare CookCC's parser tables with those of yacc for the same
+grammar, and to give existing grammars a starting point. It covers the common
+directives, not every yacc or bison feature: features that only bison has,
+such as ``%define`` or GLR parsing, are not supported, and full compatibility
+is not a goal. For new grammars, use the :doc:`XML format <xml>` or
+:doc:`Java annotations <java-annotations>`.
+
+A yacc file only describes a parser: the lexer has to be written separately,
+for example as an ``.xcc`` file or as Java annotations, or by hand.
 
 .. code-block:: bash
 

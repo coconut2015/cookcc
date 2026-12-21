@@ -36,7 +36,7 @@ same kind of generated code.
    * - Best for
      - New Java projects
      - Lexers and parsers kept apart from Java code, and generated grammars
-     - Porting existing yacc / bison grammars
+     - Comparing parser tables with yacc, and porting existing grammars
 
 Java annotations
 ----------------
@@ -56,7 +56,8 @@ XML
 ---
 
 An ``.xcc`` file holds the tokens, the lexer, the parser and any extra code
-in one XML document that is validated against a DTD. Actions are snippets of
+in one XML document, described by a DTD (CookCC does not validate files
+against it). Actions are snippets of
 Java code. This format exposes every lexer and parser option, and it is easy
 for other tools to generate or read.
 
@@ -67,8 +68,9 @@ Yacc
 
 CookCC can read traditional yacc / bison grammar files, with a few
 :ref:`differences <yacc-differences>`. Yacc files have no lexer section, so
-the lexer has to come from somewhere else. This format is mostly useful for
-bringing an existing grammar to CookCC; :doc:`../output/xcc` can then convert
-it to ``.xcc``.
+the lexer has to come from somewhere else. This format is mainly there to
+compare CookCC's parser tables with yacc's, and to bring an existing grammar
+to CookCC; :doc:`../output/xcc` can then convert it to ``.xcc``. Full yacc or
+bison compatibility is not a goal.
 
 See :doc:`yacc`.

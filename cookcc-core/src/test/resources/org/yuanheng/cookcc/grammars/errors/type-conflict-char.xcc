@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 7: conflicting types for '\x2b': ((Character){0}) and ((Integer){0}). -->
+<cookcc>
+	<parser>
+		<!-- the same character, written in two ways -->
+		<type format="((Character){0})">'+'</type>
+		<type format="((Integer){0})">'\x2b'</type>
+		<grammar rule="expr">
+			<rhs>'+'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

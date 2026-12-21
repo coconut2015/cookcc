@@ -56,6 +56,11 @@ directives) and ``%type <Type>`` is a Java type, and it may be generic:
 Values reach an action as ``$1``, ``$2`` and so on, cast to the declared type;
 ``$$`` is an ``Object``.
 
+A name in ``%type`` must be a token, a character such as ``'+'``, or a rule;
+any other name is an error. A symbol can be given the same type more than
+once, but two different types, for example ``%token <Integer> NUM`` and then
+``%type <String> NUM``, are an error.
+
 An action ends at the ``}`` that matches its opening ``{``. Braces inside
 Java comments, string literals and character literals are not counted, so an
 action such as ``{ s = "}"; c = '{'; }`` is read whole.

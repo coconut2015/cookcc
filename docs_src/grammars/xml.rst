@@ -343,6 +343,11 @@ Says how to cast the values of the listed symbols when they are used as
 example above, ``$1`` becomes ``((Node)$1)`` when symbol 1 is a ``stmt``,
 ``expr`` or ``stmt_list``. The format is not applied to ``$$``.
 
+Each listed symbol must be a token, a character such as ``'+'``, or a rule;
+any other name is an error. A symbol can be listed in several ``<type>``
+elements with the same ``format``, but two different formats for one symbol
+are an error.
+
 ``<grammar>``
 ~~~~~~~~~~~~~
 

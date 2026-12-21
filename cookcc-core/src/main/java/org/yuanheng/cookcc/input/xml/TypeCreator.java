@@ -34,6 +34,11 @@ public class TypeCreator implements Creator
     {
         decodeEngine.setDoAdd (false);
         TypeDoc type = new TypeDoc ();
+        Integer lineNum = (Integer)elm.getUserData ("line");
+        if (lineNum != null)
+        {
+            type.setLineNumber (lineNum.intValue ());
+        }
         String text = TextUtils.getText (elm);
         if (text != null)
         {

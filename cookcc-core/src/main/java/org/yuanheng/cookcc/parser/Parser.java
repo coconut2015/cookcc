@@ -227,6 +227,8 @@ public class Parser implements SymbolLibrary
             throw new ParserException (0, "Unable to find the start symbol for the parser");
         startProduction.setProduction (new int[]{startNonTerminal});
 
+        buildFormats ();
+
         // now we need to add the internal symbols
 
         // the computed used tokens can be smaller than the symbol map
@@ -1435,34 +1437,47 @@ public class Parser implements SymbolLibrary
 
     public Map<Integer, MessageFormat> getFormats ()
     {
-        if (m_formats.size () > 0)
-            return m_formats;
+        return m_formats;
+    }
 
+    /**
+     * Reads the type declarations into the formats.  Each name must be a
+     * token, a character or a rule, and a symbol cannot have two different
+     * types.  The same type given twice is allowed.
+     */
+    private void buildFormats ()
+    {
         int[] value = new int[1];
         for (TypeDoc typeDoc : m_doc.getParser ().getTypes ())
         {
             MessageFormat format = typeDoc.getFormat ();
+            long lineNumber = typeDoc.getLineNumber ();
             for (String name : typeDoc.getSymbols ())
             {
                 value[0] = 0;   // it is only set for a character
-                checkTerminalName (0, name, value);
+                checkTerminalName (lineNumber, name, value);
+                Integer symbol;
                 if (value[0] > 0)
-                    m_formats.put (value[0], format);
+                {
+                    symbol = value[0];
+                }
                 else
                 {
                     Token token = m_terminals.get (name);
-                    if (token != null)
-                        m_formats.put (token.value, format);
-                    else
-                    {
-                        Integer sym = m_nonTerminals.get (name);
-                        if (sym != null)
-                            m_formats.put (sym, format);
-                    }
+                    symbol = token != null ? token.value : m_nonTerminals.get (name);
                 }
+                if (symbol == null)
+                {
+                    throw new ParserException (lineNumber, name + " has a type, but it is not a token or a rule");
+                }
+                MessageFormat old = m_formats.get (symbol);
+                if (old != null && !old.toPattern ().equals (format.toPattern ()))
+                {
+                    throw new ParserException (lineNumber, "conflicting types for " + name + ": " + old.toPattern () + " and " + format.toPattern ());
+                }
+                m_formats.put (symbol, format);
             }
         }
-        return m_formats;
     }
 
     public int getShiftConflict ()

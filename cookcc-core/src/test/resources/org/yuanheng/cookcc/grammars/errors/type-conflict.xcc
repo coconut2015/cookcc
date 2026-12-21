@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 8: conflicting types for expr: ((Integer){0}) and ((String){0}). -->
+<cookcc>
+	<tokens>NUM</tokens>
+	<parser>
+		<type format="((Integer){0})">NUM expr</type>
+		<!-- the later type does not replace the first one -->
+		<type format="((String){0})">expr</type>
+		<grammar rule="expr">
+			<rhs>NUM</rhs>
+		</grammar>
+	</parser>
+</cookcc>

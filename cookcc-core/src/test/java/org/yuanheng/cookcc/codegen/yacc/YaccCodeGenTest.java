@@ -270,10 +270,10 @@ public class YaccCodeGenTest
     {
         String yacc = exportYacc ("types.xcc");
         Assertions.assertTrue (yacc.startsWith (
-            "%token NUM ID\n"
+            "%token NUM ID COUNT\n"
             + "%type <Integer> NUM expr\n"
             + "%type <String> ID\n"
-            + "/* type format \"((Integer){0}).intValue ()\": NUM */\n"
+            + "/* type format \"((Integer){0}).intValue ()\": COUNT */\n"
             + "%start expr\n"
             + "%%\n"), yacc);
     }

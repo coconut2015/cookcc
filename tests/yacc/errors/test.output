@@ -26,3 +26,7 @@ E12.y :
 error: Error on line 5: %start is given more than once.
 E13.y :
 error: Error on line 4: %start is given more than once.
+E14.y :
+error: Error on line 5: exprr has a type, but it is not a token or a rule.
+E15.y :
+error: Error on line 5: conflicting types for NUM: ((Integer){0}) and ((String){0}).

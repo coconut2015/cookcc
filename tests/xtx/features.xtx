@@ -2,6 +2,8 @@
 <xtx version="1">
 	<messages>
 		<warning section="lexer" type="incomplete-state">The following states do not have patterns that cover all character sets:
+	[INITIAL]</warning>
+		<warning section="lexer" type="no-eof-rule">The following states have no &lt;&lt;EOF&gt;&gt; rule:
 	[COMMENT, INITIAL]</warning>
 	</messages>
 	<token name="WORD" value="256" id="t"/>

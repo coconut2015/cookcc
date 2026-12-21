@@ -65,6 +65,8 @@ shortened):
        <messages>
            <warning section="lexer" type="incomplete-state">The following states do not have patterns that cover all character sets:
        [INITIAL]</warning>
+           <warning section="lexer" type="no-eof-rule">The following states have no &lt;&lt;EOF&gt;&gt; rule:
+       [INITIAL]</warning>
        </messages>
        <token name="NUMBER" value="256" id="tokens"/>
        <lexer table="ecs" unicode="false" eob="false" backup="false" bol="false" bolstates="false" linemode="false" yywrap="false" position="false">
@@ -204,10 +206,10 @@ text and these attributes:
 ``type``
    A short name for the kind of message, so that a tool can react without
    reading the text. Warnings: ``no-rules``, ``incomplete-state``,
-   ``multiline``, ``unreachable``, ``empty-head`` and ``backup`` in the lexer
-   (see :doc:`../lexer/warnings`); ``shift-reduce``, ``reduce-reduce`` and
-   ``unused-token`` in the parser. Errors: ``pattern``, ``rhs``,
-   ``grammar``, ``input`` and ``internal``.
+   ``no-eof-rule``, ``multiline``, ``unreachable``, ``empty-head`` and
+   ``backup`` in the lexer (see :doc:`../lexer/warnings`); ``shift-reduce``,
+   ``reduce-reduce`` and ``unused-token`` in the parser. Errors: ``pattern``,
+   ``rhs``, ``grammar``, ``input`` and ``internal``.
 ``id``
    The id of the pattern or production the message is about.
 ``offset``

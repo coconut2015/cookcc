@@ -42,6 +42,15 @@ lexer would copy them to standard output. Add a catch-all rule such as
 ``.|\n`` (or ``.`` and ``\n`` separately) at the end of each state. See
 :doc:`../lexer/warnings`.
 
+``The following states have no <<EOF>> rule``
+---------------------------------------------
+
+The input can end while the lexer is in one of the listed states, and the
+lexer would then end the input as if nothing were wrong, even inside a
+comment that is never closed. Add an ``<<EOF>>`` rule to each state, which
+returns ``0`` where the input may end and reports an error elsewhere. See
+:ref:`lexer-warnings-eof`.
+
 The lexer never stops at the end of the input
 ---------------------------------------------
 

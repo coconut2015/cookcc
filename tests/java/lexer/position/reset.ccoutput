@@ -1,2 +1,4 @@
 warning: The following states do not have patterns that cover all character sets:
 warning: 	[INITIAL]
+warning: The following states have no <<EOF>> rule:
+warning: 	[INITIAL]

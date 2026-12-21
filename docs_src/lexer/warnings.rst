@@ -27,10 +27,23 @@ to standard output, and warns about it. To handle every character yourself,
 end the state with a catch-all rule such as ``.|\n``. Keep it last, or the
 rules after it can never match (see below).
 
-CookCC also expects every state to handle ``<<EOF>>``, since the input can end
-anywhere, for example inside a block comment. Without an ``<<EOF>>`` rule,
-the lexer exits with the value ``0``.
+The warning is ``The following states do not have patterns that cover all
+character sets``, followed by the names of the states.
 `Examples <https://github.com/coconut2015/cookcc/tree/master/tests/java/lexer/incomplete>`__.
+
+.. _lexer-warnings-eof:
+
+States without an ``<<EOF>>`` rule
+----------------------------------
+
+CookCC also expects every state to handle ``<<EOF>>``, since the input can end
+anywhere, for example inside a block comment. Without an ``<<EOF>>`` rule, the
+default rule ends the input: the lexer returns ``0``, and the parser sees a
+normal end, so a comment that is never closed goes unnoticed. CookCC warns
+``The following states have no <<EOF>> rule``, followed by the names of the
+states. Add an ``<<EOF>>`` rule to each state, for example one that reports an
+error in a comment and returns ``0`` in ``INITIAL``. A rule can belong to
+several states, so one rule can cover them all.
 
 Patterns that can never match
 -----------------------------

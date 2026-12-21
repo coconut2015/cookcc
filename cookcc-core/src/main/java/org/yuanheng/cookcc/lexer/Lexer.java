@@ -38,6 +38,7 @@ public class Lexer
 
     public static MessageFormat WARN_NO_RULES = new MessageFormat ("no rules for state: {0}");
     public static String WARN_INCOMPLETE_STATE = "The following states do not have patterns that cover all character sets:";
+    public static String WARN_NO_EOF_RULE = "The following states have no <<EOF>> rule:";
     public static String WARN_MULTILINE  = "Following patterns span multiple lines and the lexer is in line mode:";
     public static String WARN_CANNOT_MATCH = "Following patterns can never be matched:";
     public static String WARN_BACKUP = "Following patterns require backup:";
@@ -64,24 +65,8 @@ public class Lexer
             lexer.parse ();
             lexerDoc.setProperty (PROP_LEXER, lexer);
 
-            Set<LexerStateDoc> incompleteStates = lexer.getIncompleteStates ();
-            if (incompleteStates != null)
-            {
-                Set<String> names = new TreeSet<String> ();
-                for (LexerStateDoc lexerState : incompleteStates)
-                {
-                    names.add (lexerState.getName ());
-                }
-                if (Main.isCollectingMessages ())
-                {
-                    Main.warn (SECTION_LEXER, "incomplete-state", null, WARN_INCOMPLETE_STATE + "\n\t" + names, 0);
-                }
-                else
-                {
-                    Main.warn (WARN_INCOMPLETE_STATE);
-                    Main.warn ("\t" + names);
-                }
-            }
+            warnStates ("incomplete-state", WARN_INCOMPLETE_STATE, lexer.getIncompleteStates ());
+            warnStates ("no-eof-rule", WARN_NO_EOF_RULE, lexer.getNoEofStates ());
             warnPatterns ("multiline", WARN_MULTILINE, lexer.getMultiLinePatterns ());
             warnPatterns ("unreachable", WARN_CANNOT_MATCH, lexer.getUnusedPatterns ());
             warnPatterns ("empty-head", WARN_EMPTY_HEAD, lexer.getEmptyHeadPatterns ());
@@ -116,6 +101,7 @@ public class Lexer
     private Map<LexerStateDoc, Collection<PatternDoc>> m_unusedPatterns;
     private Map<LexerStateDoc, Collection<PatternDoc>> m_emptyHeadPatterns;
     private Set<LexerStateDoc> m_incompleteStates;
+    private Set<LexerStateDoc> m_noEofStates;
 
     private PrintStream m_out;
 
@@ -236,6 +222,38 @@ public class Lexer
     public int[] getBeginLocations ()
     {
         return m_beginLocations;
+    }
+
+    /**
+     * Warns about some lexer states, listed by name in one message.
+     *
+     * @param   type
+     *          the kind of warning.
+     * @param   header
+     *          the warning.
+     * @param   states
+     *          the lexer states, or null.
+     */
+    private static void warnStates (String type, String header, Set<LexerStateDoc> states)
+    {
+        if (states == null)
+        {
+            return;
+        }
+        Set<String> names = new TreeSet<String> ();
+        for (LexerStateDoc lexerState : states)
+        {
+            names.add (lexerState.getName ());
+        }
+        if (Main.isCollectingMessages ())
+        {
+            Main.warn (SECTION_LEXER, type, null, header + "\n\t" + names, 0);
+        }
+        else
+        {
+            Main.warn (header);
+            Main.warn ("\t" + names);
+        }
     }
 
     /**
@@ -464,12 +482,23 @@ public class Lexer
                                 break;
                         if (pattern.isInternal ())
                         {
+                            // the end of the input is a warning of its own
+                            if (a < accepts.length && RuleDoc.EOF_PATTERN.equals (pattern.getPattern ()))
+                            {
+                                if (m_noEofStates == null)
+                                {
+                                    m_noEofStates = new HashSet<LexerStateDoc> ();
+                                }
+                                m_noEofStates.add (lexerStates[i]);
+                            }
                             // patterns do not have to cover surrogates that
                             // are not part of a pair
-                            if (a < accepts.length && !RuleDoc.SURROGATE_PATTERN.equals (pattern.getPattern ()))
+                            else if (a < accepts.length && !RuleDoc.SURROGATE_PATTERN.equals (pattern.getPattern ()))
                             {
                                 if (m_incompleteStates == null)
+                                {
                                     m_incompleteStates = new HashSet<LexerStateDoc> ();
+                                }
                                 m_incompleteStates.add (lexerStates[i]);
                             }
                         }
@@ -853,9 +882,26 @@ public class Lexer
         return m_backupPatterns;
     }
 
+    /**
+     * Gets the lexer states whose patterns do not match every character, so
+     * that the default rule copies some characters to the output.
+     *
+     * @return  the lexer states, or null if there are none.
+     */
     public Set<LexerStateDoc> getIncompleteStates ()
     {
         return m_incompleteStates;
+    }
+
+    /**
+     * Gets the lexer states without an <code>&lt;&lt;EOF&gt;&gt;</code> rule,
+     * so that the default rule ends the input there.
+     *
+     * @return  the lexer states, or null if there are none.
+     */
+    public Set<LexerStateDoc> getNoEofStates ()
+    {
+        return m_noEofStates;
     }
 
     public Collection<Token> getTokens ()

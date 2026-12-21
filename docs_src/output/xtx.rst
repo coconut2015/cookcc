@@ -116,7 +116,8 @@ name used in syntax error messages (see :ref:`parser-token-names`), and
 The lexer
 ---------
 
-Attributes of ``<lexer>``: ``table`` (``full``, ``ecs`` or ``compressed``),
+Attributes of ``<lexer>``: ``table`` (``full``, ``ecs`` or ``compressed``;
+``full`` also works with ``unicode``, unlike in Java code),
 ``unicode``, ``eob``, ``backup``, ``bol``, ``bolstates``, ``linemode``,
 ``yywrap`` and ``position``.
 

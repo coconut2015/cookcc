@@ -24,4 +24,4 @@ testposition position.xcc -eob on -lexertable compressed -unicode
 testposition linemode.xcc -eob off
 testposition reset.xcc -eob off
 testposition reset.xcc -eob on
-testposition reset.xcc -eob on -lexertable full -unicode
+testposition reset.xcc -eob on -lexertable full

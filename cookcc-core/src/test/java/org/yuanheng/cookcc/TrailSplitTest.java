@@ -46,7 +46,7 @@ public class TrailSplitTest
 
     @ParameterizedTest
     @CsvSource ({ "ecs,on,byte", "ecs,off,byte", "compressed,on,byte", "compressed,off,byte", "full,off,byte",
-                  "ecs,on,unicode", "ecs,off,unicode", "compressed,on,unicode", "full,off,unicode" })
+                  "ecs,on,unicode", "ecs,off,unicode", "compressed,on,unicode", "full,on,byte" })
     public void testTrailSplit (String table, String eob, String mode) throws Exception
     {
         File dir = new File (m_folder, table + "-" + eob + "-" + mode);

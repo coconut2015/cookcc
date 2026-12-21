@@ -24,6 +24,9 @@ exit=0
 ### cookcc -quiet -lexertable bad cli.xcc
 exit=1
 error: invalid lexer table: bad.  Valid choices are ecs, full, compressed.
+### cookcc -quiet -unicode -lexertable full cli.xcc
+exit=1
+error: invalid lexer table: full.  A Unicode lexer in Java cannot use the full table; use ecs or compressed.
 ### cookcc -d nosuchdir cli.xcc
 exit=1
 error: nosuchdir does not exist.

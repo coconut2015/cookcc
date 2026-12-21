@@ -201,10 +201,13 @@ public class CookCCProcessor implements Processor
             error (ex.toString (), location == null ? visitor.getLocation () : location);
             return;
         }
-        // not a grammar error: the stack trace helps to find the cause
         String message = ex.getMessage ();
         error (message == null ? ex.toString () : message, visitor.getLocation ());
-        ex.printStackTrace ();
+        // a bug in CookCC rather than a wrong option: the stack trace helps to find the cause
+        if (!Main.isUserError (ex))
+        {
+            ex.printStackTrace ();
+        }
     }
 
     public Element getElement (TypeMirror t)

@@ -44,7 +44,8 @@ These options apply to every output language:
    * - ``-lexertable <format>``
      - Lexer table format: ``ecs`` (default), ``full`` or ``compressed``, in
        any letter case.
-       Overrides the format set in the grammar. See
+       Overrides the format set in the grammar. Java code for a
+       ``-unicode`` lexer cannot use ``full``. See
        :doc:`../reference/table-formats`.
    * - ``-parsertable <format>``
      - Parser table format: ``ecs`` (default) or ``compressed``, in any

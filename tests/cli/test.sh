@@ -37,6 +37,7 @@ check 1 -lang nosuch cli.xcc
 check 1 -lang xml cli.xcc
 check 1 -quiet -lexertable FULL -parsertable Compressed cli.xcc
 check_all -quiet -lexertable bad cli.xcc
+check_all -quiet -unicode -lexertable full cli.xcc
 check_all -d nosuchdir cli.xcc
 check 1 -d
 check_all -quiet -public -lang plain cli.xcc

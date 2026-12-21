@@ -113,7 +113,8 @@ Marks the class that CookCC processes. All attributes are optional.
      - Description
    * - ``lexerTable``
      - ``"compressed"``
-     - Lexer table format: ``"full"``, ``"ecs"`` or ``"compressed"``. See
+     - Lexer table format: ``"full"``, ``"ecs"`` or ``"compressed"``.
+       ``"full"`` cannot be used with ``unicode = true``. See
        :doc:`../reference/table-formats`.
    * - ``parserTable``
      - ``"compressed"``

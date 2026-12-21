@@ -131,6 +131,21 @@ public abstract class TemplatedCodeGen implements CodeGen
         return false;
     }
 
+    /**
+     * Checks if this code generator can write the lexer table.  It is called
+     * before the table is built.  Every table is allowed by default.
+     *
+     * @param   table
+     *          the lexer table: full, ecs or compressed.
+     * @param   unicode
+     *          true for a 16-bit (Unicode) lexer.
+     * @throws  IllegalArgumentException
+     *          if the table cannot be written.
+     */
+    protected void checkLexerTable (String table, boolean unicode)
+    {
+    }
+
     public void setup (Map<String, Object> map, Document doc) throws IOException
     {
         OptionMap options = getOptions ();
@@ -149,6 +164,7 @@ public abstract class TemplatedCodeGen implements CodeGen
                 table = lexer.getTable ();
             }
             lexer.setTable (Main.checkTable ("lexer", table, Main.LEXER_TABLES));
+            checkLexerTable (lexer.getTable (), doc.isUnicode () || Main.isUnicode (options));
         }
         if (parser != null)
         {

@@ -6,12 +6,11 @@
 <#--
   premul: the lexer stores each DFA state as its row offset (state * premulWidth)
   in one flat table, so that a transition is a single lookup.  Column 0 of each
-  row holds the accept value.  Used for ecs, and for full on byte input; a
-  Unicode full table (65537 columns) keeps char[][], since its offsets would
-  need int[] and double its size.
+  row holds the accept value.  Used for ecs and full.  Java code is never
+  generated for a Unicode full table (65537 columns): JavaCodeGen rejects it.
 -->
 <#if lexer?has_content>
-<#assign premul = lexer.table == "ecs" || (lexer.table == "full" && !unicode)>
+<#assign premul = lexer.table == "ecs" || lexer.table == "full">
 <#else>
 <#assign premul = false>
 </#if>
@@ -114,8 +113,6 @@
 ${indent}cc_toState = cc_next[${state} + 1 + (${ch}<#if mask && !unicode> & 0xff</#if>)];
 <#elseif premul>
 ${indent}cc_toState = cc_next[${state} + cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
-<#elseif lexer.table == "full">
-${indent}cc_toState = cc_next[${state}][${ch}<#if mask && !unicode> & 0xff</#if>];
 <#else>
 ${indent}symbol = cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>];
 	<#if !lexer.dfa.default?has_content>
@@ -268,8 +265,6 @@ ${generated}
 			}
 			return next;
 		}
-<#elseif lexer.table == "full">
-		private final static char[][] next = {<#list lexer.dfa.table as i><#if i_index &gt; 0>,</#if><@intarray i/></#list>};
 </#if>
 <#if lexer.table == "compressed">
 <@longintarray lexer.dfa.base/>
@@ -1679,8 +1674,6 @@ ${generated}
 </#if>
 <#if premul>
 		${premulType}[] cc_next = cc_lexer.next;
-<#elseif lexer.table == "full">
-		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
 		char[] cc_check = cc_lexer.check;
@@ -1808,8 +1801,6 @@ ${generated}
 </#if>
 <#if premul>
 		${premulType}[] cc_next = cc_lexer.next;
-<#elseif lexer.table == "full">
-		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
 		char[] cc_check = cc_lexer.check;
@@ -2052,8 +2043,6 @@ ${generated}
 </#if>
 <#if premul>
 		${premulType}[] cc_next = cc_lexer.next;
-<#elseif lexer.table == "full">
-		char[][] cc_next = cc_lexer.next;
 <#elseif lexer.table="compressed">
 		char[] cc_next = cc_lexer.next;
 		char[] cc_check = cc_lexer.check;

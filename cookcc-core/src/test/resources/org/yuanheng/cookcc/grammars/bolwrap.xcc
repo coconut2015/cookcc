@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer for the tests of setBOL () called from yyWrap ().  "<mode file>"
+	pushes the file (an absolute path) and calls setBOL (true), so that ^
+	matches at its start; "<plain file>" pushes it without setBOL ().  At the
+	end of the file, yyWrap () pops it and calls setBOL (false) for the mode
+	"mid", setBOL (true) for "nl", and nothing for the others.
+	LexerWrapBOLTest turns line mode on and off.
+-->
+<cookcc>
+	<lexer yywrap="true">
+		<rule>
+			<pattern><![CDATA["<"[a-z]+\ [^>\n]+">"]]></pattern>
+			<action>
+				String text = yyText ();
+				int space = text.indexOf (' ');
+				String mode = text.substring (1, space);
+				modes.push (mode);
+				yyPushInput (open (text.substring (space + 1, text.length () - 1)));
+				if (!"plain".equals (mode))
+				{
+					setBOL (true);
+				}
+			</action>
+		</rule>
+		<rule>
+			<pattern>^#[a-z]+</pattern>
+			<action>out.add ("BOL:" + yyText ().substring (1));</action>
+		</rule>
+		<rule>
+			<pattern>#[a-z]+</pattern>
+			<action>out.add ("MID:" + yyText ().substring (1));</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>out.add ("WORD:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>\n</pattern>
+			<action>out.add ("NL");</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>out.add ("EOF"); return 0;</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+		private final java.util.Stack&lt;String&gt; modes = new java.util.Stack&lt;String&gt; ();
+
+		protected boolean yyWrap () throws IOException
+		{
+			if (yyInputStackSize () > 0)
+			{
+				getInput ().close ();
+				yyPopInput ();
+				String mode = modes.pop ();
+				if ("mid".equals (mode))
+				{
+					setBOL (false);
+				}
+				else if ("nl".equals (mode))
+				{
+					setBOL (true);
+				}
+				return false;
+			}
+			return true;
+		}
+	</code>
+</cookcc>

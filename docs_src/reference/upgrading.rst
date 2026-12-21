@@ -261,6 +261,12 @@ Command line and builds
   versions.
 - ``-lang xml`` is now ``-lang xcc``. The old name is an error.
 - ``-quiet`` hides only warnings. Before, it hid errors too.
+- **A state without an** ``<<EOF>>`` **rule has a warning of its own**, ``The following
+  states have no <<EOF>> rule``, with the type ``no-eof-rule`` in :doc:`XTX
+  <../output/xtx>`. Before, such a state was listed in ``The following states do not
+  have patterns that cover all character sets``, even when its patterns matched every
+  character. That warning now lists only states that miss characters. If a build or
+  a tool looks for the old text, look for both. See :ref:`lexer-warnings-eof`.
 - **Ant:** ``destdir`` is now used for ``.xcc`` and ``.y`` files as well, and relative paths
   in ``src`` start at the base directory of the project. See :doc:`../build/ant`.
 - ``-lang plain`` **writes different compressed lexer tables**, with an end-of-buffer

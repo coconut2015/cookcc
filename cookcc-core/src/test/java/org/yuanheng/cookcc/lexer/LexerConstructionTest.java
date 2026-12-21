@@ -65,10 +65,20 @@ public class LexerConstructionTest
      */
     private Lexer build (boolean lineMode, String... patterns) throws Exception
     {
+        StringBuilder rules = new StringBuilder ();
+        for (String pattern : patterns)
+            rules.append ("<rule><pattern><![CDATA[").append (pattern).append ("]]></pattern><action>return 1;</action></rule>\n");
+        return buildRules (lineMode, rules.toString ());
+    }
+
+    /**
+     * Builds a lexer from the given rule elements.
+     */
+    private Lexer buildRules (boolean lineMode, String rules) throws Exception
+    {
         StringBuilder xml = new StringBuilder ("<?xml version=\"1.0\"?>\n<cookcc>\n<lexer linemode=\"" + lineMode + "\">\n");
         xml.append ("<shortcut name=\"digit\">[0-9]</shortcut>\n");
-        for (String pattern : patterns)
-            xml.append ("<rule><pattern><![CDATA[").append (pattern).append ("]]></pattern><action>return 1;</action></rule>\n");
+        xml.append (rules);
         xml.append ("</lexer>\n</cookcc>\n");
 
         File file = newFile ();
@@ -152,17 +162,35 @@ public class LexerConstructionTest
     @Test
     public void testIncompleteState () throws Exception
     {
+        // Neither every character nor the end of the input is covered.
         Lexer lexer = build ("[a-z]+");
-        Assertions.assertNotNull (lexer.getIncompleteStates ());
-        Assertions.assertEquals ("INITIAL", lexer.getIncompleteStates ().iterator ().next ().getName ());
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getIncompleteStates ()));
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getNoEofStates ()));
     }
 
     @Test
-    public void testMissingEofRuleIsIncomplete () throws Exception
+    public void testMissingEofRule () throws Exception
     {
-        // Every character is covered, but end of file is not.
+        // Every character is covered, but the end of the input is not.
         Lexer lexer = build ("[a-z]+", ".|\\n");
-        Assertions.assertNotNull (lexer.getIncompleteStates ());
+        Assertions.assertNull (lexer.getIncompleteStates ());
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getNoEofStates ()));
+        // the same with every byte in one class
+        lexer = build ("[\\x00-\\xff]");
+        Assertions.assertNull (lexer.getIncompleteStates ());
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getNoEofStates ()));
+    }
+
+    @Test
+    public void testMissingCharacters () throws Exception
+    {
+        // The end of the input is covered, but not every character.
+        Lexer lexer = build ("[a-z]+", "\\n", "<<EOF>>");
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getIncompleteStates ()));
+        Assertions.assertNull (lexer.getNoEofStates ());
+        // the last byte missing
+        lexer = build ("[\\x00-\\xfe]", "<<EOF>>");
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getIncompleteStates ()));
     }
 
     @Test
@@ -170,6 +198,53 @@ public class LexerConstructionTest
     {
         Lexer lexer = build ("[a-z]+", ".|\\n", "<<EOF>>");
         Assertions.assertNull (lexer.getIncompleteStates ());
+        Assertions.assertNull (lexer.getNoEofStates ());
+    }
+
+    @Test
+    public void testIncompleteStatesAreSeparate () throws Exception
+    {
+        // Each state is checked on its own: INITIAL misses characters,
+        // COMMENT misses the end of the input, and DONE has both.
+        Lexer lexer = buildRules (false,
+            "<rule><pattern>[a-z]+</pattern></rule>\n" +
+            "<rule><pattern>\"/*\"</pattern><action>begin (COMMENT);</action></rule>\n" +
+            "<rule><pattern>&lt;&lt;EOF&gt;&gt;</pattern><action>return 0;</action></rule>\n" +
+            "<rule state=\"COMMENT\"><pattern>\"*/\"</pattern><action>begin (INITIAL);</action></rule>\n" +
+            "<rule state=\"COMMENT\"><pattern>.|\\n</pattern></rule>\n" +
+            "<rule state=\"DONE\"><pattern>.|\\n</pattern></rule>\n" +
+            "<rule state=\"DONE\"><pattern>&lt;&lt;EOF&gt;&gt;</pattern><action>return 0;</action></rule>\n");
+        Assertions.assertEquals ("[INITIAL]", names (lexer.getIncompleteStates ()));
+        Assertions.assertEquals ("[COMMENT]", names (lexer.getNoEofStates ()));
+    }
+
+    @Test
+    public void testEofRuleInAllStates () throws Exception
+    {
+        // one <<EOF>> rule for several states covers each of them
+        Lexer lexer = buildRules (false,
+            "<rule><pattern>.|\\n</pattern></rule>\n" +
+            "<rule state=\"COMMENT\"><pattern>.|\\n</pattern></rule>\n" +
+            "<rule state=\"INITIAL,COMMENT\"><pattern>&lt;&lt;EOF&gt;&gt;</pattern><action>return 0;</action></rule>\n");
+        Assertions.assertNull (lexer.getIncompleteStates ());
+        Assertions.assertNull (lexer.getNoEofStates ());
+    }
+
+    /**
+     * The sorted names of the lexer states, or null.
+     */
+    private static String names (Set<LexerStateDoc> states)
+    {
+        if (states == null)
+        {
+            return null;
+        }
+        Set<String> names = new TreeSet<String> ();
+        for (LexerStateDoc state : states)
+        {
+            names.add (state.getName ());
+        }
+        return names.toString ();
     }
 
     @Test

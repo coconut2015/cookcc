@@ -27,6 +27,8 @@ public class RuleDoc extends TreeDoc
 {
     /** The internal pattern for surrogates that are not part of a pair. */
     public final static String SURROGATE_PATTERN = "[\\ud800-\\udfff]";
+    /** The internal pattern for the end of the input. */
+    public final static String EOF_PATTERN = "<<EOF>>";
 
     /**
      * There are two internal rules:
@@ -52,7 +54,7 @@ public class RuleDoc extends TreeDoc
         {
             rule.addInternalPattern (SURROGATE_PATTERN);
         }
-        rule.addInternalPattern ("<<EOF>>");
+        rule.addInternalPattern (EOF_PATTERN);
         return rule;
     }
 

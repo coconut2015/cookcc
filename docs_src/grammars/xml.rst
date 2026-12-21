@@ -329,6 +329,7 @@ Contains the grammar. All attributes are optional.
 Optional, and must come first inside ``<parser>``. ``list`` names tokens that
 the parser skips, such as white space and comments. Tokens also named in
 ``capture`` are skipped but kept with the next token that is not ignored.
+A token in the list cannot be used in a rule.
 
 .. code-block:: xml
 

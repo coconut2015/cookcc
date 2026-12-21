@@ -491,9 +491,10 @@ Ignored tokens
 
 ``@Ignore`` on a rule method lists tokens that the lexer returns but the
 grammar does not mention, such as white space and comments. The parser skips
-them. Tokens listed in ``capture`` are skipped as well, but are kept and
-attached to the next token that is not ignored, so that, for example, a
-documentation generator can still find the comments.
+them, and a rule that uses one of them is an error. Tokens listed in
+``capture`` are skipped as well, but are kept and attached to the next token
+that is not ignored, so that, for example, a documentation generator can still
+find the comments.
 
 .. code-block:: java
 

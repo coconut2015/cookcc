@@ -70,6 +70,8 @@ apt_error BadTokenClass.java "BadTokenClass.java:6: error: Unknown token NUMBR."
 # a Java name that cannot be a token name, and an error in a list of tokens
 apt_error BadTokenName.java 'BadTokenName.java:10: error: Invalid token name PLUS$: Invalid character: $'
 apt_error BadIgnore.java "BadIgnore.java:19: error: Invalid character: #"
+# a token in @Ignore that a rule uses, reported at that rule
+apt_error BadIgnoreUsed.java "BadIgnoreUsed.java:16: error: Error on line 16: SPACE is in the ignore list, so it cannot be used in a rule."
 
 # a syntax error in a rule
 apt_error BadRule.java "BadRule.java:14: error: Error on line 14: Unexpected end of the rule: A (B."

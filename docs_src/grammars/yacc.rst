@@ -134,7 +134,8 @@ the parser should skip:
    %capture COMMENT
 
 - ``%ignore`` lists tokens that the parser skips. It is the same as
-  ``<ignore list="..."/>`` in :ref:`XML input <xml-ignore>`.
+  ``<ignore list="..."/>`` in :ref:`XML input <xml-ignore>`, and its tokens
+  cannot be used in a rule.
 - ``%capture`` lists ignored tokens that are kept and attached to the next
   token that is not ignored. It is the same as the ``capture`` attribute of
   ``<ignore>``, and needs an ``%ignore`` line.

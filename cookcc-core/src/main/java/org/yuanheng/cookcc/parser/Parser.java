@@ -200,7 +200,6 @@ public class Parser implements SymbolLibrary
         m_productions.add (startProduction);
         m_productionMap.put (m_nonTerminals.get (START), new Production[]{startProduction});
 
-//      parseProductions ();
         generateProductions (parseGrammars ());
 
         // make sure all the non-terminals have its production
@@ -433,6 +432,13 @@ public class Parser implements SymbolLibrary
             }
             if (v <= m_maxTerminal)
             {
+                if (isIgnored (v))
+                {
+                    RhsDoc origin = m_origins.get (singleRule.getRhsDoc ());
+                    RhsDoc rhsDoc = origin != null ? origin : singleRule.getRhsDoc ();
+                    Main.setErrorSource ("rhs", rhsDoc.getCallerId (), -1, rhsDoc.getLineNumber ());
+                    throw new ParserException (rhsDoc.getLineNumber (), s.getName () + " is in the ignore list, so it cannot be used in a rule");
+                }
                 production.setPrecedence (m_terminalMap.get (v));
                 if (m_symbolMap.get (v) == null)
                 {
@@ -513,179 +519,6 @@ public class Parser implements SymbolLibrary
         System.out.println ("------ end production map ------------");
         */
     }
-
-/*
-    private void parseProductions ()
-    {
-        int[] pos = new int[1];
-        char[] type = new char[1];
-        ParserDoc parserDoc = m_doc.getParser ();
-        // because iterator disallow modifying the list (even from the same thread)
-        // have to use the index approach.
-        for (int grammarId = 0; grammarId < parserDoc.getGrammarCount (); ++grammarId)
-        {
-            GrammarDoc grammar = parserDoc.getGrammar (grammarId);
-            int lhs = getNonterminal (grammar.getRule ());
-            ArrayList<Production> prods = new ArrayList<Production> ();
-            for (RhsDoc rhs : grammar.getRhs ())
-            {
-                Production production = new Production (lhs, m_productionIdCounter++);
-                ArrayList<Integer> symbolList = new ArrayList<Integer> ();
-                String terms = rhs.getTerms ().trim ();
-                long lineNumber = rhs.getLineNumber ();
-                Main.setErrorSource ("rhs", rhs.getCallerId (), -1, lineNumber);
-                while (terms.length () > 0)
-                {
-                    pos[0] = 0;
-                    int sym = parseTerm (lineNumber, terms, pos, type);
-                    if (isIgnored (sym))
-                        throw new ParserException (lineNumber, "An ignored terminal is used in the grammar");
-                    if (type[0] == '\0')
-                    {
-                        if (sym <= m_maxTerminal)
-                        {
-                            production.setPrecedence (m_terminalMap.get (sym));
-                        }
-                    }
-                    else
-                    {
-                        // we need a new symbol to handle the new grammar.
-                        String tmpSymbol = getNewInternalNonTerminal ();
-                        GrammarDoc tmpGrammar = parserDoc.getGrammar (tmpSymbol);
-                        tmpGrammar.setType (type[0]);
-
-                        if (type[0] == '?')
-                        {
-                            RhsDoc emptyRhs = new RhsDoc ();
-                            RhsDoc optRhs = new RhsDoc ();
-                            optRhs.setTerms (m_symbolMap.get (sym));
-                            tmpGrammar.addRhs (emptyRhs);
-                            tmpGrammar.addRhs (optRhs);
-                        }
-                        else if (type[0] == '*')
-                        {
-                            RhsDoc initRhs = new RhsDoc ();
-                            RhsDoc listRhs = new RhsDoc ();
-                            listRhs.setTerms (tmpSymbol + " " + m_symbolMap.get (sym));
-                            tmpGrammar.addRhs (initRhs);
-                            tmpGrammar.addRhs (listRhs);
-                        }
-                        else if (type[0] == '+')
-                        {
-                            RhsDoc initRhs = new RhsDoc ();
-                            initRhs.setTerms (m_symbolMap.get (sym));
-                            RhsDoc listRhs = new RhsDoc ();
-                            listRhs.setTerms (tmpSymbol + " " + m_symbolMap.get (sym));
-                            tmpGrammar.addRhs (initRhs);
-                            tmpGrammar.addRhs (listRhs);
-                        }
-                        sym = getNonterminal (tmpSymbol);
-                    }
-                    terms = terms.substring (pos[0]).trim ();
-                    symbolList.add (sym);
-                }
-                int[] prod = new int[symbolList.size ()];
-                int i = 0;
-                for (Integer s : symbolList)
-                    prod[i++] = s.intValue ();
-                production.setProduction (prod);
-
-                if (rhs.getPrecedence () != null)
-                {
-                    String name = rhs.getPrecedence ().trim ();
-                    if (name.length () > 0)
-                    {
-                        int[] value = new int[1];
-                        checkTerminalName (lineNumber, name, value);
-                        Token tok;
-                        if (value[0] == 0)
-                            tok = m_terminals.get (name);
-                        else
-                            tok = m_terminalMap.get (value[0]);
-                        if (tok == null)
-                            throw new ParserException (lineNumber, "Invalid terminal '" + name + "' specified for %prec");
-                        if (tok.getValue () > TerminalUtils.INIT_MAX_TERMINALS)
-                            m_mentionedSet.add (tok.getValue ());
-                        production.setPrecedence (tok);
-                    }
-                }
-
-                prods.add (production);
-                rhs.setCaseValue (production.getId ());
-                rhs.setProperty (PROP_PRODUCTION, production);
-                production.setCallerId (rhs.getCallerId ());
-                m_productions.add (production);
-            }
-            m_productionMap.put (lhs, prods.toArray (new Production[prods.size ()]));
-        }
-        Main.setErrorSource (null, null, -1, 0);
-    }
-
-    private int parseTerm (long lineNumber, String terms, int[] pos, char[] type)
-    {
-        if (terms.startsWith ("'\\''"))
-        {
-            pos[0] = "'\\''".length ();
-            if (terms.length () > pos[0] &&
-                "+?*".indexOf (terms.charAt (pos[0])) >= 0)
-            {
-                type[0] = terms.charAt (pos[0]);
-                ++pos[0];
-            }
-            else
-                pos[0] = '\0';
-            return getSymbolValue ("'\\''", lineNumber);
-        }
-        if (terms.charAt (0) == '\'')
-        {
-            int index = terms.indexOf ('\'', 1);
-            if (index > 1)
-            {
-                String name = terms.substring (0, index + 1);
-                int symbol = getSymbolValue (name, lineNumber);
-                pos[0] = index + 1;
-                if (terms.length () > pos[0] &&
-                    "+?*".indexOf (terms.charAt (pos[0])) >= 0)
-                {
-                    type[0] = terms.charAt (pos[0]);
-                    ++pos[0];
-                }
-                else
-                    type[0] = '\0';
-                return symbol;
-            }
-        }
-        else
-        {
-            String name = terms;
-            int index = name.indexOf (' ');
-            if (index > 0)
-                name = name.substring (0, index);
-            index = terms.indexOf ('\t');
-            if (index > 0)
-                name = name.substring (0, index);
-            index = terms.indexOf ('\r');
-            if (index > 0)
-                name = name.substring (0, index);
-            index = terms.indexOf ('\n');
-            if (index > 0)
-                name = name.substring (0, index);
-            index = name.length ();
-            if (name.length () > 0 &&
-                ("+?*".indexOf (name.charAt (index - 1)) >= 0))
-            {
-                type[0] = name.charAt (index - 1);
-                name = name.substring (0, index - 1);
-            }
-            else
-                type[0] = '\0';
-            int symbol = getSymbolValue (name, lineNumber);
-            pos[0] = index;
-            return symbol;
-        }
-        throw new ParserException (lineNumber, "Invalid symbol: " + terms);
-    }
-*/
 
     private String checkTerminalName (long lineNumber, String name, int[] value)
     {

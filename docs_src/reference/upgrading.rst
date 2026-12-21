@@ -215,6 +215,10 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
   Return the value of a named token instead.
 - an octal escape with an ``8`` or ``9`` in a rule, such as ``'\8'`` or ``'\18'``
 - a constant in the token enum that cannot be a token name, such as ``PLUS$``
+- a token in ``<ignore>``, ``@Ignore`` or ``%ignore`` that a rule also uses, such as
+  ``SPACE`` in ``A SPACE B``. The parser then skipped that token nowhere, not even
+  outside the rule, so the entry had no effect. Take the token out of the list, or
+  out of the rule.
 
 - a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns.
 

@@ -1821,11 +1821,6 @@ ${generated}
 	${code.lexerprolog}
 </#if>
 
-<#if lexer.position>
-		// the action of the last token may have returned
-		yyEndToken ();
-
-</#if>
 <#if lexer.eob>
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] cc_ecs = cc_lexer.ecs;
@@ -1864,6 +1859,11 @@ ${generated}
 		cc_token:
 		while (true)
 		{
+<#if lexer.position>
+			// done here since the action of the last token may have used return or continue
+			yyEndToken ();
+
+</#if>
 			// read _yyBuffer on each token since an action may replace it,
 			// such as yyPopInput () when the restored characters do not fit
 			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
@@ -1986,6 +1986,8 @@ ${generated}
 				_yyTokenOpen = true;
 				_yyTokenNewLine = false;
 </#if>
+				// "continue" in an action leaves this loop, not cc_match
+				do
 				switch (cc_accept[cc_matchedState])
 				{
 					case ${lexer.eobCase}:	// end of buffer, or a \0 in the input
@@ -2077,6 +2079,7 @@ ${generated}
 					default:
 						throw new IOException ("Internal error in ${ccclass} lexer.");
 				}
+				while (false);
 				break;
 			}
 
@@ -2108,6 +2111,11 @@ ${generated}
 
 		while (true)
 		{
+<#if lexer.position>
+			// done here since the action of the last token may have used return or continue
+			yyEndToken ();
+
+</#if>
 			// read _yyBuffer on each token since an action may replace it,
 			// such as yyPopInput () when the restored characters do not fit
 			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
@@ -2395,9 +2403,6 @@ ${generated}
 					throw new IOException ("Internal error in ${ccclass} lexer.");
 			}
 
-</#if>
-<#if lexer.position>
-			yyEndToken ();
 </#if>
 		}
 	}

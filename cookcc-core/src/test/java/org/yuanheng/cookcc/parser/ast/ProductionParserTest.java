@@ -99,6 +99,23 @@ public class ProductionParserTest
     }
 
     /**
+     * The message has the whole character, also when it is two chars.
+     */
+    @Test
+    public void testUnexpectedCharacter ()
+    {
+        SymbolLibrary lib = new DummySymbolLib ();
+        for (String ch : new String[]{ "#", "\u03b1", "\ud83d\ude00", "\ud83d", "\ude00" })
+        {
+            for (String rule : new String[]{ ch, "a " + ch, ch + "b", ch + ch })
+            {
+                ParserException ex = Assertions.assertThrows (ParserException.class, () -> new ProductionParser ().parse (lib, 5, rule), rule);
+                Assertions.assertEquals ("Error on line 5: Unexpected character: " + ch + ".", ex.toString (), rule);
+            }
+        }
+    }
+
+    /**
      * Escapes in character terminals.  More than one escape is an error.
      */
     @Test

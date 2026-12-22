@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="cookcc" basedir="." default="initcookcc">
 	<property name="src" location="${basedir}/src/main/java"/>
+	<property name="apsrc" location="${basedir}/../cookcc-ap/src/main/java"/>
 	<property name="lib" location="${basedir}/lib"/>
 	<property name="dist" value="${basedir}/dist"/>
 	<property name="tool" value="${basedir}/../tool"/>
@@ -12,8 +13,11 @@
 
 	<!-- lexer/parser generated from CookCC -->
 
+	<!-- all of them, which is needed when a pattern or a rule changes: see CLAUDE.md -->
+	<target name="scanners" depends="FileHeaderLexer.java,YaccLexer.java,TokenParser.java,CCLScanner.java,PatternScanner.java,ProductionScanner.java"/>
+
 	<target name="FileHeaderLexer.java" depends="initcookcc">
-		<cookcc srcdir="${src}" src="org/yuanheng/cookcc/util/FileHeaderScanner.java"/>
+		<cookcc srcdir="${apsrc}" src="org/yuanheng/cookcc/util/FileHeaderScanner.java"/>
 	</target>
 	<target name="YaccLexer.java" depends="initcookcc">
 		<cookcc srcdir="${src}" src="org/yuanheng/cookcc/input/yacc/YaccParser.java"/>

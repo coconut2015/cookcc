@@ -184,6 +184,11 @@ public class YaccParserTest
         File file = write ("invalid.y", text);
         FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
         Assertions.assertEquals ("[3]: invalid character: #", ex.getMessage ());
+
+        // the whole character, also when it is two chars
+        checkError ("[2]: invalid character: \ud83d\ude00", "%token A\n\ud83d\ude00\n%%\na : A ;\n");
+        checkError ("[3]: invalid character: \ud83d\ude00", "%token A\n%%\na : A \ud83d\ude00 ;\n");
+        checkError ("[3]: invalid character: \u03b1", "%token A\n%%\na : A \u03b1 ;\n");
     }
 
     /**

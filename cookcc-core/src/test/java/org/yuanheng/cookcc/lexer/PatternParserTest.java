@@ -15,6 +15,9 @@
  */
 package org.yuanheng.cookcc.lexer;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -224,6 +227,65 @@ public class PatternParserTest
         Assertions.assertTrue (parser.parse (0, 1, "^a").isBol ());
     }
 
+    /**
+     * Half of a character above U+FFFF on its own is a character in a
+     * pattern.  Only an annotation can have one.
+     */
+    @Test
+    public void testHalfCharacters () throws Exception
+    {
+        PatternParser parser = new PatternParser (null, CCL.getCharacterCCL ());
+        String[][] same =
+        {
+            { "\ud83d", "\\ud83d" },
+            { "a\ude00b", "a\\ude00b" },
+            { "\\\ud83d", "\\ud83d" },
+            { "'\ud83d'", "\\ud83d" },
+            { "\"\\\ude00\"", "\\ude00" },
+            { "[a\ud83d]", "[a\\ud83d]" },
+            { "[^\\\ude00]", "[^\\ude00]" },
+            { "[\ud83d-\ude00]", "[\\ud83d-\\ude00]" },
+            { "\ude00\ud83d", "\\ude00\\ud83d" },
+            { "a(?#\ud83d)b", "ab" },
+            { "a(?#\ud83d\ude00)b", "ab" },
+        };
+        for (String[] pair : same)
+        {
+            String expected = parser.parse (0, 1, pair[1]).toString ();
+            Assertions.assertEquals (expected, parser.parse (0, 1, pair[0]).toString (), pair[1]);
+        }
+        Assertions.assertNotEquals (parser.parse (0, 1, "\ud83d").toString (), parser.parse (0, 1, "\ude00").toString ());
+        // not in a lexer that reads bytes
+        LexerException ex = Assertions.assertThrows (LexerException.class, () -> ccl ("a\ud83d"));
+        Assertions.assertTrue (ex.toString ().contains ("Character \ud83d is out of range"), ex.toString ());
+        ex = Assertions.assertThrows (LexerException.class, () -> ccl ("a(?#\ud83d"));
+        Assertions.assertTrue (ex.toString ().contains ("the comment (?# has no closing )"), ex.toString ());
+    }
+
+    /**
+     * A syntax error is only in the exception.  The parser prints nothing.
+     */
+    @Test
+    public void testSyntaxError () throws Exception
+    {
+        PrintStream err = System.err;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream ();
+        System.setErr (new PrintStream (bytes, true));
+        try
+        {
+            for (String pattern : new String[]{ "(a", "a|", "*a", "a/", ")" })
+            {
+                LexerException ex = Assertions.assertThrows (LexerException.class, () -> ccl (pattern), pattern);
+                Assertions.assertTrue (ex.toString ().contains (", parse error"), ex.toString ());
+            }
+        }
+        finally
+        {
+            System.setErr (err);
+        }
+        Assertions.assertEquals ("", bytes.toString ());
+    }
+
     @Test
     public void testUnsupportedGroups () throws Exception
     {
@@ -244,6 +306,12 @@ public class PatternParserTest
             { "(?x:a)", "unknown flag in (?x:r).  The flags are i and s" },
             { "a(?#b", "the comment (?# has no closing )" },
             { "a(?", "(? is not supported" },
+            // the whole character, also when it is two chars
+            { "(?\ud83d\ude00a)", ", (?\ud83d\ude00 is not supported." },
+            { "a(?\ud83d\ude00", ", (?\ud83d\ude00 is not supported." },
+            { "(?\u03b1a)", ", (?\u03b1 is not supported." },
+            // half of a pair on its own is all there is
+            { "(?\ud83da)", ", (?\ud83d is not supported." },
         };
         for (String[] error : errors)
         {

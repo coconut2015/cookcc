@@ -693,6 +693,19 @@ public class YaccParser extends YaccLexer
 	}
 
 	/**
+	 * Prints nothing: CookCC reports a syntax error in the file itself.
+	 *
+	 * @param	terminal
+	 *			the terminal that is not expected
+	 * @return	true if the terminal is not one that the grammar uses
+	 */
+	@Override
+	protected boolean yyParseError (int terminal)
+	{
+		return isUnhandledTerminal (terminal);
+	}
+
+	/**
 	 * Reads a file as UTF-8 text.  A byte order mark at the start of the file
 	 * is dropped.
 	 *

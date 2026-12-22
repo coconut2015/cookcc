@@ -209,9 +209,9 @@ class CCLParser extends CCLScanner
 		updateToChar (Integer.parseInt (text.substring (3, text.length () - 1), 16));
 	}
 
-	// A character above U+FFFF, which can have a backslash before it.  This
-	// scanner reads it as two chars.
-	@Lex (pattern = "'\\\\'?[\\ud800-\\udbff][\\udc00-\\udfff]")
+	// A character above U+FFFF, or half of one, which . does not match.  It can
+	// have a backslash before it.
+	@Lex (pattern = "'\\\\'?([\\ud800-\\udbff][\\udc00-\\udfff]|[\\ud800-\\udfff])")
 	void scanSupplementary ()
 	{
 		String text = yyText ();

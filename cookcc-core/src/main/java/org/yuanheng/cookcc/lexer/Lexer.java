@@ -666,7 +666,17 @@ public class Lexer
      */
     private static String cutPattern (String text)
     {
-        return text.length () > MAX_PATTERN_TEXT ? text.substring (0, MAX_PATTERN_TEXT) + "..." : text;
+        if (text.length () <= MAX_PATTERN_TEXT)
+        {
+            return text;
+        }
+        int end = MAX_PATTERN_TEXT;
+        if (Character.isSurrogatePair (text.charAt (end - 1), text.charAt (end)))
+        {
+            // do not leave half of a character above U+FFFF
+            --end;
+        }
+        return text.substring (0, end) + "...";
     }
 
     /**

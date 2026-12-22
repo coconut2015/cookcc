@@ -162,7 +162,8 @@ public class ProductionParser extends ProductionScanner
 		}
 	}
 
-	@Lex (pattern = ".")
+	// . does not match half of a character above U+FFFF
+	@Lex (pattern = ".|[\\ud800-\\udfff]")
 	void scanError () throws ParserException
 	{
 		throw new ParserException (m_lineNumber, "Unexpected character: " + yyText ());

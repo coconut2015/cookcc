@@ -227,6 +227,7 @@ public class Parser implements SymbolLibrary
             throw new ParserException (0, "Unable to find the start symbol for the parser");
         startProduction.setProduction (new int[]{startNonTerminal});
 
+        checkFinished (startProduction.getSymbol (), startNonTerminal);
         buildFormats ();
 
         // now we need to add the internal symbols
@@ -262,6 +263,123 @@ public class Parser implements SymbolLibrary
         new LALR (this).build ();
 
         reduce ();
+    }
+
+    /**
+     * Checks that each non-terminal can be finished: that one of its
+     * productions has only tokens and non-terminals that can be finished.
+     * Otherwise no input can match it.  This is an error for the start
+     * symbol, since the parser could then accept nothing, and a warning for
+     * the others.  The helper rules of the extended grammar are left out: the
+     * rule that they are written in gets the warning.
+     *
+     * @param   internalStart
+     *          the internal start symbol, which is left out.
+     * @param   start
+     *          the start symbol of the grammar.
+     */
+    private void checkFinished (int internalStart, int start)
+    {
+        HashSet<Integer> finished = new HashSet<Integer> ();
+        boolean changed;
+        do
+        {
+            changed = false;
+            for (Production production : m_productions)
+            {
+                int lhs = production.getSymbol ();
+                if (lhs == internalStart || finished.contains (lhs))
+                {
+                    continue;
+                }
+                boolean canFinish = true;
+                for (int sym : production.getProduction ())
+                {
+                    if (sym > m_maxTerminal && !finished.contains (sym))
+                    {
+                        canFinish = false;
+                        break;
+                    }
+                }
+                if (canFinish)
+                {
+                    finished.add (lhs);
+                    changed = true;
+                }
+            }
+        }
+        while (changed);
+
+        if (!finished.contains (start))
+        {
+            Production first = m_productionMap.get (start)[0];
+            Main.setErrorSource ("rhs", first.getCallerId (), -1, first.getLineNumber ());
+            throw new ParserException (first.getLineNumber (), "the start symbol " + getUnfinishedReason (start, finished) +
+                                       ", so the parser cannot accept any input");
+        }
+        boolean collecting = Main.isCollectingMessages ();
+        for (int i = 0; i < m_nonTerminalCount; ++i)
+        {
+            int symbol = i + m_maxTerminal + 1;
+            String name = m_symbolMap.get (symbol);
+            if (symbol == internalStart || finished.contains (symbol) || name == null || name.startsWith ("@"))
+            {
+                continue;
+            }
+            Production first = m_productionMap.get (symbol)[0];
+            String text = getUnfinishedReason (symbol, finished);
+            if (first.getLineNumber () > 0)
+            {
+                text += "  (line " + first.getLineNumber () + ")";
+            }
+            if (collecting)
+            {
+                Main.warn ("parser", "unfinished-rule", first.getCallerId (), text, first.getLineNumber ());
+            }
+            else
+            {
+                Main.warn (Collections.singletonList (text), first.getLineNumber ());
+            }
+        }
+    }
+
+    /**
+     * Describes why a non-terminal cannot be finished.
+     *
+     * @param   symbol
+     *          the non-terminal.
+     * @param   finished
+     *          the non-terminals that can be finished.
+     * @return  the description, such as {@code x can never be finished:
+     *          each of its rules needs x or y}.
+     */
+    private String getUnfinishedReason (int symbol, Set<Integer> finished)
+    {
+        // the non-terminals that the rules need, in their order
+        LinkedHashSet<String> needs = new LinkedHashSet<String> ();
+        for (Production production : m_productionMap.get (symbol))
+        {
+            for (int sym : production.getProduction ())
+            {
+                if (sym > m_maxTerminal && !finished.contains (sym))
+                {
+                    needs.add (getDisplayName (sym));
+                }
+            }
+        }
+        StringBuilder buffer = new StringBuilder ();
+        buffer.append (getDisplayName (symbol)).append (" can never be finished: each of its rules needs ");
+        int count = 0;
+        for (String name : needs)
+        {
+            if (count > 0)
+            {
+                buffer.append (count == needs.size () - 1 ? " or " : ", ");
+            }
+            buffer.append (name);
+            ++count;
+        }
+        return buffer.toString ();
     }
 
     private boolean isIgnored (int terminal)

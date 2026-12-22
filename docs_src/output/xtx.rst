@@ -209,7 +209,7 @@ text and these attributes:
    reading the text. Warnings: ``no-rules``, ``incomplete-state``,
    ``no-eof-rule``, ``multiline``, ``unreachable``, ``empty-head`` and
    ``backup`` in the lexer (see :doc:`../lexer/warnings`); ``shift-reduce``,
-   ``reduce-reduce`` and ``unused-token`` in the parser. Errors: ``pattern``,
+   ``reduce-reduce``, ``unused-token`` and ``unfinished-rule`` in the parser. Errors: ``pattern``,
    ``rhs``, ``grammar``, ``input`` and ``internal``.
 ``id``
    The id of the pattern or production the message is about.

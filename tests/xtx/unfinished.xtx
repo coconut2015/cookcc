@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xtx version="1">
+	<messages>
+		<warning section="parser" type="unfinished-rule" id="x" line="12">x can never be finished: each of its rules needs x  (line 12)</warning>
+	</messages>
+	<token name="A" value="256"/>
+	<token name="B" value="257"/>
+	<parser table="ecs" recovery="true" parseerror="true" ignore="false" capture="false">
+		<stats states="6" rules="4" cases="4" maxterminal="257" usedterminals="5" nonterminals="3" shiftreduce="0" reducereduce="0"/>
+		<symbol value="256" name="A"/>
+		<symbol value="257" name="B"/>
+		<symbol value="258" name="@start"/>
+		<symbol value="259" name="s"/>
+		<symbol value="260" name="x"/>
+		<rule value="2" lhs="s" symbol="259" length="1" symbols="256"/>
+		<rule value="3" lhs="s" symbol="259" length="2" symbols="256 260"/>
+		<rule value="4" id="x" lhs="x" symbol="260" length="2" symbols="257 260"/>
+		<array name="ecs" size="258" min="0" max="4">
+			0 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+			3 4
+		</array>
+		<array name="reverse" size="8" min="0" max="260">
+			0 1 2 256 257 258 259 260
+		</array>
+		<array name="rules" size="5" min="0" max="2">
+			0 1 1 2 2
+		</array>
+		<array name="lhs" size="5" min="0" max="7">
+			0 5 6 6 7
+		</array>
+		<array name="next" size="48" min="-4" max="5" rows="6" columns="8">
+			0 0 0 1 0 0 2 0 -2 0 0 0 3 0 0 4 -1 0 0 0 0 0 0 0 0 0 0 0 3 0 0 5
+			-3 0 0 0 0 0 0 0 -4 0 0 0 0 0 0 0
+		</array>
+	</parser>
+</xtx>

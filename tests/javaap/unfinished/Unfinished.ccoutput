@@ -1,0 +1,4 @@
+Unfinished.java:33: warning: list can never be finished: each of its rules needs list  (line 33)
+    @Rule (lhs = "list", rhs = "list COMMA ID")
+    ^
+1 warning

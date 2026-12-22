@@ -92,6 +92,8 @@ apt_error BadTokenName.java 'BadTokenName.java:10: error: Invalid token name PLU
 apt_error BadIgnore.java "BadIgnore.java:19: error: Invalid character: #"
 # a token in @Ignore that a rule uses, reported at that rule
 apt_error BadIgnoreUsed.java "BadIgnoreUsed.java:16: error: Error on line 16: SPACE is in the ignore list, so it cannot be used in a rule."
+# a start symbol that can never be finished, reported at its rule
+apt_error BadUnfinishedStart.java "BadUnfinishedStart.java:10: error: Error on line 10: the start symbol list can never be finished: each of its rules needs list, so the parser cannot accept any input."
 
 # a table name that is not known, and the full table for a Unicode lexer
 apt_error_only BadLexerTable.java "BadLexerTable.java:4: error: invalid lexer table: bad.  Valid choices are ecs, full, compressed."

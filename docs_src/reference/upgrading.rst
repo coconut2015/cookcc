@@ -237,6 +237,10 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
   ``%token <T>``, ``%left <T>`` and the like together with ``%type``. The last
   type was used, without a message. Keep only the right one. The same type
   given twice is still allowed.
+- a start symbol that can never be finished, such as ``list : list A`` without
+  ``| A``. The parser rejected every input. Add the missing base case. Other
+  rules that can never be finished give a
+  :ref:`warning <parser-unfinished-rules>`.
 
 An error in a list of tokens, such as an unknown escape, is reported as well;
 before, the tokens of the list were lost without a message.
@@ -304,6 +308,7 @@ None of these change an existing grammar:
 - Several ``@Lex`` or ``@Rule`` annotations on one method
   (:doc:`../grammars/java-annotations`)
 - Examples and hints for :ref:`conflicts <parser-conflicts>`
+- A warning for :ref:`rules that can never be finished <parser-unfinished-rules>`
 - A faster lexer, with an :ref:`end-of-buffer marker <java-eob>` for compressed
   tables
 - :doc:`../output/xtx`, the tables as XML for code generators of other languages

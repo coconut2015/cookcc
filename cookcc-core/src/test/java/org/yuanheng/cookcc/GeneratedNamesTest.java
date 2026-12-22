@@ -46,6 +46,14 @@ public class GeneratedNamesTest
         "captureList", "val", "ast", "i", "count", "length", "state", "token", "value"
     };
 
+    /** The fields of 0.4.3.  They keep their names, since actions of existing grammars may use them. */
+    private static final List<String> OLD_FIELDS = list
+    (
+        "_yyArgStart", "_yyBOL", "_yyBaseState", "_yyBuffer", "_yyBufferEnd", "_yyBufferSize", "_yyInError",
+        "_yyInputStack", "_yyIs", "_yyIsNextBOL", "_yyLength", "_yyLexerStack", "_yyLineNumber",
+        "_yyLookaheadStack", "_yyMatchStart", "_yyStateStack", "_yySymbolArray", "_yyTextStart", "_yyValue"
+    );
+
     /** A declaration of a local variable, or of one in a "for". */
     private static final Pattern VARIABLE = Pattern.compile ("^\\s+(?:for \\()?(?:[\\w.]+)(?:<.*>)?(?:\\[\\])* (\\w+)(?: = .*|;)$");
 
@@ -193,7 +201,7 @@ public class GeneratedNamesTest
 
     /**
      * Fields start with "m_yy" and tables with "s_yy".  The exceptions are
-     * fields that actions may use.
+     * the fields of 0.4.3, which must all be there.
      */
     @ParameterizedTest
     @CsvSource ({ "ecs,off,true", "ecs,on,false", "compressed,off,false", "compressed,on,true", "full,off,false", "full,on,true" })
@@ -215,7 +223,7 @@ public class GeneratedNamesTest
             }
         }
         Assertions.assertTrue (fields > 15, "found only " + fields + " fields");
-        Assertions.assertEquals (new TreeSet<String> (list ("_yyBuffer", "_yyInError", "_yyLength", "_yyStateStack", "_yyValue")), names);
+        Assertions.assertEquals (new TreeSet<String> (OLD_FIELDS), names);
 
         int tables = 0;
         for (Class<?> nested : generated.getDeclaredClasses ())

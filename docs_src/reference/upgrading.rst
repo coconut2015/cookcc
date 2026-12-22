@@ -111,20 +111,16 @@ Actions
 - ``yyLength ()`` and ``_yyLength`` change with ``yyLess (n)``. Before, they kept
   the length of the whole match, while ``yyText ()`` was already shorter. Read the
   length before the call if you need the old one.
-- The internal names of the generated class have new prefixes, so that they cannot
-  clash with yours: ``yy`` for the local variables of ``yyLex ()`` and ``yyParse ()``,
-  ``m_yy`` for fields and ``s_yy`` for static tables. ``_yyValue``, ``_yyLength``,
-  ``_yyInError``, ``_yyBuffer`` and ``_yyStateStack`` keep their names. An action that used
-  one of the other old names no longer compiles, or uses a field of yours with that
-  name. Change:
+- The local variables of the generated ``yyLex ()`` and ``yyParse ()`` have new names
+  that start with ``yy``, so that they cannot clash with yours. They were never
+  documented, but an action that used one no longer compiles, or uses a field of
+  yours with that name. Use ``yyLength ()`` for ``matchedLength``. With captured
+  tokens, the private method ``getInteger`` is now ``yyGetInteger``; use
+  ``Integer.valueOf`` in its place. Fields such as ``_yyValue`` and ``_yyLength`` keep
+  their names.
 
-  - ``matchedLength`` to ``_yyLength`` or ``yyLength ()``
-  - ``getInteger (n)``, a private method for captured tokens, to ``Integer.valueOf (n)``
-  - other fields, such as ``_yyLineNumber``, to a method such as ``getLineNumber ()``; if
-    there is none, use the new name, such as ``m_yyTextStart`` for ``_yyTextStart``
-
-  If your grammar has names of its own that start with one of these prefixes, rename
-  them. See :ref:`java-names`.
+  If your actions have variables of their own that start with ``yy``, rename them.
+  See :ref:`java-names`.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
 - ``^`` also matches at the beginning of a line if reading the input threw an

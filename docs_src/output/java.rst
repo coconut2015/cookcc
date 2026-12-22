@@ -138,7 +138,7 @@ Names in the generated class
 
 .. versionchanged:: 1.0.0
 
-Names that start with ``yy``, ``YY``, ``m_yy`` or ``s_yy`` are reserved for the
+Names that start with ``yy``, ``YY``, ``_yy``, ``m_yy`` or ``s_yy`` are reserved for the
 generated code. Do not use them for names of your own, so that they cannot clash.
 Overriding a generated method, such as ``yyWrap ()``, is fine. The prefixes are:
 
@@ -147,20 +147,16 @@ Overriding a generated method, such as ``yyWrap ()``, is fine. The prefixes are:
 - ``s_yy``: static tables
 - ``YY``: nested classes
 
-These fields have no such prefix, since actions of ``.xcc`` files may use them:
+Fields that were already in 0.4.3 keep their old prefix, ``_yy``, so that existing
+grammars still compile. Two of them are for the actions of ``.xcc`` files:
 
 - ``_yyValue``: the value of the current token. A lexer action sets it before it
   returns the token.
 - ``_yyLength``: the length of the current token, the same as ``yyLength ()``. Only
   read it.
-- ``_yyInError``: whether the parser is recovering from a syntax error. To clear it,
-  call ``yyClearError ()``.
-- ``_yyBuffer``: the input buffer. Only read it. The lexer can replace it with a
-  larger one when it reads more input.
-- ``_yyStateStack``: the stack of the parser, for ``getStateString (_yyStateStack)``.
-  Only read it.
 
-The other fields are internal and can change.
+The other fields are internal and can change. Use the methods where there is one,
+such as ``yyClearError ()`` instead of ``_yyInError = false``.
 
 Lexer
 -----

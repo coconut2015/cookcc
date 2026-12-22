@@ -3,10 +3,11 @@ XML (``.xcc``)
 
 An ``.xcc`` file is an XML document that contains a lexer, a parser, or both,
 along with the token declarations and any extra code for the generated class.
-CookCC validates the file against its `DTD
-<https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/cookcc.dtd>`__
-before reading it, and XML editors that understand DTDs (such as the one in
-IntelliJ IDEA) can check the file and suggest tags and attributes as you type.
+The format is described by a DTD, `cookcc.dtd
+<https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/cookcc.dtd>`__.
+CookCC does not validate files against it, but XML editors that understand DTDs
+(such as the one in IntelliJ IDEA) can check the file and suggest tags and
+attributes as you type.
 
 Generate Java code from an ``.xcc`` file on the :doc:`command line
 <../build/command-line>`, or with the :doc:`Maven plugin <../build/maven>`

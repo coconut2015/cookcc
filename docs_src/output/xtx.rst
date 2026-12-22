@@ -26,8 +26,12 @@ code. Options of other output languages, such as ``-class``, are errors with
 
    java -jar cookcc.jar -lang xtx -o calc.xtx calc.xcc
 
-The output is UTF-8. ``xtx.dtd`` in CookCC's jar (and in the repository
-under ``cookcc-core/src/main/resources``) describes it.
+The output is UTF-8. The format is described by a DTD, `xtx.dtd
+<https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/xtx.dtd>`__,
+which is also in CookCC's jar. The format of the ``.xcc`` input has its own,
+`cookcc.dtd
+<https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/cookcc.dtd>`__
+(see :doc:`../grammars/xml`).
 
 Options
 -------

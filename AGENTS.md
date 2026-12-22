@@ -23,8 +23,8 @@ repeat them. A task prompt can add rules but does not relax these.
    2.0 header from CODE_STYLE.md.
 5. **Never hand-edit generated parsers and lexers** (`CCLParser`, `PatternParser`, `YaccParser`,
    `ProductionParser`, `FileHeaderScanner`, `TokenParser` and the like). Change the grammar
-   (annotations or `.xcc`) only; they are regenerated with the matching target in
-   `cookcc-core/build.xml`. Do not replace `tool/cookcc-latest.jar`.
+   (annotations or `.xcc`) only, and say so in your report: the reviewer then rebuilds
+   `tool/cookcc-latest.jar` and regenerates all of them with it. Do not replace that jar.
 6. **Edit files only. Do not run commands** (builds, tests, the generator, git). The reviewer runs
    them. Never claim you verified, built or tested anything.
 7. Change only the files the task needs. Do not reformat untouched code, and keep each file's

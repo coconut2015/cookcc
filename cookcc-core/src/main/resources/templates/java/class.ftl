@@ -518,7 +518,7 @@ ${generated}
 	// we need to track beginning of line (BOL) status
 	private boolean _yyIsNextBOL = true;
 	private boolean _yyBOL = true;
-	// whether the action of the last token called setBOL ()
+	// whether setBOL () was called since the current token was matched
 	private boolean _yyBOLSet;
 	// whether setBOL () was called, so that a call from yyWrap () is noticed
 	private boolean _yyBOLCalled;
@@ -531,14 +531,9 @@ ${generated}
 </#if>
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
-	// the number of '\n' dropped by yyResetBuffer (), counted after the current token
-	private int _yyDroppedLines;
-</#if>
-<#if lexer.bol || lexer.lineMode>
-	// whether yyCheckNewLine () is still to be called for the last token
-	private boolean _yyTokenUnchecked;
-	// whether the last token ended with a '\n' in a buffer that is now gone
-	private boolean _yyNewLineSaved;
+	// the number of '\n' at the end of the current token, or dropped by
+	// yyResetBuffer () after it.  They are counted when the next token starts.
+	private int _yyNewLines;
 </#if>
 </#if>
 
@@ -623,9 +618,6 @@ ${generated}
 	public void yyPushInput (Reader is, String name)
 	{
 </#if>
-<#if lexer.bol || lexer.lineMode>
-		yySaveNewLine ();
-</#if>
 <#if lexer.position>
 		yyEndToken ();
 </#if>
@@ -682,9 +674,6 @@ ${generated}
 	 */
 	public void yyPopInput ()
 	{
-<#if lexer.bol || lexer.lineMode>
-		yySaveNewLine ();
-</#if>
 		Object[] states = _yyInputStack.pop ();
 <#if lexer.position>
 		yyEndToken ();
@@ -802,9 +791,6 @@ ${generated}
 	public void yyPushInput (InputStream is, String name)
 	{
 </#if>
-<#if lexer.bol || lexer.lineMode>
-		yySaveNewLine ();
-</#if>
 <#if lexer.position>
 		yyEndToken ();
 </#if>
@@ -861,9 +847,6 @@ ${generated}
 	 */
 	public void yyPopInput ()
 	{
-<#if lexer.bol || lexer.lineMode>
-		yySaveNewLine ();
-</#if>
 		Object[] states = _yyInputStack.pop ();
 <#if lexer.position>
 		yyEndToken ();
@@ -1147,8 +1130,7 @@ ${generated}
 	{
 		_yyIsNextBOL = bol;
 		_yyBOLCalled = true;
-		// before the first token, or when the last one was checked, there is nothing to keep it from
-		_yyBOLSet = _yyTokenUnchecked;
+		_yyBOLSet = true;
 	}
 </#if>
 <#if lexer.lineMode>
@@ -1338,8 +1320,17 @@ ${generated}
 		}
 		if (n > (_yyMatchStart - _yyTextStart))
 			throw new IndexOutOfBoundsException ("yyLess function called with a too large index value " + n + ".");
+<#if lexer.bol || lexer.lineMode>
+		boolean shorter = n < _yyMatchStart - _yyTextStart;
+</#if>
 		_yyMatchStart = _yyTextStart + n;
 		_yyLength = n;
+<#if lexer.bol || lexer.lineMode>
+		if (shorter)
+		{
+			yyCheckNewLine ();
+		}
+</#if>
 	}
 
 	/**
@@ -1392,14 +1383,11 @@ ${generated}
 	</#if>
 
 <#if lexer.bol || lexer.lineMode>
-	// Checks whether the last token ended with a '\n'.  This is done after its
-	// action, since the action may put the '\n' back into the buffer.  If the
-	// action returned, it is done at the start of the next yyLex () call.
+	// Checks whether the current token ends with a '\n'.  It is called before the
+	// action, for the patterns that can match a '\n' or no text, and by yyLess ().
 	private void yyCheckNewLine ()
 	{
-		// Use _yyBuffer since an action may have replaced it.  If the token is
-		// empty, a '\n' before it is from another token.
-		boolean newLine = _yyNewLineSaved || (_yyLength > 0 && _yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n');
+		boolean newLine = _yyLength > 0 && _yyBuffer[_yyMatchStart - 1] == '\n';
 	<#if lexer.bol>
 		if (!_yyBOLSet)
 		{
@@ -1408,38 +1396,8 @@ ${generated}
 		}
 	</#if>
 	<#if lexer.lineMode>
-		if (newLine)
-		{
-			++_yyLineNumber;
-		}
-		_yyLineNumber += _yyDroppedLines;
-		_yyDroppedLines = 0;
+		_yyNewLines = newLine ? 1 : 0;
 	</#if>
-<#if lexer.bol>
-	<#if lexer.yywrap>
-		// The switch comes after a token that ends there, so yyWrap () decides.
-		// For a token that goes on after it, a setBOL () call in the action does.
-		java.util.Map.Entry<Integer, Boolean> wrapBOL = yyReachWrapBOL ();
-		if (wrapBOL != null && (!_yyBOLSet || wrapBOL.getKey () == _yyMatchStart))
-		{
-			_yyIsNextBOL = wrapBOL.getValue ();
-		}
-	</#if>
-		_yyBOLSet = false;
-</#if>
-		_yyTokenUnchecked = false;
-		_yyNewLineSaved = false;
-	}
-
-	// Called before the buffer is replaced, to remember for yyCheckNewLine ()
-	// that the last token ended with a '\n'.
-	private void yySaveNewLine ()
-	{
-		if (_yyTokenUnchecked && _yyMatchStart > 0 && _yyMatchStart != _yyTextStart &&
-			_yyBuffer[_yyMatchStart - 1] == '\n')
-		{
-			_yyNewLineSaved = true;
-		}
 	}
 
 </#if>
@@ -1562,7 +1520,7 @@ ${generated}
 	// Called before the characters in the buffer move or go away.  Removes the
 	// setBOL () calls in yyWrap () for places not reached yet, and returns them
 	// with the distance from _yyMatchStart.  The last one that was reached
-	// stays, for yyCheckNewLine ().
+	// stays, for the start of the next token.
 	private java.util.TreeMap<Integer, Boolean> yyCutWrapBOLs ()
 	{
 		java.util.TreeMap<Integer, Boolean> rest = new java.util.TreeMap<Integer, Boolean> ();
@@ -1594,15 +1552,12 @@ ${generated}
 	 */
 	public void yyResetBuffer ()
 	{
-<#if lexer.bol || lexer.lineMode>
-		yySaveNewLine ();
-</#if>
 <#if lexer.lineMode>
 		for (int i = _yyMatchStart; i < _yyBufferEnd; ++i)
 		{
 			if (_yyBuffer[i] == '\n')
 			{
-				++_yyDroppedLines;
+				++_yyNewLines;
 			}
 		}
 </#if>
@@ -1637,9 +1592,6 @@ ${generated}
 	{
 		if (_yyBufferEnd > _yyMatchStart)
 			throw new IllegalArgumentException ("Cannot change lexer buffer size at this moment.");
-<#if lexer.bol || lexer.lineMode>
-		yySaveNewLine ();
-</#if>
 <#if lexer.position>
 		yyEndToken ();
 </#if>
@@ -1731,11 +1683,7 @@ ${generated}
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
-		_yyDroppedLines = 0;
-</#if>
-<#if lexer.bol || lexer.lineMode>
-		_yyTokenUnchecked = false;
-		_yyNewLineSaved = false;
+		_yyNewLines = 0;
 </#if>
 </#if>
 	}
@@ -1873,14 +1821,6 @@ ${generated}
 	${code.lexerprolog}
 </#if>
 
-<#if lexer.bol || lexer.lineMode>
-		if (_yyTokenUnchecked)
-		{
-			// the action of the last token returned
-			yyCheckNewLine ();
-		}
-
-</#if>
 <#if lexer.position>
 		// the action of the last token may have returned
 		yyEndToken ();
@@ -1928,10 +1868,31 @@ ${generated}
 			// such as yyPopInput () when the restored characters do not fit
 			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
 
+<#if lexer.lineMode>
+			if (_yyNewLines > 0)		// faster than a write for each token
+			{
+				_yyLineNumber += _yyNewLines;
+				_yyNewLines = 0;
+			}
+</#if>
+
 			// initiate variables necessary for lookup
 <#if lexer.bol>
+	<#if lexer.yywrap>
+			// An input ends after a token that ends there, so yyWrap () decides.
+			// For a token that goes on after it, a setBOL () call in the action does.
+			java.util.Map.Entry<Integer, Boolean> cc_nextBOL = yyReachWrapBOL ();
+			if (cc_nextBOL != null && (!_yyBOLSet || cc_nextBOL.getKey () == _yyMatchStart))
+			{
+				_yyIsNextBOL = cc_nextBOL.getValue ();
+			}
+	</#if>
 			_yyBOL = _yyIsNextBOL;
 			_yyIsNextBOL = false;
+			if (_yyBOLSet)		// faster than a write for each token
+			{
+				_yyBOLSet = false;
+			}
 	<#if lexer.bolStates>
 			int cc_startState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
@@ -2020,9 +1981,6 @@ ${generated}
 				}
 </#if>
 
-<#if lexer.bol || lexer.lineMode>
-				_yyTokenUnchecked = true;
-</#if>
 <#if lexer.position>
 				yyStartToken ();
 				_yyTokenOpen = true;
@@ -2035,9 +1993,6 @@ ${generated}
 						// The match ends with the \0 that led to this state, so
 						// take the match back.
 						_yyMatchStart = _yyTextStart;
-<#if lexer.bol || lexer.lineMode>
-						_yyTokenUnchecked = false;
-</#if>
 
 						// The usual case: the end-of-buffer sentinel.  Read more
 						// input and match the token again from its start.
@@ -2045,16 +2000,8 @@ ${generated}
 						if (cc_atEnd && yyRefreshBuffer ())
 						{
 <#if lexer.bol>
-							// keep the BOL status of this token, unless yyWrap ()
-							// set it for this token, which has no characters yet
+							// keep the BOL status of this token
 							_yyIsNextBOL = _yyBOL;
-	<#if lexer.yywrap>
-							java.util.Map.Entry<Integer, Boolean> cc_wrapBOL = yyReachWrapBOL ();
-							if (cc_wrapBOL != null)
-							{
-								_yyIsNextBOL = cc_wrapBOL.getValue ();
-							}
-	</#if>
 </#if>
 							continue cc_token;
 						}
@@ -2063,6 +2010,13 @@ ${generated}
 						// input, are matched outside of this method.
 						matchedLength = yyLexSlow (cc_startState, cc_atEnd);
 						cc_matchedState = _yySlowState;
+<#if lexer.bol>
+						if (matchedLength == 0)
+						{
+							// <<EOF>> is empty, so the next token is at the same place
+							_yyIsNextBOL = _yyBOL;
+						}
+</#if>
 						continue cc_match;
 					}
 <#list lexer.cases as i>
@@ -2086,6 +2040,9 @@ ${generated}
 						_yyMatchStart -= ${p.trailLength};
 					</#if>
 				</#if>
+				<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
+						yyCheckNewLine ();
+				</#if>
 				<#if lexer.position && p.newLine>
 						_yyTokenNewLine = true;
 				</#if>
@@ -2101,6 +2058,9 @@ ${generated}
 			<#list i.patterns as p>
 					case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 					{
+				<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
+						yyCheckNewLine ();
+				</#if>
 				<#if lexer.position && p.newLine>
 						_yyTokenNewLine = true;
 				</#if>
@@ -2152,10 +2112,31 @@ ${generated}
 			// such as yyPopInput () when the restored characters do not fit
 			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
 
+<#if lexer.lineMode>
+			if (_yyNewLines > 0)		// faster than a write for each token
+			{
+				_yyLineNumber += _yyNewLines;
+				_yyNewLines = 0;
+			}
+</#if>
+
 			// initiate variables necessary for lookup
 <#if lexer.bol>
+	<#if lexer.yywrap>
+			// An input ends after a token that ends there, so yyWrap () decides.
+			// For a token that goes on after it, a setBOL () call in the action does.
+			java.util.Map.Entry<Integer, Boolean> cc_nextBOL = yyReachWrapBOL ();
+			if (cc_nextBOL != null && (!_yyBOLSet || cc_nextBOL.getKey () == _yyMatchStart))
+			{
+				_yyIsNextBOL = cc_nextBOL.getValue ();
+			}
+	</#if>
 			_yyBOL = _yyIsNextBOL;
 			_yyIsNextBOL = false;
+			if (_yyBOLSet)		// faster than a write for each token
+			{
+				_yyBOLSet = false;
+			}
 	<#if lexer.bolStates>
 			int cc_matchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
@@ -2325,6 +2306,13 @@ ${generated}
 							matchedLength = cc_backupMatchedLength;
 						}
 </#if>
+<#if lexer.bol>
+						if (matchedLength == 0)
+						{
+							// <<EOF>> is empty, so the next token is at the same place
+							_yyIsNextBOL = _yyBOL;
+						}
+</#if>
 						break;
 					}
 				}
@@ -2341,9 +2329,6 @@ ${generated}
 			debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
 </#if>
 
-<#if lexer.bol || lexer.lineMode>
-			_yyTokenUnchecked = true;
-</#if>
 <#if lexer.position>
 			yyStartToken ();
 			_yyTokenOpen = true;
@@ -2372,6 +2357,9 @@ ${generated}
 					_yyMatchStart -= ${p.trailLength};
 				</#if>
 			</#if>
+			<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
+					yyCheckNewLine ();
+			</#if>
 			<#if lexer.position && p.newLine>
 					_yyTokenNewLine = true;
 			</#if>
@@ -2387,6 +2375,9 @@ ${generated}
 		<#list i.patterns as p>
 				case ${p.caseValue}:	// ${cc_comment (p.pattern)}
 				{
+			<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
+					yyCheckNewLine ();
+			</#if>
 			<#if lexer.position && p.newLine>
 					_yyTokenNewLine = true;
 			</#if>
@@ -2404,9 +2395,6 @@ ${generated}
 					throw new IOException ("Internal error in ${ccclass} lexer.");
 			}
 
-</#if>
-<#if lexer.bol || lexer.lineMode>
-			yyCheckNewLine ();
 </#if>
 <#if lexer.position>
 			yyEndToken ();

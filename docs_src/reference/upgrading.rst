@@ -211,6 +211,9 @@ Syntax errors at run time
   that still cannot continue the input after the recovery made the parser repeat
   the same steps forever. Now the parser skips the token. See
   :doc:`../parser/error-recovery`.
+- **The error token is not an error itself.** If the parser could reduce a rule before
+  the ``error`` token, but then not shift it, it also called ``yyParseError (1)``, where
+  1 is the ``error`` token. Now ``yyParseError`` is called only for tokens of the input.
 - **Parsers made with** ``-defaultreduce`` **no longer accept input that is not
   complete**, such as ``n+`` in a calculator.
 

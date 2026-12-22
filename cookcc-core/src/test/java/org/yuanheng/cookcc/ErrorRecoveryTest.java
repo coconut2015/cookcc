@@ -178,4 +178,46 @@ public class ErrorRecoveryTest
         check (parser, "[nyzx", 0, "error y", "inner", "error y", "outer");
         check (parser, "[ny", 1, "error y", "inner", "error y");
     }
+
+    /**
+     * The parser reduces the first statement before the error token, since a
+     * list could go on with it, but the program cannot.  This is one error, not
+     * a second one for the error token.
+     */
+    @Test
+    public void testReduceBeforeError () throws Exception
+    {
+        for (String attributes : new String[]{ "", " position=\"true\"" })
+        {
+            GeneratedCode parser = parser (attributes, "<grammar rule=\"prog\"><rhs>stmt</rhs><action>add (\"prog\");</action></grammar>" +
+                                                       "<grammar rule=\"stmt\"><rhs>'x' ';'</rhs><action>add (\"x\");</action><rhs>'{' list '}'</rhs><action>add (\"block\");</action>" +
+                                                       "<rhs>error ';'</rhs><action>add (\"bad\");</action></grammar>" +
+                                                       "<grammar rule=\"list\"><rhs>stmt</rhs><action></action><rhs>list stmt</rhs><action></action></grammar>");
+            check (parser, "x;", 0, "x", "prog");
+            check (parser, "x;;", 0, "error ;", "x", "bad", "prog");
+            check (parser, "{x;}};", 0, "x", "block", "error }", "bad", "prog");
+            check (parser, "{x;;}", 0, "error ;", "x", "bad", "block", "prog");
+            // two mistakes are still two errors
+            check (parser, "{;;}", 0, "error ;", "bad", "error ;", "bad", "block", "prog");
+            check (parser, "x;}", 1, "x", "error }");
+        }
+    }
+
+    /**
+     * With such a reduction, recovery must still see that it is at the same
+     * token in the same place again.
+     */
+    @Test
+    public void testReduceBeforeErrorEnds () throws Exception
+    {
+        GeneratedCode parser = parser ("", "<grammar rule=\"s\"><rhs>'b' x 'b' error</rhs><action></action><rhs>x x</rhs><action>add (\"xx\");</action>" +
+                                           "<rhs>x</rhs><action>add (\"x\");</action><rhs>x 'b'</rhs><action>add (\"xb\");</action></grammar>" +
+                                           "<grammar rule=\"x\"><rhs>'c' 'a' s s</rhs><action></action><rhs>error</rhs><action>add (\"bad\");</action></grammar>");
+        Assertions.assertTimeoutPreemptively (Duration.ofSeconds (10), () ->
+        {
+            GeneratedCode code = parser.newInstance ();
+            Assertions.assertEquals (0, code.parse ("dd"));
+            Assertions.assertFalse (code.getOut ().contains ("error " + (char)1), code.getOut ().toString ());
+        });
+    }
 }

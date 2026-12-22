@@ -1,0 +1,50 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!--
+		The parser reduces "x ;" to a stmt before the error token, since a stmt
+		in a list can be followed by an error.  The program has only one stmt,
+		so the error token does not fit there.  That is not a second error.
+	-->
+	<tokens>ID</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>return ID;</action>
+		</rule>
+		<rule>
+			<pattern>[;{}]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\r\n]</pattern>
+			<action>/* ignore white spaces */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>stmt</rhs>
+			<action>System.out.println ("program");</action>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>ID ';'</rhs>
+			<action>System.out.println ("stmt");</action>
+			<rhs>'{' list '}'</rhs>
+			<action>System.out.println ("block");</action>
+			<rhs>error ';'</rhs>
+			<action>System.out.println ("stmt with an error");</action>
+		</grammar>
+		<grammar rule="list">
+			<rhs>stmt</rhs>
+			<rhs>list stmt</rhs>
+		</grammar>
+	</parser>
+</cookcc>

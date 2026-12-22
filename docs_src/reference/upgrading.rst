@@ -111,6 +111,12 @@ Actions
 - ``yyLength ()`` and ``_yyLength`` change with ``yyLess (n)``. Before, they kept
   the length of the whole match, while ``yyText ()`` was already shorter. Read the
   length before the call if you need the old one.
+- The local variables of the generated ``yyLex ()`` and ``yyParse ()`` have new names
+  that start with ``cc_``, so that they cannot clash with yours. They were never
+  documented, but an action that used ``matchedLength``, ``lookahead`` or ``buffer`` no
+  longer compiles, or now uses a field of yours with that name. Use ``yyLength ()``
+  and ``yyText ()``. With captured tokens, the private method ``getInteger`` is now
+  ``yyGetInteger``; use ``Integer.valueOf`` in its place.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
 - ``^`` also matches at the beginning of a line if reading the input threw an

@@ -31,9 +31,9 @@
 <#macro groupPosition p><#list p.scans?reverse as s><#if s.wholeChars>yyMoveChars (</#if>yyGroupScan (</#list><#if p.wholeChars>yyMoveChars (<#if p.fromEnd>_yyGroupLength, -<#else>0, </#if>${p.offset})<#else><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}</#if><#list p.scans as s>, "${s.chars?j_string}")<#if s.wholeChars>, ${s.skip})<#elseif s.skip != 0> + ${s.skip}</#if></#list></#macro>
 <#-- whether the parser keeps the position of each symbol, which it gets from the lexer -->
 <#assign positions = (lexer?has_content && parser?has_content)?then(lexer.position, false)>
-<#-- sets the position of the node "ast" to that of the rule -->
+<#-- sets the position of the node "cc_ast" to that of the rule -->
 <#macro cc_astPosition>
-					ast.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
+					cc_ast.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
 									 yyGetEndLine (0), yyGetEndColumn (0), yyGetEndOffset (0));
 </#macro>
 <#-- local variables for the parser tables -->
@@ -1878,7 +1878,7 @@ ${generated}
 </#if>
 			// read _yyBuffer on each token since an action may replace it,
 			// such as yyPopInput () when the restored characters do not fit
-			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
+			<#if unicode>char<#else>byte</#if>[] cc_buffer = _yyBuffer;
 
 <#if lexer.lineMode>
 			if (_yyNewLines > 0)		// faster than a write for each token
@@ -1917,8 +1917,8 @@ ${generated}
 			int cc_matchedState = cc_startState;
 			int cc_toState;
 
-			int matchedLength = 0;
-			int lookahead = _yyMatchStart;
+			int cc_matchedLength = 0;
+			int cc_lookahead = _yyMatchStart;
 
 <#if lexer.backup>
 			int cc_backupMatchedState = cc_matchedState;
@@ -1931,9 +1931,9 @@ ${generated}
 			while (true)
 			{
 <#if lexer.lineMode>
-				<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
+				<#if unicode>char<#else>byte</#if> cc_ch = cc_buffer[cc_lookahead];
 </#if>
-<@cc_transition indent="\t\t\t\t" state="cc_matchedState" ch=(lexer.lineMode?then("ch", "buffer[lookahead]")) mask=true/>
+<@cc_transition indent="\t\t\t\t" state="cc_matchedState" ch=(lexer.lineMode?then("cc_ch", "cc_buffer[cc_lookahead]")) mask=true/>
 
 <#if lexer.backup>
 				if (cc_toState == 0)
@@ -1942,11 +1942,11 @@ ${generated}
 					// the end-of-buffer state is not a real backup
 					if (cc_accept[cc_matchedState] != ${lexer.eobCase})
 					{
-						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, matchedLength));
+						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, cc_matchedLength));
 					}
 </#if>
 					cc_matchedState = cc_backupMatchedState;
-					matchedLength = cc_backupMatchedLength;
+					cc_matchedLength = cc_backupMatchedLength;
 					break;
 				}
 <#else>
@@ -1955,22 +1955,22 @@ ${generated}
 </#if>
 
 				cc_matchedState = cc_toState;
-				++lookahead;
-				++matchedLength;
+				++cc_lookahead;
+				++cc_matchedLength;
 
 <#if lexer.backup>
 				if (cc_accept[cc_matchedState] > 0)
 				{
 					cc_backupMatchedState = cc_toState;
-					cc_backupMatchedLength = matchedLength;
+					cc_backupMatchedLength = cc_matchedLength;
 				}
 </#if>
 <#if lexer.lineMode>
-				if (ch == '\n')
+				if (cc_ch == '\n')
 				{
 <#if lexer.backup>
 					cc_matchedState = cc_backupMatchedState;
-					matchedLength = cc_backupMatchedLength;
+					cc_matchedLength = cc_backupMatchedLength;
 </#if>
 					break;
 				}
@@ -1981,11 +1981,11 @@ ${generated}
 			while (true)
 			{
 				_yyTextStart = _yyMatchStart;
-				_yyMatchStart += matchedLength;
-				_yyLength = matchedLength;
+				_yyMatchStart += cc_matchedLength;
+				_yyLength = cc_matchedLength;
 <#if lexer.bol>
 				// after an empty token, <<EOF>>, the next one is at the same place
-				_yyIsNextBOL = matchedLength == 0 && _yyBOL;
+				_yyIsNextBOL = cc_matchedLength == 0 && _yyBOL;
 </#if>
 <#if lexer.groups>
 				_yyGroupCase = 0;
@@ -2015,7 +2015,7 @@ ${generated}
 
 						// The usual case: the end-of-buffer sentinel.  Read more
 						// input and match the token again from its start.
-						boolean cc_atEnd = (_yyTextStart + matchedLength - 1 == _yyBufferEnd);
+						boolean cc_atEnd = (_yyTextStart + cc_matchedLength - 1 == _yyBufferEnd);
 <#if lexer.bol>
 						// this token is still to be matched, so keep its BOL status
 						_yyIsNextBOL = _yyBOL;
@@ -2027,7 +2027,7 @@ ${generated}
 
 						// The rare cases, the end of the input and a \0 in the
 						// input, are matched outside of this method.
-						matchedLength = yyLexSlow (cc_startState, cc_atEnd);
+						cc_matchedLength = yyLexSlow (cc_startState, cc_atEnd);
 						cc_matchedState = _yySlowState;
 						continue cc_match;
 					}
@@ -2128,7 +2128,7 @@ ${generated}
 </#if>
 			// read _yyBuffer on each token since an action may replace it,
 			// such as yyPopInput () when the restored characters do not fit
-			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
+			<#if unicode>char<#else>byte</#if>[] cc_buffer = _yyBuffer;
 
 <#if lexer.lineMode>
 			if (_yyNewLines > 0)		// faster than a write for each token
@@ -2165,10 +2165,10 @@ ${generated}
 			int cc_matchedState = <@cc_state "_yyBaseState"/>;
 </#if>
 
-			int matchedLength = 0;
+			int cc_matchedLength = 0;
 
-			int internalBufferEnd = _yyBufferEnd;
-			int lookahead = _yyMatchStart;
+			int cc_internalBufferEnd = _yyBufferEnd;
+			int cc_lookahead = _yyMatchStart;
 
 <#if lexer.backup>
 			int cc_backupMatchedState = cc_matchedState;
@@ -2179,21 +2179,21 @@ ${generated}
 			while (true)
 			{
 				// check buffer status
-				if (lookahead < internalBufferEnd)
+				if (cc_lookahead < cc_internalBufferEnd)
 				{
 					// now okay to process the character
 					int cc_toState;
 <#if lexer.lineMode>
-					<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
+					<#if unicode>char<#else>byte</#if> cc_ch = cc_buffer[cc_lookahead];
 </#if>
 <#if premul && lexer.table == "full">
-					cc_toState = cc_next[cc_matchedState + 1 + (<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>)];
+					cc_toState = cc_next[cc_matchedState + 1 + (<#if lexer.lineMode>cc_ch<#else>cc_buffer[cc_lookahead]</#if><#if !unicode> & 0xff</#if>)];
 <#elseif premul>
-					cc_toState = cc_next[cc_matchedState + cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
+					cc_toState = cc_next[cc_matchedState + cc_ecs[<#if lexer.lineMode>cc_ch<#else>cc_buffer[cc_lookahead]</#if><#if !unicode> & 0xff</#if>]];
 <#elseif lexer.table == "full">
-					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
+					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>cc_ch<#else>cc_buffer[cc_lookahead]</#if><#if !unicode> & 0xff</#if>];
 <#else>
-					int cc_symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
+					int cc_symbol = cc_ecs[<#if lexer.lineMode>cc_ch<#else>cc_buffer[cc_lookahead]</#if><#if !unicode> & 0xff</#if>];
 					cc_toState = cc_matchedState;
 	<#if !lexer.dfa.default?has_content>
 					if (cc_check[cc_symbol + cc_base[cc_matchedState]] == cc_matchedState)
@@ -2223,10 +2223,10 @@ ${generated}
 					if (cc_toState == 0)
 					{
 	<#if debug>
-						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, matchedLength));
+						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, cc_matchedLength));
 	</#if>
 						cc_matchedState = cc_backupMatchedState;
-						matchedLength = cc_backupMatchedLength;
+						cc_matchedLength = cc_backupMatchedLength;
 						break;
 					}
 <#else>
@@ -2235,22 +2235,22 @@ ${generated}
 </#if>
 
 					cc_matchedState = cc_toState;
-					++lookahead;
-					++matchedLength;
+					++cc_lookahead;
+					++cc_matchedLength;
 
 <#if lexer.backup>
 					if (cc_accept[cc_matchedState] > 0)
 					{
 						cc_backupMatchedState = cc_toState;
-						cc_backupMatchedLength = matchedLength;
+						cc_backupMatchedLength = cc_matchedLength;
 					}
 </#if>
 <#if lexer.lineMode>
-					if (ch == '\n')
+					if (cc_ch == '\n')
 					{
 	<#if lexer.backup>
 						cc_matchedState = cc_backupMatchedState;
-						matchedLength = cc_backupMatchedLength;
+						cc_matchedLength = cc_backupMatchedLength;
 	</#if>
 						break;
 					}
@@ -2258,11 +2258,11 @@ ${generated}
 				}
 				else
 				{
-					int lookPos = lookahead - _yyMatchStart;
-					boolean refresh = yyRefreshBuffer ();
-					buffer = _yyBuffer;
-					internalBufferEnd = _yyBufferEnd;
-					lookahead = _yyMatchStart + lookPos;
+					int cc_lookPos = cc_lookahead - _yyMatchStart;
+					boolean cc_refresh = yyRefreshBuffer ();
+					cc_buffer = _yyBuffer;
+					cc_internalBufferEnd = _yyBufferEnd;
+					cc_lookahead = _yyMatchStart + cc_lookPos;
 <#if lexer.bol && lexer.yywrap>
 					java.util.Map.Entry<Integer, Boolean> cc_wrapBOL = yyReachWrapBOL ();
 					if (cc_wrapBOL != null)
@@ -2278,7 +2278,7 @@ ${generated}
 	</#if>
 					}
 </#if>
-					if (! refresh)
+					if (! cc_refresh)
 					{
 						// <<EOF>>
 						int cc_toState;
@@ -2322,7 +2322,7 @@ ${generated}
 						else
 						{
 							cc_matchedState = cc_backupMatchedState;
-							matchedLength = cc_backupMatchedLength;
+							cc_matchedLength = cc_backupMatchedLength;
 						}
 </#if>
 						break;
@@ -2331,11 +2331,11 @@ ${generated}
 			}
 
 			_yyTextStart = _yyMatchStart;
-			_yyMatchStart += matchedLength;
-			_yyLength = matchedLength;
+			_yyMatchStart += cc_matchedLength;
+			_yyLength = cc_matchedLength;
 <#if lexer.bol>
 			// after an empty token, <<EOF>>, the next one is at the same place
-			_yyIsNextBOL = matchedLength == 0 && _yyBOL;
+			_yyIsNextBOL = cc_matchedLength == 0 && _yyBOL;
 </#if>
 <#if lexer.groups>
 			_yyGroupCase = 0;
@@ -2578,7 +2578,7 @@ ${generated}
 		int cc_toState;
 
 <#if parser.captureList>
-		ArrayList<Object[]> captureList = null;
+		ArrayList<Object[]> cc_captureList = null;
 </#if>
 		for (;;)
 		{
@@ -2595,13 +2595,13 @@ ${generated}
 			{
 <#if lexer?has_content>
 				_yyValue = null;
-				int val = yyLex ();
+				int cc_val = yyLex ();
 <#else>
-				int val = yyLex ();
+				int cc_val = yyLex ();
 				_yyValue = yyValue ();
 </#if>
 				// a token value that the grammar does not know is unhandled (2)
-				cc_ch = (val >= 0 && val <= ${parser.maxTerminal}) ? cc_ecs[val] : 2;
+				cc_ch = (cc_val >= 0 && cc_val <= ${parser.maxTerminal}) ? cc_ecs[cc_val] : 2;
 <#if parser.ignoreList>
 				if (cc_ch == 3)	// Ignore List
 				{
@@ -2611,23 +2611,23 @@ ${generated}
 <#if parser.captureList>
 				else if (cc_ch == 4)	// Capture List
 				{
-					if (captureList == null)
+					if (cc_captureList == null)
 					{
-						captureList = new ArrayList<Object[]> ();
+						cc_captureList = new ArrayList<Object[]> ();
 					}
-					captureList.add (new Object[] { getInteger (val), _yyValue });
+					cc_captureList.add (new Object[] { yyGetInteger (cc_val), _yyValue });
 					continue;
 				}
 </#if>
-				cc_lookahead = new YYParserState (val, _yyValue);
+				cc_lookahead = new YYParserState (cc_val, _yyValue);
 <#if positions>
 				yyFindEnd ();
 				cc_lookahead.start = _yyStart.copy ();
 				cc_lookahead.end = _yyEnd.copy ();
 </#if>
 <#if parser.captureList>
-				cc_lookahead.captureList = captureList;
-				captureList = null;
+				cc_lookahead.captureList = cc_captureList;
+				cc_captureList = null;
 </#if>
 				cc_lookaheadStack.add (cc_lookahead);
 			}
@@ -2800,15 +2800,15 @@ ${generated}
 					<#if p.termCount == 1>
 					_yyValue = yyGetValue (1);
 					<#else>
-					org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					for (int i = 0; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTNode cc_ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					for (int cc_i = 0; cc_i < ${p.termCount}; ++cc_i)
 					{
-						ast.add (yyGetValue (i + 1));
+						cc_ast.add (yyGetValue (cc_i + 1));
 					}
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = cc_ast;
 					</#if>
 				</#if>
 					break;
@@ -2821,22 +2821,22 @@ ${generated}
 				{
 				<#if p_index == 0>
 <#if positions>
-					org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					org.yuanheng.cookcc.ASTListNode cc_ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
 <@cc_astPosition/>
-					_yyValue = ast;
+					_yyValue = cc_ast;
 <#else>
 					_yyValue = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
 </#if>
 				<#else>
-					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					for (int i = 1; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTListNode cc_ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
+					for (int cc_i = 1; cc_i < ${p.termCount}; ++cc_i)
 					{
-						ast.add (yyGetValue (i + 1));
+						cc_ast.add (yyGetValue (cc_i + 1));
 					}
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = cc_ast;
 				</#if>
 					break;
 				}
@@ -2847,26 +2847,26 @@ ${generated}
 				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 				{
 				<#if p_index == 0>
-					org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					org.yuanheng.cookcc.ASTListNode cc_ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
 					<#if p.termCount == 1>
-					ast.add (yyGetValue (1));
+					cc_ast.add (yyGetValue (1));
 					<#else>
-					for (int i = 0; i < ${p.termCount}; ++i)
+					for (int cc_i = 0; cc_i < ${p.termCount}; ++cc_i)
 					{
-						ast.add (yyGetValue (i + 1));
+						cc_ast.add (yyGetValue (cc_i + 1));
 					}
 					</#if>
 				<#else>
-					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					for (int i = 1; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTListNode cc_ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
+					for (int cc_i = 1; cc_i < ${p.termCount}; ++cc_i)
 					{
-						ast.add (yyGetValue (i + 1));
+						cc_ast.add (yyGetValue (cc_i + 1));
 					}
 				</#if>
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = cc_ast;
 					break;
 				}
 </#list>
@@ -2878,15 +2878,15 @@ ${generated}
 					<#if p.termCount == 1>
 					_yyValue = yyGetValue (1);
 					<#else>
-					org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					for (int i = 0; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTNode cc_ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					for (int cc_i = 0; cc_i < ${p.termCount}; ++cc_i)
 					{
-						ast.add (yyGetValue (i + 1));
+						cc_ast.add (yyGetValue (cc_i + 1));
 					}
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = cc_ast;
 					</#if>
 					break;
 				}
@@ -3318,7 +3318,7 @@ ${generated}
 	 *			an integer value.  Usually it is a symbol.
 	 * @return	an Integer value matching the symbol value passed in.
 	 */
-	private Integer getInteger (int symbol)
+	private Integer yyGetInteger (int symbol)
 	{
 		if (_yySymbolArray == null)
 			_yySymbolArray = new Integer[${parser.maxTerminal} + ${parser.nonTerminalCount} + 1];

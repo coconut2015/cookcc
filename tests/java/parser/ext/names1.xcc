@@ -1,0 +1,56 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!-- The variables of the generated code must not clash with these. -->
+	<code name="parserprolog">
+		int i = 1, ast = 2, val = 3, captureList = 4;
+	</code>
+	<tokens>A B C D E S</tokens>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>_yyValue = "A"; return A;</action>
+		</rule>
+		<rule>
+			<pattern>b</pattern>
+			<action>_yyValue = "B"; return B;</action>
+		</rule>
+		<rule>
+			<pattern>c</pattern>
+			<action>_yyValue = "C"; return C;</action>
+		</rule>
+		<rule>
+			<pattern>d</pattern>
+			<action>_yyValue = "D"; return D;</action>
+		</rule>
+		<rule>
+			<pattern>e</pattern>
+			<action>_yyValue = "E"; return E;</action>
+		</rule>
+		<rule>
+			<pattern>s</pattern>
+			<action>_yyValue = "S"; return S;</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<ignore list="S" capture="S"/>
+		<grammar rule="program">
+			<rhs>A* B+ C? (D | E)</rhs>
+			<action>
+				System.out.println ("" + i + ast + val + captureList);
+				System.out.println ("@1 = " + $1);
+				System.out.println ("@2 = " + $2);
+				System.out.println ("@3 = " + $3);
+				System.out.println ("@4 = " + $4);
+			</action>
+		</grammar>
+	</parser>
+</cookcc>

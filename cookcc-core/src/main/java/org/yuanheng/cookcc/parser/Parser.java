@@ -445,7 +445,7 @@ public class Parser implements SymbolLibrary
         ArrayList<SingleRule> rules = new ArrayList<SingleRule> ();
         ArrayList<SingleRule> internalRules = new ArrayList<SingleRule> ();
         ProductionCounter productionCounter = m_productionCounter;
-        productionCounter.newId (); // skip the start
+        productionCounter.newId (0); // skip the start
 
         ProductionParser productionParser = new ProductionParser ();
         int initialGrammarCount = parserDoc.getGrammarCount ();
@@ -1096,6 +1096,11 @@ public class Parser implements SymbolLibrary
                 if (state == null)
                 {
                     // ah, a new state
+                    if (_DFAStates.size () > Short.MAX_VALUE)
+                    {
+                        throw new ParserException (0, "the parser needs more than " + (Short.MAX_VALUE + 1) +
+                                                   " states.  Use fewer or shorter rules");
+                    }
                     closureFunctor.closure (destSet);
 
                     if (j < m_usedTerminalCount)
@@ -1665,7 +1670,7 @@ public class Parser implements SymbolLibrary
         IgnoreDoc ignoreDoc = m_doc.getParser ().getIgnore ();
         if (ignoreDoc == null)
             return null;
-        String[] ignores = ignoreDoc.getList ();
+        int[] ignores = getIgnoreList ();
         String[] captures = ignoreDoc.getCapture ();
         if (captures == null || captures.length == 0)
             return null;
@@ -1677,12 +1682,8 @@ public class Parser implements SymbolLibrary
         int i = 0;
         for (String name : captures)
         {
-            // now we need to make sure all elements of captureList must
-            // be in the ignore list.
-            if (Arrays.binarySearch (ignores, name) < 0)
-                throw new ParserException (lineNumber, "Ignore list does not container the capture list terminal " + name);
-
             checkValue[0] = 0;
+            String terminal = name;
             name = checkTerminalName (lineNumber, name, checkValue);
             if (checkValue[0] != 0)
                 m_captureList[i] = checkValue[0];
@@ -1692,6 +1693,11 @@ public class Parser implements SymbolLibrary
                 if (token == null)
                     throw new ParserException (lineNumber, "Unknown terminal in capture list: " + name);
                 m_captureList[i] = token.value;
+            }
+            // compare the values, since a character can be written in several ways
+            if (Arrays.binarySearch (ignores, m_captureList[i]) < 0)
+            {
+                throw new ParserException (lineNumber, "The ignore list does not contain " + terminal + ", which is in the capture list");
             }
             ++i;
         }

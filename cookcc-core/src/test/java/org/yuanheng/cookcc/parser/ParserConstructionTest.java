@@ -25,6 +25,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -726,5 +727,79 @@ public class ParserConstructionTest
     public void testInvalidPrecTerminalIsAnError () throws Exception
     {
         Assertions.assertThrows (ParserException.class, () -> build ("E : 'a' %prec NOSUCHTOKEN ;"));
+    }
+
+    /**
+     * The same character can be written in two ways.
+     */
+    @Test
+    public void testCaptureSpelling () throws Exception
+    {
+        Parser parser = buildXml ("", "<ignore list=\"'\\n' '#' ' '\" capture=\"'\\x23' '\\x0a'\"/><grammar rule=\"E\"><rhs>'a'</rhs></grammar>");
+        Assertions.assertArrayEquals (new int[]{ '\n', '#' }, parser.getCaptureList ());
+    }
+
+    private static String getError (Executable executable)
+    {
+        return Assertions.assertThrows (ParserException.class, executable).toString ();
+    }
+
+    /**
+     * The tables store the numbers of the rules in 16 bits.
+     */
+    @Test
+    public void testRuleLimit () throws Exception
+    {
+        // the parser never gets to U, so it has few states
+        StringBuilder rules = new StringBuilder ("<grammar rule=\"E\"><rhs>'a'</rhs></grammar><grammar rule=\"U\">");
+        for (int i = 0; i < Short.MAX_VALUE - 2; ++i)
+        {
+            rules.append ("<rhs>'b'</rhs>");
+        }
+        String text = rules.toString ();
+        Parser parser = buildXml ("", text + "</grammar>");
+        Assertions.assertEquals (Short.MAX_VALUE, parser.getRules ().get (Short.MAX_VALUE - 1).getId ());
+        String error = "Error on line 6: the grammar has more than 32766 rules, including those that ?, *, + and | add";
+        String message = getError (() -> buildXml ("", text + "\n<rhs>'c'</rhs></grammar>"));
+        Assertions.assertTrue (message.contains (error), message);
+        // the rules for the operator are too many
+        message = getError (() -> buildXml ("", text.replaceFirst ("'a'", "'a'*") + "</grammar>"));
+        Assertions.assertTrue (message.contains ("the grammar has more than 32766 rules"), message);
+    }
+
+    /**
+     * The tables also store the numbers of the states in 16 bits.
+     */
+    @Test
+    public void testStateLimit () throws Exception
+    {
+        Assertions.assertEquals (Short.MAX_VALUE + 1, buildXml ("", getStates (990)).getDFA ().size ());
+        String message = getError (() -> buildXml ("", getStates (991)));
+        Assertions.assertTrue (message.contains ("the parser needs more than 32768 states.  Use fewer or shorter rules"), message);
+    }
+
+    /**
+     * Gets a grammar whose parser has 31778 states, and one more for each longer rule.
+     */
+    private static String getStates (int longer)
+    {
+        // the start, the end, one for each first symbol, and 31 for the rest of each rule
+        StringBuilder rules = new StringBuilder ("<grammar rule=\"E\">");
+        for (int i = 0; i < 1024; ++i)
+        {
+            rules.append ("<rhs>").append (getSymbol (i / 32)).append (getSymbol (i % 32));
+            for (int j = i < longer ? 0 : 1; j < 31; ++j)
+            {
+                rules.append ("'x' ");
+            }
+            rules.append ("</rhs>");
+        }
+        return rules.append ("</grammar>").toString ();
+    }
+
+    /** Gets one of 32 characters as a symbol. */
+    private static String getSymbol (int index)
+    {
+        return "'" + (char)(index < 26 ? 'a' + index : '0' + index - 26) + "' ";
     }
 }

@@ -42,6 +42,10 @@ and the same rule with Java annotations:
 Right-hand sides can also use the :doc:`extended grammar operators
 <extended-grammar>` ``?``, ``*``, ``+``, ``|`` and parentheses.
 
+A grammar can have at most 32766 productions, including those that the operators
+add, and its parser at most 32768 states, since the tables store these numbers in
+16 bits. Real grammars are far smaller.
+
 Values
 ------
 

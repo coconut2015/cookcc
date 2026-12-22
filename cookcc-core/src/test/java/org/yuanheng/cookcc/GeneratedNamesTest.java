@@ -193,7 +193,7 @@ public class GeneratedNamesTest
 
     /**
      * Fields start with "m_yy" and tables with "s_yy".  The exceptions are
-     * _yyValue, _yyLength and _yyInError, which actions use.
+     * fields that actions may use.
      */
     @ParameterizedTest
     @CsvSource ({ "ecs,off,true", "ecs,on,false", "compressed,off,false", "compressed,on,true", "full,off,false", "full,on,true" })
@@ -215,7 +215,7 @@ public class GeneratedNamesTest
             }
         }
         Assertions.assertTrue (fields > 15, "found only " + fields + " fields");
-        Assertions.assertEquals (new TreeSet<String> (list ("_yyInError", "_yyLength", "_yyValue")), names);
+        Assertions.assertEquals (new TreeSet<String> (list ("_yyBuffer", "_yyInError", "_yyLength", "_yyStateStack", "_yyValue")), names);
 
         int tables = 0;
         for (Class<?> nested : generated.getDeclaredClasses ())

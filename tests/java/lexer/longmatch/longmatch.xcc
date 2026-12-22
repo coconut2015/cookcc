@@ -1,13 +1,13 @@
 <?xml version = "1.0" encoding="UTF-8"?>
 <!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
 <cookcc main="false">
-	<!-- Test long match.  m_yyBuffer should automatically increased. -->
+	<!-- Test long match.  _yyBuffer should automatically increased. -->
 	<lexer table="ecs">
 		<rule>
 			<pattern>(.|\n)*</pattern>
 			<action>
 				System.out.println (m_count++);
-				System.out.println (m_yyBuffer.length);
+				System.out.println (_yyBuffer.length);
 				System.out.println (yyText ());
 			</action>
 		</rule>

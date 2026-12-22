@@ -53,7 +53,7 @@
 			</action>
 			<rhs>error ';'</rhs>
 			<action>
-				System.out.println ("stack: " + getStateString (m_yyStateStack));
+				System.out.println ("stack: " + getStateString (_yyStateStack));
 				System.out.println ("recovered");
 				yyClearError ();
 				yySetValue (null);

@@ -113,14 +113,15 @@ Actions
   length before the call if you need the old one.
 - The internal names of the generated class have new prefixes, so that they cannot
   clash with yours: ``yy`` for the local variables of ``yyLex ()`` and ``yyParse ()``,
-  ``m_yy`` for fields and ``s_yy`` for static tables. ``_yyValue``, ``_yyLength`` and
-  ``_yyInError`` keep their names. An action that used one of the other old names no
-  longer compiles, or uses a field of yours with that name. Change:
+  ``m_yy`` for fields and ``s_yy`` for static tables. ``_yyValue``, ``_yyLength``,
+  ``_yyInError``, ``_yyBuffer`` and ``_yyStateStack`` keep their names. An action that used
+  one of the other old names no longer compiles, or uses a field of yours with that
+  name. Change:
 
   - ``matchedLength`` to ``_yyLength`` or ``yyLength ()``
   - ``getInteger (n)``, a private method for captured tokens, to ``Integer.valueOf (n)``
-  - other fields, such as ``_yyBuffer``, to a method such as ``yyText ()``; if there is
-    none, use the new name, such as ``m_yyBuffer``
+  - other fields, such as ``_yyLineNumber``, to a method such as ``getLineNumber ()``; if
+    there is none, use the new name, such as ``m_yyTextStart`` for ``_yyTextStart``
 
   If your grammar has names of its own that start with one of these prefixes, rename
   them. See :ref:`java-names`.

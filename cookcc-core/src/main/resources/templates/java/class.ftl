@@ -1308,13 +1308,6 @@ ${generated}
 			throw new IndexOutOfBoundsException ("yyLess function called with a too large index value " + n + ".");
 		_yyMatchStart = _yyTextStart + n;
 		_yyLength = n;
-<#if lexer.bol>
-		if (n == 0 && !_yyBOLSet)
-		{
-			// the next token is at the same place
-			setBOL (_yyBOL);
-		}
-</#if>
 	}
 
 	/**
@@ -1372,24 +1365,21 @@ ${generated}
 	// action returned, it is done at the start of the next yyLex () call.
 	private void yyCheckNewLine ()
 	{
-		// use _yyBuffer since an action may have replaced it
-		if (_yyNewLineSaved || (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n'))
-		{
+		// Use _yyBuffer since an action may have replaced it.  If the token is
+		// empty, a '\n' before it is from another token.
+		boolean newLine = _yyNewLineSaved || (_yyLength > 0 && _yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n');
 	<#if lexer.bol>
-			if (!_yyBOLSet)
-			{
-				_yyIsNextBOL = true;
-			}
-	</#if>
-	<#if lexer.lineMode>
-			// if the token is empty, the '\n' is from the token before it
-			if (_yyNewLineSaved || _yyMatchStart != _yyTextStart)
-			{
-				++_yyLineNumber;
-			}
-	</#if>
+		if (!_yyBOLSet)
+		{
+			// after an empty token, the next one is at the same place
+			_yyIsNextBOL = _yyLength > 0 ? newLine : _yyBOL;
 		}
+	</#if>
 	<#if lexer.lineMode>
+		if (newLine)
+		{
+			++_yyLineNumber;
+		}
 		_yyLineNumber += _yyDroppedLines;
 		_yyDroppedLines = 0;
 	</#if>

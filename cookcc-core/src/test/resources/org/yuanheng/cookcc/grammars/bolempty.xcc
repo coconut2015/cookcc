@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer for the tests of ^ after an empty match.  A # is matched in two
+	steps: first the letters before it, which can be none, then the # itself.
+	"<file>" includes the file (an absolute path), and the <<EOF>> action goes
+	back.  LexerEmptyMatchTest turns line mode on and off.
+-->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA["<"[^>\n]+">"]]></pattern>
+			<action>out.add ("PUSH"); yyPushInput (open (yyText ().substring (1, yyLength () - 1)));</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]*/#</pattern>
+			<action>out.add ("HEAD:" + yyLength ()); begin (HASH);</action>
+		</rule>
+		<rule>
+			<pattern>!\n</pattern>
+			<action>out.add ("NOTBOL"); setBOL (false);</action>
+		</rule>
+		<rule>
+			<pattern>"?"/#</pattern>
+			<action>out.add ("LESS"); yyLess (0); begin (HASH2);</action>
+		</rule>
+		<rule>
+			<pattern>\n</pattern>
+			<action>out.add ("NL");</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>out.add (yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>
+				if (yyInputStackSize () == 0)
+				{
+					out.add ("EOF");
+					return 0;
+				}
+				out.add ("POP");
+				getInput ().close ();
+				yyPopInput ();
+			</action>
+		</rule>
+		<rule state="HASH">
+			<pattern>^#</pattern>
+			<action>out.add ("BOL"); begin (INITIAL);</action>
+		</rule>
+		<rule state="HASH">
+			<pattern>#</pattern>
+			<action>out.add ("MID"); begin (INITIAL);</action>
+		</rule>
+		<rule state="HASH2">
+			<pattern>^"?"</pattern>
+			<action>out.add ("BOL?"); begin (INITIAL);</action>
+		</rule>
+		<rule state="HASH2">
+			<pattern>"?"</pattern>
+			<action>out.add ("MID?"); begin (INITIAL);</action>
+		</rule>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

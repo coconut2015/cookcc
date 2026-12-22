@@ -243,13 +243,29 @@ public class XtxTest
         Element error = firstMessage (xtx, "error");
         Assertions.assertEquals ("r", error.getAttribute ("id"));
         Assertions.assertFalse (error.hasAttribute ("offset"), xtx);
+    }
+
+    /**
+     * An error about a shortcut is where the pattern names the shortcut.
+     */
+    @Test
+    public void testShortcutErrorOffset () throws Exception
+    {
+        // each shortcut uses the one before it twice, which is too many in the end
+        StringBuilder shortcuts = new StringBuilder ("<lexer><shortcut name=\"a0\">x</shortcut>");
+        for (int i = 1; i <= 20; ++i)
+        {
+            shortcuts.append ("<shortcut name=\"a").append (i).append ("\">{a").append (i - 1).append ("}{a").append (i - 1).append ("}</shortcut>");
+        }
+        String xtx = xtx (writeFile ("shortcuts.xcc", lexerGrammar ("z{a20}").replace ("<lexer>", shortcuts)));
+        Assertions.assertTrue (xtx.contains (" refers to itself, or is used too many times"), xtx);
+        Assertions.assertEquals ("1", firstMessage (xtx, "error").getAttribute ("offset"), xtx);
 
         // a shortcut that refers to itself after another one
         xtx = xtx (writeFile ("shortcut.xcc", lexerGrammar ("z{b}").replace ("<lexer>",
             "<lexer><shortcut name=\"a\">x</shortcut><shortcut name=\"b\">{a}{b}</shortcut>")));
-        error = firstMessage (xtx, "error");
-        Assertions.assertTrue (xtx.contains ("Shortcut b refers to itself"), xtx);
-        Assertions.assertFalse (error.hasAttribute ("offset"), xtx);
+        Assertions.assertTrue (xtx.contains ("Shortcut b refers to itself."), xtx);
+        Assertions.assertEquals ("1", firstMessage (xtx, "error").getAttribute ("offset"), xtx);
     }
 
     private String parserGrammar (String rhs)

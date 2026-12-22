@@ -105,7 +105,7 @@ public class ProductionParserTest
     public void testUnexpectedCharacter ()
     {
         SymbolLibrary lib = new DummySymbolLib ();
-        for (String ch : new String[]{ "#", "\u03b1", "\ud83d\ude00" })
+        for (String ch : new String[]{ "#", "\u03b1", "\ud83d\ude00", "\ud83d", "\ude00" })
         {
             for (String rule : new String[]{ ch, "a " + ch, ch + "b", ch + ch })
             {

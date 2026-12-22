@@ -35,16 +35,17 @@
 			<action></action>
 		</rule>
 		<rule>
-			<pattern>["]([^"\\\n]|\\.)*["]</pattern>
+			<!-- . and [^...] do not match half of a character above U+FFFF -->
+			<pattern>["]([^"\\\n]|\\.|\\?[\ud800-\udfff])*["]</pattern>
 			<action>addName (yyText ());</action>
 		</rule>
 		<rule>
-			<pattern>["]([^"\\\n]|\\.)*</pattern>
+			<pattern>["]([^"\\\n]|\\.|\\?[\ud800-\udfff])*</pattern>
 			<action>throw new IOException ("Missing \" at the end of token name " + yyText ());</action>
 		</rule>
 		<rule>
-			<!-- a character above U+FFFF is two chars; the message needs both -->
-			<pattern>[\ud800-\udbff][\udc00-\udfff]|.</pattern>
+			<!-- . does not match half of a character above U+FFFF -->
+			<pattern>.|[\ud800-\udfff]</pattern>
 			<action>throw new IOException ("Invalid character: " + yyText ());</action>
 		</rule>
 		<rule>

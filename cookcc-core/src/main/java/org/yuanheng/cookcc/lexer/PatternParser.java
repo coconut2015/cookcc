@@ -269,6 +269,19 @@ class PatternParser extends PatternScanner
 		m_flagStack.clear ();
 	}
 
+	/**
+	 * Prints nothing: CookCC reports a syntax error in a pattern itself.
+	 *
+	 * @param	terminal
+	 *			the terminal that is not expected
+	 * @return	true if the terminal is not one that the grammar uses
+	 */
+	@Override
+	protected boolean yyParseError (int terminal)
+	{
+		return isUnhandledTerminal (terminal);
+	}
+
 	////////////////////////////////////////////////////////////////////////
 	//
 	// Lexer section
@@ -361,7 +374,7 @@ class PatternParser extends PatternScanner
 		return nocase;
 	}
 
-	@Lex (pattern = "'(?#'[^)]*')'")
+	@Lex (pattern = "'(?#'([^)]|[\\ud800-\\udfff])*')'")
 	void scanComment ()
 	{
 		mark ();
@@ -391,8 +404,8 @@ class PatternParser extends PatternScanner
 	@Lexs (patterns = {
 		@Lex (pattern = "'(?'"),
 		@Lex (pattern = "'(?'(.|\\n)"),
-		// a character above U+FFFF is two chars; the message needs both
-		@Lex (pattern = "'(?'[\\ud800-\\udbff][\\udc00-\\udfff]"),
+		// . does not match half of a character above U+FFFF
+		@Lex (pattern = "'(?'[\\ud800-\\udfff]"),
 		@Lex (pattern = "'(?<'[=!]"),
 		@Lex (pattern = "'(?P<'"),
 		@Lex (pattern = "'(?'[a-zA-Z\\-]+[:)]")
@@ -498,9 +511,9 @@ class PatternParser extends PatternScanner
 		return checkChar (Integer.parseInt (text.substring (3, text.length () - 1), 16), text);
 	}
 
-	// A character above U+FFFF, which can have a backslash before it.  This
-	// scanner reads it as two chars.
-	@Lex (pattern = "'\\\\'?[\\ud800-\\udbff][\\udc00-\\udfff]", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
+	// A character above U+FFFF, or half of one, which . does not match.  It can
+	// have a backslash before it.
+	@Lex (pattern = "'\\\\'?([\\ud800-\\udbff][\\udc00-\\udfff]|[\\ud800-\\udfff])", token = "CHAR", state = "INITIAL, SQUOTE, DQUOTE")
 	Integer scanSupplementary ()
 	{
 		mark ();
@@ -563,11 +576,11 @@ class PatternParser extends PatternScanner
 		{
 			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself");
 		}
-		// The scanner can leave several inputs at once, so the check above does
-		// not see every shortcut that refers to itself.
+		// Shortcuts that use others many times can make a pattern endless in
+		// practice.
 		if (++m_expansions > MAX_EXPANSIONS)
 		{
-			// where it is in the pattern is not known any more
+			// outside shortcuts, where it is in the pattern is not known any more
 			m_tokenStart = -1;
 			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself, or is used too many times");
 		}
@@ -651,6 +664,8 @@ class PatternParser extends PatternScanner
 	Integer scanChar ()
 	{
 		mark ();
+		// a ^ after a new line in the pattern is a character
+		setBOL (false);
 		return checkChar (yyText ().charAt (0), yyText ());
 	}
 
@@ -685,6 +700,8 @@ class PatternParser extends PatternScanner
 	@Lexs (patterns = {
 		@Lex (pattern = "\\\\.", state = "CCLSTATE"),
 		@Lex (pattern = "[^\\\\\\r\\n\\[\\]]+", state = "CCLSTATE"),
+		// . and [^...] do not match half of a character above U+FFFF
+		@Lex (pattern = "'\\\\'?[\\ud800-\\udfff]", state = "CCLSTATE"),
 		@Lex (pattern = "'[:'('^'?)([a-zA-Z]+)':]'", state = "CCLSTATE")
 	})
 	void scanCCLText ()

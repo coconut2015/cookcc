@@ -445,8 +445,7 @@ public class YaccParser extends YaccLexer
 
 	////////////// MISC //////////////////////////////////////////////////
 
-	// a character above U+FFFF is two chars; the message needs both
-	@Lex (pattern = "[\\ud800-\\udbff][\\udc00-\\udfff]|.", state = "INITIAL, SECTION2")
+	@Lex (pattern = ".", state = "INITIAL, SECTION2")
 	void invalidChar ()
 	{
 		error ("invalid character: " + yyText ());
@@ -691,6 +690,19 @@ public class YaccParser extends YaccLexer
 	void error (String msg)
 	{
 		Main.error ("[" + m_lineNum + "]: " + msg);
+	}
+
+	/**
+	 * Prints nothing: CookCC reports a syntax error in the file itself.
+	 *
+	 * @param	terminal
+	 *			the terminal that is not expected
+	 * @return	true if the terminal is not one that the grammar uses
+	 */
+	@Override
+	protected boolean yyParseError (int terminal)
+	{
+		return isUnhandledTerminal (terminal);
 	}
 
 	/**

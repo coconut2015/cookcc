@@ -255,6 +255,9 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
 
 - a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns;
   the error names the pattern. See :ref:`lexer-state-limit`.
+- a parser with more than 32768 states, or a grammar with more than 32766 rules. With
+  too many states, the tables were wrong; with too many rules, CookCC stopped with an
+  internal error.
 - patterns that need more than a million NFA states together, such as
   ``a{1000}{1000}{1000}``. CookCC ran until it was out of memory. The lexer would
   have had too many states anyway.

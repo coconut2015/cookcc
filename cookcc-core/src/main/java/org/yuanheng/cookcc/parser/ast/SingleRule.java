@@ -24,7 +24,7 @@ public class SingleRule
         this.rhs = rhs;
         this.precedence = precedence;
         this.lineNumber = lineNumber;
-        this.caseValue = counter.newId ();
+        this.caseValue = counter.newId (lineNumber);
         if (rhsDoc != null)
         {
             m_rhsDoc = rhsDoc;

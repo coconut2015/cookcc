@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- expect: ParserException: Error on line 12: Ignore list does not container the capture list terminal A. -->
+<!-- expect: ParserException: Error on line 12: The ignore list does not contain A, which is in the capture list. -->
 <cookcc>
 	<tokens>A B</tokens>
 	<lexer>

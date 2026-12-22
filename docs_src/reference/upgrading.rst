@@ -212,6 +212,12 @@ Syntax errors at run time
   you already do, nothing changes. See :ref:`parser-error-messages`.
 - **Unknown token values are syntax errors.** A value that the grammar does not
   know was an ``ArrayIndexOutOfBoundsException`` if it was too large or negative.
+- **So are the values 1 to 4**, which the parser uses itself. If the lexer returns
+  each character, as with ``return yyText ().charAt (0)``, a control character such as
+  ``\x01`` in the input was the ``error`` token, which could match a rule with ``error``
+  without a message, and ``\x03`` or ``\x04`` was skipped if the grammar has ignored
+  tokens. If your lexer returns 1 to start the error recovery, ``yyParseError`` is now
+  called first.
 - **Error recovery always ends.** With a rule such as ``stmt : error``, a token
   that still cannot continue the input after the recovery made the parser repeat
   the same steps forever. Now the parser skips the token. See

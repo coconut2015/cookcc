@@ -1,0 +1,11 @@
+syntax error: unexpected '\x1', expecting 'a' or end of input, unhandled = true
+statement
+skipped a bad statement
+statement
+syntax error: unexpected '\x2', expecting ';', unhandled = true
+skipped a bad statement
+syntax error: unexpected '\x3', expecting ';', unhandled = true
+skipped a bad statement
+syntax error: unexpected '\x4', expecting 'a' or end of input, unhandled = true
+skipped a bad statement
+statement

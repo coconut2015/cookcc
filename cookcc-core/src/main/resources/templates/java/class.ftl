@@ -379,6 +379,7 @@ ${generated}
 		int token;			// the current token type
 		Object value;		// the current value associated with token
 		int state;			// the current scan state
+		boolean reserved;	// a token of the input with a value that the parser uses itself
 <#if parser.captureList>
 		ArrayList<Object[]>	captureList;	// for storing captured terminals
 </#if>
@@ -2613,6 +2614,12 @@ ${generated}
 </#if>
 				// a token value that the grammar does not know is unhandled (2)
 				yyCh = (yyVal >= 0 && yyVal <= ${parser.maxTerminal}) ? yyEcs[yyVal] : 2;
+				// so is one that the parser uses itself, such as 1 for error
+				boolean yyReserved = yyVal > 0 && yyVal <= 4;
+				if (yyReserved)
+				{
+					yyCh = 2;
+				}
 <#if parser.ignoreList>
 				if (yyCh == 3)	// Ignore List
 				{
@@ -2631,6 +2638,7 @@ ${generated}
 				}
 </#if>
 				yyLookahead = new YYParserState (yyVal, _yyValue);
+				yyLookahead.reserved = yyReserved;
 <#if positions>
 				yyFindEnd ();
 				yyLookahead.start = m_yyStart.copy ();
@@ -2645,7 +2653,7 @@ ${generated}
 			else
 			{
 				yyLookahead = yyLookaheadStack.get (yyLookaheadStack.size () - 1);
-				yyCh = (yyLookahead.token >= 0 && yyLookahead.token <= ${parser.maxTerminal}) ? yyEcs[yyLookahead.token] : 2;
+				yyCh = (yyLookahead.token >= 0 && yyLookahead.token <= ${parser.maxTerminal} && !yyLookahead.reserved) ? yyEcs[yyLookahead.token] : 2;
 			}
 
 			yyFromState = yyStateStack.get (yyStateStack.size () - 1).state;
@@ -3084,7 +3092,8 @@ ${generated}
 	 */
 	protected boolean isUnhandledTerminal (int terminal)
 	{
-		return terminal < 0 || terminal > ${parser.maxTerminal} || YYParserTables.s_yyEcs[terminal] == 2;
+		// the parser uses 1 to 4 itself
+		return terminal < 0 || terminal > ${parser.maxTerminal} || (terminal > 0 && terminal <= 4) || YYParserTables.s_yyEcs[terminal] == 2;
 	}
 
 	/**
@@ -3198,6 +3207,8 @@ ${generated}
 <#if parser.namedTokens?has_content>
 		if (terminal < 0 || terminal > ${parser.maxTerminal})
 			buffer.append ("token ").append (terminal);
+		else if (terminal == 1)		// a character, not the error token
+			buffer.append ("'\\x1'");
 		else
 			buffer.append (yyGetTokenName (terminal));
 
@@ -3229,6 +3240,8 @@ ${generated}
 			buffer.append ("end of input");
 		else if (terminal < 0 || terminal > ${parser.maxTerminal})
 			buffer.append ("token ").append (terminal);
+		else if (terminal == 1)		// a character, not the error token
+			buffer.append ("'\\x1'");
 		else
 			buffer.append (getSymbolName (terminal));
 

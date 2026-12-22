@@ -16,6 +16,7 @@
 package org.yuanheng.cookcc;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.List;
@@ -219,5 +220,77 @@ public class ErrorRecoveryTest
             Assertions.assertEquals (0, code.parse ("dd"));
             Assertions.assertFalse (code.getOut ().contains ("error " + (char)1), code.getOut ().toString ());
         });
+    }
+
+    /**
+     * The parser uses the values 1 to 4 for the error token and for unknown,
+     * ignored and captured tokens.  From the lexer, they are unknown tokens.
+     */
+    @Test
+    public void testReservedValues () throws Exception
+    {
+        String rules = "<grammar rule=\"s\"><rhs>'a' b ';'</rhs><action>add (\"ok\");</action><rhs>error ';'</rhs><action>add (\"bad\");</action></grammar>" +
+                       "<grammar rule=\"b\"><rhs></rhs><action></action><rhs>'b'</rhs><action></action></grammar>";
+        String[] ignores = { "", "<ignore list=\"' '\"/>", "<ignore list=\"' ' '#'\" capture=\"'#'\"/>" };
+        for (String ignore : ignores)
+        {
+            for (String attributes : new String[]{ "", " position=\"true\"" })
+            {
+                GeneratedCode parser = parser (attributes, ignore + rules);
+                check (parser, "ab;", 0, "ok");
+                for (char ch = 1; ch <= 4; ++ch)
+                {
+                    check (parser, ch + ";", 0, "error " + ch, "bad");
+                    check (parser, ch + "" + ch + ";", 0, "error " + ch, "bad");
+                    check (parser, "ab" + ch + ";", 0, "error " + ch, "bad");
+                    // the parser may reduce the empty b with the character as the lookahead
+                    check (parser, "a" + ch + ";", 0, "error " + ch, "bad");
+                    check (parser, "ab;" + ch, 1, "error " + ch);
+                    check (parser, "" + ch, 1, "error " + ch);
+                }
+                // 5 is an ordinary character that the grammar does not use
+                check (parser, "\u0005;", 0, "error \u0005", "bad");
+            }
+        }
+    }
+
+    /**
+     * Without recovery, and with the default message.
+     */
+    @Test
+    public void testReservedValuesMessage () throws Exception
+    {
+        for (String table : new String[]{ "ecs", "compressed" })
+        {
+            for (String recovery : new String[]{ "true", "false" })
+            {
+                File dir = new File (m_folder, table + recovery);
+                Assertions.assertTrue (dir.mkdir ());
+                File file = new File (dir, "parser.xcc");
+                String text = "<cookcc><lexer><rule><pattern>.|\\n</pattern><action>return yyText ().charAt (0);</action></rule>" +
+                              "<rule><pattern>&lt;&lt;EOF>></pattern><action>return 0;</action></rule></lexer>" +
+                              "<parser table=\"" + table + "\" recovery=\"" + recovery + "\"><grammar rule=\"s\"><rhs>'a'</rhs></grammar></parser>" +
+                              (recovery.equals ("true") ? "<code>public String message; " +
+                              "protected boolean isUnhandledTerminal2 (int token) { message = yyGetErrorMessage (token); return isUnhandledTerminal (token); }</code>" : "") +
+                              "</cookcc>";
+                Files.write (file.toPath (), text.getBytes ("UTF-8"));
+                GeneratedCode parser = GeneratedCode.generate (GeneratedCode.parseXml (file), dir, "ReservedParser");
+                Assertions.assertEquals (0, parser.newInstance ().parse ("a"));
+                for (char ch = 1; ch <= 4; ++ch)
+                {
+                    Assertions.assertEquals (1, parser.newInstance ().parse ("" + ch));
+                    Assertions.assertEquals (1, parser.newInstance ().parse (ch + "a"));
+                    Assertions.assertEquals (1, parser.newInstance ().parse ("a" + ch));
+                    if (recovery.equals ("true"))
+                    {
+                        GeneratedCode code = parser.newInstance ();
+                        Method method = code.getInstance ().getClass ().getDeclaredMethod ("isUnhandledTerminal2", int.class);
+                        method.setAccessible (true);
+                        Assertions.assertEquals (Boolean.TRUE, method.invoke (code.getInstance (), (int)ch));
+                        Assertions.assertEquals ("syntax error: unexpected '\\x" + (int)ch + "'", code.getField ("message"));
+                    }
+                }
+            }
+        }
     }
 }

@@ -68,7 +68,8 @@ These methods help to write messages:
    <parser-token-names>`. Override it to show other names, such as
    translations.
 ``isUnhandledTerminal (int)``
-   Returns whether the grammar does not use the token at all.
+   Returns whether the grammar does not use the token at all. This includes the
+   values 1 to 4, which the parser uses itself.
 
 .. versionchanged:: 1.0
    Earlier versions do not print a message, and do not have

@@ -1,0 +1,47 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!--
+		The lexer returns each character.  The parser uses the values 1 to 4
+		itself, 1 for the error token, so these characters in the input are
+		unknown tokens.
+	-->
+	<lexer>
+		<rule>
+			<pattern>#[1-4]</pattern>
+			<action>return yyText ().charAt (1) - '0';</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\r\n]</pattern>
+			<action>/* ignore white spaces */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program" parseerror="false">
+		<ignore list="'-' '*'" capture="'*'"/>
+		<grammar rule="program">
+			<rhs>program stmt</rhs>
+			<rhs></rhs>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>'a' ';'</rhs>
+			<action>System.out.println ("statement");</action>
+			<rhs>error ';'</rhs>
+			<action>System.out.println ("skipped a bad statement");</action>
+		</grammar>
+	</parser>
+	<code>
+		protected boolean yyParseError (int terminal)
+		{
+			System.out.println (yyGetErrorMessage (terminal) + ", unhandled = " + isUnhandledTerminal (terminal));
+			return false;
+		}
+	</code>
+</cookcc>

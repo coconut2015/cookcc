@@ -88,7 +88,8 @@ public abstract class CookCCChar
      * Get the current token text.
      * <p>
      * Avoid calling this function unless it is absolutely necessary since it creates
-     * a copy of the token string.  The string length can be found by calling yyLength ().
+     * a copy of the token string.  The string length can be found by reading _yyLength
+     * or calling yyLength () function.
      *
      * @return  the current text token.
      */
@@ -116,7 +117,8 @@ public abstract class CookCCChar
     }
 
     /**
-     * Get the current text token's length.
+     * Get the current text token's length.  Actions specified in the CookCC file
+     * can directly access the variable _yyLength.
      *
      * @return  the string token length
      */

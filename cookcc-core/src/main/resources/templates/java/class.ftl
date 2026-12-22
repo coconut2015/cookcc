@@ -485,7 +485,7 @@ ${generated}
 	private int m_yyBaseState;
 
 	private int m_yyTextStart;
-	private int m_yyLength;
+	private int _yyLength;
 <#if lexer.groups>
 	// the pattern that matched the token, if it has named groups, or 0
 	private int m_yyGroupCase;
@@ -1151,7 +1151,8 @@ ${generated}
 	 * Get the current token text.
 	 * <p>
 	 * Avoid calling this function unless it is absolutely necessary since it creates
-	 * a copy of the token string.  The string length can be found by calling yyLength ().
+	 * a copy of the token string.  The string length can be found by reading _yyLength
+	 * or calling yyLength () function.
 	 *
 	 * @return	the current text token.
 	 */
@@ -1237,7 +1238,7 @@ ${generated}
 	// the last character and the next state of each range.
 	private int yyTrailSplit (String head, String tail)
 	{
-		int length = m_yyLength;
+		int length = _yyLength;
 		if (m_yyTrailEnds.length <= length)
 		{
 			m_yyTrailEnds = new boolean[length + 1];
@@ -1285,13 +1286,14 @@ ${generated}
 
 </#if>
 	/**
-	 * Get the current text token's length.
+	 * Get the current text token's length.  Actions specified in the CookCC file
+	 * can directly access the variable _yyLength.
 	 *
 	 * @return	the string token length
 	 */
 	public int yyLength ()
 	{
-		return m_yyLength;
+		return _yyLength;
 	}
 
 	/**
@@ -1338,7 +1340,7 @@ ${generated}
 		boolean shorter = n < m_yyMatchStart - m_yyTextStart;
 </#if>
 		m_yyMatchStart = m_yyTextStart + n;
-		m_yyLength = n;
+		_yyLength = n;
 <#if lexer.bol || lexer.lineMode>
 		if (shorter)
 		{
@@ -1401,12 +1403,12 @@ ${generated}
 	// action, for the patterns that can match a '\n' or no text, and by yyLess ().
 	private void yyCheckNewLine ()
 	{
-		boolean newLine = m_yyLength > 0 && m_yyBuffer[m_yyMatchStart - 1] == '\n';
+		boolean newLine = _yyLength > 0 && m_yyBuffer[m_yyMatchStart - 1] == '\n';
 	<#if lexer.bol>
 		if (!m_yyBOLSet)
 		{
 			// after an empty token, the next one is at the same place
-			m_yyIsNextBOL = m_yyLength > 0 ? newLine : m_yyBOL;
+			m_yyIsNextBOL = _yyLength > 0 ? newLine : m_yyBOL;
 		}
 	</#if>
 	<#if lexer.lineMode>
@@ -1671,7 +1673,7 @@ ${generated}
 </#if>
 		m_yyBaseState = 0;
 		m_yyTextStart = 0;
-		m_yyLength = 0;
+		_yyLength = 0;
 <#if lexer.groups>
 		m_yyGroupCase = 0;
 </#if>
@@ -1991,7 +1993,7 @@ ${generated}
 			{
 				m_yyTextStart = m_yyMatchStart;
 				m_yyMatchStart += yyMatchedLength;
-				m_yyLength = yyMatchedLength;
+				_yyLength = yyMatchedLength;
 <#if lexer.bol>
 				// after an empty token, <<EOF>>, the next one is at the same place
 				m_yyIsNextBOL = yyMatchedLength == 0 && m_yyBOL;
@@ -2047,17 +2049,17 @@ ${generated}
 					{
 				<#if p.trailWholeChars>
 						// the length is in characters, which can be one or two chars each
-						m_yyMatchStart = Character.offsetByCodePoints (m_yyBuffer, m_yyTextStart, m_yyLength, <#if (p.trailContext % 2) == 1>m_yyTextStart, <#else>m_yyMatchStart, -</#if>${p.trailLength});
-						m_yyLength = m_yyMatchStart - m_yyTextStart;
+						m_yyMatchStart = Character.offsetByCodePoints (m_yyBuffer, m_yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>m_yyTextStart, <#else>m_yyMatchStart, -</#if>${p.trailLength});
+						_yyLength = m_yyMatchStart - m_yyTextStart;
 				<#elseif p.trailHead??>
-						m_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
-						m_yyMatchStart = m_yyTextStart + m_yyLength;
+						_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
+						m_yyMatchStart = m_yyTextStart + _yyLength;
 				<#elseif p.trailContext != 0 && p.trailContext != 3>
 					<#if (p.trailContext % 2) == 1>
-						m_yyLength = ${p.trailLength};
+						_yyLength = ${p.trailLength};
 						m_yyMatchStart = m_yyTextStart + ${p.trailLength};
 					<#else>
-						m_yyLength -= ${p.trailLength};
+						_yyLength -= ${p.trailLength};
 						m_yyMatchStart -= ${p.trailLength};
 					</#if>
 				</#if>
@@ -2069,7 +2071,7 @@ ${generated}
 				</#if>
 				<#if p.groups?has_content>
 						m_yyGroupCase = ${p.caseValue};
-						m_yyGroupLength = m_yyLength;
+						m_yyGroupLength = _yyLength;
 				</#if>
 						${i.action}
 					}
@@ -2341,7 +2343,7 @@ ${generated}
 
 			m_yyTextStart = m_yyMatchStart;
 			m_yyMatchStart += yyMatchedLength;
-			m_yyLength = yyMatchedLength;
+			_yyLength = yyMatchedLength;
 <#if lexer.bol>
 			// after an empty token, <<EOF>>, the next one is at the same place
 			m_yyIsNextBOL = yyMatchedLength == 0 && m_yyBOL;
@@ -2368,17 +2370,17 @@ ${generated}
 				{
 			<#if p.trailWholeChars>
 					// the length is in characters, which can be one or two chars each
-					m_yyMatchStart = Character.offsetByCodePoints (m_yyBuffer, m_yyTextStart, m_yyLength, <#if (p.trailContext % 2) == 1>m_yyTextStart, <#else>m_yyMatchStart, -</#if>${p.trailLength});
-					m_yyLength = m_yyMatchStart - m_yyTextStart;
+					m_yyMatchStart = Character.offsetByCodePoints (m_yyBuffer, m_yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>m_yyTextStart, <#else>m_yyMatchStart, -</#if>${p.trailLength});
+					_yyLength = m_yyMatchStart - m_yyTextStart;
 			<#elseif p.trailHead??>
-					m_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
-					m_yyMatchStart = m_yyTextStart + m_yyLength;
+					_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
+					m_yyMatchStart = m_yyTextStart + _yyLength;
 			<#elseif p.trailContext != 0 && p.trailContext != 3>
 				<#if (p.trailContext % 2) == 1>
-					m_yyLength = ${p.trailLength};
+					_yyLength = ${p.trailLength};
 					m_yyMatchStart = m_yyTextStart + ${p.trailLength};
 				<#else>
-					m_yyLength -= ${p.trailLength};
+					_yyLength -= ${p.trailLength};
 					m_yyMatchStart -= ${p.trailLength};
 				</#if>
 			</#if>
@@ -2390,7 +2392,7 @@ ${generated}
 			</#if>
 			<#if p.groups?has_content>
 					m_yyGroupCase = ${p.caseValue};
-					m_yyGroupLength = m_yyLength;
+					m_yyGroupLength = _yyLength;
 			</#if>
 					${i.action}
 				}

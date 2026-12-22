@@ -11,31 +11,31 @@
 
 		<rule>
 			<pattern>{word}{ws}*</pattern>
-			<action>cc += yyLength (); ++wc;</action>
+			<action>cc += _yyLength; ++wc;</action>
 		</rule>
 		<rule>
 			<pattern>{word}{ws}*\n</pattern>
-			<action>cc += yyLength (); ++wc; ++lc;</action>
+			<action>cc += _yyLength; ++wc; ++lc;</action>
 		</rule>
 		<rule>
 			<pattern>{words}{word}{ws}*</pattern>
-			<action>cc += yyLength (); wc += 2;</action>
+			<action>cc += _yyLength; wc += 2;</action>
 		</rule>
 		<rule>
 			<pattern>{words}{2}{word}{ws}*</pattern>
-			<action>cc += yyLength (); wc += 3;</action>
+			<action>cc += _yyLength; wc += 3;</action>
 		</rule>
 		<rule>
 			<pattern>{words}{3}{word}{ws}*</pattern>
-			<action>cc += yyLength (); wc += 4;</action>
+			<action>cc += _yyLength; wc += 4;</action>
 		</rule>
 		<rule>
 			<pattern>{ws}+</pattern>
-			<action>cc += yyLength ();</action>
+			<action>cc += _yyLength;</action>
 		</rule>
 		<rule>
 			<pattern>\n+</pattern>
-			<action>cc += yyLength (); lc += yyLength ();</action>
+			<action>cc += _yyLength; lc += _yyLength;</action>
 		</rule>
 		<rule>
 			<pattern><![CDATA[<<EOF>>]]></pattern>

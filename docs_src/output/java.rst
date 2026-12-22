@@ -147,9 +147,14 @@ Overriding a generated method, such as ``yyWrap ()``, is fine. The prefixes are:
 - ``s_yy``: static tables
 - ``YY``: nested classes
 
-The field ``_yyValue`` holds the value of the current token. A lexer action in an
-``.xcc`` file sets it before it returns the token. The other fields are internal
-and can change; use the methods, such as ``yyLength ()``.
+Two fields without these prefixes are for the actions of ``.xcc`` files:
+
+- ``_yyValue``: the value of the current token. A lexer action sets it before it
+  returns the token.
+- ``_yyLength``: the length of the current token, the same as ``yyLength ()``. Only
+  read it.
+
+The other fields are internal and can change.
 
 Lexer
 -----

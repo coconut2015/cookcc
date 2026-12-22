@@ -1,0 +1,7 @@
+syntax error: unexpected ';', expecting '{', '}' or ID
+stmt
+stmt with an error
+syntax error: unexpected ';', expecting end of input
+block
+stmt with an error
+program

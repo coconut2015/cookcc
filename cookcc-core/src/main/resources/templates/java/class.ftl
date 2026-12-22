@@ -2758,7 +2758,11 @@ ${generated}
 </#if>
 			}
 <#if parser.recovery>
-			_yyInError = false;
+			// If the lookahead is the error token, the recovery is not over yet.
+			if (yyCh != 1)
+			{
+				_yyInError = false;
+			}
 </#if>
 			// now the reduce action
 			int yyRuleState = -yyToState;

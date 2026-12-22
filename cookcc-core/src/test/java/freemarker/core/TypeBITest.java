@@ -111,14 +111,4 @@ public class TypeBITest
         String message = renderError ("${\"abc\"?type(\"$\", formats, \"x\")}", model ("formats", createFormats ()));
         assertContains ("bean", message);
     }
-
-    @Test
-    public void testParseActionCodeMatchesActionCodeBI ()
-    {
-        String[] inputs = { "abc$$def$1hij", "$$def$1hij", "", "abc", "$1$2", "f($10, $2)", "a$b" };
-        for (String input : inputs)
-        {
-            Assertions.assertArrayEquals (ActionCodeBI.parseActionCode (input), TypeBI.parseActionCode (input), input);
-        }
-    }
 }

@@ -96,4 +96,59 @@ public class ActionCodeBITest
         String message = renderError ("${n?actioncode()?size}", model ("n", Integer.valueOf (1)));
         assertContains ("string", message);
     }
+
+    private static void checkCode (String code)
+    {
+        Assertions.assertArrayEquals (new String[]{ code }, ActionCodeBI.parseActionCode (code));
+        // the values around it are still found
+        Assertions.assertArrayEquals (new String[]{ "", "1", " " + code + "\n", "$" }, ActionCodeBI.parseActionCode ("$1 " + code + "\n$$"));
+    }
+
+    @Test
+    public void testLiteralsAndComments ()
+    {
+        checkCode ("\"cost $1 and $$\"");
+        checkCode ("\"a \\\" $1\"");
+        checkCode ("\"\\\\\" + \"$1\"");
+        checkCode ("'\"' + \"$1\" + '\\'' + '$'");
+        checkCode ("\"/* \" + \"$1 */\"");
+        checkCode ("\"\"");
+        checkCode ("// $1 \" '");
+        checkCode ("/* $1\n * don't $$ */");
+        checkCode ("/**/");
+    }
+
+    @Test
+    public void testOutsideOfLiterals ()
+    {
+        Assertions.assertArrayEquals (new String[]{ "\"$1\" + ", "1", " + \"$2\"" }, ActionCodeBI.parseActionCode ("\"$1\" + $1 + \"$2\""));
+        Assertions.assertArrayEquals (new String[]{ "", "1", " / ", "2" }, ActionCodeBI.parseActionCode ("$1 / $2"));
+        Assertions.assertArrayEquals (new String[]{ "'a' + ", "1", " + 'b'" }, ActionCodeBI.parseActionCode ("'a' + $1 + 'b'"));
+        Assertions.assertArrayEquals (new String[]{ "// a\n", "1" }, ActionCodeBI.parseActionCode ("// a\n$1"));
+        Assertions.assertArrayEquals (new String[]{ "/* a */", "1" }, ActionCodeBI.parseActionCode ("/* a */$1"));
+    }
+
+    /**
+     * Not valid Java code, but the values must not get lost.
+     */
+    @Test
+    public void testUnfinished ()
+    {
+        Assertions.assertArrayEquals (new String[]{ "\" ", "1" }, ActionCodeBI.parseActionCode ("\" $1"));
+        Assertions.assertArrayEquals (new String[]{ "' ", "1", "\n'" }, ActionCodeBI.parseActionCode ("' $1\n'"));
+        Assertions.assertArrayEquals (new String[]{ "/* ", "1" }, ActionCodeBI.parseActionCode ("/* $1"));
+        Assertions.assertArrayEquals (new String[]{ "\"\\" }, ActionCodeBI.parseActionCode ("\"\\"));
+        Assertions.assertArrayEquals (new String[]{ "/" }, ActionCodeBI.parseActionCode ("/"));
+    }
+
+    @Test
+    public void testLongLiteral ()
+    {
+        StringBuilder code = new StringBuilder ("\"");
+        for (int i = 0; i < 100000; ++i)
+        {
+            code.append ("$1\\n");
+        }
+        checkCode (code.append ('"').toString ());
+    }
 }

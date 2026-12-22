@@ -1,0 +1,35 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!-- $$ and $1 are values only outside of literals and comments.  -->
+	<lexer>
+		<rule>
+			<pattern>[ab]</pattern>
+			<action>_yyValue = yyText (); return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>pair</rhs>
+			<action>System.out.println ("$$ is " + $1);</action>
+		</grammar>
+		<grammar rule="pair">
+			<rhs>'a' 'b'</rhs>
+			<action>
+				// $9 is not a value here: don't replace it
+				/* nor here: $9 "
+				 */
+				System.out.println ("price $1 of " + $1 + ", \"$2\" of " + $2 + ", $$ and " + '$');
+				$$ = $1 + "+" + $2;
+			</action>
+		</grammar>
+	</parser>
+</cookcc>

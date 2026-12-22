@@ -191,6 +191,9 @@ to guess at, with an example.
   other groups: ``(C (A B))*`` gives a list with three values each time, not
   two. Change the numbers, or give ``A B`` a rule of its own whose action
   returns one value. Groups with ``?``, ``*``, ``+`` or ``|`` work as before.
+- ``$1`` **and** ``$$`` **in string literals, character literals and comments are not
+  replaced**, as in bison. ``System.out.println ("cost $1")`` printed
+  ``cost yyGetValue (1)``. Write ``"cost " + $1`` for the value.
 - **A** ``<type>`` **applies to all of its symbols.** Those after a character, such as
   ``list`` in ``<type format="((Integer){0})">'c' list</type>``, were left out, so their
   values had no cast in the actions.

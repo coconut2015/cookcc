@@ -17,14 +17,14 @@ package org.yuanheng.cookcc.codegen.java;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import javax.lang.model.SourceVersion;
 
 import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.exception.ParserException;
 import org.yuanheng.cookcc.parser.Production;
+
+import freemarker.core.ActionCodeBI;
 
 /**
  * Checks the parts of a grammar that only matter for Java code, which the
@@ -35,9 +35,6 @@ import org.yuanheng.cookcc.parser.Production;
  */
 class JavaChecker
 {
-    /** the values that {@link freemarker.core.ActionCodeBI} replaces; only a number is a group */
-    private final static Pattern s_valuePattern = Pattern.compile ("[$]0*([0-9]+)|[$][$]");
-
     private final Document m_doc;
 
     /**
@@ -129,11 +126,12 @@ class JavaChecker
             return;
         }
         int count = production.getProduction ().length;
-        Matcher matcher = s_valuePattern.matcher (rhs.getAction ());
-        while (matcher.find ())
+        // the values are at the odd indexes
+        String[] parts = ActionCodeBI.parseActionCode (rhs.getAction ());
+        for (int i = 1; i < parts.length; i += 2)
         {
-            String number = matcher.group (1);
-            if (number == null)
+            String number = parts[i];
+            if (number.equals ("$"))
             {
                 continue;
             }

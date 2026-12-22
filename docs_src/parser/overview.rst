@@ -122,6 +122,9 @@ associativity:
   production, the parser shifts; when it is lower, the parser reduces. When
   the two are equal, ``left`` associativity reduces, ``right`` shifts, and
   ``nonassoc`` makes it a syntax error.
+- If the parser could reduce one of several productions, the token is compared with
+  each of them, the first one in the grammar first. Productions that lose are out.
+  If more than one is left, it is a reduce/reduce conflict.
 - When the token or the production has no precedence, the conflict is not
   resolved. As in yacc, the parser shifts, and CookCC warns about it; see
   :ref:`parser-conflicts`.

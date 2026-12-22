@@ -1,0 +1,58 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!--
+		After "a", the parser can shift "t", or reduce low or high.  The rule
+		low loses against "t", and high wins, although low comes first.
+	-->
+	<tokens>A B C</tokens>
+	<tokens type="left">LOW</tokens>
+	<tokens type="left">T</tokens>
+	<tokens type="left">HIGH</tokens>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>return A;</action>
+		</rule>
+		<rule>
+			<pattern>b</pattern>
+			<action>return B;</action>
+		</rule>
+		<rule>
+			<pattern>c</pattern>
+			<action>return C;</action>
+		</rule>
+		<rule>
+			<pattern>t</pattern>
+			<action>return T;</action>
+		</rule>
+		<rule>
+			<pattern>[ \t\r\n]</pattern>
+			<action>/* ignore white spaces */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>A T</rhs>
+			<action>System.out.println ("shift");</action>
+			<rhs>low T B</rhs>
+			<action>System.out.println ("low");</action>
+			<rhs>high T C</rhs>
+			<action>System.out.println ("high");</action>
+		</grammar>
+		<grammar rule="low">
+			<rhs precedence="LOW">A</rhs>
+		</grammar>
+		<grammar rule="high">
+			<rhs precedence="HIGH">A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

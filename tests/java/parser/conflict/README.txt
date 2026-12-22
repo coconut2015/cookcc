@@ -10,3 +10,6 @@ from the rule being shifted into.  "a + b[c]" is "a + (b[c])".
 
 precedence.xcc: the first <tokens> group has a type, so it has a precedence
 like any other group.
+
+reduces.xcc: a shift or one of two reductions.  The precedence of the token is
+compared with both rules, so there is no conflict.

@@ -26,6 +26,8 @@ import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.yuanheng.cookcc.Main;
 import org.yuanheng.cookcc.OptionMap;
@@ -365,6 +367,87 @@ public class ParserConstructionTest
                      "\t\tunused: [B: 'a' .]");
     }
 
+    /**
+     * On 'b', the parser can shift, or reduce A (rule 1) or B (rule 2).
+     *
+     * @param   type
+     *          the associativity of the tokens.
+     * @param   first
+     *          the token with the precedence of the first rule, or "" for none.
+     * @param   second
+     *          the same for the second rule.
+     * @param   action
+     *          the expected action on 'b': the number of the rule to reduce, "shift" or "error".
+     * @param   shiftConflicts
+     *          the expected number of shift/reduce conflicts.
+     * @param   reduceConflicts
+     *          the expected number of reduce/reduce conflicts.
+     */
+    @ParameterizedTest
+    @CsvSource (
+    {
+        // the results of bison 3.8.2
+        "left,LOW,HIGH,2,0,0", "left,HIGH,LOW,1,0,1", "left,LOW,LOW,shift,0,0", "left,HIGH,HIGH,1,0,1",
+        "left,LOW,'b',2,0,0", "left,'b',LOW,1,0,1",
+        "right,LOW,'b',shift,0,0", "right,'b',HIGH,2,0,0", "right,'b','b',shift,0,0",
+        "nonassoc,'b',HIGH,error,0,0", "nonassoc,'b',LOW,error,0,0", "nonassoc,HIGH,'b',1,0,1", "nonassoc,LOW,'b',error,0,0",
+        "left,,HIGH,1,0,1", "left,HIGH,,1,0,1", "left,LOW,,shift,1,0", "left,,LOW,shift,1,0", "left,,,shift,1,1", "nonassoc,'b',,error,0,0", "nonassoc,,'b',error,0,0"
+    })
+    public void testShiftOrSeveralReduces (String type, String first, String second, String action, int shiftConflicts, int reduceConflicts) throws Exception
+    {
+        // JUnit drops the quotes of 'b'
+        String prec1 = first == null ? "" : " %prec " + ("b".equals (first) ? "'b'" : first);
+        String prec2 = second == null ? "" : " %prec " + ("b".equals (second) ? "'b'" : second);
+        Parser parser = build ("%" + type + " LOW\n%" + type + " 'b'\n%" + type + " HIGH",
+                               "S : A 'b' 'c' | B 'b' 'd' | 'a' 'b' ;\nA : 'a'" + prec1 + " ;\nB : 'a'" + prec2 + " ;");
+        Assertions.assertEquals (shiftConflicts, parser.getShiftConflict (), "shift/reduce");
+        Assertions.assertEquals (reduceConflicts, parser.getReduceConflict (), "reduce/reduce");
+        Assertions.assertEquals (action, getAction (parser, 'a', 'b'));
+    }
+
+    /**
+     * @return  what the parser does on a token after it has shifted another one at the
+     *          beginning: "shift", "error", or the number of the rule to reduce, where the first
+     *          rule of A is 1.
+     */
+    private static String getAction (Parser parser, int shifted, int token)
+    {
+        int[] usedSymbols = parser.getUsedSymbols ();
+        int first = -1;
+        int second = -1;
+        for (int j = 0; j < parser.getUsedTerminalCount (); ++j)
+        {
+            if (usedSymbols[j] == shifted)
+            {
+                first = j;
+            }
+            if (usedSymbols[j] == token)
+            {
+                second = j;
+            }
+        }
+        int state = parser.getDFA ().getRow (0).getStates ()[first];
+        Assertions.assertTrue (state > 0);
+        int action = parser.getDFA ().getRow (state).getStates ()[second];
+        // rule 1 is the start, and 2 to 4 are those of S
+        return action > 0 ? "shift" : action == 0 ? "error" : String.valueOf (-action - 4);
+    }
+
+    /**
+     * Rules that lose against the shift are not part of the reduce/reduce conflict.
+     */
+    @Test
+    public void testReportWithoutLosingRules () throws Exception
+    {
+        checkReport (build ("%left LOW\n%left 'b'\n%left HIGH", "S : A 'b' 'c' | B 'b' 'd' | C 'b' 'e' | 'a' 'b' ;\nA : 'a' %prec LOW ;\nB : 'a' %prec HIGH ;\nC : 'a' ;"),
+                     "reduce/reduce conflict on 'b', resolved with the earlier rule",
+                     "\tused:   B : 'a' .  (line 7)",
+                     "\tunused: C : 'a' .  (line 8)",
+                     "\tno example with two meanings found; an example for each choice:",
+                     "\t\tused:   [B: 'a' .] 'b' 'd'",
+                     "\t\tunused: [C: 'a' .] 'b' 'e'");
+    }
+
     @Test
     public void testReduceReduceWithShiftReport () throws Exception
     {
@@ -503,7 +586,10 @@ public class ParserConstructionTest
     @Test
     public void testReduceReduceWithSyntaxErrorReport () throws Exception
     {
+        // E : E '<' E loses against '<', which leaves one rule, or two
         List<String> lines = build ("%nonassoc '<'", "E : E '<' E | G | 'a' ;\nG : E '<' E ;").getConflictReport ().describe (false);
+        Assertions.assertFalse (lines.toString ().contains ("conflict on '<'"), lines.toString ());
+        lines = build ("%nonassoc '<'", "S : E | G '<' | H '<' 'a' ;\nE : E '<' E | 'a' ;\nG : E '<' E ;\nH : E '<' E ;").getConflictReport ().describe (false);
         Assertions.assertTrue (lines.contains ("reduce/reduce conflict on '<', resolved as a syntax error"), lines.toString ());
     }
 

@@ -167,6 +167,11 @@ to guess at, with an example.
 - **If only the token or only the rule has a precedence, the conflict is not
   resolved.** It is reported, and the parser shifts. Before, the side with a
   precedence won. Declare the missing one.
+- **Precedence is compared with every rule.** If the parser could shift a token or
+  reduce one of several rules, only the first of the rules was compared with the
+  token. Now each one is, as in yacc: a later rule with a higher precedence than the
+  token is used, and rules that lose against the token are not reported as a
+  reduce/reduce conflict.
 - **Operators that are not associative cannot be chained.** ``a=b=c`` is now a
   syntax error if ``'='`` is ``nonassoc``; before, it was ``(a=b)=c``. This also applies to
   every ``<tokens>`` or ``@TokenGroup`` without a type after the first one, since

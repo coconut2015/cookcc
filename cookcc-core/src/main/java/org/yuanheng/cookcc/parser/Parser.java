@@ -1214,72 +1214,89 @@ public class Parser implements SymbolLibrary
             for (int j = 0; j < m_usedTerminalCount; ++j)
             {
                 Set<Production> reduces = getReduces (_DFAStates.get (i), m_usedSymbols[j]);
-                // pick the earlier rule to reduce
-                Production reduceState = reduces.isEmpty () ? null : reduces.iterator ().next ();
-                if (reduces.size () > 1)
-                {
-                    ++m_reduceConflict;
-                    verbose ("\treduce/reduce conflict");
-                }
                 String reason = "";
+                boolean syntaxError = false;
 
-                if (reduceState != null && column[j] > 0)
+                if (!reduces.isEmpty () && column[j] > 0)
                 {
                     // possible shift reduce error, try to resolve it as yacc does:
                     // compare the precedence of the lookahead token with the
-                    // precedence of the production to be reduced.
-
+                    // precedence of each production to be reduced, the earliest
+                    // first.  A production that loses is removed.  When the shift
+                    // loses, there is nothing to compare the others with.
+                    Production unresolved = null;
                     Token shiftPrecedence = m_terminalMap.get (m_usedSymbols[j]);
                     if (shiftPrecedence == null)
                     {
                         shiftPrecedence = Token.DEFAULT;
                     }
-                    Token reducePrecedence = reduceState.getPrecedence ();
 
-                    if (shiftPrecedence.level == 0 || reducePrecedence.level == 0)
+                    for (Iterator<Production> iter = reduces.iterator (); iter.hasNext () && column[j] > 0; )
+                    {
+                        Production production = iter.next ();
+                        Token reducePrecedence = production.getPrecedence ();
+
+                        if (shiftPrecedence.level == 0 || reducePrecedence.level == 0)
+                        {
+                            if (unresolved == null)
+                            {
+                                unresolved = production;
+                            }
+                        }
+                        else if (shiftPrecedence.level < reducePrecedence.level)
+                        {
+                            // we go for the reduce
+                            reason = ", due to precedence";
+                            column[j] = 0;
+                        }
+                        else if (shiftPrecedence.level > reducePrecedence.level)
+                        {
+                            // we go for the shift
+                            reason = ", due to precedence";
+                            iter.remove ();
+                        }
+                        else if (shiftPrecedence.type == Token.LEFT)
+                        {
+                            reason = ", due to left associativity";
+                            column[j] = 0;
+                        }
+                        else if (shiftPrecedence.type == Token.RIGHT)
+                        {
+                            reason = ", due to right associativity";
+                            iter.remove ();
+                        }
+                        else
+                        {
+                            // %nonassoc at the same level: neither shift nor
+                            // reduce, the input is a syntax error (as in yacc).
+                            reason = ", due to non-associativity";
+                            iter.remove ();
+                            column[j] = 0;
+                            syntaxError = true;
+                        }
+                    }
+
+                    if (column[j] > 0 && unresolved != null)
                     {
                         // unresolved conflict: shift by default, as yacc does.
                         reason = ", due to shift/reduce conflict";
-                        m_conflictReport.addShiftReduce (i, m_usedSymbols[j], reduceState);
-                        reduceState = null;
+                        m_conflictReport.addShiftReduce (i, m_usedSymbols[j], unresolved);
                         ++m_shiftConflict;
                     }
-                    else if (shiftPrecedence.level < reducePrecedence.level)
+                    else if (column[j] > 0 || syntaxError)
                     {
-                        // we go for the reduce
-                        reason = ", due to precedence";
-                    }
-                    else if (shiftPrecedence.level > reducePrecedence.level)
-                    {
-                        // we go for the shift
-                        reason = ", due to precedence";
                         m_conflictReport.addNoReduce (i, j);
-                        reduceState = null;
-                    }
-                    else if (shiftPrecedence.type == Token.LEFT)
-                    {
-                        reason = ", due to left associativity";
-                    }
-                    else if (shiftPrecedence.type == Token.RIGHT)
-                    {
-                        reason = ", due to right associativity";
-                        m_conflictReport.addNoReduce (i, j);
-                        reduceState = null;
-                    }
-                    else
-                    {
-                        // %nonassoc at the same level: neither shift nor
-                        // reduce, the input is a syntax error (as in yacc).
-                        reason = ", due to non-associativity";
-                        m_conflictReport.addNoReduce (i, j);
-                        reduceState = null;
-                        column[j] = 0;
                     }
                 }
-                if (reduceState != null)
-                    column[j] = (short)-reduceState.getId ();
+                if (!reduces.isEmpty () && column[j] <= 0 && !syntaxError)
+                {
+                    // pick the earlier rule to reduce
+                    column[j] = (short)-reduces.iterator ().next ().getId ();
+                }
                 if (reduces.size () > 1)
                 {
+                    ++m_reduceConflict;
+                    verbose ("\treduce/reduce conflict");
                     m_conflictReport.addReduceReduce (i, m_usedSymbols[j], reduces, column[j]);
                 }
 

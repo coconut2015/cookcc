@@ -1,3 +1,5 @@
 a <mid setbol.txt>#two
 <nl setbol.txt>#three
 <keep setbol.txt>#four
+<nl setbol2.txt>#six
+<mid setbol2.txt>#seven

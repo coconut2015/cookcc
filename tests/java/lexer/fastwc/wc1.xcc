@@ -9,11 +9,11 @@
 
 		<rule>
 			<pattern>{nonws}+</pattern>
-			<action>cc += _yyLength; ++wc;</action>
+			<action>cc += yyLength (); ++wc;</action>
 		</rule>
 		<rule>
 			<pattern>{ws}+</pattern>
-			<action>cc += _yyLength;</action>
+			<action>cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>\n</pattern>

@@ -10,19 +10,19 @@
 
 		<rule>
 			<pattern>{word}{ws}*</pattern>
-			<action>cc += _yyLength; ++wc;</action>
+			<action>cc += yyLength (); ++wc;</action>
 		</rule>
 		<rule>
 			<pattern>{word}{ws}*\n</pattern>
-			<action>cc += _yyLength; ++wc; ++lc;</action>
+			<action>cc += yyLength (); ++wc; ++lc;</action>
 		</rule>
 		<rule>
 			<pattern>{ws}+</pattern>
-			<action>cc += _yyLength;</action>
+			<action>cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>\n+</pattern>
-			<action>cc += _yyLength; lc += _yyLength;</action>
+			<action>cc += yyLength (); lc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern><![CDATA[<<EOF>>]]></pattern>

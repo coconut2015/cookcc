@@ -50,7 +50,7 @@
 			<rhs>error ';'</rhs>
 			<action>
 				System.out.println ("try to find ';' to restart");
-				_yyInError = false;
+				yyClearError ();
 			</action>
 			<rhs>';'</rhs>
 		</grammar>

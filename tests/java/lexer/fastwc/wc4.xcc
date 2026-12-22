@@ -11,43 +11,43 @@
 
 		<rule>
 			<pattern>{word}{ws}*</pattern>
-			<action>++wc; cc += _yyLength;</action>
+			<action>++wc; cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>{word}{ws}*\n</pattern>
-			<action>++wc; cc += _yyLength; ++lc;</action>
+			<action>++wc; cc += yyLength (); ++lc;</action>
 		</rule>
 		<rule>
 			<pattern>{words}{word}{ws}*</pattern>
-			<action>wc += 2; cc += _yyLength;</action>
+			<action>wc += 2; cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>{words}{word}{ws}*\n</pattern>
-			<action>wc += 2; cc += _yyLength; ++lc;</action>
+			<action>wc += 2; cc += yyLength (); ++lc;</action>
 		</rule>
 		<rule>
 			<pattern>{words}{2}{word}{ws}*</pattern>
-			<action>wc += 3; cc += _yyLength;</action>
+			<action>wc += 3; cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>{words}{2}{word}{ws}*\n</pattern>
-			<action>wc += 3; cc += _yyLength; ++lc;</action>
+			<action>wc += 3; cc += yyLength (); ++lc;</action>
 		</rule>
 		<rule>
 			<pattern>{words}{3}{word}{ws}*</pattern>
-			<action>wc += 4; cc += _yyLength;</action>
+			<action>wc += 4; cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>{words}{3}{word}{ws}*\n</pattern>
-			<action>wc += 4; cc += _yyLength; ++lc;</action>
+			<action>wc += 4; cc += yyLength (); ++lc;</action>
 		</rule>
 		<rule>
 			<pattern>{ws}+</pattern>
-			<action>cc += _yyLength;</action>
+			<action>cc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern>\n+</pattern>
-			<action>cc += _yyLength; lc += _yyLength;</action>
+			<action>cc += yyLength (); lc += yyLength ();</action>
 		</rule>
 		<rule>
 			<pattern><![CDATA[<<EOF>>]]></pattern>

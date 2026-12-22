@@ -18,6 +18,8 @@ package org.yuanheng.cookcc;
 import static org.yuanheng.cookcc.GeneratedCode.list;
 
 import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.TreeSet;
@@ -155,7 +157,7 @@ public class GeneratedNamesTest
     }
 
     /**
-     * All variables of yyLex () and yyParse () start with "cc_", also ones that
+     * All variables of yyLex () and yyParse () start with "yy", also ones that
      * are added later.  The grammar has a helper rule of each kind.
      */
     @ParameterizedTest
@@ -178,7 +180,7 @@ public class GeneratedNamesTest
                 if (matcher.matches () && !line.trim ().startsWith ("return ") && !line.trim ().startsWith ("continue "))
                 {
                     ++count;
-                    if (!matcher.group (1).startsWith ("cc_"))
+                    if (!matcher.group (1).startsWith ("yy"))
                     {
                         names.add (matcher.group (1));
                     }
@@ -187,5 +189,47 @@ public class GeneratedNamesTest
             Assertions.assertTrue (count > 8, "found only " + count + " variables in " + method);
             Assertions.assertEquals (new TreeSet<String> (), names, method);
         }
+    }
+
+    /**
+     * Fields start with "m_yy" and tables with "s_yy".  The exception is
+     * _yyValue, which actions set.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "ecs,off,true", "ecs,on,false", "compressed,off,false", "compressed,on,true", "full,off,false", "full,on,true" })
+    public void testFieldPrefix (String table, String eob, boolean position) throws Exception
+    {
+        Class<?> generated = generate ("", "", "", table, eob, position).getInstance ().getClass ();
+        TreeSet<String> names = new TreeSet<String> ();
+        int fields = 0;
+        for (Field field : generated.getDeclaredFields ())
+        {
+            // the rest are the constants of the tokens and states, and "out"
+            if (Modifier.isPrivate (field.getModifiers ()))
+            {
+                ++fields;
+                if (!field.getName ().startsWith (Modifier.isStatic (field.getModifiers ()) ? "s_yy" : "m_yy"))
+                {
+                    names.add (field.getName ());
+                }
+            }
+        }
+        Assertions.assertTrue (fields > 15, "found only " + fields + " fields");
+        Assertions.assertEquals (new TreeSet<String> (list ("_yyValue")), names);
+
+        int tables = 0;
+        for (Class<?> nested : generated.getDeclaredClasses ())
+        {
+            Assertions.assertTrue (nested.getSimpleName ().startsWith ("YY") || "Generated".equals (nested.getSimpleName ()), nested.getName ());
+            for (Field field : nested.getDeclaredFields ())
+            {
+                if (Modifier.isStatic (field.getModifiers ()))
+                {
+                    ++tables;
+                    Assertions.assertTrue (field.getName ().startsWith ("s_yy"), nested.getName () + "." + field.getName ());
+                }
+            }
+        }
+        Assertions.assertTrue (tables > 5, "found only " + tables + " tables");
     }
 }

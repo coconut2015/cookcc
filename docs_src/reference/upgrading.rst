@@ -108,15 +108,23 @@ for one that it did: the new list is the one to go by.
 Actions
 -------
 
-- ``yyLength ()`` and ``_yyLength`` change with ``yyLess (n)``. Before, they kept
+- ``yyLength ()`` changes with ``yyLess (n)``. Before, it kept
   the length of the whole match, while ``yyText ()`` was already shorter. Read the
   length before the call if you need the old one.
-- The local variables of the generated ``yyLex ()`` and ``yyParse ()`` have new names
-  that start with ``cc_``, so that they cannot clash with yours. They were never
-  documented, but an action that used ``matchedLength``, ``lookahead`` or ``buffer`` no
-  longer compiles, or now uses a field of yours with that name. Use ``yyLength ()``
-  and ``yyText ()``. With captured tokens, the private method ``getInteger`` is now
-  ``yyGetInteger``; use ``Integer.valueOf`` in its place.
+- The internal names of the generated class have new prefixes, so that they cannot
+  clash with yours: ``yy`` for the local variables of ``yyLex ()`` and ``yyParse ()``,
+  ``m_yy`` for fields and ``s_yy`` for static tables. ``_yyValue`` keeps its name. An
+  action that used one of the old names no longer compiles, or uses a field of
+  yours with that name. Change:
+
+  - ``_yyLength`` and ``matchedLength`` to ``yyLength ()``
+  - ``_yyInError = false`` to ``yyClearError ()``
+  - ``getInteger (n)``, a private method for captured tokens, to ``Integer.valueOf (n)``
+  - other fields, such as ``_yyBuffer``, to a method such as ``yyText ()``; if there is
+    none, use the new name, such as ``m_yyBuffer``
+
+  If your grammar has names of its own that start with one of these prefixes, rename
+  them. See :ref:`java-names`.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
 - ``^`` also matches at the beginning of a line if reading the input threw an

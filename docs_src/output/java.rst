@@ -116,7 +116,7 @@ its own nested ``Generated`` annotation, so it still needs no library:
        }
 
        @Lexer.Generated
-       private final static class cc_lexer
+       private final static class YYLexerTables
        {
            // ...
        }
@@ -130,6 +130,26 @@ at run time.
 To keep generated code in coverage reports, pass ``-nogenerated`` on the
 command line (``<option name="-nogenerated"/>`` in Ant and Maven), or
 ``-Anogenerated`` to the annotation processor.
+
+.. _java-names:
+
+Names in the generated class
+----------------------------
+
+.. versionchanged:: 1.0.0
+
+Names that start with ``yy``, ``YY``, ``m_yy`` or ``s_yy`` are reserved for the
+generated code. Do not use them for names of your own, so that they cannot clash.
+Overriding a generated method, such as ``yyWrap ()``, is fine. The prefixes are:
+
+- ``yy``: methods, and the local variables of ``yyLex ()`` and ``yyParse ()``
+- ``m_yy``: fields
+- ``s_yy``: static tables
+- ``YY``: nested classes
+
+The field ``_yyValue`` holds the value of the current token. A lexer action in an
+``.xcc`` file sets it before it returns the token. The other fields are internal
+and can change; use the methods, such as ``yyLength ()``.
 
 Lexer
 -----

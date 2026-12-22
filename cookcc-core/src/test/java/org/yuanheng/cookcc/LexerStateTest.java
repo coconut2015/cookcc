@@ -17,6 +17,8 @@ package org.yuanheng.cookcc;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.io.TempDir;
@@ -163,5 +165,88 @@ public class LexerStateTest
         check (lexer, "1", "1@0", "b@1", "2@1", "d@2", "pop", "3@1", "pop", "c@1", "pop", "c@0", "EOF");
         check (lexer, "3", "3@0", "pop", "EOF");
         check (lexer, "", "EOF");
+    }
+
+    /**
+     * setBOL () decides, before or after yyLess () in the same action.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "on", "off" })
+    public void testSetBOLAndYyLess (String eob) throws Exception
+    {
+        GeneratedCode lexer = lexer (" linemode=\"true\"",
+                                     rule ("^x", "add (\"BOL\" + getLineNumber ());") +
+                                     rule ("1x", "setBOL (true); yyLess (1); add (\"SETLESS\");") +
+                                     rule ("2x", "yyLess (1); setBOL (true); add (\"LESSSET\");") +
+                                     rule ("3\\n", "setBOL (false); yyLess (2); add (\"ALL\");") +
+                                     rule ("4\\n", "yyLess (1); add (\"NONL\");") +
+                                     rule (".|\\n", "add (\"CHAR\" + getLineNumber ());") +
+                                     rule ("<<EOF>>", "return 0;"), "", "-eob", eob);
+        check (lexer, "1x", "SETLESS:1:1", "BOL1:x:1");
+        check (lexer, "2x", "LESSSET:2:1", "BOL1:x:1");
+        check (lexer, "3\nx", "ALL:3\n:2", "CHAR2:x:1");
+        // the new line that yyLess () gives back counts only once
+        check (lexer, "4\nx", "NONL:4:1", "CHAR1:\n:1", "BOL2:x:1");
+    }
+
+    /**
+     * An action that throws an exception does not lose the new line.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "on", "off" })
+    public void testException (String eob) throws Exception
+    {
+        GeneratedCode code = lexer (" linemode=\"true\"",
+                                    rule ("^x", "add (\"BOL\" + getLineNumber ());") +
+                                    rule ("\\n", "add (\"LINE\" + getLineNumber ()); throw new java.io.IOException (\"stop\");") +
+                                    rule (".", "add (\"CHAR\" + getLineNumber ());") +
+                                    rule ("<<EOF>>", "return 0;"),
+                                    "public int next () { try { return yyLex (); } catch (java.io.IOException ex) { return -1; } }\n",
+                                    "-eob", eob).setInput ("\nxx");
+        Assertions.assertEquals (-1, code.call ("next"));
+        Assertions.assertEquals (0, code.call ("next"));
+        Assertions.assertEquals (GeneratedCode.list ("LINE1:\n:1", "BOL2:x:1", "CHAR2:x:1"), code.getOut ());
+    }
+
+    /**
+     * Only the patterns that can match a new line, or give text back, check for
+     * a new line, and lexers without ^ and line mode have no check at all.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "on", "off" })
+    public void testWhereNewLinesAreChecked (String eob) throws Exception
+    {
+        String rules = rule ("a", "") + rule ("[^b]", "") + rule ("b/c", "") + rule ("d*\\n", "") + rule (".", "") + rule ("<<EOF>>", "return 0;");
+        for (String attribute : new String[] { " bol=\"true\"", " linemode=\"true\"" })
+        {
+            Assertions.assertEquals (GeneratedCode.list ("[^b]", "b/c", "d*\\n", ".|\\n"), getCheckedPatterns (attribute, rules, eob), attribute);
+        }
+        Assertions.assertEquals (GeneratedCode.list (), getCheckedPatterns ("", rules, eob));
+        Assertions.assertFalse (getSource ().contains ("yyCheckNewLine"));
+    }
+
+    private List<String> getCheckedPatterns (String attributes, String rules, String eob) throws Exception
+    {
+        lexer (attributes, rules, "", "-eob", eob);
+        List<String> list = new ArrayList<String> ();
+        String pattern = null;
+        for (String line : getSource ().split ("\r?\n"))
+        {
+            int comment = line.indexOf (":\t// ");
+            if (line.trim ().startsWith ("case ") && comment > 0)
+            {
+                pattern = line.substring (comment + 5);
+            }
+            else if (pattern != null && line.trim ().equals ("yyCheckNewLine ();"))
+            {
+                list.add (pattern);
+            }
+        }
+        return list;
+    }
+
+    private String getSource () throws Exception
+    {
+        return new String (Files.readAllBytes (new File (m_folder, "StateLexer.java").toPath ()), "UTF-8");
     }
 }

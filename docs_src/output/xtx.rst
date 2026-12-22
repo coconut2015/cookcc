@@ -134,9 +134,12 @@ Attributes of ``<lexer>``: ``table`` (``full``, ``ecs`` or ``compressed``;
   patterns gives two cases with the same ``id`` unless the patterns have ids
   of their own. ``internal`` marks a case CookCC adds: ``default`` (input no
   pattern matches), ``surrogate`` (a lone surrogate half in Unicode lexers)
-  or ``eof`` (the end of input). ``newline`` says whether the pattern can
-  match ``\n``, which only matters for counting lines with ``position``. A
-  case may contain:
+  or ``eof`` (the end of input). ``newline`` says whether the pattern,
+  with its trailing context, can match ``\n``. If it cannot, the generated code
+  does not have to look for ``\n`` in the text to count lines, and the next
+  token is not at the beginning of a line. An empty match, from trailing context
+  or ``<<EOF>>``, is an exception: the next token is at the same place. A case
+  may contain:
 
   * ``<trail from length wholechars>``: trailing context of fixed length. The
     text is ``length`` characters from the ``start`` or the ``end`` of the

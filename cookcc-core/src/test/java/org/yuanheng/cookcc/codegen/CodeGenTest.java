@@ -249,7 +249,7 @@ public class CodeGenTest
 			"GenCalc.class",
 			"GenCalc$YYLexerTables.class",
 			"GenCalc$YYParserTables.class",
-			"GenCalc$YYParserTables_symbol.class",
+			"GenCalc$YYParserSymbols.class",
 			"GenCalc$YYParserState.class"
 		};
 		for (String name : classes)

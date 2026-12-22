@@ -204,8 +204,8 @@ public class GeneratedNamesTest
         int fields = 0;
         for (Field field : generated.getDeclaredFields ())
         {
-            // the rest are the constants of the tokens and states, and "out"
-            if (Modifier.isPrivate (field.getModifiers ()))
+            // the rest are the constants of the tokens and states, and "out"; JaCoCo adds a synthetic one
+            if (Modifier.isPrivate (field.getModifiers ()) && !field.isSynthetic ())
             {
                 ++fields;
                 if (!field.getName ().startsWith (Modifier.isStatic (field.getModifiers ()) ? "s_yy" : "m_yy"))
@@ -223,7 +223,7 @@ public class GeneratedNamesTest
             Assertions.assertTrue (nested.getSimpleName ().startsWith ("YY") || "Generated".equals (nested.getSimpleName ()), nested.getName ());
             for (Field field : nested.getDeclaredFields ())
             {
-                if (Modifier.isStatic (field.getModifiers ()))
+                if (Modifier.isStatic (field.getModifiers ()) && !field.isSynthetic ())
                 {
                     ++tables;
                     Assertions.assertTrue (field.getName ().startsWith ("s_yy"), nested.getName () + "." + field.getName ());

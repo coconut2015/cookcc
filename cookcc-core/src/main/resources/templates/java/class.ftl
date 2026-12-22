@@ -1297,14 +1297,25 @@ ${generated}
 	/**
 	 * Print the current string token to the standard output.  Nothing is
 	 * printed if the token is empty.
+<#if !unicode>
+	 * <p>
+	 * The bytes are written as they were read, whatever their encoding is.
+</#if>
 	 */
 	public void echo ()
 	{
+<#if unicode>
 		String text = yyText ();
 		if (text != null)
 		{
 			System.out.print (text);
 		}
+<#else>
+		if (m_yyMatchStart > m_yyTextStart)
+		{
+			System.out.write (m_yyBuffer, m_yyTextStart, m_yyMatchStart - m_yyTextStart);
+		}
+</#if>
 	}
 
 	/**

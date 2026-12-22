@@ -139,6 +139,10 @@ Actions
   it did nothing there.
 - ``echo ()`` prints nothing if the token is empty, such as in an ``<<EOF>>``
   action. Before, it printed ``null``.
+- In a lexer that reads bytes, ``echo ()`` and the default rule, which prints what no
+  pattern matches, write the bytes as they were read. Before, they decoded them
+  with the platform's encoding first, so that a UTF-8 character that was matched
+  byte by byte came out as several ``?`` or replacement characters.
 - With ``yywrap``, the lexer goes back through :ref:`pushed inputs
   <java-input-stack>` one at a time. Before, it could leave several at once and call
   ``yyWrap ()`` before it matched the rest of an input, so that

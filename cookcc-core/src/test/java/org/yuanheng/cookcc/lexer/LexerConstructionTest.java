@@ -382,6 +382,21 @@ public class LexerConstructionTest
         ex = Assertions.assertThrows (LexerException.class, () -> build ("a{70000}0123456789012345678901234567890123456789012345678901234567890123456789"));
         Assertions.assertEquals ("Error on line 5: pattern: a{70000}0123456789012345678901234567890123456789012345678901..." + end,
                                  ex.toString ());
+
+        // but not in the middle of a character that is two chars.  Each
+        // comment starts at a different place before the cut at 60 chars.
+        String start = "a{70000}(?#0123456789012345678901234567890123456789";
+        String[][] cuts =
+        {
+            { "1234567\ud83d\ude0089", "1234567\ud83d\ude00..." },
+            { "12345678\ud83d\ude009", "12345678..." },
+            { "123456789\ud83d\ude00", "123456789..." },
+        };
+        for (String[] cut : cuts)
+        {
+            ex = Assertions.assertThrows (LexerException.class, () -> build (start + cut[0] + ")"));
+            Assertions.assertEquals ("Error on line 5: pattern: " + start + cut[1] + end, ex.toString ());
+        }
     }
 
     /**

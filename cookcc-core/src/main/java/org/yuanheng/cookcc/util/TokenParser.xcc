@@ -43,7 +43,8 @@
 			<action>throw new IOException ("Missing \" at the end of token name " + yyText ());</action>
 		</rule>
 		<rule>
-			<pattern>.</pattern>
+			<!-- a character above U+FFFF is two chars; the message needs both -->
+			<pattern>[\ud800-\udbff][\udc00-\udfff]|.</pattern>
 			<action>throw new IOException ("Invalid character: " + yyText ());</action>
 		</rule>
 		<rule>

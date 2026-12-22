@@ -57,6 +57,11 @@ public class TokensDocTest
         tokensDoc.addTokens ("abc '\\n'");
         IOException ex = Assertions.assertThrows (IOException.class, () -> tokensDoc.addTokens ("def #"));
         Assertions.assertEquals ("Invalid character: #", ex.getMessage ());
+        // the whole character, also when it is two chars
+        ex = Assertions.assertThrows (IOException.class, () -> tokensDoc.addTokens ("def \ud83d\ude00\ud83d\ude00"));
+        Assertions.assertEquals ("Invalid character: \ud83d\ude00", ex.getMessage ());
+        ex = Assertions.assertThrows (IOException.class, () -> tokensDoc.addTokens ("\u03b1 def"));
+        Assertions.assertEquals ("Invalid character: \u03b1", ex.getMessage ());
         Assertions.assertArrayEquals (new String[]{ "abc", "'\\n'" }, tokensDoc.getTokens ());
     }
 

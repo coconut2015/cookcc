@@ -445,7 +445,8 @@ public class YaccParser extends YaccLexer
 
 	////////////// MISC //////////////////////////////////////////////////
 
-	@Lex (pattern = ".", state = "INITIAL, SECTION2")
+	// a character above U+FFFF is two chars; the message needs both
+	@Lex (pattern = "[\\ud800-\\udbff][\\udc00-\\udfff]|.", state = "INITIAL, SECTION2")
 	void invalidChar ()
 	{
 		error ("invalid character: " + yyText ());

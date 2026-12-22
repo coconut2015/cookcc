@@ -244,6 +244,12 @@ public class PatternParserTest
             { "(?x:a)", "unknown flag in (?x:r).  The flags are i and s" },
             { "a(?#b", "the comment (?# has no closing )" },
             { "a(?", "(? is not supported" },
+            // the whole character, also when it is two chars
+            { "(?\ud83d\ude00a)", ", (?\ud83d\ude00 is not supported." },
+            { "a(?\ud83d\ude00", ", (?\ud83d\ude00 is not supported." },
+            { "(?\u03b1a)", ", (?\u03b1 is not supported." },
+            // half of a pair on its own is all there is
+            { "(?\ud83da)", ", (?\ud83d is not supported." },
         };
         for (String[] error : errors)
         {

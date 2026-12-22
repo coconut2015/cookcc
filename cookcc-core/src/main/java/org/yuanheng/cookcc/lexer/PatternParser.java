@@ -391,6 +391,8 @@ class PatternParser extends PatternScanner
 	@Lexs (patterns = {
 		@Lex (pattern = "'(?'"),
 		@Lex (pattern = "'(?'(.|\\n)"),
+		// a character above U+FFFF is two chars; the message needs both
+		@Lex (pattern = "'(?'[\\ud800-\\udbff][\\udc00-\\udfff]"),
 		@Lex (pattern = "'(?<'[=!]"),
 		@Lex (pattern = "'(?P<'"),
 		@Lex (pattern = "'(?'[a-zA-Z\\-]+[:)]")

@@ -120,6 +120,8 @@ Actions
   you do not want that.
 - ``setBOL (false)`` also works in the action of a token that ends in ``\n``. Before,
   it did nothing there.
+- ``echo ()`` prints nothing if the token is empty, such as in an ``<<EOF>>``
+  action. Before, it printed ``null``.
 - With ``yywrap``, the lexer goes back through :ref:`pushed inputs
   <java-input-stack>` one at a time. Before, it could leave several at once and call
   ``yyWrap ()`` before it matched the rest of an input, so that

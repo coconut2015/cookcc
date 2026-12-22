@@ -46,21 +46,27 @@ public class LexerEchoTest
         return GeneratedCode.generate (GeneratedCode.parseXml (file), m_folder, "TestLexer", options);
     }
 
-    private String echo (GeneratedCode lexer, String input) throws Exception
+    private static String echo (GeneratedCode lexer, String input) throws Exception
+    {
+        return new String (echoBytes (lexer.newInstance ().setInput (input), "UTF-8"), "UTF-8");
+    }
+
+    /** Gets the bytes that a lexer writes to a System.out with the given encoding. */
+    private static byte[] echoBytes (GeneratedCode code, String encoding) throws Exception
     {
         PrintStream stdout = System.out;
         ByteArrayOutputStream bytes = new ByteArrayOutputStream ();
-        System.setOut (new PrintStream (bytes, true, "UTF-8"));
+        System.setOut (new PrintStream (bytes, true, encoding));
         try
         {
-            lexer.newInstance ().setInput (input).call ("yyLex");
+            code.call ("yyLex");
         }
         finally
         {
             System.out.flush ();
             System.setOut (stdout);
         }
-        return bytes.toString ("UTF-8");
+        return bytes.toByteArray ();
     }
 
     /**
@@ -80,5 +86,48 @@ public class LexerEchoTest
         Assertions.assertEquals ("aabcb", echo (lexer, "aabcb"));
         // the default rule prints what no pattern matches
         Assertions.assertEquals ("null!b", echo (lexer, "null!b"));
+    }
+
+    /**
+     * A lexer that reads bytes writes the same bytes, whether or not they are
+     * text in some encoding, for the default rule and for echo () in an action.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "off,UTF-8", "on,UTF-8", "off,US-ASCII", "on,US-ASCII" })
+    public void testBytes (String eob, String encoding) throws Exception
+    {
+        GeneratedCode lexer = lexer ("", rule ("[a-z]+", "echo ();") + rule ("[\\x80-\\x9f]", "echo ();") + rule ("#", ""), "", "-eob", eob);
+        byte[] all = new byte[3 * 256];
+        ByteArrayOutputStream expected = new ByteArrayOutputStream ();
+        for (int i = 0; i < all.length; ++i)
+        {
+            all[i] = (byte)(i * 7);
+            if (all[i] != '#')
+            {
+                expected.write (all[i]);
+            }
+        }
+        Assertions.assertArrayEquals (expected.toByteArray (), echoBytes (input (lexer, all), encoding));
+        byte[] text = "a\u00e9\u20ac\ud83d\ude00#b".getBytes ("UTF-8");
+        Assertions.assertEquals ("a\u00e9\u20ac\ud83d\ude00b", new String (echoBytes (input (lexer, text), encoding), "UTF-8"));
+    }
+
+    private static GeneratedCode input (GeneratedCode lexer, byte[] bytes) throws Exception
+    {
+        GeneratedCode code = lexer.newInstance ();
+        code.getInstance ().getClass ().getMethod ("setInput", InputStream.class).invoke (code.getInstance (), new ByteArrayInputStream (bytes));
+        return code;
+    }
+
+    /**
+     * A lexer that reads characters prints them in the encoding of System.out.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "off", "on" })
+    public void testUnicode (String eob) throws Exception
+    {
+        GeneratedCode lexer = lexer (" unicode=\"true\"", rule ("[a-z]+", "echo ();") + rule ("#", ""), "", "-eob", eob);
+        String text = "a\u00e9\u20ac\ud83d\ude00#b";
+        Assertions.assertArrayEquals ("a\u00e9\u20ac\ud83d\ude00b".getBytes ("UTF-16BE"), echoBytes (lexer.newInstance ().setInput (text), "UTF-16BE"));
     }
 }

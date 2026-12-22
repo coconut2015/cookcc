@@ -247,9 +247,9 @@ public class CodeGenTest
 		String[] classes =
 		{
 			"GenCalc.class",
-			"GenCalc$cc_lexer.class",
-			"GenCalc$cc_parser.class",
-			"GenCalc$cc_parser_symbol.class",
+			"GenCalc$YYLexerTables.class",
+			"GenCalc$YYParserTables.class",
+			"GenCalc$YYParserSymbols.class",
 			"GenCalc$YYParserState.class"
 		};
 		for (String name : classes)

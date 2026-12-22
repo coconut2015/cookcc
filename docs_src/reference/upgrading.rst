@@ -111,6 +111,16 @@ Actions
 - ``yyLength ()`` and ``_yyLength`` change with ``yyLess (n)``. Before, they kept
   the length of the whole match, while ``yyText ()`` was already shorter. Read the
   length before the call if you need the old one.
+- The local variables of the generated ``yyLex ()`` and ``yyParse ()`` have new names
+  that start with ``yy``, so that they cannot clash with yours. They were never
+  documented, but an action that used one no longer compiles, or uses a field of
+  yours with that name. Use ``yyLength ()`` for ``matchedLength``. With captured
+  tokens, the private method ``getInteger`` is now ``yyGetInteger``; use
+  ``Integer.valueOf`` in its place. Fields such as ``_yyValue`` and ``_yyLength`` keep
+  their names.
+
+  If your actions have variables of their own that start with ``yy``, rename them.
+  See :ref:`java-names`.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
 - ``^`` also matches at the beginning of a line if reading the input threw an
@@ -125,6 +135,10 @@ Actions
   it did nothing there.
 - ``echo ()`` prints nothing if the token is empty, such as in an ``<<EOF>>``
   action. Before, it printed ``null``.
+- In a lexer that reads bytes, ``echo ()`` and the default rule, which prints what no
+  pattern matches, write the bytes as they were read. Before, they decoded them
+  with the platform's encoding first, so that a UTF-8 character that was matched
+  byte by byte came out as several ``?`` or replacement characters.
 - With ``yywrap``, the lexer goes back through :ref:`pushed inputs
   <java-input-stack>` one at a time. Before, it could leave several at once and call
   ``yyWrap ()`` before it matched the rest of an input, so that

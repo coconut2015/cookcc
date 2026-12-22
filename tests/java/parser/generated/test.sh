@@ -10,7 +10,7 @@ echo testing $v
 cookcc $v
 compile $v Lexer.java
 run Lexer $v ../calc/test.input ../calc/calc.output
-checkgenerated $v 'Lexer$Generated' Lexer.class 'Lexer$cc_lexer.class' 'Lexer$cc_parser.class' 'Lexer$cc_parser_symbol.class' 'Lexer$YYParserState.class'
+checkgenerated $v 'Lexer$Generated' Lexer.class 'Lexer$YYLexerTables.class' 'Lexer$YYParserTables.class' 'Lexer$YYParserSymbols.class' 'Lexer$YYParserState.class'
 
 rm -f Lexer.java
 rm -f Lexer*.class

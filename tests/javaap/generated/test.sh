@@ -13,7 +13,7 @@ cp ../calc/Parser.java.orig Parser.java
 apt $v
 compile $v $v
 run Calculator $v ../calc/test.input ../calc/test.output
-checkgenerated $v org/yuanheng/cookcc/Generated Parser.class 'Parser$cc_lexer.class' 'Parser$cc_parser.class' 'Parser$cc_parser_symbol.class' 'Parser$YYParserState.class'
+checkgenerated $v org/yuanheng/cookcc/Generated Parser.class 'Parser$YYLexerTables.class' 'Parser$YYParserTables.class' 'Parser$YYParserSymbols.class' 'Parser$YYParserState.class'
 
 rm -f Calculator.java
 rm -f Parser.java

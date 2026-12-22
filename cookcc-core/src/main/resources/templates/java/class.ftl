@@ -28,116 +28,116 @@
 <#function cc_comment text><#return text?replace("\r\n?", "\n", "r")?replace("\n", "\\n")?replace("(?<!\\\\)((?:\\\\\\\\)*)\\\\(?=u+(?:000[aAdD]|(?!u|[0-9a-fA-F]{4})))", "$1\\\\\\\\", "r")></#function>
 <#-- the terms of a rule for a comment, on one line -->
 <#function cc_terms text><#return cc_comment (text?replace("\\s*[\r\n]\\s*", " ", "r"))></#function>
-<#macro groupPosition p><#list p.scans?reverse as s><#if s.wholeChars>yyMoveChars (</#if>yyGroupScan (</#list><#if p.wholeChars>yyMoveChars (<#if p.fromEnd>_yyGroupLength, -<#else>0, </#if>${p.offset})<#else><#if p.fromEnd>_yyGroupLength - </#if>${p.offset}</#if><#list p.scans as s>, "${s.chars?j_string}")<#if s.wholeChars>, ${s.skip})<#elseif s.skip != 0> + ${s.skip}</#if></#list></#macro>
+<#macro groupPosition p><#list p.scans?reverse as s><#if s.wholeChars>yyMoveChars (</#if>yyGroupScan (</#list><#if p.wholeChars>yyMoveChars (<#if p.fromEnd>m_yyGroupLength, -<#else>0, </#if>${p.offset})<#else><#if p.fromEnd>m_yyGroupLength - </#if>${p.offset}</#if><#list p.scans as s>, "${s.chars?j_string}")<#if s.wholeChars>, ${s.skip})<#elseif s.skip != 0> + ${s.skip}</#if></#list></#macro>
 <#-- whether the parser keeps the position of each symbol, which it gets from the lexer -->
 <#assign positions = (lexer?has_content && parser?has_content)?then(lexer.position, false)>
-<#-- sets the position of the node "ast" to that of the rule -->
+<#-- sets the position of the node "yyAst" to that of the rule -->
 <#macro cc_astPosition>
-					ast.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
+					yyAst.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
 									 yyGetEndLine (0), yyGetEndColumn (0), yyGetEndOffset (0));
 </#macro>
 <#-- local variables for the parser tables -->
 <#macro cc_parserTables>
 <#if parser.table == "ecs">
-		char[][] cc_next = cc_parser.next;
+		char[][] yyNext = YYParserTables.s_yyNext;
 <#else>
-		char[] cc_next = cc_parser.next;
-		char[] cc_check = cc_parser.check;
-		char[] cc_base = cc_parser.base;
+		char[] yyNext = YYParserTables.s_yyNext;
+		char[] yyCheck = YYParserTables.s_yyCheck;
+		char[] yyBase = YYParserTables.s_yyBase;
 	<#if parser.dfa.default?has_content>
-		char[] cc_default = cc_parser.defaults;
+		char[] yyDefault = YYParserTables.s_yyDefaults;
 	</#if>
 	<#if parser.dfa.meta?has_content>
-		char[] cc_meta = cc_parser.meta;
+		char[] yyMeta = YYParserTables.s_yyMeta;
 	</#if>
 	<#if parser.dfa.gotoDefault?has_content>
-		char[] cc_gotoDefault = cc_parser.gotoDefault;
+		char[] yyGotoDefault = YYParserTables.s_yyGotoDefault;
 	</#if>
 </#if>
 </#macro>
-<#-- parser action from cc_fromState on cc_ch into cc_toState -->
+<#-- parser action from yyFromState on yyCh into yyToState -->
 <#macro cc_parserAction>
 <#if parser.table == "ecs">
-			cc_toState = (short)cc_next[cc_fromState][cc_ch];
+			yyToState = (short)yyNext[yyFromState][yyCh];
 <#else>
 	<#if !parser.dfa.default?has_content>
-			if (cc_check[cc_ch + cc_base[cc_fromState]] == cc_fromState)
-				cc_toState = (short)cc_next[cc_ch + cc_base[cc_fromState]];
+			if (yyCheck[yyCh + yyBase[yyFromState]] == yyFromState)
+				yyToState = (short)yyNext[yyCh + yyBase[yyFromState]];
 			else
-				cc_toState = 0;
+				yyToState = 0;
 	<#elseif !parser.dfa.meta?has_content>
-			int cc_symbol = cc_ch;
-			cc_toState = cc_fromState;
-			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+			int yySymbol = yyCh;
+			yyToState = yyFromState;
+			while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 			{
-				cc_toState = cc_default[cc_toState];
-				if (cc_toState >= ${parser.dfa.size})
-					cc_symbol = 0;
+				yyToState = yyDefault[yyToState];
+				if (yyToState >= ${parser.dfa.size})
+					yySymbol = 0;
 			}
-			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
+			yyToState = (short)yyNext[yySymbol + yyBase[yyToState]];
 	<#else>
-			int cc_symbol = cc_ch;
-			cc_toState = cc_fromState;
-			while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+			int yySymbol = yyCh;
+			yyToState = yyFromState;
+			while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 			{
-				cc_toState = cc_default[cc_toState];
-				if (cc_toState >= ${parser.dfa.size})
-					cc_symbol = cc_meta[cc_symbol];
+				yyToState = yyDefault[yyToState];
+				if (yyToState >= ${parser.dfa.size})
+					yySymbol = yyMeta[yySymbol];
 			}
-			cc_toState = (short)cc_next[cc_symbol + cc_base[cc_toState]];
+			yyToState = (short)yyNext[yySymbol + yyBase[yyToState]];
 	</#if>
 </#if>
 </#macro>
-<#-- parser transition from cc_fromState on the left side of cc_ruleState into cc_toState -->
+<#-- parser transition from yyFromState on the left side of yyRuleState into yyToState -->
 <#macro cc_parserGoto>
 <#if parser.table == "ecs">
-				cc_toState = cc_next[cc_fromState][cc_lhs[cc_ruleState]];
+				yyToState = yyNext[yyFromState][yyLhs[yyRuleState]];
 <#else>
-				cc_toState = cc_fromState + ${parser.dfa.baseAdd};
-				int cc_tmpCh = cc_lhs[cc_ruleState] - ${parser.dfa.usedTerminalCount};
+				yyToState = yyFromState + ${parser.dfa.baseAdd};
+				int yyTmpCh = yyLhs[yyRuleState] - ${parser.dfa.usedTerminalCount};
 	<#if !parser.dfa.gotoDefault?has_content>
-				if (cc_check[cc_tmpCh + cc_base[cc_toState]] == cc_toState)
-					cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
+				if (yyCheck[yyTmpCh + yyBase[yyToState]] == yyToState)
+					yyToState = yyNext[yyTmpCh + yyBase[yyToState]];
 				else
-					cc_toState = 0;
+					yyToState = 0;
 	<#else>
-				while (cc_check[cc_tmpCh + cc_base[cc_toState]] != cc_toState)
-					cc_toState = cc_gotoDefault[cc_toState - ${parser.dfa.baseAdd}];
-				cc_toState = cc_next[cc_tmpCh + cc_base[cc_toState]];
+				while (yyCheck[yyTmpCh + yyBase[yyToState]] != yyToState)
+					yyToState = yyGotoDefault[yyToState - ${parser.dfa.baseAdd}];
+				yyToState = yyNext[yyTmpCh + yyBase[yyToState]];
 	</#if>
 </#if>
 </#macro>
-<#-- lexer DFA transition from state on ch into cc_toState; mask applies & 0xff for byte input -->
+<#-- lexer DFA transition from state on ch into yyToState; mask applies & 0xff for byte input -->
 <#macro cc_transition indent state ch mask>
 <#if premul && lexer.table == "full">
-${indent}cc_toState = cc_next[${state} + 1 + (${ch}<#if mask && !unicode> & 0xff</#if>)];
+${indent}yyToState = yyNext[${state} + 1 + (${ch}<#if mask && !unicode> & 0xff</#if>)];
 <#elseif premul>
-${indent}cc_toState = cc_next[${state} + cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
+${indent}yyToState = yyNext[${state} + yyEcs[${ch}<#if mask && !unicode> & 0xff</#if>]];
 <#else>
-${indent}cc_symbol = cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>];
+${indent}yySymbol = yyEcs[${ch}<#if mask && !unicode> & 0xff</#if>];
 	<#if !lexer.dfa.default?has_content>
-${indent}if (cc_check[cc_symbol + cc_base[${state}]] == ${state})
-${indent}	cc_toState = cc_next[cc_symbol + cc_base[${state}]];
+${indent}if (yyCheck[yySymbol + yyBase[${state}]] == ${state})
+${indent}	yyToState = yyNext[yySymbol + yyBase[${state}]];
 ${indent}else
-${indent}	cc_toState = 0;
+${indent}	yyToState = 0;
 	<#elseif !lexer.dfa.meta?has_content>
-${indent}cc_toState = ${state};
-${indent}while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+${indent}yyToState = ${state};
+${indent}while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 ${indent}{
-${indent}	cc_toState = cc_default[cc_toState];
-${indent}	if (cc_toState >= ${lexer.dfa.size})
-${indent}		cc_symbol = 0;
+${indent}	yyToState = yyDefault[yyToState];
+${indent}	if (yyToState >= ${lexer.dfa.size})
+${indent}		yySymbol = 0;
 ${indent}}
-${indent}cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
+${indent}yyToState = yyNext[yySymbol + yyBase[yyToState]];
 	<#else>
-${indent}cc_toState = ${state};
-${indent}while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+${indent}yyToState = ${state};
+${indent}while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 ${indent}{
-${indent}	cc_toState = cc_default[cc_toState];
-${indent}	if (cc_toState >= ${lexer.dfa.size})
-${indent}		cc_symbol = cc_meta[cc_symbol];
+${indent}	yyToState = yyDefault[yyToState];
+${indent}	if (yyToState >= ${lexer.dfa.size})
+${indent}		yySymbol = yyMeta[yySymbol];
 ${indent}}
-${indent}cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
+${indent}yyToState = yyNext[yySymbol + yyBase[yyToState]];
 	</#if>
 </#if>
 </#macro>
@@ -223,29 +223,29 @@ ${generated}
 <#if generated?has_content>
 	${generated}
 </#if>
-	private final static class cc_lexer
+	private final static class YYLexerTables
 	{
 <#if !premul>
 <@longintarray lexer.accept/>
-		private final static char[] accept = <@intarray lexer.accept/>;
+		private final static char[] s_yyAccept = <@intarray lexer.accept/>;
 </#if>
 <#if lexer.eob>
 <@longintarray lexer.nul/>
 		// transitions on a \0 in the input, since in the DFA tables \0 leads
 		// from every state to the end-of-buffer state
-		private final static char[] nul = <@intarray lexer.nul/>;
+		private final static char[] s_yyNul = <@intarray lexer.nul/>;
 </#if>
 <#if premul && lexer.table == "ecs">
 <@longintarray lexer.premulEcs/>
-		private final static char[] ecs = <@intarray lexer.premulEcs/>;
+		private final static char[] s_yyEcs = <@intarray lexer.premulEcs/>;
 <#elseif lexer.table == "compressed">
 <@longintarray lexer.ecs/>
-		private final static char[] ecs = <@intarray lexer.ecs/>;
+		private final static char[] s_yyEcs = <@intarray lexer.ecs/>;
 </#if>
 <#if premul>
 <@longintarray lexer.premulTable/>
 		// each row is ${premulWidth} wide: the accept value, then the transitions
-		private final static ${premulType}[] next = premul (<@intarray lexer.premulTable/>);
+		private final static ${premulType}[] s_yyNext = premul (<@intarray lexer.premulTable/>);
 
 		// multiply the states in the table by the row width, so that each state
 		// is stored as its row offset
@@ -270,16 +270,16 @@ ${generated}
 <@longintarray lexer.dfa.base/>
 <@longintarray lexer.dfa.next/>
 <@longintarray lexer.dfa.check/>
-		private final static char[] base = <@intarray lexer.dfa.base/>;
-		private final static char[] next = <@intarray lexer.dfa.next/>;
-		private final static char[] check = <@intarray lexer.dfa.check/>;
+		private final static char[] s_yyBase = <@intarray lexer.dfa.base/>;
+		private final static char[] s_yyNext = <@intarray lexer.dfa.next/>;
+		private final static char[] s_yyCheck = <@intarray lexer.dfa.check/>;
 	<#if lexer.dfa.default?has_content>
 <@longintarray lexer.dfa.default/>
-		private final static char[] defaults = <@intarray lexer.dfa.default/>;
+		private final static char[] s_yyDefaults = <@intarray lexer.dfa.default/>;
 	</#if>
 	<#if lexer.dfa.meta?has_content>
 <@longintarray lexer.dfa.meta/>
-		private final static char[] meta = <@intarray lexer.dfa.meta/>;
+		private final static char[] s_yyMeta = <@intarray lexer.dfa.meta/>;
 	</#if>
 </#if>
 	}
@@ -334,40 +334,40 @@ ${generated}
 <#if generated?has_content>
 	${generated}
 </#if>
-	private final static class cc_parser
+	private final static class YYParserTables
 	{
-		private final static char[] rule = <@intarray parser.rules/>;
-		private final static char[] ecs = <@intarray parser.ecs/>;
+		private final static char[] s_yyRule = <@intarray parser.rules/>;
+		private final static char[] s_yyEcs = <@intarray parser.ecs/>;
 <#if parser.table == "ecs">
-		private final static char[][] next = {<#list parser.dfa.table as i><#if i_index &gt; 0>,</#if><@intarray i/></#list>};
+		private final static char[][] s_yyNext = {<#list parser.dfa.table as i><#if i_index &gt; 0>,</#if><@intarray i/></#list>};
 <#else>
-		private final static char[] base = <@intarray parser.dfa.base/>;
-		private final static char[] next = <@intarray parser.dfa.next/>;
-		private final static char[] check = <@intarray parser.dfa.check/>;
+		private final static char[] s_yyBase = <@intarray parser.dfa.base/>;
+		private final static char[] s_yyNext = <@intarray parser.dfa.next/>;
+		private final static char[] s_yyCheck = <@intarray parser.dfa.check/>;
 		<#if parser.dfa.default?has_content>
-		private final static char[] defaults = <@intarray parser.dfa.default/>;
+		private final static char[] s_yyDefaults = <@intarray parser.dfa.default/>;
 		</#if>
 		<#if parser.dfa.meta?has_content>
-		private final static char[] meta = <@intarray parser.dfa.meta/>;
+		private final static char[] s_yyMeta = <@intarray parser.dfa.meta/>;
 		</#if>
 		<#if parser.dfa.gotoDefault?has_content>
-		private final static char[] gotoDefault = <@intarray parser.dfa.gotoDefault/>;
+		private final static char[] s_yyGotoDefault = <@intarray parser.dfa.gotoDefault/>;
 		</#if>
 </#if>
-		private final static char[] lhs = <@intarray parser.lhs/>;
+		private final static char[] s_yyLhs = <@intarray parser.lhs/>;
 	}
 
 <#if generated?has_content>
 	${generated}
 </#if>
-	private final static class cc_parser_symbol
+	private final static class YYParserSymbols
 	{
-		private final static String[] symbols =
+		private final static String[] s_yySymbols =
 		{
 			<#list parser.symbols as s><#if s_index &gt; 0>,</#if>"${s}"</#list>
 		};
 	<#if debug>
-		private final static char[] reverseECS = <@intarray parser.reverse/>;
+		private final static char[] s_yyReverseECS = <@intarray parser.reverse/>;
 	</#if>
 	}
 
@@ -444,20 +444,20 @@ ${generated}
 	private boolean _yyInError;
 	// the token that the last error token was shifted for, the smallest number of
 	// states when that was done, and the states it was done in since then
-	private YYParserState _yyFailedToken;
-	private int _yyFailedSize;
-	private final ArrayList<Integer> _yyFailedStates = new ArrayList<Integer> ();
+	private YYParserState m_yyFailedToken;
+	private int m_yyFailedSize;
+	private final ArrayList<Integer> m_yyFailedStates = new ArrayList<Integer> ();
 <#if parser.parseError>
 	// the last token that yyParseError () printed a message for
-	private YYParserState _yyErrorToken;
+	private YYParserState m_yyErrorToken;
 </#if>
 </#if>
 	// internal track of the argument start
 	private int _yyArgStart;
 <#if positions>
 	// where the rule being reduced starts and ends
-	private YYPosition _yyRuleStart;
-	private YYPosition _yyRuleEnd;
+	private YYPosition m_yyRuleStart;
+	private YYPosition m_yyRuleEnd;
 </#if>
 </#if>
 	// for passing value from lexer to parser
@@ -488,13 +488,13 @@ ${generated}
 	private int _yyLength;
 <#if lexer.groups>
 	// the pattern that matched the token, if it has named groups, or 0
-	private int _yyGroupCase;
+	private int m_yyGroupCase;
 	// the token length when it was matched, which yyLess () does not change
-	private int _yyGroupLength;
+	private int m_yyGroupLength;
 </#if>
 <#if lexer.trailSplits>
 	// the places where the text of a rule with variable trailing context can end
-	private boolean[] _yyTrailEnds = new boolean[0];
+	private boolean[] m_yyTrailEnds = new boolean[0];
 </#if>
 
 	private Stack<Integer> _yyLexerStack;
@@ -502,16 +502,16 @@ ${generated}
 <#if lexer.position>
 
 	// where the current token starts
-	private final YYPosition _yyStart = new YYPosition (null);
+	private final YYPosition m_yyStart = new YYPosition (null);
 	// where the current token ends, which is where the next one starts.  It
-	// is out of date while _yyTokenOpen is true.
-	private final YYPosition _yyEnd = new YYPosition (null);
+	// is out of date while m_yyTokenOpen is true.
+	private final YYPosition m_yyEnd = new YYPosition (null);
 	// the inputs that start within the buffered characters, or null
-	private YYPosition _yyNextInput;
+	private YYPosition m_yyNextInput;
 	// whether the action may still change the length of the current token
-	private boolean _yyTokenOpen;
+	private boolean m_yyTokenOpen;
 	// whether the pattern of the current token can match a '\n'
-	private boolean _yyTokenNewLine;
+	private boolean m_yyTokenNewLine;
 </#if>
 
 <#if lexer.bol>
@@ -519,21 +519,21 @@ ${generated}
 	private boolean _yyIsNextBOL = true;
 	private boolean _yyBOL = true;
 	// whether setBOL () was called since the current token was matched
-	private boolean _yyBOLSet;
+	private boolean m_yyBOLSet;
 	// whether setBOL () was called, so that a call from yyWrap () is noticed
-	private boolean _yyBOLCalled;
+	private boolean m_yyBOLCalled;
 	<#if lexer.yywrap>
 	// the setBOL () calls in yyWrap (): the index in _yyBuffer of the first
 	// character after the switch, which can come after characters that are still
 	// to be matched, and the value for the token that starts there
-	private final java.util.TreeMap<Integer, Boolean> _yyWrapBOLs = new java.util.TreeMap<Integer, Boolean> ();
+	private final java.util.TreeMap<Integer, Boolean> m_yyWrapBOLs = new java.util.TreeMap<Integer, Boolean> ();
 	</#if>
 </#if>
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
 	// the number of '\n' at the end of the current token, or dropped by
 	// yyResetBuffer () after it.  They are counted when the next token starts.
-	private int _yyNewLines;
+	private int m_yyNewLines;
 </#if>
 </#if>
 
@@ -634,17 +634,17 @@ ${generated}
 		states[1] = leftOver;
 <#if lexer.position>
 		YYPosition position = new YYPosition (null);
-		position.set (_yyEnd);
-		position.next = _yyNextInput;
+		position.set (m_yyEnd);
+		position.next = m_yyNextInput;
 		states[2] = position;
-		// _yyEnd stays the end of the current token; the next one starts in
+		// m_yyEnd stays the end of the current token; the next one starts in
 		// the new input
-		_yyNextInput = new YYPosition (name);
+		m_yyNextInput = new YYPosition (name);
 </#if>
 
 <#if lexer.bol && lexer.yywrap>
 		java.util.TreeMap<Integer, Boolean> wrapBOLs = yyCutWrapBOLs ();
-		Boolean wrapBOL = _yyWrapBOLs.remove (0);
+		Boolean wrapBOL = m_yyWrapBOLs.remove (0);
 		if (wrapBOL != null)
 		{
 			// the new input comes before the place that was just reached
@@ -807,17 +807,17 @@ ${generated}
 		states[1] = leftOver;
 <#if lexer.position>
 		YYPosition position = new YYPosition (null);
-		position.set (_yyEnd);
-		position.next = _yyNextInput;
+		position.set (m_yyEnd);
+		position.next = m_yyNextInput;
 		states[2] = position;
-		// _yyEnd stays the end of the current token; the next one starts in
+		// m_yyEnd stays the end of the current token; the next one starts in
 		// the new input
-		_yyNextInput = new YYPosition (name);
+		m_yyNextInput = new YYPosition (name);
 </#if>
 
 <#if lexer.bol && lexer.yywrap>
 		java.util.TreeMap<Integer, Boolean> wrapBOLs = yyCutWrapBOLs ();
-		Boolean wrapBOL = _yyWrapBOLs.remove (0);
+		Boolean wrapBOL = m_yyWrapBOLs.remove (0);
 		if (wrapBOL != null)
 		{
 			// the new input comes before the place that was just reached
@@ -918,7 +918,7 @@ ${generated}
 	 */
 	public int yyLine ()
 	{
-		return _yyStart.line;
+		return m_yyStart.line;
 	}
 
 	/**
@@ -929,7 +929,7 @@ ${generated}
 	 */
 	public int yyColumn ()
 	{
-		return _yyStart.column;
+		return m_yyStart.column;
 	}
 
 	/**
@@ -940,7 +940,7 @@ ${generated}
 	 */
 	public int yyOffset ()
 	{
-		return _yyStart.offset;
+		return m_yyStart.offset;
 	}
 
 	/**
@@ -951,7 +951,7 @@ ${generated}
 	public int yyEndLine ()
 	{
 		yyFindEnd ();
-		return _yyEnd.line;
+		return m_yyEnd.line;
 	}
 
 	/**
@@ -962,7 +962,7 @@ ${generated}
 	public int yyEndColumn ()
 	{
 		yyFindEnd ();
-		return _yyEnd.column;
+		return m_yyEnd.column;
 	}
 
 	/**
@@ -973,7 +973,7 @@ ${generated}
 	public int yyEndOffset ()
 	{
 		yyFindEnd ();
-		return _yyEnd.offset;
+		return m_yyEnd.offset;
 	}
 
 	/**
@@ -984,16 +984,16 @@ ${generated}
 	 */
 	public String yyInputName ()
 	{
-		return _yyStart.name;
+		return m_yyStart.name;
 	}
 
-	// Computes _yyEnd from the text of the current token.
+	// Computes m_yyEnd from the text of the current token.
 	private void yyFindEnd ()
 	{
-		if (_yyTokenOpen)
+		if (m_yyTokenOpen)
 		{
-			_yyEnd.set (_yyStart);
-			yyAdvance (_yyTextStart, _yyMatchStart, _yyTokenNewLine);
+			m_yyEnd.set (m_yyStart);
+			yyAdvance (_yyTextStart, _yyMatchStart, m_yyTokenNewLine);
 		}
 	}
 
@@ -1001,12 +1001,12 @@ ${generated}
 	// starts there.
 	private void yyStartToken ()
 	{
-		while (_yyNextInput != null && _yyNextInput.distance == 0)
+		while (m_yyNextInput != null && m_yyNextInput.distance == 0)
 		{
-			_yyEnd.set (_yyNextInput);
-			_yyNextInput = _yyNextInput.next;
+			m_yyEnd.set (m_yyNextInput);
+			m_yyNextInput = m_yyNextInput.next;
 		}
-		_yyStart.set (_yyEnd);
+		m_yyStart.set (m_yyEnd);
 	}
 
 <#if positions>
@@ -1014,8 +1014,8 @@ ${generated}
 	private YYPosition yyNextStart ()
 	{
 		yyFindEnd ();
-		YYPosition position = _yyEnd;
-		for (YYPosition input = _yyNextInput; input != null && input.distance == 0; input = input.next)
+		YYPosition position = m_yyEnd;
+		for (YYPosition input = m_yyNextInput; input != null && input.distance == 0; input = input.next)
 		{
 			position = input;
 		}
@@ -1023,23 +1023,23 @@ ${generated}
 	}
 
 </#if>
-	// Computes _yyEnd for the last time.  Called before the buffer changes and
+	// Computes m_yyEnd for the last time.  Called before the buffer changes and
 	// before the next token.
 	private void yyEndToken ()
 	{
-		if (_yyTokenOpen)
+		if (m_yyTokenOpen)
 		{
 			yyFindEnd ();
-			_yyTokenOpen = false;
+			m_yyTokenOpen = false;
 			yyEnterInputs (_yyMatchStart - _yyTextStart);
 		}
 	}
 
-	// Moves _yyEnd over the characters from start to end in the buffer.
+	// Moves m_yyEnd over the characters from start to end in the buffer.
 	private void yyAdvance (int start, int end, boolean newLine)
 	{
 		int inputStart = start;
-		for (YYPosition input = _yyNextInput; input != null; input = input.next)
+		for (YYPosition input = m_yyNextInput; input != null; input = input.next)
 		{
 			inputStart += input.distance;
 			if (inputStart >= end)
@@ -1047,11 +1047,11 @@ ${generated}
 				break;
 			}
 			// the characters from here on are from another input
-			_yyEnd.set (input);
+			m_yyEnd.set (input);
 			start = inputStart;
 			newLine = true;
 		}
-		_yyEnd.offset += end - start;
+		m_yyEnd.offset += end - start;
 		if (newLine)
 		{
 			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
@@ -1059,13 +1059,13 @@ ${generated}
 			{
 				if (buffer[i] == '\n')
 				{
-					++_yyEnd.line;
-					_yyEnd.column = 1;
+					++m_yyEnd.line;
+					m_yyEnd.column = 1;
 					start = i + 1;
 				}
 			}
 		}
-		_yyEnd.column += end - start;
+		m_yyEnd.column += end - start;
 	}
 
 	// Removes the inputs that start within the next length characters, which
@@ -1073,14 +1073,14 @@ ${generated}
 	// distance 0, for yyStartToken ().
 	private void yyEnterInputs (int length)
 	{
-		while (_yyNextInput != null && _yyNextInput.distance < length)
+		while (m_yyNextInput != null && m_yyNextInput.distance < length)
 		{
-			length -= _yyNextInput.distance;
-			_yyNextInput = _yyNextInput.next;
+			length -= m_yyNextInput.distance;
+			m_yyNextInput = m_yyNextInput.next;
 		}
-		if (_yyNextInput != null)
+		if (m_yyNextInput != null)
 		{
-			_yyNextInput.distance -= length;
+			m_yyNextInput.distance -= length;
 		}
 	}
 
@@ -1089,7 +1089,7 @@ ${generated}
 	{
 		int distance = _yyBufferEnd - _yyMatchStart;
 		YYPosition last = null;
-		for (YYPosition input = _yyNextInput; input != null; input = input.next)
+		for (YYPosition input = m_yyNextInput; input != null; input = input.next)
 		{
 			distance -= input.distance;
 			last = input;
@@ -1097,7 +1097,7 @@ ${generated}
 		position.distance = distance;
 		if (last == null)
 		{
-			_yyNextInput = position;
+			m_yyNextInput = position;
 		}
 		else
 		{
@@ -1129,8 +1129,8 @@ ${generated}
 	public void setBOL (boolean bol)
 	{
 		_yyIsNextBOL = bol;
-		_yyBOLCalled = true;
-		_yyBOLSet = true;
+		m_yyBOLCalled = true;
+		m_yyBOLSet = true;
 	}
 </#if>
 <#if lexer.lineMode>
@@ -1176,7 +1176,7 @@ ${generated}
 	 */
 	public String yyText (String name)
 	{
-		switch (_yyGroupCase)
+		switch (m_yyGroupCase)
 		{
 	<#list lexer.cases as i>
 		<#list i.patterns as p>
@@ -1205,7 +1205,7 @@ ${generated}
 	// moves by n characters, which can be one or two chars each
 	private int yyMoveChars (int pos, int n)
 	{
-		return Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyGroupLength, _yyTextStart + pos, n) - _yyTextStart;
+		return Character.offsetByCodePoints (_yyBuffer, _yyTextStart, m_yyGroupLength, _yyTextStart + pos, n) - _yyTextStart;
 	}
 
 	</#if>
@@ -1214,7 +1214,7 @@ ${generated}
 	// character of each range, or the end of the token
 	private int yyGroupScan (int pos, String ranges)
 	{
-		for (; pos < _yyGroupLength; ++pos)
+		for (; pos < m_yyGroupLength; ++pos)
 		{
 			int ch = _yyBuffer[_yyTextStart + pos]<#if !unicode> & 0xff</#if>;
 			for (int i = 0; i < ranges.length (); i += 2)
@@ -1239,11 +1239,11 @@ ${generated}
 	private int yyTrailSplit (String head, String tail)
 	{
 		int length = _yyLength;
-		if (_yyTrailEnds.length <= length)
+		if (m_yyTrailEnds.length <= length)
 		{
-			_yyTrailEnds = new boolean[length + 1];
+			m_yyTrailEnds = new boolean[length + 1];
 		}
-		boolean[] ends = _yyTrailEnds;
+		boolean[] ends = m_yyTrailEnds;
 		int state = 0;
 		int pos = 0;
 		for (;;)
@@ -1299,14 +1299,25 @@ ${generated}
 	/**
 	 * Print the current string token to the standard output.  Nothing is
 	 * printed if the token is empty.
+<#if !unicode>
+	 * <p>
+	 * The bytes are written as they were read, whatever their encoding is.
+</#if>
 	 */
 	public void echo ()
 	{
+<#if unicode>
 		String text = yyText ();
 		if (text != null)
 		{
 			System.out.print (text);
 		}
+<#else>
+		if (_yyMatchStart > _yyTextStart)
+		{
+			System.out.write (_yyBuffer, _yyTextStart, _yyMatchStart - _yyTextStart);
+		}
+</#if>
 	}
 
 	/**
@@ -1394,14 +1405,14 @@ ${generated}
 	{
 		boolean newLine = _yyLength > 0 && _yyBuffer[_yyMatchStart - 1] == '\n';
 	<#if lexer.bol>
-		if (!_yyBOLSet)
+		if (!m_yyBOLSet)
 		{
 			// after an empty token, the next one is at the same place
 			_yyIsNextBOL = _yyLength > 0 ? newLine : _yyBOL;
 		}
 	</#if>
 	<#if lexer.lineMode>
-		_yyNewLines = newLine ? 1 : 0;
+		m_yyNewLines = newLine ? 1 : 0;
 	</#if>
 	}
 
@@ -1486,10 +1497,10 @@ ${generated}
 	{
 <#if lexer.bol>
 		boolean nextBOL = _yyIsNextBOL;
-		boolean bolSet = _yyBOLSet;
+		boolean bolSet = m_yyBOLSet;
 		int end = _yyBufferEnd;
-		Boolean wrapBOL = _yyWrapBOLs.remove (end);
-		_yyBOLCalled = false;
+		Boolean wrapBOL = m_yyWrapBOLs.remove (end);
+		m_yyBOLCalled = false;
 		try
 		{
 			return yyWrap ();
@@ -1498,18 +1509,18 @@ ${generated}
 		{
 			// also done if yyWrap () throws an exception, since yyLex () can be
 			// called again
-			if (_yyBOLCalled)
+			if (m_yyBOLCalled)
 			{
 				wrapBOL = _yyIsNextBOL;
 			}
 			// yyPopInput () may have brought back the one of an input that ends
 			// here too, which comes later
-			if (wrapBOL != null && !_yyWrapBOLs.containsKey (end))
+			if (wrapBOL != null && !m_yyWrapBOLs.containsKey (end))
 			{
-				_yyWrapBOLs.put (end, wrapBOL);
+				m_yyWrapBOLs.put (end, wrapBOL);
 			}
 			_yyIsNextBOL = nextBOL;
-			_yyBOLSet = bolSet;
+			m_yyBOLSet = bolSet;
 		}
 <#else>
 		return yyWrap ();
@@ -1522,9 +1533,9 @@ ${generated}
 	private java.util.Map.Entry<Integer, Boolean> yyReachWrapBOL ()
 	{
 		java.util.Map.Entry<Integer, Boolean> last = null;
-		while (!_yyWrapBOLs.isEmpty () && _yyWrapBOLs.firstKey () <= _yyMatchStart)
+		while (!m_yyWrapBOLs.isEmpty () && m_yyWrapBOLs.firstKey () <= _yyMatchStart)
 		{
-			last = _yyWrapBOLs.pollFirstEntry ();
+			last = m_yyWrapBOLs.pollFirstEntry ();
 		}
 		return last;
 	}
@@ -1537,14 +1548,14 @@ ${generated}
 	{
 		java.util.TreeMap<Integer, Boolean> rest = new java.util.TreeMap<Integer, Boolean> ();
 		java.util.Map.Entry<Integer, Boolean> last = yyReachWrapBOL ();
-		for (java.util.Map.Entry<Integer, Boolean> entry : _yyWrapBOLs.entrySet ())
+		for (java.util.Map.Entry<Integer, Boolean> entry : m_yyWrapBOLs.entrySet ())
 		{
 			rest.put (entry.getKey () - _yyMatchStart, entry.getValue ());
 		}
-		_yyWrapBOLs.clear ();
+		m_yyWrapBOLs.clear ();
 		if (last != null)
 		{
-			_yyWrapBOLs.put (last.getKey () - _yyMatchStart, last.getValue ());
+			m_yyWrapBOLs.put (last.getKey () - _yyMatchStart, last.getValue ());
 		}
 		return rest;
 	}
@@ -1553,7 +1564,7 @@ ${generated}
 	{
 		for (java.util.Map.Entry<?, ?> entry : places.entrySet ())
 		{
-			_yyWrapBOLs.put ((Integer)entry.getKey () + distance, (Boolean)entry.getValue ());
+			m_yyWrapBOLs.put ((Integer)entry.getKey () + distance, (Boolean)entry.getValue ());
 		}
 	}
 
@@ -1569,7 +1580,7 @@ ${generated}
 		{
 			if (_yyBuffer[i] == '\n')
 			{
-				++_yyNewLines;
+				++m_yyNewLines;
 			}
 		}
 </#if>
@@ -1646,7 +1657,7 @@ ${generated}
 		_yyValue = null;
 <#if parser.recovery>
 		_yyInError = false;
-		_yyFailedToken = null;
+		m_yyFailedToken = null;
 </#if>
 </#if>
 
@@ -1664,7 +1675,7 @@ ${generated}
 		_yyTextStart = 0;
 		_yyLength = 0;
 <#if lexer.groups>
-		_yyGroupCase = 0;
+		m_yyGroupCase = 0;
 </#if>
 
 		if (_yyLexerStack != null)
@@ -1674,35 +1685,35 @@ ${generated}
 
 <#if lexer.position>
 		// the buffer is empty, so the current input is the last one set
-		String name = _yyEnd.name;
-		for (YYPosition input = _yyNextInput; input != null; input = input.next)
+		String name = m_yyEnd.name;
+		for (YYPosition input = m_yyNextInput; input != null; input = input.next)
 		{
 			name = input.name;
 		}
-		_yyStart.set (new YYPosition (name));
-		_yyEnd.set (_yyStart);
-		_yyNextInput = null;
-		_yyTokenOpen = false;
+		m_yyStart.set (new YYPosition (name));
+		m_yyEnd.set (m_yyStart);
+		m_yyNextInput = null;
+		m_yyTokenOpen = false;
 
 </#if>
 <#if lexer.bol>
 		_yyIsNextBOL = true;
 		_yyBOL = true;
-		_yyBOLSet = false;
+		m_yyBOLSet = false;
 	<#if lexer.yywrap>
-		_yyWrapBOLs.clear ();
+		m_yyWrapBOLs.clear ();
 	</#if>
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
-		_yyNewLines = 0;
+		m_yyNewLines = 0;
 </#if>
 </#if>
 	}
 
 <#if lexer.eob>
 	// the final DFA state of yyLexSlow ()
-	private int _yySlowState;
+	private int m_yySlowState;
 
 	/**
 	 * Matches a token that reaches the end of the input or contains a \0,
@@ -1714,45 +1725,45 @@ ${generated}
 	 *			the start state of the token.
 	 * @param	atEof
 	 *			whether the input is already at its end.
-	 * @return	the length of the match.  The final state is in _yySlowState.
+	 * @return	the length of the match.  The final state is in m_yySlowState.
 	 * @throws	IOException
 	 *			in case of I/O error.
 	 */
 	private int yyLexSlow (int startState, boolean atEof) throws IOException
 	{
 <#if lexer.table == "ecs" || lexer.table == "compressed">
-		char[] cc_ecs = cc_lexer.ecs;
+		char[] yyEcs = YYLexerTables.s_yyEcs;
 </#if>
 <#if premul>
-		${premulType}[] cc_next = cc_lexer.next;
+		${premulType}[] yyNext = YYLexerTables.s_yyNext;
 <#elseif lexer.table="compressed">
-		char[] cc_next = cc_lexer.next;
-		char[] cc_check = cc_lexer.check;
+		char[] yyNext = YYLexerTables.s_yyNext;
+		char[] yyCheck = YYLexerTables.s_yyCheck;
 	<#if lexer.dfa.base?has_content>
-		char[] cc_base = cc_lexer.base;
+		char[] yyBase = YYLexerTables.s_yyBase;
 	</#if>
 	<#if lexer.dfa.default?has_content>
-		char[] cc_default = cc_lexer.defaults;
+		char[] yyDefault = YYLexerTables.s_yyDefaults;
 	</#if>
 	<#if lexer.dfa.meta?has_content>
-		char[] cc_meta = cc_lexer.meta;
+		char[] yyMeta = YYLexerTables.s_yyMeta;
 	</#if>
-		int cc_symbol;
+		int yySymbol;
 </#if>
 <#if premul>
 		// column 0 of each row is the accept value
-		${premulType}[] cc_accept = cc_next;
+		${premulType}[] yyAccept = yyNext;
 <#else>
-		char[] cc_accept = cc_lexer.accept;
+		char[] yyAccept = YYLexerTables.s_yyAccept;
 </#if>
-		char[] cc_nul = cc_lexer.nul;
+		char[] yyNul = YYLexerTables.s_yyNul;
 
-		int cc_matchedState = startState;
-		int cc_toState;
+		int yyMatchedState = startState;
+		int yyToState;
 		int matchedLength = 0;
 		int lookahead = _yyMatchStart;
-		int cc_backupMatchedState = startState;
-		int cc_backupMatchedLength = 0;
+		int yyBackupMatchedState = startState;
+		int yyBackupMatchedLength = 0;
 
 		while (true)
 		{
@@ -1768,15 +1779,15 @@ ${generated}
 				lookahead = _yyMatchStart + lookPos;
 
 				// <<EOF>>
-<@cc_transition indent="\t\t\t\t" state="cc_matchedState" ch=lexer.eof?c mask=false/>
-				if (cc_toState != 0)
+<@cc_transition indent="\t\t\t\t" state="yyMatchedState" ch=lexer.eof?c mask=false/>
+				if (yyToState != 0)
 				{
-					cc_matchedState = cc_toState;
+					yyMatchedState = yyToState;
 				}
 				else
 				{
-					cc_matchedState = cc_backupMatchedState;
-					matchedLength = cc_backupMatchedLength;
+					yyMatchedState = yyBackupMatchedState;
+					matchedLength = yyBackupMatchedLength;
 				}
 				break;
 			}
@@ -1785,37 +1796,37 @@ ${generated}
 			if (ch == 0)
 			{
 				// a \0 in the input
-				cc_toState = <@cc_state "cc_nul[" + "cc_matchedState" + (premul?then(" / " + premulWidth, "")) + "]"/>;
+				yyToState = <@cc_state "yyNul[" + "yyMatchedState" + (premul?then(" / " + premulWidth, "")) + "]"/>;
 			}
 			else
 			{
-<@cc_transition indent="\t\t\t\t" state="cc_matchedState" ch="ch" mask=false/>
+<@cc_transition indent="\t\t\t\t" state="yyMatchedState" ch="ch" mask=false/>
 			}
-			if (cc_toState == 0)
+			if (yyToState == 0)
 			{
-				cc_matchedState = cc_backupMatchedState;
-				matchedLength = cc_backupMatchedLength;
+				yyMatchedState = yyBackupMatchedState;
+				matchedLength = yyBackupMatchedLength;
 				break;
 			}
 
-			cc_matchedState = cc_toState;
+			yyMatchedState = yyToState;
 			++lookahead;
 			++matchedLength;
-			if (cc_accept[cc_matchedState] > 0)
+			if (yyAccept[yyMatchedState] > 0)
 			{
-				cc_backupMatchedState = cc_matchedState;
-				cc_backupMatchedLength = matchedLength;
+				yyBackupMatchedState = yyMatchedState;
+				yyBackupMatchedLength = matchedLength;
 			}
 <#if lexer.lineMode>
 			if (ch == '\n')
 			{
-				cc_matchedState = cc_backupMatchedState;
-				matchedLength = cc_backupMatchedLength;
+				yyMatchedState = yyBackupMatchedState;
+				matchedLength = yyBackupMatchedLength;
 				break;
 			}
 </#if>
 		}
-		_yySlowState = cc_matchedState;
+		m_yySlowState = yyMatchedState;
 		return matchedLength;
 	}
 
@@ -1835,28 +1846,28 @@ ${generated}
 
 <#if lexer.eob>
 <#if lexer.table == "ecs" || lexer.table == "compressed">
-		char[] cc_ecs = cc_lexer.ecs;
+		char[] yyEcs = YYLexerTables.s_yyEcs;
 </#if>
 <#if premul>
-		${premulType}[] cc_next = cc_lexer.next;
+		${premulType}[] yyNext = YYLexerTables.s_yyNext;
 <#elseif lexer.table="compressed">
-		char[] cc_next = cc_lexer.next;
-		char[] cc_check = cc_lexer.check;
+		char[] yyNext = YYLexerTables.s_yyNext;
+		char[] yyCheck = YYLexerTables.s_yyCheck;
 	<#if lexer.dfa.base?has_content>
-		char[] cc_base = cc_lexer.base;
+		char[] yyBase = YYLexerTables.s_yyBase;
 	</#if>
 	<#if lexer.dfa.default?has_content>
-		char[] cc_default = cc_lexer.defaults;
+		char[] yyDefault = YYLexerTables.s_yyDefaults;
 	</#if>
 	<#if lexer.dfa.meta?has_content>
-		char[] cc_meta = cc_lexer.meta;
+		char[] yyMeta = YYLexerTables.s_yyMeta;
 	</#if>
 </#if>
 <#if premul>
 		// column 0 of each row is the accept value
-		${premulType}[] cc_accept = cc_next;
+		${premulType}[] yyAccept = yyNext;
 <#else>
-		char[] cc_accept = cc_lexer.accept;
+		char[] yyAccept = YYLexerTables.s_yyAccept;
 </#if>
 
 		if (_yyBuffer == null)
@@ -1865,10 +1876,10 @@ ${generated}
 			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize + 2];
 		}
 <#if lexer.table == "compressed">
-		int cc_symbol;
+		int yySymbol;
 </#if>
 
-		cc_token:
+		yyToken:
 		while (true)
 		{
 <#if lexer.position>
@@ -1878,13 +1889,13 @@ ${generated}
 </#if>
 			// read _yyBuffer on each token since an action may replace it,
 			// such as yyPopInput () when the restored characters do not fit
-			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
+			<#if unicode>char<#else>byte</#if>[] yyBuffer = _yyBuffer;
 
 <#if lexer.lineMode>
-			if (_yyNewLines > 0)		// faster than a write for each token
+			if (m_yyNewLines > 0)		// faster than a write for each token
 			{
-				_yyLineNumber += _yyNewLines;
-				_yyNewLines = 0;
+				_yyLineNumber += m_yyNewLines;
+				m_yyNewLines = 0;
 			}
 </#if>
 
@@ -1893,36 +1904,36 @@ ${generated}
 	<#if lexer.yywrap>
 			// An input ends after a token that ends there, so yyWrap () decides.
 			// For a token that goes on after it, a setBOL () call in the action does.
-			java.util.Map.Entry<Integer, Boolean> cc_nextBOL = yyReachWrapBOL ();
-			if (cc_nextBOL != null && (!_yyBOLSet || cc_nextBOL.getKey () == _yyMatchStart))
+			java.util.Map.Entry<Integer, Boolean> yyNextBOL = yyReachWrapBOL ();
+			if (yyNextBOL != null && (!m_yyBOLSet || yyNextBOL.getKey () == _yyMatchStart))
 			{
-				_yyIsNextBOL = cc_nextBOL.getValue ();
+				_yyIsNextBOL = yyNextBOL.getValue ();
 			}
 	</#if>
 			// _yyIsNextBOL stays until the token is matched, in case that reading
 			// more input throws an exception and yyLex () is called again
 			_yyBOL = _yyIsNextBOL;
-			if (_yyBOLSet)		// faster than a write for each token
+			if (m_yyBOLSet)		// faster than a write for each token
 			{
-				_yyBOLSet = false;
+				m_yyBOLSet = false;
 			}
 	<#if lexer.bolStates>
-			int cc_startState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+			int yyStartState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
-			int cc_startState = <@cc_state "_yyBaseState"/>;
+			int yyStartState = <@cc_state "_yyBaseState"/>;
 	</#if>
 <#else>
-			int cc_startState = <@cc_state "_yyBaseState"/>;
+			int yyStartState = <@cc_state "_yyBaseState"/>;
 </#if>
-			int cc_matchedState = cc_startState;
-			int cc_toState;
+			int yyMatchedState = yyStartState;
+			int yyToState;
 
-			int matchedLength = 0;
-			int lookahead = _yyMatchStart;
+			int yyMatchedLength = 0;
+			int yyLookahead = _yyMatchStart;
 
 <#if lexer.backup>
-			int cc_backupMatchedState = cc_matchedState;
-			int cc_backupMatchedLength = 0;
+			int yyBackupMatchedState = yyMatchedState;
+			int yyBackupMatchedLength = 0;
 </#if>
 
 			// The DFA lookup.  There is no end-of-buffer check here: the
@@ -1931,81 +1942,81 @@ ${generated}
 			while (true)
 			{
 <#if lexer.lineMode>
-				<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
+				<#if unicode>char<#else>byte</#if> yyCh = yyBuffer[yyLookahead];
 </#if>
-<@cc_transition indent="\t\t\t\t" state="cc_matchedState" ch=(lexer.lineMode?then("ch", "buffer[lookahead]")) mask=true/>
+<@cc_transition indent="\t\t\t\t" state="yyMatchedState" ch=(lexer.lineMode?then("yyCh", "yyBuffer[yyLookahead]")) mask=true/>
 
 <#if lexer.backup>
-				if (cc_toState == 0)
+				if (yyToState == 0)
 				{
 <#if debug>
 					// the end-of-buffer state is not a real backup
-					if (cc_accept[cc_matchedState] != ${lexer.eobCase})
+					if (yyAccept[yyMatchedState] != ${lexer.eobCase})
 					{
-						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, matchedLength));
+						debugLexerBackup (_yyBaseState, <@cc_stateNum "yyMatchedState"/>, new String (_yyBuffer, _yyMatchStart, yyMatchedLength));
 					}
 </#if>
-					cc_matchedState = cc_backupMatchedState;
-					matchedLength = cc_backupMatchedLength;
+					yyMatchedState = yyBackupMatchedState;
+					yyMatchedLength = yyBackupMatchedLength;
 					break;
 				}
 <#else>
-				if (cc_toState == 0)
+				if (yyToState == 0)
 					break;
 </#if>
 
-				cc_matchedState = cc_toState;
-				++lookahead;
-				++matchedLength;
+				yyMatchedState = yyToState;
+				++yyLookahead;
+				++yyMatchedLength;
 
 <#if lexer.backup>
-				if (cc_accept[cc_matchedState] > 0)
+				if (yyAccept[yyMatchedState] > 0)
 				{
-					cc_backupMatchedState = cc_toState;
-					cc_backupMatchedLength = matchedLength;
+					yyBackupMatchedState = yyToState;
+					yyBackupMatchedLength = yyMatchedLength;
 				}
 </#if>
 <#if lexer.lineMode>
-				if (ch == '\n')
+				if (yyCh == '\n')
 				{
 <#if lexer.backup>
-					cc_matchedState = cc_backupMatchedState;
-					matchedLength = cc_backupMatchedLength;
+					yyMatchedState = yyBackupMatchedState;
+					yyMatchedLength = yyBackupMatchedLength;
 </#if>
 					break;
 				}
 </#if>
 			}
 
-			cc_match:
+			yyMatch:
 			while (true)
 			{
 				_yyTextStart = _yyMatchStart;
-				_yyMatchStart += matchedLength;
-				_yyLength = matchedLength;
+				_yyMatchStart += yyMatchedLength;
+				_yyLength = yyMatchedLength;
 <#if lexer.bol>
 				// after an empty token, <<EOF>>, the next one is at the same place
-				_yyIsNextBOL = matchedLength == 0 && _yyBOL;
+				_yyIsNextBOL = yyMatchedLength == 0 && _yyBOL;
 </#if>
 <#if lexer.groups>
-				_yyGroupCase = 0;
+				m_yyGroupCase = 0;
 </#if>
 
 <#if debug>
-				if (cc_accept[cc_matchedState] != ${lexer.eobCase})
+				if (yyAccept[yyMatchedState] != ${lexer.eobCase})
 				{
-					debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
+					debugLexer (_yyBaseState, <@cc_stateNum "yyMatchedState"/>, yyAccept[yyMatchedState]);
 				}
 </#if>
 
 <#if lexer.position>
 				yyStartToken ();
-				_yyTokenOpen = true;
-				_yyTokenNewLine = false;
+				m_yyTokenOpen = true;
+				m_yyTokenNewLine = false;
 </#if>
-				// "continue" in an action leaves this loop, not cc_match
+				// "continue" in an action leaves this loop, not yyMatch
 				do
-				switch (cc_accept[cc_matchedState])
+				switch (yyAccept[yyMatchedState])
 				{
 					case ${lexer.eobCase}:	// end of buffer, or a \0 in the input
 					{
@@ -2015,21 +2026,21 @@ ${generated}
 
 						// The usual case: the end-of-buffer sentinel.  Read more
 						// input and match the token again from its start.
-						boolean cc_atEnd = (_yyTextStart + matchedLength - 1 == _yyBufferEnd);
+						boolean yyAtEnd = (_yyTextStart + yyMatchedLength - 1 == _yyBufferEnd);
 <#if lexer.bol>
 						// this token is still to be matched, so keep its BOL status
 						_yyIsNextBOL = _yyBOL;
 </#if>
-						if (cc_atEnd && yyRefreshBuffer ())
+						if (yyAtEnd && yyRefreshBuffer ())
 						{
-							continue cc_token;
+							continue yyToken;
 						}
 
 						// The rare cases, the end of the input and a \0 in the
 						// input, are matched outside of this method.
-						matchedLength = yyLexSlow (cc_startState, cc_atEnd);
-						cc_matchedState = _yySlowState;
-						continue cc_match;
+						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
+						yyMatchedState = m_yySlowState;
+						continue yyMatch;
 					}
 <#list lexer.cases as i>
 		<#if !i.internal>
@@ -2056,11 +2067,11 @@ ${generated}
 						yyCheckNewLine ();
 				</#if>
 				<#if lexer.position && p.newLine>
-						_yyTokenNewLine = true;
+						m_yyTokenNewLine = true;
 				</#if>
 				<#if p.groups?has_content>
-						_yyGroupCase = ${p.caseValue};
-						_yyGroupLength = _yyLength;
+						m_yyGroupCase = ${p.caseValue};
+						m_yyGroupLength = _yyLength;
 				</#if>
 						${i.action}
 					}
@@ -2074,7 +2085,7 @@ ${generated}
 						yyCheckNewLine ();
 				</#if>
 				<#if lexer.position && p.newLine>
-						_yyTokenNewLine = true;
+						m_yyTokenNewLine = true;
 				</#if>
 				<#if p.pattern == "<<EOF>>">
 						return 0;			// default EOF action
@@ -2095,28 +2106,28 @@ ${generated}
 
 <#else>
 <#if lexer.table == "ecs" || lexer.table == "compressed">
-		char[] cc_ecs = cc_lexer.ecs;
+		char[] yyEcs = YYLexerTables.s_yyEcs;
 </#if>
 <#if premul>
-		${premulType}[] cc_next = cc_lexer.next;
+		${premulType}[] yyNext = YYLexerTables.s_yyNext;
 <#elseif lexer.table="compressed">
-		char[] cc_next = cc_lexer.next;
-		char[] cc_check = cc_lexer.check;
+		char[] yyNext = YYLexerTables.s_yyNext;
+		char[] yyCheck = YYLexerTables.s_yyCheck;
 	<#if lexer.dfa.base?has_content>
-		char[] cc_base = cc_lexer.base;
+		char[] yyBase = YYLexerTables.s_yyBase;
 	</#if>
 	<#if lexer.dfa.default?has_content>
-		char[] cc_default = cc_lexer.defaults;
+		char[] yyDefault = YYLexerTables.s_yyDefaults;
 	</#if>
 	<#if lexer.dfa.meta?has_content>
-		char[] cc_meta = cc_lexer.meta;
+		char[] yyMeta = YYLexerTables.s_yyMeta;
 	</#if>
 </#if>
 <#if premul>
 		// column 0 of each row is the accept value
-		${premulType}[] cc_accept = cc_next;
+		${premulType}[] yyAccept = yyNext;
 <#else>
-		char[] cc_accept = cc_lexer.accept;
+		char[] yyAccept = YYLexerTables.s_yyAccept;
 </#if>
 
 		while (true)
@@ -2128,13 +2139,13 @@ ${generated}
 </#if>
 			// read _yyBuffer on each token since an action may replace it,
 			// such as yyPopInput () when the restored characters do not fit
-			<#if unicode>char<#else>byte</#if>[] buffer = _yyBuffer;
+			<#if unicode>char<#else>byte</#if>[] yyBuffer = _yyBuffer;
 
 <#if lexer.lineMode>
-			if (_yyNewLines > 0)		// faster than a write for each token
+			if (m_yyNewLines > 0)		// faster than a write for each token
 			{
-				_yyLineNumber += _yyNewLines;
-				_yyNewLines = 0;
+				_yyLineNumber += m_yyNewLines;
+				m_yyNewLines = 0;
 			}
 </#if>
 
@@ -2143,114 +2154,114 @@ ${generated}
 	<#if lexer.yywrap>
 			// An input ends after a token that ends there, so yyWrap () decides.
 			// For a token that goes on after it, a setBOL () call in the action does.
-			java.util.Map.Entry<Integer, Boolean> cc_nextBOL = yyReachWrapBOL ();
-			if (cc_nextBOL != null && (!_yyBOLSet || cc_nextBOL.getKey () == _yyMatchStart))
+			java.util.Map.Entry<Integer, Boolean> yyNextBOL = yyReachWrapBOL ();
+			if (yyNextBOL != null && (!m_yyBOLSet || yyNextBOL.getKey () == _yyMatchStart))
 			{
-				_yyIsNextBOL = cc_nextBOL.getValue ();
+				_yyIsNextBOL = yyNextBOL.getValue ();
 			}
 	</#if>
 			// _yyIsNextBOL stays until the token is matched, in case that reading
 			// more input throws an exception and yyLex () is called again
 			_yyBOL = _yyIsNextBOL;
-			if (_yyBOLSet)		// faster than a write for each token
+			if (m_yyBOLSet)		// faster than a write for each token
 			{
-				_yyBOLSet = false;
+				m_yyBOLSet = false;
 			}
 	<#if lexer.bolStates>
-			int cc_matchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+			int yyMatchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
-			int cc_matchedState = <@cc_state "_yyBaseState"/>;
+			int yyMatchedState = <@cc_state "_yyBaseState"/>;
 	</#if>
 <#else>
-			int cc_matchedState = <@cc_state "_yyBaseState"/>;
+			int yyMatchedState = <@cc_state "_yyBaseState"/>;
 </#if>
 
-			int matchedLength = 0;
+			int yyMatchedLength = 0;
 
-			int internalBufferEnd = _yyBufferEnd;
-			int lookahead = _yyMatchStart;
+			int yyInternalBufferEnd = _yyBufferEnd;
+			int yyLookahead = _yyMatchStart;
 
 <#if lexer.backup>
-			int cc_backupMatchedState = cc_matchedState;
-			int cc_backupMatchedLength = 0;
+			int yyBackupMatchedState = yyMatchedState;
+			int yyBackupMatchedLength = 0;
 </#if>
 
 			// the DFA lookup
 			while (true)
 			{
 				// check buffer status
-				if (lookahead < internalBufferEnd)
+				if (yyLookahead < yyInternalBufferEnd)
 				{
 					// now okay to process the character
-					int cc_toState;
+					int yyToState;
 <#if lexer.lineMode>
-					<#if unicode>char<#else>byte</#if> ch = buffer[lookahead];
+					<#if unicode>char<#else>byte</#if> yyCh = yyBuffer[yyLookahead];
 </#if>
 <#if premul && lexer.table == "full">
-					cc_toState = cc_next[cc_matchedState + 1 + (<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>)];
+					yyToState = yyNext[yyMatchedState + 1 + (<#if lexer.lineMode>yyCh<#else>yyBuffer[yyLookahead]</#if><#if !unicode> & 0xff</#if>)];
 <#elseif premul>
-					cc_toState = cc_next[cc_matchedState + cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>]];
+					yyToState = yyNext[yyMatchedState + yyEcs[<#if lexer.lineMode>yyCh<#else>yyBuffer[yyLookahead]</#if><#if !unicode> & 0xff</#if>]];
 <#elseif lexer.table == "full">
-					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
+					yyToState = yyNext[yyMatchedState][<#if lexer.lineMode>yyCh<#else>yyBuffer[yyLookahead]</#if><#if !unicode> & 0xff</#if>];
 <#else>
-					int cc_symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
-					cc_toState = cc_matchedState;
+					int yySymbol = yyEcs[<#if lexer.lineMode>yyCh<#else>yyBuffer[yyLookahead]</#if><#if !unicode> & 0xff</#if>];
+					yyToState = yyMatchedState;
 	<#if !lexer.dfa.default?has_content>
-					if (cc_check[cc_symbol + cc_base[cc_matchedState]] == cc_matchedState)
-						cc_toState = cc_next[cc_symbol + cc_base[cc_matchedState]];
+					if (yyCheck[yySymbol + yyBase[yyMatchedState]] == yyMatchedState)
+						yyToState = yyNext[yySymbol + yyBase[yyMatchedState]];
 					else
-						cc_toState = 0;
+						yyToState = 0;
 	<#elseif !lexer.dfa.meta?has_content>
-					while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+					while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 					{
-						cc_toState = cc_default[cc_toState];
-						if (cc_toState >= ${lexer.dfa.size})
-							cc_symbol = 0;
+						yyToState = yyDefault[yyToState];
+						if (yyToState >= ${lexer.dfa.size})
+							yySymbol = 0;
 					}
-					cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
+					yyToState = yyNext[yySymbol + yyBase[yyToState]];
 	<#else>
-					while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+					while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 					{
-						cc_toState = cc_default[cc_toState];
-						if (cc_toState >= ${lexer.dfa.size})
-							cc_symbol = cc_meta[cc_symbol];
+						yyToState = yyDefault[yyToState];
+						if (yyToState >= ${lexer.dfa.size})
+							yySymbol = yyMeta[yySymbol];
 					}
-					cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
+					yyToState = yyNext[yySymbol + yyBase[yyToState]];
 	</#if>
 </#if>
 
 <#if lexer.backup>
-					if (cc_toState == 0)
+					if (yyToState == 0)
 					{
 	<#if debug>
-						debugLexerBackup (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, new String (_yyBuffer, _yyMatchStart, matchedLength));
+						debugLexerBackup (_yyBaseState, <@cc_stateNum "yyMatchedState"/>, new String (_yyBuffer, _yyMatchStart, yyMatchedLength));
 	</#if>
-						cc_matchedState = cc_backupMatchedState;
-						matchedLength = cc_backupMatchedLength;
+						yyMatchedState = yyBackupMatchedState;
+						yyMatchedLength = yyBackupMatchedLength;
 						break;
 					}
 <#else>
-					if (cc_toState == 0)
+					if (yyToState == 0)
 						break;
 </#if>
 
-					cc_matchedState = cc_toState;
-					++lookahead;
-					++matchedLength;
+					yyMatchedState = yyToState;
+					++yyLookahead;
+					++yyMatchedLength;
 
 <#if lexer.backup>
-					if (cc_accept[cc_matchedState] > 0)
+					if (yyAccept[yyMatchedState] > 0)
 					{
-						cc_backupMatchedState = cc_toState;
-						cc_backupMatchedLength = matchedLength;
+						yyBackupMatchedState = yyToState;
+						yyBackupMatchedLength = yyMatchedLength;
 					}
 </#if>
 <#if lexer.lineMode>
-					if (ch == '\n')
+					if (yyCh == '\n')
 					{
 	<#if lexer.backup>
-						cc_matchedState = cc_backupMatchedState;
-						matchedLength = cc_backupMatchedLength;
+						yyMatchedState = yyBackupMatchedState;
+						yyMatchedLength = yyBackupMatchedLength;
 	</#if>
 						break;
 					}
@@ -2258,71 +2269,71 @@ ${generated}
 				}
 				else
 				{
-					int lookPos = lookahead - _yyMatchStart;
-					boolean refresh = yyRefreshBuffer ();
-					buffer = _yyBuffer;
-					internalBufferEnd = _yyBufferEnd;
-					lookahead = _yyMatchStart + lookPos;
+					int yyLookPos = yyLookahead - _yyMatchStart;
+					boolean yyRefresh = yyRefreshBuffer ();
+					yyBuffer = _yyBuffer;
+					yyInternalBufferEnd = _yyBufferEnd;
+					yyLookahead = _yyMatchStart + yyLookPos;
 <#if lexer.bol && lexer.yywrap>
-					java.util.Map.Entry<Integer, Boolean> cc_wrapBOL = yyReachWrapBOL ();
-					if (cc_wrapBOL != null)
+					java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+					if (yyWrapBOL != null)
 					{
 						// yyWrap () set the BOL status of this token, which has
 						// no characters yet
-						_yyBOL = cc_wrapBOL.getValue ();
+						_yyBOL = yyWrapBOL.getValue ();
 	<#if lexer.bolStates>
-						cc_matchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+						yyMatchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 		<#if lexer.backup>
-						cc_backupMatchedState = cc_matchedState;
+						yyBackupMatchedState = yyMatchedState;
 		</#if>
 	</#if>
 					}
 </#if>
-					if (! refresh)
+					if (! yyRefresh)
 					{
 						// <<EOF>>
-						int cc_toState;
+						int yyToState;
 <#if premul && lexer.table == "full">
-						cc_toState = cc_next[cc_matchedState + ${lexer.eof + 1}];
+						yyToState = yyNext[yyMatchedState + ${lexer.eof + 1}];
 <#elseif premul>
-						cc_toState = cc_next[cc_matchedState + cc_ecs[${lexer.eof}]];
+						yyToState = yyNext[yyMatchedState + yyEcs[${lexer.eof}]];
 <#elseif lexer.table == "full">
-						cc_toState = cc_next[cc_matchedState][${lexer.eof}];
+						yyToState = yyNext[yyMatchedState][${lexer.eof}];
 <#elseif lexer.table == "compressed">
-						int cc_symbol = cc_ecs[${lexer.eof}];
+						int yySymbol = yyEcs[${lexer.eof}];
 	<#if !lexer.dfa.default?has_content>
-						if (cc_check[cc_symbol + cc_base[cc_matchedState]] == cc_matchedState)
-							cc_toState = cc_next[cc_symbol + cc_base[cc_matchedState]];
+						if (yyCheck[yySymbol + yyBase[yyMatchedState]] == yyMatchedState)
+							yyToState = yyNext[yySymbol + yyBase[yyMatchedState]];
 						else
-							cc_toState = 0;
+							yyToState = 0;
 	<#elseif !lexer.dfa.meta?has_content>
-						cc_toState = cc_matchedState;
-						while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+						yyToState = yyMatchedState;
+						while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 						{
-							cc_toState = cc_default[cc_toState];
-							if (cc_toState >= ${lexer.dfa.size})
-								cc_symbol = 0;
+							yyToState = yyDefault[yyToState];
+							if (yyToState >= ${lexer.dfa.size})
+								yySymbol = 0;
 						}
-						cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
+						yyToState = yyNext[yySymbol + yyBase[yyToState]];
 	<#else>
-						cc_toState = cc_matchedState;
-						while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
+						yyToState = yyMatchedState;
+						while (yyCheck[yySymbol + yyBase[yyToState]] != yyToState)
 						{
-							cc_toState = cc_default[cc_toState];
-							if (cc_toState >= ${lexer.dfa.size})
-								cc_symbol = cc_meta[cc_symbol];
+							yyToState = yyDefault[yyToState];
+							if (yyToState >= ${lexer.dfa.size})
+								yySymbol = yyMeta[yySymbol];
 						}
-						cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
+						yyToState = yyNext[yySymbol + yyBase[yyToState]];
 	</#if>
 
 </#if>
-						if (cc_toState != 0)
-							cc_matchedState = cc_toState;
+						if (yyToState != 0)
+							yyMatchedState = yyToState;
 <#if lexer.backup>
 						else
 						{
-							cc_matchedState = cc_backupMatchedState;
-							matchedLength = cc_backupMatchedLength;
+							yyMatchedState = yyBackupMatchedState;
+							yyMatchedLength = yyBackupMatchedLength;
 						}
 </#if>
 						break;
@@ -2331,26 +2342,26 @@ ${generated}
 			}
 
 			_yyTextStart = _yyMatchStart;
-			_yyMatchStart += matchedLength;
-			_yyLength = matchedLength;
+			_yyMatchStart += yyMatchedLength;
+			_yyLength = yyMatchedLength;
 <#if lexer.bol>
 			// after an empty token, <<EOF>>, the next one is at the same place
-			_yyIsNextBOL = matchedLength == 0 && _yyBOL;
+			_yyIsNextBOL = yyMatchedLength == 0 && _yyBOL;
 </#if>
 <#if lexer.groups>
-			_yyGroupCase = 0;
+			m_yyGroupCase = 0;
 </#if>
 
 <#if debug>
-			debugLexer (_yyBaseState, <@cc_stateNum "cc_matchedState"/>, cc_accept[cc_matchedState]);
+			debugLexer (_yyBaseState, <@cc_stateNum "yyMatchedState"/>, yyAccept[yyMatchedState]);
 </#if>
 
 <#if lexer.position>
 			yyStartToken ();
-			_yyTokenOpen = true;
-			_yyTokenNewLine = false;
+			m_yyTokenOpen = true;
+			m_yyTokenNewLine = false;
 </#if>
-			switch (cc_accept[cc_matchedState])
+			switch (yyAccept[yyMatchedState])
 			{
 <#list lexer.cases as i>
 	<#if !i.internal>
@@ -2377,11 +2388,11 @@ ${generated}
 					yyCheckNewLine ();
 			</#if>
 			<#if lexer.position && p.newLine>
-					_yyTokenNewLine = true;
+					m_yyTokenNewLine = true;
 			</#if>
 			<#if p.groups?has_content>
-					_yyGroupCase = ${p.caseValue};
-					_yyGroupLength = _yyLength;
+					m_yyGroupCase = ${p.caseValue};
+					m_yyGroupLength = _yyLength;
 			</#if>
 					${i.action}
 				}
@@ -2395,7 +2406,7 @@ ${generated}
 					yyCheckNewLine ();
 			</#if>
 			<#if lexer.position && p.newLine>
-					_yyTokenNewLine = true;
+					m_yyTokenNewLine = true;
 			</#if>
 			<#if p.pattern == "<<EOF>>">
 					return 0;			// default EOF action
@@ -2452,7 +2463,7 @@ ${generated}
 	 */
 	protected String getSymbolName (int symbol)
 	{
-		if (symbol < 0 || symbol >= (256 + cc_parser_symbol.symbols.length))
+		if (symbol < 0 || symbol >= (256 + YYParserSymbols.s_yySymbols.length))
 			return "Unknown symbol: " + symbol;
 		switch (symbol)
 		{
@@ -2470,7 +2481,7 @@ ${generated}
 				return "'\\\\'";
 			default:
 				if (symbol > 255)
-					return cc_parser_symbol.symbols[symbol - 256];
+					return YYParserSymbols.s_yySymbols[symbol - 256];
 				if (symbol < 32 || symbol >= 127)
 					return "'\\x" + Integer.toHexString (symbol) + "'";
 				return "'" + ((char)symbol) + "'";
@@ -2532,7 +2543,7 @@ ${generated}
 		if (toState == 0)
 			System.err.println ("parser: " + fromState + " -> " + toState + " on " + getSymbolName (symbol) + ", error");
 		else if (toState < 0)
-			System.err.println ("parser: " + fromState + " -> " + toState + " on " + getSymbolName (symbol) + ", reduce " + getSymbolName (cc_parser_symbol.reverseECS[reduceState]));
+			System.err.println ("parser: " + fromState + " -> " + toState + " on " + getSymbolName (symbol) + ", reduce " + getSymbolName (YYParserSymbols.s_yyReverseECS[reduceState]));
 		else
 			System.err.println ("parser: " + fromState + " -> " + toState + " on " + getSymbolName (symbol) + ", shift");
 		return true;
@@ -2555,152 +2566,152 @@ ${generated}
 		${code.parserprolog}
 
  </#if>
-		char[] cc_ecs = cc_parser.ecs;
+		char[] yyEcs = YYParserTables.s_yyEcs;
 <@cc_parserTables/>
-		char[] cc_rule = cc_parser.rule;
-		char[] cc_lhs = cc_parser.lhs;
+		char[] yyRule = YYParserTables.s_yyRule;
+		char[] yyLhs = YYParserTables.s_yyLhs;
 
-		ArrayList<YYParserState> cc_lookaheadStack = _yyLookaheadStack;
-		ArrayList<YYParserState> cc_stateStack = _yyStateStack;
+		ArrayList<YYParserState> yyLookaheadStack = _yyLookaheadStack;
+		ArrayList<YYParserState> yyStateStack = _yyStateStack;
 
-		if (cc_stateStack.size () == 0)
+		if (yyStateStack.size () == 0)
 <#if positions>
 		{
-			YYParserState cc_first = new YYParserState ();
-			cc_first.start = yyNextStart ();
-			cc_first.end = cc_first.start;
-			cc_stateStack.add (cc_first);
+			YYParserState yyFirst = new YYParserState ();
+			yyFirst.start = yyNextStart ();
+			yyFirst.end = yyFirst.start;
+			yyStateStack.add (yyFirst);
 		}
 <#else>
-			cc_stateStack.add (new YYParserState ());
+			yyStateStack.add (new YYParserState ());
 </#if>
 
-		int cc_toState;
+		int yyToState;
 
 <#if parser.captureList>
-		ArrayList<Object[]> captureList = null;
+		ArrayList<Object[]> yyCaptureList = null;
 </#if>
 		for (;;)
 		{
-			YYParserState cc_lookahead;
+			YYParserState yyLookahead;
 
-			int cc_fromState;
-			char cc_ch;
+			int yyFromState;
+			char yyCh;
 
 			//
 			// check if there are any lookahead tokens on stack
 			// if not, then call yyLex ()
 			//
-			if (cc_lookaheadStack.size () == 0)
+			if (yyLookaheadStack.size () == 0)
 			{
 <#if lexer?has_content>
 				_yyValue = null;
-				int val = yyLex ();
+				int yyVal = yyLex ();
 <#else>
-				int val = yyLex ();
+				int yyVal = yyLex ();
 				_yyValue = yyValue ();
 </#if>
 				// a token value that the grammar does not know is unhandled (2)
-				cc_ch = (val >= 0 && val <= ${parser.maxTerminal}) ? cc_ecs[val] : 2;
+				yyCh = (yyVal >= 0 && yyVal <= ${parser.maxTerminal}) ? yyEcs[yyVal] : 2;
 <#if parser.ignoreList>
-				if (cc_ch == 3)	// Ignore List
+				if (yyCh == 3)	// Ignore List
 				{
 					continue;
 				}
 </#if>
 <#if parser.captureList>
-				else if (cc_ch == 4)	// Capture List
+				else if (yyCh == 4)	// Capture List
 				{
-					if (captureList == null)
+					if (yyCaptureList == null)
 					{
-						captureList = new ArrayList<Object[]> ();
+						yyCaptureList = new ArrayList<Object[]> ();
 					}
-					captureList.add (new Object[] { getInteger (val), _yyValue });
+					yyCaptureList.add (new Object[] { yyGetInteger (yyVal), _yyValue });
 					continue;
 				}
 </#if>
-				cc_lookahead = new YYParserState (val, _yyValue);
+				yyLookahead = new YYParserState (yyVal, _yyValue);
 <#if positions>
 				yyFindEnd ();
-				cc_lookahead.start = _yyStart.copy ();
-				cc_lookahead.end = _yyEnd.copy ();
+				yyLookahead.start = m_yyStart.copy ();
+				yyLookahead.end = m_yyEnd.copy ();
 </#if>
 <#if parser.captureList>
-				cc_lookahead.captureList = captureList;
-				captureList = null;
+				yyLookahead.captureList = yyCaptureList;
+				yyCaptureList = null;
 </#if>
-				cc_lookaheadStack.add (cc_lookahead);
+				yyLookaheadStack.add (yyLookahead);
 			}
 			else
 			{
-				cc_lookahead = cc_lookaheadStack.get (cc_lookaheadStack.size () - 1);
-				cc_ch = (cc_lookahead.token >= 0 && cc_lookahead.token <= ${parser.maxTerminal}) ? cc_ecs[cc_lookahead.token] : 2;
+				yyLookahead = yyLookaheadStack.get (yyLookaheadStack.size () - 1);
+				yyCh = (yyLookahead.token >= 0 && yyLookahead.token <= ${parser.maxTerminal}) ? yyEcs[yyLookahead.token] : 2;
 			}
 
-			cc_fromState = cc_stateStack.get (cc_stateStack.size () - 1).state;
+			yyFromState = yyStateStack.get (yyStateStack.size () - 1).state;
 <@cc_parserAction/>
 
 <#if debug>
-			debugParser (cc_fromState, cc_toState, cc_toState < 0 ? cc_parser.lhs[-cc_toState] : 0, cc_lookahead.token);
+			debugParser (yyFromState, yyToState, yyToState < 0 ? YYParserTables.s_yyLhs[-yyToState] : 0, yyLookahead.token);
 </#if>
 
 			//
 			// check the value of toState and determine what to do
 			// with it
 			//
-			if (cc_toState > 0)
+			if (yyToState > 0)
 			{
 <#if parser.recovery>
-				if (cc_ch == 1 && cc_lookaheadStack.size () > 1)
+				if (yyCh == 1 && yyLookaheadStack.size () > 1)
 				{
-					YYParserState cc_failed = cc_lookaheadStack.get (cc_lookaheadStack.size () - 2);
-					if (cc_failed != _yyFailedToken || cc_stateStack.size () < _yyFailedSize)
+					YYParserState yyFailed = yyLookaheadStack.get (yyLookaheadStack.size () - 2);
+					if (yyFailed != m_yyFailedToken || yyStateStack.size () < m_yyFailedSize)
 					{
-						_yyFailedToken = cc_failed;
-						_yyFailedSize = cc_stateStack.size ();
-						_yyFailedStates.clear ();
-						_yyFailedStates.add (cc_fromState);
+						m_yyFailedToken = yyFailed;
+						m_yyFailedSize = yyStateStack.size ();
+						m_yyFailedStates.clear ();
+						m_yyFailedStates.add (yyFromState);
 					}
-					else if (!_yyFailedStates.contains (cc_fromState))
+					else if (!m_yyFailedStates.contains (yyFromState))
 					{
 						// another rule can go on with this token
-						_yyFailedStates.add (cc_fromState);
+						m_yyFailedStates.add (yyFromState);
 					}
 					else
 					{
 						// The last recovery did not get past this token.  Skip
 						// it, or the parser would repeat the same steps forever.
-						if (cc_failed.token == 0)
+						if (yyFailed.token == 0)
 						{
 							return 1;
 						}
 <#if positions>
-						cc_lookahead.cover (cc_failed, false);
+						yyLookahead.cover (yyFailed, false);
 </#if>
-						cc_lookaheadStack.remove (cc_lookaheadStack.size () - 2);
+						yyLookaheadStack.remove (yyLookaheadStack.size () - 2);
 					}
 				}
 </#if>
 				// shift
-				cc_lookahead.state = cc_toState;
-				cc_stateStack.add (cc_lookahead);
-				cc_lookaheadStack.remove (cc_lookaheadStack.size () - 1);
+				yyLookahead.state = yyToState;
+				yyStateStack.add (yyLookahead);
+				yyLookaheadStack.remove (yyLookaheadStack.size () - 1);
 				continue;
 			}
-			else if (cc_toState == 0)
+			else if (yyToState == 0)
 			{
 <#if parser.recovery>
 				// error
 				if (_yyInError)
 				{
 					// first check if the error is at the lookahead
-					if (cc_ch == 1)
+					if (yyCh == 1)
 					{
 						// so we need to reduce the stack until a state with reduceable
 						// action is found
 						if (_yyStateStack.size () > 1)
 <#if positions>
-							cc_lookahead.cover (_yyStateStack.remove (_yyStateStack.size () - 1), true);
+							yyLookahead.cover (_yyStateStack.remove (_yyStateStack.size () - 1), true);
 <#else>
 							_yyStateStack.remove (_yyStateStack.size () - 1);
 </#if>
@@ -2710,32 +2721,32 @@ ${generated}
 					else
 					{
 						// this means that we need to dump the lookahead.
-						if (cc_ch == 0)		// can't do much with EOF;
+						if (yyCh == 0)		// can't do much with EOF;
 							return 1;
 <#if positions>
 						// the error token, if it is on top of the stack, covers it
-						if (cc_stateStack.get (cc_stateStack.size () - 1).token == 1)
+						if (yyStateStack.get (yyStateStack.size () - 1).token == 1)
 						{
-							cc_stateStack.get (cc_stateStack.size () - 1).cover (cc_lookahead, false);
+							yyStateStack.get (yyStateStack.size () - 1).cover (yyLookahead, false);
 						}
 </#if>
-						cc_lookaheadStack.remove (cc_lookaheadStack.size () - 1);
+						yyLookaheadStack.remove (yyLookaheadStack.size () - 1);
 					}
 					continue;
 				}
 				else
 				{
-					if (yyParseError (cc_lookahead.token))
+					if (yyParseError (yyLookahead.token))
 						return 1;
 	<#if debug>
 					System.err.println ("parser: inject error token as lookahead");
 	</#if>
 <#if positions>
-					YYParserState cc_error = new YYParserState (1, _yyValue);
+					YYParserState yyError = new YYParserState (1, _yyValue);
 					// it covers nothing yet
-					cc_error.start = cc_lookahead.start;
-					cc_error.end = cc_lookahead.start;
-					_yyLookaheadStack.add (cc_error);
+					yyError.start = yyLookahead.start;
+					yyError.end = yyLookahead.start;
+					_yyLookaheadStack.add (yyError);
 <#else>
 					_yyLookaheadStack.add (new YYParserState (1, _yyValue));
 </#if>
@@ -2750,20 +2761,20 @@ ${generated}
 			_yyInError = false;
 </#if>
 			// now the reduce action
-			int cc_ruleState = -cc_toState;
+			int yyRuleState = -yyToState;
 
-			_yyArgStart = cc_stateStack.size () - cc_rule[cc_ruleState] - 1;
+			_yyArgStart = yyStateStack.size () - yyRule[yyRuleState] - 1;
 			//
 			// find the state that said need this non-terminal
 			//
-			cc_fromState = cc_stateStack.get (_yyArgStart).state;
+			yyFromState = yyStateStack.get (_yyArgStart).state;
 
 			//
 			// find the state to goto after shifting the non-terminal
 			// onto the stack.
 			//
-			if (cc_ruleState == 1)
-				cc_toState = 0;			// reset the parser
+			if (yyRuleState == 1)
+				yyToState = 0;			// reset the parser
 			else
 			{
 <@cc_parserGoto/>
@@ -2775,7 +2786,7 @@ ${generated}
 			yyFindRule ();
 
 </#if>
-			switch (cc_ruleState)
+			switch (yyRuleState)
 			{
 				case 1:					// accept
 					return 0;
@@ -2800,15 +2811,15 @@ ${generated}
 					<#if p.termCount == 1>
 					_yyValue = yyGetValue (1);
 					<#else>
-					org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					for (int i = 0; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTNode yyAst = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
 					{
-						ast.add (yyGetValue (i + 1));
+						yyAst.add (yyGetValue (yyI + 1));
 					}
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = yyAst;
 					</#if>
 				</#if>
 					break;
@@ -2821,22 +2832,22 @@ ${generated}
 				{
 				<#if p_index == 0>
 <#if positions>
-					org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					org.yuanheng.cookcc.ASTListNode yyAst = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
 <@cc_astPosition/>
-					_yyValue = ast;
+					_yyValue = yyAst;
 <#else>
 					_yyValue = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
 </#if>
 				<#else>
-					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					for (int i = 1; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTListNode yyAst = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
+					for (int yyI = 1; yyI < ${p.termCount}; ++yyI)
 					{
-						ast.add (yyGetValue (i + 1));
+						yyAst.add (yyGetValue (yyI + 1));
 					}
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = yyAst;
 				</#if>
 					break;
 				}
@@ -2847,26 +2858,26 @@ ${generated}
 				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 				{
 				<#if p_index == 0>
-					org.yuanheng.cookcc.ASTListNode ast = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					org.yuanheng.cookcc.ASTListNode yyAst = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
 					<#if p.termCount == 1>
-					ast.add (yyGetValue (1));
+					yyAst.add (yyGetValue (1));
 					<#else>
-					for (int i = 0; i < ${p.termCount}; ++i)
+					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
 					{
-						ast.add (yyGetValue (i + 1));
+						yyAst.add (yyGetValue (yyI + 1));
 					}
 					</#if>
 				<#else>
-					org.yuanheng.cookcc.ASTListNode ast = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					for (int i = 1; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTListNode yyAst = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
+					for (int yyI = 1; yyI < ${p.termCount}; ++yyI)
 					{
-						ast.add (yyGetValue (i + 1));
+						yyAst.add (yyGetValue (yyI + 1));
 					}
 				</#if>
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = yyAst;
 					break;
 				}
 </#list>
@@ -2878,15 +2889,15 @@ ${generated}
 					<#if p.termCount == 1>
 					_yyValue = yyGetValue (1);
 					<#else>
-					org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					for (int i = 0; i < ${p.termCount}; ++i)
+					org.yuanheng.cookcc.ASTNode yyAst = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
 					{
-						ast.add (yyGetValue (i + 1));
+						yyAst.add (yyGetValue (yyI + 1));
 					}
 <#if positions>
 <@cc_astPosition/>
 </#if>
-					_yyValue = ast;
+					_yyValue = yyAst;
 					</#if>
 					break;
 				}
@@ -2897,14 +2908,14 @@ ${generated}
 					throw new IOException ("Internal error in ${ccclass} parser.");
 			}
 
-			YYParserState cc_reduced = new YYParserState (-cc_ruleState, _yyValue, cc_toState);
+			YYParserState yyReduced = new YYParserState (-yyRuleState, _yyValue, yyToState);
 <#if positions>
-			cc_reduced.start = _yyRuleStart;
-			cc_reduced.end = _yyRuleEnd;
+			yyReduced.start = m_yyRuleStart;
+			yyReduced.end = m_yyRuleEnd;
 </#if>
 			_yyValue = null;
-			cc_stateStack.subList (_yyArgStart + 1, cc_stateStack.size ()).clear ();
-			cc_stateStack.add (cc_reduced);
+			yyStateStack.subList (_yyArgStart + 1, yyStateStack.size ()).clear ();
+			yyStateStack.add (yyReduced);
 		}
 	}
 
@@ -2914,14 +2925,14 @@ ${generated}
 	// empty spot after the symbol before it.
 	private void yyFindRule ()
 	{
-		_yyRuleEnd = _yyStateStack.get (_yyStateStack.size () - 1).end;
-		_yyRuleStart = _yyRuleEnd;
+		m_yyRuleEnd = _yyStateStack.get (_yyStateStack.size () - 1).end;
+		m_yyRuleStart = m_yyRuleEnd;
 		for (int i = _yyArgStart + 1; i < _yyStateStack.size (); ++i)
 		{
 			YYParserState symbol = _yyStateStack.get (i);
 			if (symbol.start != symbol.end)
 			{
-				_yyRuleStart = symbol.start;
+				m_yyRuleStart = symbol.start;
 				break;
 			}
 		}
@@ -2929,12 +2940,12 @@ ${generated}
 
 	private YYPosition yyGetStart (int arg)
 	{
-		return arg == 0 ? _yyRuleStart : _yyStateStack.get (_yyArgStart + arg).start;
+		return arg == 0 ? m_yyRuleStart : _yyStateStack.get (_yyArgStart + arg).start;
 	}
 
 	private YYPosition yyGetEnd (int arg)
 	{
-		return arg == 0 ? _yyRuleEnd : _yyStateStack.get (_yyArgStart + arg).end;
+		return arg == 0 ? m_yyRuleEnd : _yyStateStack.get (_yyArgStart + arg).end;
 	}
 
 	/**
@@ -3069,22 +3080,22 @@ ${generated}
 	 */
 	protected boolean isUnhandledTerminal (int terminal)
 	{
-		return terminal < 0 || terminal > ${parser.maxTerminal} || cc_parser.ecs[terminal] == 2;
+		return terminal < 0 || terminal > ${parser.maxTerminal} || YYParserTables.s_yyEcs[terminal] == 2;
 	}
 
 	/**
 	 * Check if the parser can continue with a token, by going through the
 	 * reductions on a copy of the parser states until it shifts the token.
 	 *
-	 * @param	cc_ch
+	 * @param	yyCh
 	 *			the column of the token in the parser table.
 	 * @return	true if the parser can shift the token, or accepts the input.
 	 */
-	private boolean yyIsExpected (char cc_ch)
+	private boolean yyIsExpected (char yyCh)
 	{
 <@cc_parserTables/>
-		char[] cc_rule = cc_parser.rule;
-		char[] cc_lhs = cc_parser.lhs;
+		char[] yyRule = YYParserTables.s_yyRule;
+		char[] yyLhs = YYParserTables.s_yyLhs;
 
 		int top = _yyStateStack.size () - 1;
 		int[] states = new int[top + 16];
@@ -3094,19 +3105,19 @@ ${generated}
 		// the limit is for ambiguous grammars that can reduce forever
 		for (int steps = top + 10000; steps > 0; --steps)
 		{
-			int cc_fromState = states[top];
-			int cc_toState;
+			int yyFromState = states[top];
+			int yyToState;
 <@cc_parserAction/>
-			if (cc_toState > 0)
+			if (yyToState > 0)
 				return true;
-			if (cc_toState == 0)
+			if (yyToState == 0)
 				return false;
 
-			int cc_ruleState = -cc_toState;
-			if (cc_ruleState == 1)		// accept
-				return cc_ch == 0;
-			top -= cc_rule[cc_ruleState];
-			cc_fromState = states[top];
+			int yyRuleState = -yyToState;
+			if (yyRuleState == 1)		// accept
+				return yyCh == 0;
+			top -= yyRule[yyRuleState];
+			yyFromState = states[top];
 			{
 <@cc_parserGoto/>
 			}
@@ -3117,7 +3128,7 @@ ${generated}
 				System.arraycopy (states, 0, newStates, 0, top);
 				states = newStates;
 			}
-			states[top] = cc_toState;
+			states[top] = yyToState;
 		}
 		return false;
 	}
@@ -3140,7 +3151,7 @@ ${generated}
 		{
 			for (int i = 0; i <= ${parser.maxTerminal}; ++i)
 			{
-				char ch = cc_parser.ecs[i];
+				char ch = YYParserTables.s_yyEcs[i];
 				// skip the error token, and tokens that the grammar does not use
 				if (ch == 1 || ch == 2<#if parser.ignoreList> || ch == 3</#if><#if parser.captureList> || ch == 4</#if>)
 					continue;
@@ -3172,7 +3183,7 @@ ${generated}
 	{
 <#if positions>
 		StringBuffer buffer = new StringBuffer ();
-		YYPosition position = _yyLookaheadStack.isEmpty () ? _yyStart : yyPeekLookahead ().start;
+		YYPosition position = _yyLookaheadStack.isEmpty () ? m_yyStart : yyPeekLookahead ().start;
 		if (position.name != null)
 			buffer.append (position.name).append (": ");
 		buffer.append ("line ").append (position.line).append (", column ").append (position.column);
@@ -3256,9 +3267,9 @@ ${generated}
 		System.err.println ("parser: fatal error");
 </#if>
 		// after a rule such as "stmt : error", the same token can be an error again
-		if (_yyErrorToken != yyPeekLookahead ())
+		if (m_yyErrorToken != yyPeekLookahead ())
 		{
-			_yyErrorToken = yyPeekLookahead ();
+			m_yyErrorToken = yyPeekLookahead ();
 			System.err.println (yyGetErrorMessage (terminal));
 		}
 		if (isUnhandledTerminal (terminal))
@@ -3318,7 +3329,7 @@ ${generated}
 	 *			an integer value.  Usually it is a symbol.
 	 * @return	an Integer value matching the symbol value passed in.
 	 */
-	private Integer getInteger (int symbol)
+	private Integer yyGetInteger (int symbol)
 	{
 		if (_yySymbolArray == null)
 			_yySymbolArray = new Integer[${parser.maxTerminal} + ${parser.nonTerminalCount} + 1];

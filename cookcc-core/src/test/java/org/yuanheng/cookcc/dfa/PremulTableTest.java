@@ -104,12 +104,12 @@ public class PremulTableTest
         for (String[] extra : premul)
         {
             String code = generateTable ("ecs", extra);
-            Assertions.assertTrue (code.contains ("next = premul ("));
+            Assertions.assertTrue (code.contains ("s_yyNext = premul ("));
             Assertions.assertFalse (code.contains ("char[][]"));
         }
 
         String code = generateTable ("full");
-        Assertions.assertTrue (code.contains ("next = premul ("));
+        Assertions.assertTrue (code.contains ("s_yyNext = premul ("));
         Assertions.assertFalse (code.contains ("char[][]"));
 
         IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> generateTable ("full", "-unicode"));

@@ -15,6 +15,7 @@
  */
 package org.yuanheng.cookcc.lexer;
 
+import java.util.BitSet;
 import java.util.HashMap;
 
 /**
@@ -27,6 +28,8 @@ public class ECS
     private int m_groupCount;
     private final int[] m_groups;
     private int[] m_lookup;
+    // the characters that add (int) has made groups of their own
+    private final BitSet m_singles = new BitSet ();
 
     public ECS (int maxSymbol)
     {
@@ -71,13 +74,19 @@ public class ECS
     }
 
     /**
-     * Adds a single character as its own group.
+     * Adds a single character as its own group.  Adding it again changes
+     * nothing: groups are only ever split, so it is still alone in its group.
      *
      * @param   ch
      *          the character.
      */
     public void add (int ch)
     {
+        if (m_singles.get (ch))
+        {
+            return;
+        }
+        m_singles.set (ch);
         m_groups[ch] = ++m_groupCount;
         compute ();
     }

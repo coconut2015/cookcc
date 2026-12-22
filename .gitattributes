@@ -2,3 +2,12 @@
 # Windows batch files must keep CRLF line endings.
 *.sh  text eol=lf
 *.cmd text eol=crlf
+
+# Scanners and parsers that CookCC generates for itself.  GitHub collapses
+# their diffs.  Add a new one here when it is checked in.
+cookcc-ap/src/main/java/org/yuanheng/cookcc/util/FileHeaderLexer.java linguist-generated=true
+cookcc-core/src/main/java/org/yuanheng/cookcc/input/yacc/YaccLexer.java linguist-generated=true
+cookcc-core/src/main/java/org/yuanheng/cookcc/lexer/CCLScanner.java linguist-generated=true
+cookcc-core/src/main/java/org/yuanheng/cookcc/lexer/PatternScanner.java linguist-generated=true
+cookcc-core/src/main/java/org/yuanheng/cookcc/parser/ast/ProductionScanner.java linguist-generated=true
+cookcc-core/src/main/java/org/yuanheng/cookcc/util/TokenParser.java linguist-generated=true

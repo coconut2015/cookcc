@@ -24,6 +24,7 @@ import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.dfa.DFARow;
 import org.yuanheng.cookcc.dfa.DFATable;
 import org.yuanheng.cookcc.doc.*;
+import org.yuanheng.cookcc.exception.LexerException;
 import org.yuanheng.cookcc.exception.NoInitialStateException;
 import org.yuanheng.cookcc.parser.Token;
 import org.yuanheng.cookcc.util.TerminalUtils;
@@ -49,6 +50,13 @@ public class Lexer
 
     private final static String PROP_START_SET = "START_SET";
     private final static String PROP_BOL_SET = "BOL_SET";
+
+    /** The most states a lexer can have: state numbers have 16 bits in the tables. */
+    private final static int MAX_STATES = Character.MAX_VALUE + 1;
+    private final static String TOO_MANY_STATES = "The lexer has more than " + MAX_STATES + " states.";
+    private final static String USE_SIMPLER = "Use simpler patterns, for example with smaller repeat counts.";
+    // the longest pattern text that an error shows
+    private final static int MAX_PATTERN_TEXT = 60;
 
     public static Lexer getLexer (Document doc, OptionMap options) throws IOException
     {
@@ -88,6 +96,10 @@ public class Lexer
     private boolean m_bolStates;
     private boolean m_backup;
     private boolean[] m_backupCases;
+    // the patterns and the number of their NFA states by case value, to name
+    // the largest one in errors
+    private final HashMap<Integer, PatternDoc> m_casePatterns = new HashMap<Integer, PatternDoc> ();
+    private final HashMap<Integer, Integer> m_caseSizes = new HashMap<Integer, Integer> ();
 
     private final DFATable m_dfa = new DFATable ();
     private final Vector<ESet> m_dfaStates = new Vector<ESet> ();
@@ -357,12 +369,15 @@ public class Lexer
                         {
                             int caseValue = incCaseCounter ();
                             pattern.setCaseValue (caseValue);
+                            m_casePatterns.put (caseValue, pattern);
 
                             LexerPattern lp = null;
                             try
                             {
                                 lp = m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern (), pattern.isNocase ());
+                                int nfaCount = m_nfaFactory.getTotalNFACount ();
                                 nfa = lp.constructNFA (m_nfaFactory, caseValue, pattern.getLineNumber (), pattern.isNocase ());
+                                m_caseSizes.put (caseValue, m_nfaFactory.getTotalNFACount () - nfaCount);
                                 if (lp.isBol ())
                                     pattern.setBOL (true);
                                 if (nfa.trailContext != 0)
@@ -380,6 +395,13 @@ public class Lexer
                                 pattern.setGroups (lp.getGroups ());
                                 pattern.setNewLine (nfa.canMatch ('\n'));
                                 pattern.setProperty (PROP_NFA, nfa);
+                            }
+                            catch (TooManyNFAStatesException ex)
+                            {
+                                Main.setErrorSource ("pattern", pattern.getCallerId (), -1, pattern.getLineNumber ());
+                                throw new LexerException (pattern.getLineNumber (), cutPattern (pattern.getPattern ()),
+                                                          "the lexer needs more than " + NFAFactory.MAX_NFA_STATES +
+                                                          " NFA states with this pattern.  " + getUseSimpler ());
                             }
                             catch (RuntimeException ex)
                             {
@@ -593,11 +615,69 @@ public class Lexer
      */
     private static void checkStateCount (int count)
     {
-        if (count > Character.MAX_VALUE + 1)
+        if (count > MAX_STATES)
         {
-            throw new IllegalArgumentException ("The lexer has more than " + (Character.MAX_VALUE + 1) +
-                                                " states.  Use simpler patterns, for example with smaller repeat counts.");
+            throw new IllegalArgumentException (TOO_MANY_STATES + "  " + USE_SIMPLER);
         }
+    }
+
+    /**
+     * Gets the error for a lexer with too many states.  It names the largest
+     * pattern that the newest state is for, which is usually the one that
+     * still adds states, and reports the error on that pattern.
+     *
+     * @param   set
+     *          the NFA states of the newest DFA state.
+     * @return  the error.
+     */
+    private RuntimeException getTooManyStates (ESet set)
+    {
+        PatternDoc largest = null;
+        int largestSize = -1;
+        for (NFA nfa : set.getSet ())
+        {
+            int caseValue = nfa.last ().caseValue;
+            PatternDoc pattern = m_casePatterns.get (caseValue);
+            Integer size = m_caseSizes.get (caseValue);
+            // the earlier pattern of the same size, so that the result does not depend on the set order
+            if (pattern != null && size != null &&
+                (size > largestSize || (size == largestSize && caseValue < largest.getCaseValue ())))
+            {
+                largest = pattern;
+                largestSize = size;
+            }
+        }
+        if (largest == null)
+        {
+            return new IllegalArgumentException (TOO_MANY_STATES + "  " + USE_SIMPLER);
+        }
+        Main.setErrorSource ("pattern", largest.getCallerId (), -1, largest.getLineNumber ());
+        return new LexerException (largest.getLineNumber (), cutPattern (largest.getPattern ()),
+                                   "the lexer has more than " + MAX_STATES + " states, and this is the largest pattern in the last state.  " +
+                                   getUseSimpler ());
+    }
+
+    /**
+     * Cuts a long pattern for an error message.
+     *
+     * @param   text
+     *          the pattern.
+     * @return  the pattern, or its start followed by "...".
+     */
+    private static String cutPattern (String text)
+    {
+        return text.length () > MAX_PATTERN_TEXT ? text.substring (0, MAX_PATTERN_TEXT) + "..." : text;
+    }
+
+    /**
+     * Gets the advice for too many states, without the final period, which
+     * {@link LexerException} adds.
+     *
+     * @return  the advice.
+     */
+    private static String getUseSimpler ()
+    {
+        return USE_SIMPLER.substring (0, USE_SIMPLER.length () - 1);
     }
 
     // just unmark a list of nfa states
@@ -820,7 +900,10 @@ public class Lexer
                 {
                     m_dfaStates.add (U);
                     statesSet.put (U, new Integer (m_dfaStates.size () - 1));
-                    checkStateCount (m_dfaStates.size ());
+                    if (m_dfaStates.size () > MAX_STATES)
+                    {
+                        throw getTooManyStates (U);
+                    }
                     toState = m_dfaStates.size () - 1;
                     U.setStateId (toState);
 

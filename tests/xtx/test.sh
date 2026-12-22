@@ -36,6 +36,8 @@ xtx error-rhs.xtx 1 error-rhs.xcc
 xtx error-rhs-syntax.xtx 1 error-rhs-syntax.xcc
 xtx error-xml.xtx 1 error-xml.xcc
 xtx error-unfinished.xtx 1 error-unfinished.xcc
+xtx error-states.xtx 1 error-states.xcc
+xtx error-nfa.xtx 1 error-nfa.xcc
 
 # with -o, the XTX goes to the file, also on an error
 echo "testing -o"

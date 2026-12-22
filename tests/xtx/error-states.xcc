@@ -1,0 +1,15 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- Too many lexer states is an error at the pattern that the last state is
+	 for, with its id. -->
+<cookcc>
+	<lexer>
+		<rule id="word">
+			<pattern>[a-z]+</pattern>
+			<action>return 1;</action>
+		</rule>
+		<rule id="long">
+			<pattern>x{500}{500}</pattern>
+			<action>return 2;</action>
+		</rule>
+	</lexer>
+</cookcc>

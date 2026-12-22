@@ -1485,20 +1485,27 @@ ${generated}
 		int end = _yyBufferEnd;
 		Boolean wrapBOL = _yyWrapBOLs.remove (end);
 		_yyBOLCalled = false;
-		boolean done = yyWrap ();
-		if (_yyBOLCalled)
+		try
 		{
-			wrapBOL = _yyIsNextBOL;
+			return yyWrap ();
 		}
-		// yyPopInput () may have brought back the one of an input that ends
-		// here too, which comes later
-		if (wrapBOL != null && !_yyWrapBOLs.containsKey (end))
+		finally
 		{
-			_yyWrapBOLs.put (end, wrapBOL);
+			// also done if yyWrap () throws an exception, since yyLex () can be
+			// called again
+			if (_yyBOLCalled)
+			{
+				wrapBOL = _yyIsNextBOL;
+			}
+			// yyPopInput () may have brought back the one of an input that ends
+			// here too, which comes later
+			if (wrapBOL != null && !_yyWrapBOLs.containsKey (end))
+			{
+				_yyWrapBOLs.put (end, wrapBOL);
+			}
+			_yyIsNextBOL = nextBOL;
+			_yyBOLSet = bolSet;
 		}
-		_yyIsNextBOL = nextBOL;
-		_yyBOLSet = bolSet;
-		return done;
 <#else>
 		return yyWrap ();
 </#if>
@@ -1887,8 +1894,9 @@ ${generated}
 				_yyIsNextBOL = cc_nextBOL.getValue ();
 			}
 	</#if>
+			// _yyIsNextBOL stays until the token is matched, in case that reading
+			// more input throws an exception and yyLex () is called again
 			_yyBOL = _yyIsNextBOL;
-			_yyIsNextBOL = false;
 			if (_yyBOLSet)		// faster than a write for each token
 			{
 				_yyBOLSet = false;
@@ -1970,6 +1978,10 @@ ${generated}
 				_yyTextStart = _yyMatchStart;
 				_yyMatchStart += matchedLength;
 				_yyLength = matchedLength;
+<#if lexer.bol>
+				// after an empty token, <<EOF>>, the next one is at the same place
+				_yyIsNextBOL = matchedLength == 0 && _yyBOL;
+</#if>
 <#if lexer.groups>
 				_yyGroupCase = 0;
 </#if>
@@ -1997,12 +2009,12 @@ ${generated}
 						// The usual case: the end-of-buffer sentinel.  Read more
 						// input and match the token again from its start.
 						boolean cc_atEnd = (_yyTextStart + matchedLength - 1 == _yyBufferEnd);
+<#if lexer.bol>
+						// this token is still to be matched, so keep its BOL status
+						_yyIsNextBOL = _yyBOL;
+</#if>
 						if (cc_atEnd && yyRefreshBuffer ())
 						{
-<#if lexer.bol>
-							// keep the BOL status of this token
-							_yyIsNextBOL = _yyBOL;
-</#if>
 							continue cc_token;
 						}
 
@@ -2010,13 +2022,6 @@ ${generated}
 						// input, are matched outside of this method.
 						matchedLength = yyLexSlow (cc_startState, cc_atEnd);
 						cc_matchedState = _yySlowState;
-<#if lexer.bol>
-						if (matchedLength == 0)
-						{
-							// <<EOF>> is empty, so the next token is at the same place
-							_yyIsNextBOL = _yyBOL;
-						}
-</#if>
 						continue cc_match;
 					}
 <#list lexer.cases as i>
@@ -2131,8 +2136,9 @@ ${generated}
 				_yyIsNextBOL = cc_nextBOL.getValue ();
 			}
 	</#if>
+			// _yyIsNextBOL stays until the token is matched, in case that reading
+			// more input throws an exception and yyLex () is called again
 			_yyBOL = _yyIsNextBOL;
-			_yyIsNextBOL = false;
 			if (_yyBOLSet)		// faster than a write for each token
 			{
 				_yyBOLSet = false;
@@ -2306,13 +2312,6 @@ ${generated}
 							matchedLength = cc_backupMatchedLength;
 						}
 </#if>
-<#if lexer.bol>
-						if (matchedLength == 0)
-						{
-							// <<EOF>> is empty, so the next token is at the same place
-							_yyIsNextBOL = _yyBOL;
-						}
-</#if>
 						break;
 					}
 				}
@@ -2321,6 +2320,10 @@ ${generated}
 			_yyTextStart = _yyMatchStart;
 			_yyMatchStart += matchedLength;
 			_yyLength = matchedLength;
+<#if lexer.bol>
+			// after an empty token, <<EOF>>, the next one is at the same place
+			_yyIsNextBOL = matchedLength == 0 && _yyBOL;
+</#if>
 <#if lexer.groups>
 			_yyGroupCase = 0;
 </#if>

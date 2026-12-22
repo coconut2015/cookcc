@@ -385,6 +385,29 @@ public class LexerConstructionTest
     }
 
     /**
+     * The lexer can have at most a million NFA states, so that a pattern such
+     * as a{1000}{1000}{1000} fails quickly instead of using up the memory.
+     * The limit is for all the patterns together.
+     */
+    @Test
+    public void testTooManyNFAStates () throws Exception
+    {
+        String end = ", the lexer needs more than 1000000 NFA states with this pattern." +
+                     "  Use simpler patterns, for example with smaller repeat counts.";
+        LexerException ex = Assertions.assertTimeoutPreemptively (Duration.ofSeconds (30), () ->
+            Assertions.assertThrows (LexerException.class, () -> build ("x", "a{1000}{1000}{1000}")));
+        Assertions.assertEquals ("Error on line 6: pattern: a{1000}{1000}{1000}" + end, ex.toString ());
+
+        // each pattern is within the limit, but not all three together
+        ex = Assertions.assertThrows (LexerException.class, () -> build ("a{400000}", "b{400000}", "c{400000}"));
+        Assertions.assertEquals ("Error on line 7: pattern: c{400000}" + end, ex.toString ());
+
+        // just under it, the DFA limit comes first
+        ex = Assertions.assertThrows (LexerException.class, () -> build ("a{999000}"));
+        Assertions.assertTrue (ex.toString ().contains ("the lexer has more than 65536 states"), ex.toString ());
+    }
+
+    /**
      * A long pattern just under the limit still works, and quickly.
      */
     @Test

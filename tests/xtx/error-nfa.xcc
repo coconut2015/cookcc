@@ -1,0 +1,15 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- More than a million NFA states is an error at the pattern that is being
+	 built, with its id. -->
+<cookcc>
+	<lexer>
+		<rule id="word">
+			<pattern>[a-z]+</pattern>
+			<action>return 1;</action>
+		</rule>
+		<rule id="huge">
+			<pattern>x{1000}{1000}{1000}</pattern>
+			<action>return 2;</action>
+		</rule>
+	</lexer>
+</cookcc>

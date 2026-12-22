@@ -396,6 +396,13 @@ public class Lexer
                                 pattern.setNewLine (nfa.canMatch ('\n'));
                                 pattern.setProperty (PROP_NFA, nfa);
                             }
+                            catch (TooManyNFAStatesException ex)
+                            {
+                                Main.setErrorSource ("pattern", pattern.getCallerId (), -1, pattern.getLineNumber ());
+                                throw new LexerException (pattern.getLineNumber (), cutPattern (pattern.getPattern ()),
+                                                          "the lexer needs more than " + NFAFactory.MAX_NFA_STATES +
+                                                          " NFA states with this pattern.  " + getUseSimpler ());
+                            }
                             catch (RuntimeException ex)
                             {
                                 // the offset is known only for errors found while reading the pattern
@@ -645,15 +652,32 @@ public class Lexer
             return new IllegalArgumentException (TOO_MANY_STATES + "  " + USE_SIMPLER);
         }
         Main.setErrorSource ("pattern", largest.getCallerId (), -1, largest.getLineNumber ());
-        String text = largest.getPattern ();
-        if (text.length () > MAX_PATTERN_TEXT)
-        {
-            text = text.substring (0, MAX_PATTERN_TEXT) + "...";
-        }
-        // the exception adds the final period
-        String usage = USE_SIMPLER.substring (0, USE_SIMPLER.length () - 1);
-        return new LexerException (largest.getLineNumber (), text,
-                                   "the lexer has more than " + MAX_STATES + " states, and this is the largest pattern in the last state.  " + usage);
+        return new LexerException (largest.getLineNumber (), cutPattern (largest.getPattern ()),
+                                   "the lexer has more than " + MAX_STATES + " states, and this is the largest pattern in the last state.  " +
+                                   getUseSimpler ());
+    }
+
+    /**
+     * Cuts a long pattern for an error message.
+     *
+     * @param   text
+     *          the pattern.
+     * @return  the pattern, or its start followed by "...".
+     */
+    private static String cutPattern (String text)
+    {
+        return text.length () > MAX_PATTERN_TEXT ? text.substring (0, MAX_PATTERN_TEXT) + "..." : text;
+    }
+
+    /**
+     * Gets the advice for too many states, without the final period, which
+     * {@link LexerException} adds.
+     *
+     * @return  the advice.
+     */
+    private static String getUseSimpler ()
+    {
+        return USE_SIMPLER.substring (0, USE_SIMPLER.length () - 1);
     }
 
     // just unmark a list of nfa states

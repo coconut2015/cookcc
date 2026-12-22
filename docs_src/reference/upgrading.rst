@@ -222,6 +222,9 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
 
 - a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns;
   the error names the pattern. See :ref:`lexer-state-limit`.
+- patterns that need more than a million NFA states together, such as
+  ``a{1000}{1000}{1000}``. CookCC ran until it was out of memory. The lexer would
+  have had too many states anyway.
 - the ``full`` lexer table for a Unicode lexer in Java code, from ``-unicode`` with
   ``-lexertable full``, from ``<lexer table="full">`` in a Unicode grammar, or from
   ``@CookCCOption (unicode = true, lexerTable = "full")``. 0.4.3 wrote megabytes of

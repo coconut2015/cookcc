@@ -40,7 +40,8 @@ only a space. Write a space, or ``[ \t]`` for white space within a line. See
 The patterns need more states than the lexer tables can hold, usually because
 of a large repeat count such as ``a{100000}`` or nested counts such as
 ``a{500}{500}``. The message names the pattern. Use ``a+`` and check the length
-in the action instead, or split the pattern. See :ref:`lexer-state-limit`.
+in the action instead, or split the pattern. See :ref:`lexer-state-limit`. The
+same goes for ``the lexer needs more than 1000000 NFA states``.
 
 ``The following states do not have patterns that cover all character sets``
 ---------------------------------------------------------------------------

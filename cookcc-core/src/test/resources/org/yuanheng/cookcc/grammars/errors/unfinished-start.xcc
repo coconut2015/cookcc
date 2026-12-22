@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 7: the start symbol list can never be finished: each of its rules needs list or item, so the parser cannot accept any input. -->
+<cookcc>
+	<tokens>A COMMA</tokens>
+	<parser>
+		<grammar rule="list">
+			<rhs>list COMMA item</rhs>
+		</grammar>
+		<!-- item needs list, so it cannot be finished either -->
+		<grammar rule="item">
+			<rhs>'(' list ')'</rhs>
+		</grammar>
+	</parser>
+</cookcc>

@@ -1,0 +1,11 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- A start symbol that can never be finished is an error at its first
+	 production, with its id. -->
+<cookcc>
+	<tokens>A</tokens>
+	<parser start="list">
+		<grammar rule="list" id="list">
+			<rhs>list A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

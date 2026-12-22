@@ -29,11 +29,13 @@ xtx calc-unicode.xtx 0 -unicode -doctype $calc
 xtx features.xtx 0 features.xcc
 xtx parser.xtx 0 parser.xcc
 xtx parser-quiet.xtx 0 -quiet parser.xcc
+xtx unfinished.xtx 0 unfinished.xcc
 xtx error-pattern.xtx 1 error-pattern.xcc
 xtx error-shortcut.xtx 1 error-shortcut.xcc
 xtx error-rhs.xtx 1 error-rhs.xcc
 xtx error-rhs-syntax.xtx 1 error-rhs-syntax.xcc
 xtx error-xml.xtx 1 error-xml.xcc
+xtx error-unfinished.xtx 1 error-unfinished.xcc
 
 # with -o, the XTX goes to the file, also on an error
 echo "testing -o"

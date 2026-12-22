@@ -1,0 +1,15 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!-- A rule that can never be finished is a warning at its first production,
+	 with its id. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<parser start="s">
+		<grammar rule="s">
+			<rhs>A</rhs>
+			<rhs>A x</rhs>
+		</grammar>
+		<grammar rule="x" id="x">
+			<rhs>B x</rhs>
+		</grammar>
+	</parser>
+</cookcc>

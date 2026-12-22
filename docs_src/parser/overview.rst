@@ -202,6 +202,34 @@ shown; the :ref:`analysis file <parser-analysis>` has all of them.
 For a grammar written with annotations, ``javac`` reports each conflict as a
 warning on the ``@Rule`` that is not used.
 
+.. _parser-unfinished-rules:
+
+Rules that can never be finished
+--------------------------------
+
+A non-terminal can be finished if one of its productions has only tokens and
+non-terminals that can be finished; an empty production can always be finished.
+A non-terminal whose every production needs itself again, directly or through
+other rules, matches no input at all. The usual cause is a missing base case:
+
+.. code-block:: text
+
+   list : list ',' ID ;          (needs "| ID")
+
+For the start symbol this is an error, since the parser could not accept any
+input. For any other non-terminal, CookCC warns at its first production and
+names the non-terminals that its productions need:
+
+.. code-block:: text
+
+   warning: list can never be finished: each of its rules needs list  (line 8)
+
+The productions that use such a non-terminal can never be used either, so the
+parser rejects every input that would need them. In the
+:doc:`extended grammar <extended-grammar>`, ``x*`` and ``x?`` can always be
+finished, while ``x+`` and a group need what they contain. With annotations,
+``javac`` shows the warning on the ``@Rule``.
+
 Table formats
 -------------
 

@@ -114,30 +114,30 @@ ${indent}cc_toState = cc_next[${state} + 1 + (${ch}<#if mask && !unicode> & 0xff
 <#elseif premul>
 ${indent}cc_toState = cc_next[${state} + cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>]];
 <#else>
-${indent}symbol = cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>];
+${indent}cc_symbol = cc_ecs[${ch}<#if mask && !unicode> & 0xff</#if>];
 	<#if !lexer.dfa.default?has_content>
-${indent}if (cc_check[symbol + cc_base[${state}]] == ${state})
-${indent}	cc_toState = cc_next[symbol + cc_base[${state}]];
+${indent}if (cc_check[cc_symbol + cc_base[${state}]] == ${state})
+${indent}	cc_toState = cc_next[cc_symbol + cc_base[${state}]];
 ${indent}else
 ${indent}	cc_toState = 0;
 	<#elseif !lexer.dfa.meta?has_content>
 ${indent}cc_toState = ${state};
-${indent}while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+${indent}while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 ${indent}{
 ${indent}	cc_toState = cc_default[cc_toState];
 ${indent}	if (cc_toState >= ${lexer.dfa.size})
-${indent}		symbol = 0;
+${indent}		cc_symbol = 0;
 ${indent}}
-${indent}cc_toState = cc_next[symbol + cc_base[cc_toState]];
+${indent}cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
 	<#else>
 ${indent}cc_toState = ${state};
-${indent}while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+${indent}while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 ${indent}{
 ${indent}	cc_toState = cc_default[cc_toState];
 ${indent}	if (cc_toState >= ${lexer.dfa.size})
-${indent}		symbol = cc_meta[symbol];
+${indent}		cc_symbol = cc_meta[cc_symbol];
 ${indent}}
-${indent}cc_toState = cc_next[symbol + cc_base[cc_toState]];
+${indent}cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
 	</#if>
 </#if>
 </#macro>
@@ -1725,7 +1725,7 @@ ${generated}
 	<#if lexer.dfa.meta?has_content>
 		char[] cc_meta = cc_lexer.meta;
 	</#if>
-		int symbol;
+		int cc_symbol;
 </#if>
 <#if premul>
 		// column 0 of each row is the accept value
@@ -1858,7 +1858,7 @@ ${generated}
 			_yyBuffer = new <#if unicode>char<#else>byte</#if>[_yyBufferSize + 2];
 		}
 <#if lexer.table == "compressed">
-		int symbol;
+		int cc_symbol;
 </#if>
 
 		cc_token:
@@ -2174,29 +2174,29 @@ ${generated}
 <#elseif lexer.table == "full">
 					cc_toState = cc_next[cc_matchedState][<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
 <#else>
-					int symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
+					int cc_symbol = cc_ecs[<#if lexer.lineMode>ch<#else>buffer[lookahead]</#if><#if !unicode> & 0xff</#if>];
 					cc_toState = cc_matchedState;
 	<#if !lexer.dfa.default?has_content>
-					if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
-						cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
+					if (cc_check[cc_symbol + cc_base[cc_matchedState]] == cc_matchedState)
+						cc_toState = cc_next[cc_symbol + cc_base[cc_matchedState]];
 					else
 						cc_toState = 0;
 	<#elseif !lexer.dfa.meta?has_content>
-					while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+					while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 					{
 						cc_toState = cc_default[cc_toState];
 						if (cc_toState >= ${lexer.dfa.size})
-							symbol = 0;
+							cc_symbol = 0;
 					}
-					cc_toState = cc_next[symbol + cc_base[cc_toState]];
+					cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
 	<#else>
-					while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+					while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 					{
 						cc_toState = cc_default[cc_toState];
 						if (cc_toState >= ${lexer.dfa.size})
-							symbol = cc_meta[symbol];
+							cc_symbol = cc_meta[cc_symbol];
 					}
-					cc_toState = cc_next[symbol + cc_base[cc_toState]];
+					cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
 	</#if>
 </#if>
 
@@ -2270,30 +2270,30 @@ ${generated}
 <#elseif lexer.table == "full">
 						cc_toState = cc_next[cc_matchedState][${lexer.eof}];
 <#elseif lexer.table == "compressed">
-						int symbol = cc_ecs[${lexer.eof}];
+						int cc_symbol = cc_ecs[${lexer.eof}];
 	<#if !lexer.dfa.default?has_content>
-						if (cc_check[symbol + cc_base[cc_matchedState]] == cc_matchedState)
-							cc_toState = cc_next[symbol + cc_base[cc_matchedState]];
+						if (cc_check[cc_symbol + cc_base[cc_matchedState]] == cc_matchedState)
+							cc_toState = cc_next[cc_symbol + cc_base[cc_matchedState]];
 						else
 							cc_toState = 0;
 	<#elseif !lexer.dfa.meta?has_content>
 						cc_toState = cc_matchedState;
-						while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+						while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 						{
 							cc_toState = cc_default[cc_toState];
 							if (cc_toState >= ${lexer.dfa.size})
-								symbol = 0;
+								cc_symbol = 0;
 						}
-						cc_toState = cc_next[symbol + cc_base[cc_toState]];
+						cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
 	<#else>
 						cc_toState = cc_matchedState;
-						while (cc_check[symbol + cc_base[cc_toState]] != cc_toState)
+						while (cc_check[cc_symbol + cc_base[cc_toState]] != cc_toState)
 						{
 							cc_toState = cc_default[cc_toState];
 							if (cc_toState >= ${lexer.dfa.size})
-								symbol = cc_meta[symbol];
+								cc_symbol = cc_meta[cc_symbol];
 						}
-						cc_toState = cc_next[symbol + cc_base[cc_toState]];
+						cc_toState = cc_next[cc_symbol + cc_base[cc_toState]];
 	</#if>
 
 </#if>

@@ -12,3 +12,6 @@ pushfirst.xcc	yyPushInput () before the first yyLex (), then yyPopInput ()
 setbol.xcc	setBOL () after yyPushInput (), and from yyWrap () after
 		yyPopInput (), decides whether ^ matches at the start of the
 		included file and after it (setbol.input, setbol.txt).
+eofpop.xcc	yyPopInput () in the <<EOF>> action: the last token of the included
+		file decides whether ^ matches after it (eofpop.input, eofpop.txt,
+		which ends with a new line, and eofpop2.txt, which does not).

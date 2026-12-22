@@ -113,6 +113,11 @@ Actions
   length before the call if you need the old one.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
+- An empty match, such as ``<<EOF>>`` or ``a*/b`` before a ``b``, does not change
+  whether ``^`` matches at the next token. Before, ``^`` did not match after most of
+  them. If your ``<<EOF>>`` action calls ``yyPopInput ()``, ``^`` now matches after an
+  included file that ends in ``\n``; call ``setBOL (false)`` after ``yyPopInput ()`` if
+  you do not want that.
 - ``setBOL (false)`` also works in the action of a token that ends in ``\n``. Before,
   it did nothing there.
 - With ``yywrap``, the lexer goes back through :ref:`pushed inputs

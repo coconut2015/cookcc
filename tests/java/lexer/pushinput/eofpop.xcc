@@ -1,0 +1,37 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<!--
+	yyPopInput () called from the <<EOF>> action.  After it, the last token of
+	the included file decides whether ^ matches.
+-->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern><![CDATA["<"[^>\n]+">"]]></pattern>
+			<action>yyPushInput (open (yyText ().substring (1, yyLength () - 1)));</action>
+		</rule>
+		<rule>
+			<pattern>^#[a-z]+</pattern>
+			<action>System.out.println ("line start: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>#[a-z]+</pattern>
+			<action>System.out.println ("in a line: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>
+				if (yyInputStackSize () == 0)
+				{
+					return 0;
+				}
+				getInput ().close ();
+				yyPopInput ();
+			</action>
+		</rule>
+	</lexer>
+</cookcc>

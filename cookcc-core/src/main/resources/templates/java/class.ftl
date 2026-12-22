@@ -441,7 +441,7 @@ ${generated}
 
 <#if parser.recovery>
 	// flag that indicates error
-	private boolean m_yyInError;
+	private boolean _yyInError;
 	// the token that the last error token was shifted for, the smallest number of
 	// states when that was done, and the states it was done in since then
 	private YYParserState m_yyFailedToken;
@@ -1656,7 +1656,7 @@ ${generated}
 		m_yyArgStart = 0;
 		_yyValue = null;
 <#if parser.recovery>
-		m_yyInError = false;
+		_yyInError = false;
 		m_yyFailedToken = null;
 </#if>
 </#if>
@@ -2702,7 +2702,7 @@ ${generated}
 			{
 <#if parser.recovery>
 				// error
-				if (m_yyInError)
+				if (_yyInError)
 				{
 					// first check if the error is at the lookahead
 					if (yyCh == 1)
@@ -2750,7 +2750,7 @@ ${generated}
 <#else>
 					m_yyLookaheadStack.add (new YYParserState (1, _yyValue));
 </#if>
-					m_yyInError = true;
+					_yyInError = true;
 					continue;
 				}
 <#else>
@@ -2758,7 +2758,7 @@ ${generated}
 </#if>
 			}
 <#if parser.recovery>
-			m_yyInError = false;
+			_yyInError = false;
 </#if>
 			// now the reduce action
 			int yyRuleState = -yyToState;
@@ -3067,7 +3067,7 @@ ${generated}
 	 */
 	protected void yyClearError ()
 	{
-		m_yyInError = false;
+		_yyInError = false;
 	}
 
 	/**

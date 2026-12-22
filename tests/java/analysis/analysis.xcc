@@ -61,7 +61,7 @@
 				{
 					System.out.println ("adding missing ';'");
 				}
-				yyClearError ();
+				_yyInError = false;
 			</action>
 
 			<rhs>';'</rhs>

@@ -113,6 +113,9 @@ Actions
   length before the call if you need the old one.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
+- ``^`` also matches at the beginning of a line if reading the input threw an
+  exception there, such as a timeout, and ``yyLex ()`` was called again. Before, it
+  did not match.
 - An empty match, such as ``<<EOF>>`` or ``a*/b`` before a ``b``, does not change
   whether ``^`` matches at the next token. Before, ``^`` did not match after most of
   them. If your ``<<EOF>>`` action calls ``yyPopInput ()``, ``^`` now matches after an

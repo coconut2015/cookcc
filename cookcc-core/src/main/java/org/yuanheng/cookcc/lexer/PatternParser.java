@@ -90,7 +90,10 @@ class PatternParser extends PatternScanner
 	/** The number of shortcuts that were expanded for this pattern. */
 	private int m_expansions;
 
-	/** Where the current token starts in the pattern, in chars. */
+	/**
+	 * Where the current token starts in the pattern, in chars.  For a token
+	 * in the text of a shortcut, it is where the pattern names the shortcut.
+	 */
 	private int m_tokenStart;
 	/** Where the current token ends in the pattern, in chars. */
 	private int m_tokenEnd;
@@ -98,6 +101,8 @@ class PatternParser extends PatternScanner
 	private int m_cclStart;
 	/** Where the outermost shortcut being expanded is named in the pattern. */
 	private int m_shortcutStart;
+	/** The number of chars left to read in the text of shortcuts. */
+	private int m_shortcutLeft;
 
 	public PatternParser (Lexer lexer, CCL ccl)
 	{
@@ -159,15 +164,19 @@ class PatternParser extends PatternScanner
 	/**
 	 * Notes where the token just matched is in the pattern.  Each lexer
 	 * action calls it first.  The text of a shortcut being expanded is not
-	 * part of the pattern, so its tokens are not counted.
+	 * part of the pattern, so it is not counted.  The input stack does not
+	 * tell where that text ends: the scanner can leave it while it matches
+	 * the last token.
 	 */
 	private void mark ()
 	{
-		if (yyInputStackSize () == 0)
-		{
-			m_tokenStart = m_tokenEnd;
-			m_tokenEnd += yyLength ();
-		}
+		int length = yyLength ();
+		m_tokenStart = m_shortcutLeft > 0 ? m_shortcutStart : m_tokenEnd;
+		// a token can start in a shortcut and end in the pattern, such as
+		// the text of a character class that the shortcut does not close
+		int inShortcut = Math.min (m_shortcutLeft, length);
+		m_shortcutLeft -= inShortcut;
+		m_tokenEnd += length - inShortcut;
 	}
 
 	/**
@@ -180,10 +189,6 @@ class PatternParser extends PatternScanner
 	 */
 	int getErrorOffset ()
 	{
-		if (yyInputStackSize () > 0)
-		{
-			return m_shortcutStart;
-		}
 		if (m_cclBuffer != null && m_cclBuffer.length () > 0)
 		{
 			return m_cclStart;
@@ -236,6 +241,7 @@ class PatternParser extends PatternScanner
 		m_expansions = 0;
 		m_tokenStart = 0;
 		m_tokenEnd = 0;
+		m_shortcutLeft = 0;
 		if (m_cclBuffer != null)
 		{
 			m_cclBuffer.setLength (0);
@@ -580,16 +586,13 @@ class PatternParser extends PatternScanner
 		// practice.
 		if (++m_expansions > MAX_EXPANSIONS)
 		{
-			// outside shortcuts, where it is in the pattern is not known any more
-			m_tokenStart = -1;
 			throw new LexerException (m_lineNumber, m_input, "Shortcut " + name + " refers to itself, or is used too many times");
 		}
-		if (m_shortcuts.isEmpty ())
-		{
-			m_shortcutStart = m_tokenStart;
-		}
 		m_shortcuts.add (name);
-		yyPushInput (new StringReader ("(" + shortcut.getPattern () + ")"));
+		m_shortcutStart = m_tokenStart;
+		String text = "(" + shortcut.getPattern () + ")";
+		m_shortcutLeft += text.length ();
+		yyPushInput (new StringReader (text));
 	}
 
 	@Lex (pattern = "'{'{ws}*([0-9]+){ws}*'}'", token = "REPEAT")

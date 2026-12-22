@@ -266,6 +266,58 @@ public class XtxTest
             "<lexer><shortcut name=\"a\">x</shortcut><shortcut name=\"b\">{a}{b}</shortcut>")));
         Assertions.assertTrue (xtx.contains ("Shortcut b refers to itself."), xtx);
         Assertions.assertEquals ("1", firstMessage (xtx, "error").getAttribute ("offset"), xtx);
+
+        // the limit is 10000, also without shortcuts in shortcuts
+        StringBuilder pattern = new StringBuilder ();
+        for (int i = 0; i <= 10000; ++i)
+        {
+            pattern.append ("{a}");
+        }
+        xtx = xtx (writeFile ("many.xcc", lexerGrammar (pattern.toString ()).replace ("<lexer>", "<lexer><shortcut name=\"a\">x</shortcut>")));
+        Assertions.assertTrue (xtx.contains ("Shortcut a refers to itself, or is used too many times"), xtx);
+        Assertions.assertEquals ("30000", firstMessage (xtx, "error").getAttribute ("offset"), xtx);
+    }
+
+    /**
+     * The text of a shortcut does not count in the position of an error after
+     * it, also when one token has text of both.
+     */
+    @Test
+    public void testErrorOffsetAfterShortcut () throws Exception
+    {
+        String shortcuts = "<lexer>" +
+            "<shortcut name=\"a\">x</shortcut>" +
+            "<shortcut name=\"long\">[a-z]+(foo|bar)*</shortcut>" +
+            "<shortcut name=\"n\">{a}{long}{a}</shortcut>" +
+            "<shortcut name=\"quote\">'</shortcut>" +
+            "<shortcut name=\"set\">[a</shortcut>" +
+            "<shortcut name=\"bad\">x{2,1}</shortcut>" +
+            "<shortcut name=\"nbad\">{a}{bad}</shortcut>";
+        String[][] cases =
+        {
+            { "{a}{2,1}", "3" },
+            { "{a}{a}{2,1}", "6" },
+            { "z{a}b{2,1}", "5" },
+            { "{long}{2,1}", "6" },
+            { "{n}{n}{2,1}", "6" },
+            { "{a}{a}y[b", "7" },
+            { "{a}(", "4" },
+            { "{a}{nosuch}", "3" },
+            // in the text of a shortcut
+            { "{a}z{bad}", "4" },
+            { "{n}{nbad}{a}", "3" },
+            // the quote that starts in the shortcut ends in the pattern
+            { "{quote}ab')c{2,1}", "12" },
+            { "{quote}ab", "9" },
+            // the character class starts in the shortcut
+            { "{a}{set}b])c{2,1}", "12" },
+            { "{a}{set}b", "3" },
+        };
+        for (String[] c : cases)
+        {
+            String xtx = xtx (writeFile ("after.xcc", lexerGrammar (c[0]).replace ("<lexer>", shortcuts)));
+            Assertions.assertEquals (c[1], firstMessage (xtx, "error").getAttribute ("offset"), c[0]);
+        }
     }
 
     private String parserGrammar (String rhs)

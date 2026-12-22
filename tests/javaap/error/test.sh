@@ -62,6 +62,8 @@ cp Parser.java.orig Parser.java
 
 # the error is on the second @Lex inside @Lexs, so javac points at line 13
 apt_error BadLexer.java "BadLexer.java:13: error: Error on line 13: pattern: [a-, Unexpected end of input."
+# a lexer with too many states, reported at the largest pattern of the last state
+apt_error BadTooManyStates.java "BadTooManyStates.java:11: error: Error on line 11: pattern: x{500}{500}, the lexer has more than 65536 states, and this is the largest pattern in the last state.  Use simpler patterns, for example with smaller repeat counts."
 # the same error with stacked @Lex annotations, which javac packs into @Lexs
 apt_error BadStacked.java "BadStacked.java:12: error: Error on line 12: pattern: [a-, Unexpected end of input."
 apt_error BadArgs.java "BadArgs.java:10: error: Method parseS(java.lang.Object) does not have the same number of arguments (2 vs 1) as specified."

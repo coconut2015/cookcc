@@ -220,7 +220,8 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
   outside the rule, so the entry had no effect. Take the token out of the list, or
   out of the rule.
 
-- a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns.
+- a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns;
+  the error names the pattern. See :ref:`lexer-state-limit`.
 - the ``full`` lexer table for a Unicode lexer in Java code, from ``-unicode`` with
   ``-lexertable full``, from ``<lexer table="full">`` in a Unicode grammar, or from
   ``@CookCCOption (unicode = true, lexerTable = "full")``. 0.4.3 wrote megabytes of

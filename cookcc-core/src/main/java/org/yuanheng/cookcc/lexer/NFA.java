@@ -53,6 +53,10 @@ class NFA implements Comparable<NFA>
 
     final int id;
 
+    // the end of the next chain, once last () has found it.  The chain does
+    // not change after the NFA is built.
+    private NFA m_last;
+
     NFA (NFAFactory factory)
     {
         id = factory.incNFACounter ();
@@ -88,12 +92,26 @@ class NFA implements Comparable<NFA>
         return next == null;
     }
 
+    /**
+     * Gets the end of the chain of {@code next} states.  The result is kept
+     * in each state on the way, so that walking a long pattern from each of
+     * its states takes linear time rather than quadratic.
+     *
+     * @return  the last state.
+     */
     public NFA last ()
     {
         NFA n = this;
-        while (n.next != null)
+        while (n.next != null && n.m_last == null)
+        {
             n = n.next;
-        return n;
+        }
+        NFA end = n.m_last != null ? n.m_last : n;
+        for (NFA p = this; p != n; p = p.next)
+        {
+            p.m_last = end;
+        }
+        return end;
     }
 
     /**

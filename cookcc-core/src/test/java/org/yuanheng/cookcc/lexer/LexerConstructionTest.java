@@ -20,6 +20,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.time.Duration;
 import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
@@ -351,7 +352,45 @@ public class LexerConstructionTest
         }
         Assertions.assertEquals (size - 1, max);
 
-        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> build ("[ab]*a[ab]{15}", ".|\\n"));
-        Assertions.assertTrue (ex.getMessage ().startsWith ("The lexer has more than 65536 states."), ex.getMessage ());
+        LexerException ex = Assertions.assertThrows (LexerException.class, () -> build ("[ab]*a[ab]{15}", ".|\\n"));
+        Assertions.assertEquals ("Error on line 5: pattern: [ab]*a[ab]{15}, the lexer has more than 65536 states, and this is the largest" +
+                                 " pattern in the last state.  Use simpler patterns, for example with smaller repeat counts.", ex.toString ());
+    }
+
+    /**
+     * A pattern far beyond the limit fails quickly and is named in the error.
+     * Building the states of one long pattern used to take quadratic time:
+     * about a minute for a{500}{500}.
+     */
+    @Test
+    public void testTooManyStatesNamesPattern () throws Exception
+    {
+        String end = ", the lexer has more than 65536 states, and this is the largest pattern in the last state." +
+                     "  Use simpler patterns, for example with smaller repeat counts.";
+        // the rules are on lines 5 and 6
+        LexerException ex = Assertions.assertTimeoutPreemptively (Duration.ofSeconds (30), () ->
+            Assertions.assertThrows (LexerException.class, () -> build ("x", "a{500}{500}")));
+        Assertions.assertEquals ("Error on line 6: pattern: a{500}{500}" + end, ex.toString ());
+
+        // patterns that share their states: the largest one, whatever the order
+        ex = Assertions.assertThrows (LexerException.class, () -> build ("a{70000}", "x", "a{70000}b"));
+        Assertions.assertEquals ("Error on line 7: pattern: a{70000}b" + end, ex.toString ());
+        ex = Assertions.assertThrows (LexerException.class, () -> build ("a{70000}b", "[a-z]+", "a{70000}"));
+        Assertions.assertEquals ("Error on line 5: pattern: a{70000}b" + end, ex.toString ());
+
+        // a long pattern is cut
+        ex = Assertions.assertThrows (LexerException.class, () -> build ("a{70000}0123456789012345678901234567890123456789012345678901234567890123456789"));
+        Assertions.assertEquals ("Error on line 5: pattern: a{70000}0123456789012345678901234567890123456789012345678901..." + end,
+                                 ex.toString ());
+    }
+
+    /**
+     * A long pattern just under the limit still works, and quickly.
+     */
+    @Test
+    public void testLongPatternUnderLimit () throws Exception
+    {
+        Lexer lexer = Assertions.assertTimeoutPreemptively (Duration.ofSeconds (30), () -> build ("a{60000}", ".|\\n"));
+        Assertions.assertTrue (lexer.getDFA ().size () > 60000, "" + lexer.getDFA ().size ());
     }
 }

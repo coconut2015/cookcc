@@ -16,8 +16,6 @@
 package freemarker.core;
 
 import java.util.ArrayList;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import freemarker.ext.beans.StringModel;
 import freemarker.template.TemplateException;
@@ -33,7 +31,8 @@ import freemarker.template.TemplateModel;
  * Elements at even indexes are code; elements at odd indexes are the value
  * references with the <code>$</code> removed: <code>"$"</code> for
  * <code>$$</code>, or the position (<code>"1"</code>, <code>"2"</code>, ...)
- * for <code>$1</code>, <code>$2</code>, ....  See {@link #parseActionCode}.
+ * for <code>$1</code>, <code>$2</code>, ....  Those in literals and comments are
+ * code.  See {@link #parseActionCode}.
  * <p>
  * The target must be a beans-wrapped string.
  *
@@ -60,7 +59,8 @@ public class ActionCodeBI extends BuiltIn
     /**
      * A very simple utility function that splits user action code based on
      * $$ and $[0-9]+ deliminators.  This is useful for substitution purposes
-     * in the generated code.
+     * in the generated code.  Those in string and character literals and in
+     * comments stay part of the code, as in bison.
      * <p>
      * The reason why the parser didn't do this step automatically is to allow
      * customizable deliminator patterns.
@@ -71,7 +71,7 @@ public class ActionCodeBI extends BuiltIn
      * <p>
      * would return {"abc", "$", "def", "1", "hij"}.
      * <p>
-     * This piece code was written by gloomyturkey on mitbbs.
+     * The first version was written by gloomyturkey on mitbbs.
      *
      * @param   input
      *          the user action code.
@@ -79,33 +79,104 @@ public class ActionCodeBI extends BuiltIn
      */
     public static String[] parseActionCode (String input)
     {
-        ArrayList<String> spliter = new ArrayList<String> ();
-        ArrayList<String> content = new ArrayList<String> ();
-        Pattern pattern = Pattern.compile ("([$][0-9]+|[$][$])");
-        Matcher matcher = pattern.matcher (input);
-        int index = 0;
-        while (matcher.find ())
+        ArrayList<String> list = new ArrayList<String> ();
+        int length = input.length ();
+        int start = 0;
+        int i = 0;
+        while (i < length)
         {
-            int start = matcher.start ();
-            int end = matcher.end ();
-            if (start >= index)
+            int end = skipText (input, i);
+            if (end > i)
             {
-                content.add (input.substring (index, start));
+                i = end;
+                continue;
             }
-            // a number that starts with 0 would be octal in the generated code
-            spliter.add (input.substring (start + 1, end).replaceFirst ("^0+(?=[0-9])", ""));
-            index = end;
+            if (input.charAt (i) == '$' && i + 1 < length)
+            {
+                end = i + 1;
+                if (input.charAt (end) == '$')
+                {
+                    ++end;
+                }
+                else
+                {
+                    while (end < length && isDigit (input.charAt (end)))
+                    {
+                        ++end;
+                    }
+                }
+                if (end > i + 1)
+                {
+                    list.add (input.substring (start, i));
+                    // a number that starts with 0 would be octal in the generated code
+                    list.add (input.substring (i + 1, end).replaceFirst ("^0+(?=[0-9])", ""));
+                    start = end;
+                    i = end;
+                    continue;
+                }
+            }
+            ++i;
         }
-        if (index < input.length ())
-            content.add (input.substring (index));
-        String[] ret = new String[spliter.size () + content.size ()];
-        for (int i = 0; i < ret.length; ++i)
+        if (start < length)
         {
-            if ((i % 2) == 0)
-                ret[i] = content.get (i / 2);
-            else
-                ret[i] = spliter.get (i / 2);
+            list.add (input.substring (start));
         }
-        return ret;
+        return list.toArray (new String[list.size ()]);
+    }
+
+    private static boolean isDigit (char ch)
+    {
+        return ch >= '0' && ch <= '9';
+    }
+
+    /**
+     * Finds the end of a string literal, a character literal or a comment.
+     *
+     * @param   input
+     *          the action code.
+     * @param   start
+     *          where the literal or comment could start.
+     * @return  the position after it, or start if there is none.  A literal
+     *          that does not end on its line and a comment that does not end
+     *          are none.
+     */
+    private static int skipText (String input, int start)
+    {
+        char quote = input.charAt (start);
+        if (quote == '/')
+        {
+            if (input.startsWith ("//", start))
+            {
+                int end = input.indexOf ('\n', start);
+                return end < 0 ? input.length () : end;
+            }
+            if (input.startsWith ("/*", start))
+            {
+                int end = input.indexOf ("*/", start + 2);
+                return end < 0 ? start : end + 2;
+            }
+            return start;
+        }
+        if (quote != '"' && quote != '\'')
+        {
+            return start;
+        }
+        for (int i = start + 1; i < input.length (); ++i)
+        {
+            char ch = input.charAt (i);
+            if (ch == quote)
+            {
+                return i + 1;
+            }
+            if (ch == '\n')
+            {
+                break;
+            }
+            if (ch == '\\')
+            {
+                ++i;
+            }
+        }
+        return start;
     }
 }

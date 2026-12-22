@@ -50,7 +50,8 @@ lexer action that returns the token. A non-terminal's value is set by the
 action of the production that produced it: with ``$$`` in XML and yacc input,
 or with the method's return value for Java annotations. The values of the
 right-hand side symbols are ``$1``, ``$2``, ... or the method parameters
-listed in ``args``.
+listed in ``args``. In string literals, character literals and comments, ``$$``
+and ``$1`` are plain text, so write ``"value " + $1``, not ``"value $1"``.
 
 .. _parser-positions:
 

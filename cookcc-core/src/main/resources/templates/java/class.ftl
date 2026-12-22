@@ -1297,11 +1297,16 @@ ${generated}
 	}
 
 	/**
-	 * Print the current string token to the standard output.
+	 * Print the current string token to the standard output.  Nothing is
+	 * printed if the token is empty.
 	 */
 	public void echo ()
 	{
-		System.out.print (yyText ());
+		String text = yyText ();
+		if (text != null)
+		{
+			System.out.print (text);
+		}
 	}
 
 	/**

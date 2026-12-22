@@ -72,6 +72,10 @@ public class YaccParser extends YaccLexer
 	private long m_ignoreLineNum;
 	private String m_captureList;
 	private long m_captureLineNum;
+	// the line of the last type tag such as <Integer>, for the type declaration
+	// that uses it.  A tag is on one line, and the rule that uses it is reduced
+	// before the next tag is read.
+	private long m_typeLineNum;
 
 	private YaccParser ()
 	{
@@ -350,6 +354,7 @@ public class YaccParser extends YaccLexer
 	{
 		String type = m_currentBuffer.toString ();
 		m_currentBuffer = null;
+		m_typeLineNum = m_lineNum;
 		begin ("INITIAL");
 		return type;
 	}
@@ -515,6 +520,7 @@ public class YaccParser extends YaccLexer
 			TypeDoc typeDoc = new TypeDoc ();
 			typeDoc.setFormat ("((" + dataType + "){0})");
 			typeDoc.setSymbols (tokenList);
+			typeDoc.setLineNumber (m_typeLineNum);
 			m_parser.addType (typeDoc);
 		}
 	}
@@ -531,6 +537,7 @@ public class YaccParser extends YaccLexer
 		TypeDoc typeDoc = new TypeDoc ();
 		typeDoc.setFormat ("((" + dataType + "){0})");
 		typeDoc.setSymbols (list);
+		typeDoc.setLineNumber (m_typeLineNum);
 		m_parser.addType (typeDoc);
 	}
 

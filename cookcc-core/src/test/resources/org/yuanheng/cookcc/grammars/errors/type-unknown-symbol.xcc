@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 6: exprr has a type, but it is not a token or a rule. -->
+<cookcc>
+	<tokens>NUM</tokens>
+	<parser>
+		<type format="((Integer){0})">NUM exprr</type>
+		<grammar rule="expr">
+			<rhs>NUM</rhs>
+		</grammar>
+	</parser>
+</cookcc>

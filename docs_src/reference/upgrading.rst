@@ -229,6 +229,14 @@ These mistakes were ignored or only gave a warning, and now stop CookCC:
   See :doc:`table-formats`.
 - ``%start`` given more than once in a yacc file. The last one was used, without a
   message. Keep only the ``%start`` you want.
+- a name in ``<type>`` or ``%type`` that is not a token or a rule, such as a
+  misspelled rule name. It was skipped, so the rule's values had no cast and
+  ``javac`` failed on the generated code, or the value stayed an ``Object``.
+  Correct the name, or remove it if the rule no longer exists.
+- one symbol with two different types, from two ``<type>`` elements or from
+  ``%token <T>``, ``%left <T>`` and the like together with ``%type``. The last
+  type was used, without a message. Keep only the right one. The same type
+  given twice is still allowed.
 
 An error in a list of tokens, such as an unknown escape, is reported as well;
 before, the tokens of the list were lost without a message.

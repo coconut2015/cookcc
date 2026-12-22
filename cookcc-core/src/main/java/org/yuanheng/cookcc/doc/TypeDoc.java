@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,7 @@ public class TypeDoc extends TreeDoc
 {
     private MessageFormat m_format;
     private String[] m_symbols;
+    private long m_lineNumber;
 
     public TypeDoc ()
     {
@@ -50,5 +51,26 @@ public class TypeDoc extends TreeDoc
     public String[] getSymbols ()
     {
         return m_symbols;
+    }
+
+    /**
+     * Gets the line number of the type declaration, for error messages.
+     *
+     * @return  the line number, or 0 if it is not known.
+     */
+    public long getLineNumber ()
+    {
+        return m_lineNumber;
+    }
+
+    /**
+     * Sets the line number of the type declaration.
+     *
+     * @param   lineNumber
+     *          the line number.
+     */
+    public void setLineNumber (long lineNumber)
+    {
+        m_lineNumber = lineNumber;
     }
 }

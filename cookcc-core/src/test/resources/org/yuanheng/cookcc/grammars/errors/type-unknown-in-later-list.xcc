@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: ParserException: Error on line 9: B has a type, but it is not a token or a rule. -->
+<cookcc>
+	<tokens>A</tokens>
+	<parser>
+		<type format="((Integer){0})">A</type>
+		<!-- the unknown name is last, after a known one, in a list split
+		     over two lines; the line is that of the element -->
+		<type format="((String){0})">expr,
+			B</type>
+		<grammar rule="expr">
+			<rhs>A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

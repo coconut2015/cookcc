@@ -522,10 +522,12 @@ ${generated}
 	private boolean _yyBOLSet;
 	// whether setBOL () was called, so that a call from yyWrap () is noticed
 	private boolean _yyBOLCalled;
-	// whether yyWrap () called setBOL () for the first token after the switch,
-	// and the value it gave
-	private boolean _yyWrapBOLSet;
-	private boolean _yyWrapBOL;
+	<#if lexer.yywrap>
+	// the setBOL () calls in yyWrap (): the index in _yyBuffer of the first
+	// character after the switch, which can come after characters that are still
+	// to be matched, and the value for the token that starts there
+	private final java.util.TreeMap<Integer, Boolean> _yyWrapBOLs = new java.util.TreeMap<Integer, Boolean> ();
+	</#if>
 </#if>
 <#if lexer.lineMode>
 	private int _yyLineNumber = 1;
@@ -648,6 +650,17 @@ ${generated}
 		_yyNextInput = new YYPosition (name);
 </#if>
 
+<#if lexer.bol && lexer.yywrap>
+		java.util.TreeMap<Integer, Boolean> wrapBOLs = yyCutWrapBOLs ();
+		Boolean wrapBOL = _yyWrapBOLs.remove (0);
+		if (wrapBOL != null)
+		{
+			// the new input comes before the place that was just reached
+			wrapBOLs.put (0, wrapBOL);
+		}
+		states[3] = wrapBOLs;
+</#if>
+
 		if (_yyInputStack == null)
 			_yyInputStack = new Stack<Object[]> ();
 		_yyInputStack.push (states);
@@ -686,6 +699,10 @@ ${generated}
 			_yyBuffer = new char[_yyBufferSize<#if lexer.eob> + 2</#if>];
 		}
 		int curLen = _yyBufferEnd - _yyMatchStart;
+<#if lexer.bol && lexer.yywrap>
+		yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+		yyAddWrapBOLs ((java.util.TreeMap<?, ?>)states[3], curLen);
+</#if>
 
 <#if lexer.eob>
 		// keep two elements for the end-of-buffer sentinels
@@ -812,6 +829,17 @@ ${generated}
 		_yyNextInput = new YYPosition (name);
 </#if>
 
+<#if lexer.bol && lexer.yywrap>
+		java.util.TreeMap<Integer, Boolean> wrapBOLs = yyCutWrapBOLs ();
+		Boolean wrapBOL = _yyWrapBOLs.remove (0);
+		if (wrapBOL != null)
+		{
+			// the new input comes before the place that was just reached
+			wrapBOLs.put (0, wrapBOL);
+		}
+		states[3] = wrapBOLs;
+</#if>
+
 		if (_yyInputStack == null)
 			_yyInputStack = new Stack<Object[]> ();
 		_yyInputStack.push (states);
@@ -851,6 +879,10 @@ ${generated}
 			_yyBuffer = new byte[_yyBufferSize<#if lexer.eob> + 2</#if>];
 		}
 		int curLen = _yyBufferEnd - _yyMatchStart;
+<#if lexer.bol && lexer.yywrap>
+		yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+		yyAddWrapBOLs ((java.util.TreeMap<?, ?>)states[3], curLen);
+</#if>
 
 <#if lexer.eob>
 		// keep two elements for the end-of-buffer sentinels
@@ -1394,6 +1426,15 @@ ${generated}
 		_yyDroppedLines = 0;
 	</#if>
 <#if lexer.bol>
+	<#if lexer.yywrap>
+		// The switch comes after a token that ends there, so yyWrap () decides.
+		// For a token that goes on after it, a setBOL () call in the action does.
+		java.util.Map.Entry<Integer, Boolean> wrapBOL = yyReachWrapBOL ();
+		if (wrapBOL != null && (!_yyBOLSet || wrapBOL.getKey () == _yyMatchStart))
+		{
+			_yyIsNextBOL = wrapBOL.getValue ();
+		}
+	</#if>
 		_yyBOLSet = false;
 </#if>
 		_yyTokenUnchecked = false;
@@ -1428,6 +1469,9 @@ ${generated}
 	</#if>
 		if (_yyMatchStart > 0)
 		{
+<#if lexer.bol && lexer.yywrap>
+			yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+</#if>
 			if (_yyBufferEnd > _yyMatchStart)
 			{
 				System.arraycopy (_yyBuffer, _yyMatchStart, _yyBuffer, 0, _yyBufferEnd - _yyMatchStart);
@@ -1484,18 +1528,25 @@ ${generated}
 
 <#if lexer.yywrap>
 	// Calls yyWrap ().  A setBOL () call in it is for the first token after the
-	// switch, which may come after the token that is being matched.
+	// switch, which may come after the token that is being matched and others.
 	private boolean yyCallWrap () throws IOException
 	{
 <#if lexer.bol>
 		boolean nextBOL = _yyIsNextBOL;
 		boolean bolSet = _yyBOLSet;
+		int end = _yyBufferEnd;
+		Boolean wrapBOL = _yyWrapBOLs.remove (end);
 		_yyBOLCalled = false;
 		boolean done = yyWrap ();
 		if (_yyBOLCalled)
 		{
-			_yyWrapBOLSet = true;
-			_yyWrapBOL = _yyIsNextBOL;
+			wrapBOL = _yyIsNextBOL;
+		}
+		// yyPopInput () may have brought back the one of an input that ends
+		// here too, which comes later
+		if (wrapBOL != null && !_yyWrapBOLs.containsKey (end))
+		{
+			_yyWrapBOLs.put (end, wrapBOL);
 		}
 		_yyIsNextBOL = nextBOL;
 		_yyBOLSet = bolSet;
@@ -1505,6 +1556,48 @@ ${generated}
 </#if>
 	}
 
+<#if lexer.bol>
+	// Removes the setBOL () calls in yyWrap () for places that the lexer has
+	// reached, and returns the last one, or null if there is none.
+	private java.util.Map.Entry<Integer, Boolean> yyReachWrapBOL ()
+	{
+		java.util.Map.Entry<Integer, Boolean> last = null;
+		while (!_yyWrapBOLs.isEmpty () && _yyWrapBOLs.firstKey () <= _yyMatchStart)
+		{
+			last = _yyWrapBOLs.pollFirstEntry ();
+		}
+		return last;
+	}
+
+	// Called before the characters in the buffer move or go away.  Removes the
+	// setBOL () calls in yyWrap () for places not reached yet, and returns them
+	// with the distance from _yyMatchStart.  The last one that was reached
+	// stays, for yyCheckNewLine ().
+	private java.util.TreeMap<Integer, Boolean> yyCutWrapBOLs ()
+	{
+		java.util.TreeMap<Integer, Boolean> rest = new java.util.TreeMap<Integer, Boolean> ();
+		java.util.Map.Entry<Integer, Boolean> last = yyReachWrapBOL ();
+		for (java.util.Map.Entry<Integer, Boolean> entry : _yyWrapBOLs.entrySet ())
+		{
+			rest.put (entry.getKey () - _yyMatchStart, entry.getValue ());
+		}
+		_yyWrapBOLs.clear ();
+		if (last != null)
+		{
+			_yyWrapBOLs.put (last.getKey () - _yyMatchStart, last.getValue ());
+		}
+		return rest;
+	}
+
+	private void yyAddWrapBOLs (java.util.TreeMap<?, ?> places, int distance)
+	{
+		for (java.util.Map.Entry<?, ?> entry : places.entrySet ())
+		{
+			_yyWrapBOLs.put ((Integer)entry.getKey () + distance, (Boolean)entry.getValue ());
+		}
+	}
+
+</#if>
 </#if>
 	/**
 	 * Reset the internal buffer.
@@ -1528,6 +1621,9 @@ ${generated}
 		yyEndToken ();
 		yyAdvance (_yyMatchStart, _yyBufferEnd, true);
 		yyEnterInputs (_yyBufferEnd - _yyMatchStart);
+</#if>
+<#if lexer.bol && lexer.yywrap>
+		yyCutWrapBOLs ();
 </#if>
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
@@ -1556,6 +1652,9 @@ ${generated}
 </#if>
 <#if lexer.position>
 		yyEndToken ();
+</#if>
+<#if lexer.bol && lexer.yywrap>
+		yyCutWrapBOLs ();
 </#if>
 		_yyBufferSize = bufferSize;
 		_yyMatchStart = 0;
@@ -1636,7 +1735,9 @@ ${generated}
 		_yyIsNextBOL = true;
 		_yyBOL = true;
 		_yyBOLSet = false;
-		_yyWrapBOLSet = false;
+	<#if lexer.yywrap>
+		_yyWrapBOLs.clear ();
+	</#if>
 </#if>
 <#if lexer.lineMode>
 		_yyLineNumber = 1;
@@ -1932,16 +2033,6 @@ ${generated}
 <#if lexer.bol || lexer.lineMode>
 				_yyTokenUnchecked = true;
 </#if>
-<#if lexer.bol && lexer.yywrap>
-				if (_yyWrapBOLSet)
-				{
-					// yyWrap () was called while this token was matched, so its
-					// setBOL () is for the next token
-					_yyIsNextBOL = _yyWrapBOL;
-					_yyBOLSet = true;
-					_yyWrapBOLSet = false;
-				}
-</#if>
 <#if lexer.position>
 				yyStartToken ();
 				_yyTokenOpen = true;
@@ -1967,11 +2058,13 @@ ${generated}
 							// keep the BOL status of this token, unless yyWrap ()
 							// set it for this token, which has no characters yet
 							_yyIsNextBOL = _yyBOL;
-							if (_yyWrapBOLSet && matchedLength == 1)
+	<#if lexer.yywrap>
+							java.util.Map.Entry<Integer, Boolean> cc_wrapBOL = yyReachWrapBOL ();
+							if (cc_wrapBOL != null)
 							{
-								_yyIsNextBOL = _yyWrapBOL;
-								_yyWrapBOLSet = false;
+								_yyIsNextBOL = cc_wrapBOL.getValue ();
 							}
+	</#if>
 </#if>
 							continue cc_token;
 						}
@@ -2181,12 +2274,12 @@ ${generated}
 					internalBufferEnd = _yyBufferEnd;
 					lookahead = _yyMatchStart + lookPos;
 <#if lexer.bol && lexer.yywrap>
-					if (_yyWrapBOLSet && lookPos == 0)
+					java.util.Map.Entry<Integer, Boolean> cc_wrapBOL = yyReachWrapBOL ();
+					if (cc_wrapBOL != null)
 					{
 						// yyWrap () set the BOL status of this token, which has
 						// no characters yet
-						_yyBOL = _yyWrapBOL;
-						_yyWrapBOLSet = false;
+						_yyBOL = cc_wrapBOL.getValue ();
 	<#if lexer.bolStates>
 						cc_matchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
 		<#if lexer.backup>
@@ -2260,16 +2353,6 @@ ${generated}
 
 <#if lexer.bol || lexer.lineMode>
 			_yyTokenUnchecked = true;
-</#if>
-<#if lexer.bol && lexer.yywrap>
-			if (_yyWrapBOLSet)
-			{
-				// yyWrap () was called while this token was matched, so its
-				// setBOL () is for the next token
-				_yyIsNextBOL = _yyWrapBOL;
-				_yyBOLSet = true;
-				_yyWrapBOLSet = false;
-			}
 </#if>
 <#if lexer.position>
 			yyStartToken ();

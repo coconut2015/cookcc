@@ -5,7 +5,8 @@
 	yyPopInput ().  "<mode file>" includes the file and makes ^ match at its
 	start.  At the end of the file, yyWrap () calls setBOL (false) for "mid",
 	so that the rest of the line follows, setBOL (true) for "nl", and nothing
-	for "keep", where the last token of the file decides.
+	for "keep", where the last token of the file decides.  A number looks past
+	the end of setbol2.txt and leaves the text after it.
 -->
 <cookcc>
 	<lexer yywrap="true">
@@ -26,6 +27,10 @@
 		<rule>
 			<pattern>#[a-z]+</pattern>
 			<action>System.out.println ("in a line: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]+(#[a-z]+;)?</pattern>
+			<action>System.out.println ("number: " + yyText ());</action>
 		</rule>
 		<rule>
 			<pattern>.|\n</pattern>

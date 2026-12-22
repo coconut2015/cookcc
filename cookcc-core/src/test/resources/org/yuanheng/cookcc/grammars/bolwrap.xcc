@@ -5,7 +5,8 @@
 	matches at its start; "<plain file>" pushes it without setBOL ().  At the
 	end of the file, yyWrap () pops it and calls setBOL (false) for the mode
 	"mid", setBOL (true) for "nl", and nothing for the others.
-	LexerWrapBOLTest turns line mode on and off.
+	A number looks ahead for more text and can leave it.  LexerWrapBOLTest turns
+	line mode on and off.
 -->
 <cookcc>
 	<lexer yywrap="true">
@@ -30,6 +31,22 @@
 		<rule>
 			<pattern>#[a-z]+</pattern>
 			<action>out.add ("MID:" + yyText ().substring (1));</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[[0-9]+(#[a-z]+";"|"<"[^>\n]+">"#[a-z]+";"|"!"#[a-z]+";")?]]></pattern>
+			<action>out.add ("NUM:" + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>"%"#[a-z]+</pattern>
+			<action>yyLess (1); out.add ("LESS");</action>
+		</rule>
+		<rule>
+			<pattern>"@"[a-z]*</pattern>
+			<action>out.add ("SETBOL"); setBOL (true);</action>
+		</rule>
+		<rule>
+			<pattern>"!"</pattern>
+			<action>out.add ("RESET"); yyResetBuffer ();</action>
 		</rule>
 		<rule>
 			<pattern>[a-z]+</pattern>

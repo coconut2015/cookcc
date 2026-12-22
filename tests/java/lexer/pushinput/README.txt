@@ -9,6 +9,8 @@ popinput.xcc	yyPopInput () called from an action while the buffer is smaller
 		middle of yyLex () (popinput.input).
 pushfirst.xcc	yyPushInput () before the first yyLex (), then yyPopInput ()
 		through yyWrap () (pushfirst.input, pushfirst.txt).
-setbol.xcc	setBOL () after yyPushInput (), and from yyWrap () after
+setbol.xcc	(also with setbol2.txt, where the lexer looks past the end of the
+		included file and leaves text of it)
+		setBOL () after yyPushInput (), and from yyWrap () after
 		yyPopInput (), decides whether ^ matches at the start of the
 		included file and after it (setbol.input, setbol.txt).

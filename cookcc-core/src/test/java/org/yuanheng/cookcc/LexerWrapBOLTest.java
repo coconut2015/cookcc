@@ -200,4 +200,73 @@ public class LexerWrapBOLTest
         Assertions.assertEquals (list ("WORD:abcd", "BOL:x", "EOF"), lex ("<nl " + file + ">cd#x", 0));
         Assertions.assertEquals (list ("WORD:abcd", "MID:x", "EOF"), lex ("<mid " + file + ">cd#x", 0));
     }
+
+    /**
+     * Checks with several buffer sizes.  "MODE" in the input and the expected
+     * tokens stands for "nl" and "BOL", or "mid" and "MID".
+     */
+    private void checkModes (List<String> expected, String input) throws Exception
+    {
+        for (boolean bol : new boolean[] { true, false })
+        {
+            List<String> list = new ArrayList<String> ();
+            for (String token : expected)
+            {
+                list.add (token.replace ("MODE", bol ? "BOL" : "MID"));
+            }
+            for (int bufferSize : new int[] { 0, 1, 2, 3, 7 })
+            {
+                Assertions.assertEquals (list, lex (input.replace ("MODE", bol ? "nl" : "mid"), bufferSize), "buffer " + bufferSize);
+            }
+        }
+    }
+
+    @Test
+    public void testTextLeftInTheInclude () throws Exception
+    {
+        // "1" looks past the end of the file and leaves "#in", which is not
+        // the first token after the include
+        checkModes (list ("NUM:1", "MID:in", "MODE:two", "EOF"), "<MODE " + includeFile ("1#in") + ">#two");
+        checkModes (list ("NUM:1", "MID:in", "NL", "MODE:two", "EOF"), "<MODE " + includeFile ("1#in\n") + ">#two");
+        checkModes (list ("LESS", "MID:in", "MODE:two", "EOF"), "<MODE " + includeFile ("%#in") + ">#two");
+        // the number goes on after the include
+        checkModes (list ("NUM:1#in;", "MODE:two", "EOF"), "<MODE " + includeFile ("1#i") + ">n;#two");
+    }
+
+    @Test
+    public void testIncludeInTextLeft () throws Exception
+    {
+        // the text left in the file includes another file
+        String inner = includeFile ("#one\n");
+        checkModes (list ("NUM:1", "BOL:one", "NL", "MID:in", "MODE:two", "EOF"),
+                    "<MODE " + includeFile ("1<mid " + inner + ">#in") + ">#two");
+        checkModes (list ("NUM:1", "BOL:one", "NL", "BOL:in", "MODE:two", "EOF"),
+                    "<MODE " + includeFile ("1<nl " + inner + ">#in") + ">#two");
+        // both files end at the same place: the outer one ends last
+        checkModes (list ("NUM:1", "BOL:one", "NL", "MODE:two", "EOF"),
+                    "<MODE " + includeFile ("1<mid " + inner + ">") + ">#two");
+        checkModes (list ("NUM:1", "BOL:one", "NL", "MODE:two", "EOF"),
+                    "<MODE " + includeFile ("1<nl " + inner + ">") + ">#two");
+    }
+
+    @Test
+    public void testSetBOLInAction () throws Exception
+    {
+        // the file ends after the token, so yyWrap () decides, whether the
+        // lexer looked past the end or not
+        checkModes (list ("SETBOL", "MODE:two", "EOF"), "<MODE " + includeFile ("@") + ">#two");
+        checkModes (list ("NUM:1", "SETBOL", "MODE:two", "EOF"), "<MODE " + includeFile ("1@") + ">#two");
+        // the token goes on after the file, so its action decides
+        checkModes (list ("SETBOL", "BOL:two", "EOF"), "<MODE " + includeFile ("@a") + ">b#two");
+    }
+
+    @Test
+    public void testResetBuffer () throws Exception
+    {
+        // Drops the rest of both inputs, with what yyWrap () set for it.  The
+        // default buffer holds all of the input; a small one may not.
+        String file = includeFile ("1!#in");
+        Assertions.assertEquals (list ("NUM:1", "RESET", "EOF"), lex ("<nl " + file + ">#two", 0));
+        Assertions.assertEquals (list ("NUM:1", "RESET", "EOF"), lex ("<mid " + file + ">#two", 0));
+    }
 }

@@ -273,6 +273,43 @@ public class ErrorRecoveryTest
     }
 
     /**
+     * A lexer can return the error token to start the error recovery, also with
+     * the default yyParseError, which stops for a token that the grammar does
+     * not use.
+     */
+    @Test
+    public void testErrorTokenFromLexer () throws Exception
+    {
+        for (String table : new String[]{ "ecs", "compressed" })
+        {
+            File dir = new File (m_folder, "lexer" + table);
+            Assertions.assertTrue (dir.mkdir ());
+            File file = new File (dir, "parser.xcc");
+            String text = "<cookcc><lexer><rule><pattern>[a;]</pattern><action>return yyText ().charAt (0);</action></rule>" +
+                          "<rule><pattern>#</pattern><action>return 1;</action></rule>" +
+                          "<rule><pattern>[2-4]</pattern><action>return yyText ().charAt (0) - '0';</action></rule>" +
+                          "<rule><pattern>.|\\n</pattern><action>return yyText ().charAt (0);</action></rule>" +
+                          "<rule><pattern>&lt;&lt;EOF>></pattern><action>return 0;</action></rule></lexer>" +
+                          "<parser table=\"" + table + "\"><grammar rule=\"s\"><rhs>t</rhs><rhs>s t</rhs></grammar>" +
+                          "<grammar rule=\"t\"><rhs>'a' ';'</rhs><action>out.add (\"good\");</action><rhs>error ';'</rhs><action>out.add (\"bad\");</action></grammar></parser>" +
+                          "<code>public java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();</code></cookcc>";
+            Files.write (file.toPath (), text.getBytes ("UTF-8"));
+            GeneratedCode parser = GeneratedCode.generate (GeneratedCode.parseXml (file), dir, "LexerErrorParser");
+            check (parser, "a;#;a;", 0, "good", "bad", "good");
+            check (parser, "#;", 0, "bad");
+            check (parser, "a#;a;", 0, "bad", "good");
+            check (parser, "a###;a;", 0, "bad", "good");
+            // the recovery reaches the end of the input
+            check (parser, "a;#", 1, "good");
+            // the grammar does not use these at all
+            for (String input : new String[]{ "x", "2", "3", "4" })
+            {
+                check (parser, input + ";a;", 1);
+            }
+        }
+    }
+
+    /**
      * Without recovery, and with the default message.
      */
     @Test
@@ -304,7 +341,8 @@ public class ErrorRecoveryTest
                         GeneratedCode code = parser.newInstance ();
                         Method method = code.getInstance ().getClass ().getDeclaredMethod ("isUnhandledTerminal2", int.class);
                         method.setAccessible (true);
-                        Assertions.assertEquals (Boolean.TRUE, method.invoke (code.getInstance (), (int)ch));
+                        // 1 is the error token, so the default yyParseError lets the parser recover
+                        Assertions.assertEquals (ch != 1, method.invoke (code.getInstance (), (int)ch));
                         Assertions.assertEquals ("syntax error: unexpected '\\x" + (int)ch + "'", code.getField ("message"));
                     }
                 }

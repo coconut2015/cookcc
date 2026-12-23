@@ -3092,8 +3092,9 @@ ${generated}
 	 */
 	protected boolean isUnhandledTerminal (int terminal)
 	{
-		// the parser uses 1 to 4 itself
-		return terminal < 0 || terminal > ${parser.maxTerminal} || (terminal > 0 && terminal <= 4) || YYParserTables.s_yyEcs[terminal] == 2;
+		// The parser uses 1 to 4 itself.  1 is the error token, which a lexer can
+		// return to start the error recovery.
+		return terminal < 0 || terminal > ${parser.maxTerminal} || (terminal > 1 && terminal <= 4) || YYParserTables.s_yyEcs[terminal] == 2;
 	}
 
 	/**

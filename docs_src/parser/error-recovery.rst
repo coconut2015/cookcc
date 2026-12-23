@@ -69,7 +69,8 @@ These methods help to write messages:
    translations.
 ``isUnhandledTerminal (int)``
    Returns whether the grammar does not use the token at all. This includes the
-   values 1 to 4, which the parser uses itself.
+   values 2 to 4, which the parser uses itself. It does not include 1, the ``error``
+   token, so a lexer can return 1 to start the error recovery.
 
 .. versionchanged:: 1.0
    Earlier versions do not print a message, and do not have

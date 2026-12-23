@@ -1,4 +1,4 @@
-syntax error: unexpected '\x1', expecting 'a' or end of input, unhandled = true
+syntax error: unexpected '\x1', expecting 'a' or end of input, unhandled = false
 statement
 skipped a bad statement
 statement

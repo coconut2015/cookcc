@@ -194,15 +194,16 @@ above, ``{word}`` expands to ``({nonws})+``, which expands to
 
 Groups rules that belong to the lexer states listed in ``name``, separated by
 commas. Rules outside any ``<state>`` belong to ``INITIAL``, the state that
-the lexer starts in. See :ref:`lexer-states`. In generated Java code, each state is a constant, so its name
-must be a valid Java name that is not also the name of a token.
+the lexer starts in. In generated Java code, each state is a constant, so its
+name must be a valid Java name that is not also the name of a token. See
+:ref:`lexer-states`.
 
 ``<rule>``
 ~~~~~~~~~~
 
 One or more ``<pattern>`` elements, optionally followed by an ``<action>``.
 Without an action, the matched text is skipped and the lexer goes on, which
-suits white space and comments. *New in 1.0.0:* earlier versions required the
+suits white space and comments. *New in 1.0:* earlier versions required the
 action. The optional ``state`` attribute adds the rule to more states, separated by
 commas, on top of those of an enclosing ``<state>``.
 
@@ -245,7 +246,7 @@ parser. Use ``yyText ()`` and ``yyLength ()`` for the matched text, and
 Ids
 ~~~
 
-*New in 1.0.0.* ``<tokens>``, ``<shortcut>``, ``<rule>``, ``<pattern>``,
+*New in 1.0.* ``<tokens>``, ``<shortcut>``, ``<rule>``, ``<pattern>``,
 ``<type>``, ``<grammar>`` and ``<rhs>`` take an optional ``id`` attribute.
 CookCC does not use it for Java; it is for tools that write a ``.xcc`` file
 and read the tables back with :doc:`-lang xtx <../output/xtx>`, to find their
@@ -329,8 +330,9 @@ Contains the grammar. All attributes are optional.
 
 Optional, and must come first inside ``<parser>``. ``list`` names tokens that
 the parser skips, such as white space and comments. Tokens also named in
-``capture`` are skipped but kept with the next token that is not ignored.
-A token in the list cannot be used in a rule.
+``capture`` are skipped but kept with the next token that is not ignored, where
+an action can read them with ``getCapturedTerminals (n)`` for the symbol at
+position ``n`` of the rule. A token in the list cannot be used in a rule.
 
 .. code-block:: xml
 

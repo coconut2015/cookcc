@@ -17,7 +17,7 @@ A pattern does not match what you expect in a Java annotation
 
 Java processes escape sequences in string literals before CookCC sees the
 pattern, so every backslash must be doubled: ``"[ \\t\\r\\n]+"``. A single
-``"\n"`` puts a real newline character into the pattern.
+``"\n"`` puts a real new line into the pattern.
 
 ``Unsupported escape sequence``
 -------------------------------
@@ -74,8 +74,8 @@ the lexer matches ``<<EOF>>`` again and again.
 ending. Match the ``\r`` yourself, for example with ``\r?$`` at the end of the
 pattern, or normalize the line endings before scanning.
 
-The parser stops at a token that the grammar accepts
-----------------------------------------------------
+A character from the lexer is a syntax error
+--------------------------------------------
 
 A lexer action that returns an ``int`` returns that value as the token. If the
 value is not a token that the grammar knows, the parser reports an error.

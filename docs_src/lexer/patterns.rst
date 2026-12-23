@@ -39,17 +39,15 @@ Patterns
    * - ``[^A-Z]``
      - A negated character class: any character except an uppercase letter.
    * - ``[^A-Z\n]``
-     - Any character except an uppercase letter or a newline.
+     - Any character except an uppercase letter or ``\n``.
    * - ``\d``
-     - A digit: ``[0-9]``. (Since 1.0.)
+     - A digit. See `Character class escapes`_ for this and the next ones.
    * - ``\s``
-     - A white space character: ``[ \t\n\v\f\r]``. (Since 1.0; before, only the
-       space.)
+     - A white space character.
    * - ``\w``
-     - A word character: ``[a-zA-Z0-9_]``. (Since 1.0.)
+     - A word character: a letter, a digit or ``_``.
    * - ``\D``, ``\S``, ``\W``
-     - Any character that ``\d``, ``\s`` or ``\w`` does not match. (Since 1.0.) See
-       `Character class escapes`_.
+     - Any character that ``\d``, ``\s`` or ``\w`` does not match.
    * - ``r*``
      - Zero or more ``r``, where ``r`` is any pattern.
    * - ``r+``
@@ -96,41 +94,6 @@ Patterns
    * - ``<<EOF>>``
      - The end of the input. If the pattern is only ``<<EOF>>``,
        ``yyText ()`` returns ``null``.
-
-.. _lexer-state-limit:
-
-Size limit
-----------
-
-A lexer can have at most 65536 states, the states of all its patterns and lexer
-states together, since the tables store each state number in 16 bits. Above that,
-CookCC stops with an error on the largest of the patterns that the last state was
-made for, which is usually the one that needs so many states:
-
-.. code-block:: text
-
-   Error on line 12: pattern: a{500}{500}, the lexer has more than 65536 states, and
-   this is the largest pattern in the last state.  Use simpler patterns, for example
-   with smaller repeat counts.
-
-A repeat count copies its pattern: ``a{70000}`` needs about 70000 states, and
-nested counts multiply, so ``a{500}{500}`` needs 250000. To accept long runs, use
-``a+`` and check the length of ``yyText ()`` in the action. A short pattern can
-also need many states when the lexer must remember several characters at once:
-``[ab]*a[ab]{15}`` needs one state for each of the 2\ :sup:`16` ways that the last
-16 characters can end the pattern.
-
-To find those states, CookCC first builds an NFA from the copies, and the patterns
-of a lexer can have at most a million NFA states together. That is far more than
-real lexers need, and a lexer that needs more would also need more than 65536
-states. The limit stops patterns such as ``a{1000}{1000}{1000}`` in about a
-second, before they use up the memory:
-
-.. code-block:: text
-
-   Error on line 12: pattern: a{1000}{1000}{1000}, the lexer needs more than 1000000
-   NFA states with this pattern.  Use simpler patterns, for example with smaller
-   repeat counts.
 
 Flags
 -----
@@ -216,7 +179,7 @@ classes below. Before any other character, it means that character itself,
 without its special meaning. For example, ``\*`` matches ``*``.
 
 In a byte lexer, a character above ``\xff`` is an error. See :ref:`lexer-unicode`
-for the characters above ``\uffff``.
+for the characters above U+FFFF.
 
 Character class escapes
 -----------------------
@@ -472,6 +435,41 @@ Character class operations
      - Negation.
      - ``[[:^alpha:]]`` is ``[^[:alpha:]]``, which is
        ``[\0-\xff]{-}[a-zA-Z]``.
+
+.. _lexer-state-limit:
+
+Size limit
+----------
+
+A lexer can have at most 65536 states, the states of all its patterns and lexer
+states together, since the tables store each state number in 16 bits. Above that,
+CookCC stops with an error on the largest of the patterns that the last state was
+made for, which is usually the one that needs so many states:
+
+.. code-block:: text
+
+   Error on line 12: pattern: a{500}{500}, the lexer has more than 65536 states, and
+   this is the largest pattern in the last state.  Use simpler patterns, for example
+   with smaller repeat counts.
+
+A repeat count copies its pattern: ``a{70000}`` needs about 70000 states, and
+nested counts multiply, so ``a{500}{500}`` needs 250000. To accept long runs, use
+``a+`` and check the length of ``yyText ()`` in the action. A short pattern can
+also need many states when the lexer must remember several characters at once:
+``[ab]*a[ab]{15}`` needs one state for each of the 2\ :sup:`16` ways that the last
+16 characters can end the pattern.
+
+To find those states, CookCC first builds an NFA from the copies, and the patterns
+of a lexer can have at most a million NFA states together. That is far more than
+real lexers need, and a lexer that needs more would also need more than 65536
+states. The limit stops patterns such as ``a{1000}{1000}{1000}`` in about a
+second, before they use up the memory:
+
+.. code-block:: text
+
+   Error on line 12: pattern: a{1000}{1000}{1000}, the lexer needs more than 1000000
+   NFA states with this pattern.  Use simpler patterns, for example with smaller
+   repeat counts.
 
 Tips for small and fast lexers
 ------------------------------

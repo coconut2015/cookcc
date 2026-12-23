@@ -240,67 +240,89 @@ Syntax errors at run time
 Errors in grammars
 ------------------
 
-These mistakes were ignored or only gave a warning, and now stop CookCC:
+These mistakes were ignored or only gave a warning, and now stop CookCC.
 
-- an unknown tag or attribute in an ``.xcc`` file
-- a tag in the wrong place in an ``.xcc`` file, such as a ``<rule>`` that is not in the
-  ``<lexer>``. Move it, or delete it: CookCC did not use it before
-- a character that is not allowed in the declarations or rules of a ``.y`` file
-- a ``.y`` file that is not UTF-8. Save it as UTF-8.
-- in a Java annotation, a ``@Lex`` token that is not in the token enum, a position in
-  ``args`` that the rule does not have, and a ``tokenClass`` that does not exist
-- a ``@CookCCOption`` class that does not extend another class. CookCC wrote a file
-  ``java/lang/Object.java``.
-- a repeat count with its minimum above its maximum, such as ``a{3,2}``
-- a range in the wrong order, such as ``[z-a]``, which only matched ``z``
-- more than one ``<lexer>``, ``<parser>`` or ``<ignore>``, two shortcuts with the same
+In ``.xcc`` files
+~~~~~~~~~~~~~~~~~
+
+- An unknown tag or attribute.
+- A tag in the wrong place, such as a ``<rule>`` that is not in the
+  ``<lexer>``. Move it, or delete it: CookCC did not use it before.
+- More than one ``<lexer>``, ``<parser>`` or ``<ignore>``, two shortcuts with the same
   name, and more than one ``<action>`` for a ``<rule>`` or ``<rhs>``. Only one of them was
   used. Put the parts together.
-- an ``<action>`` before the first ``<rhs>``, a ``<shortcut>`` or ``<state>`` without a name,
-  a ``<grammar>`` without a ``rule``,
-  a ``<tokens>`` or ``<type>`` that is empty, a ``<type>`` without a ``format``, and an ``<ignore>`` without a list
-- a character that is declared as a token twice, such as ``'a' '\x61'``
+- An ``<action>`` before the first ``<rhs>``, a ``<shortcut>`` or ``<state>`` without a name,
+  a ``<grammar>`` without a ``rule``, a ``<tokens>`` or ``<type>`` that is empty, a
+  ``<type>`` without a ``format``, and an ``<ignore>`` without a list.
+
+In yacc files
+~~~~~~~~~~~~~
+
+- A character that is not allowed in the declarations or rules.
+- A file that is not UTF-8. Save it as UTF-8.
+- ``%start`` given more than once. The last one was used, without a
+  message. Keep only the ``%start`` you want.
+
+In Java annotations
+~~~~~~~~~~~~~~~~~~~
+
+- A ``@Lex`` token that is not in the token enum, a position in
+  ``args`` that the rule does not have, and a ``tokenClass`` that does not exist.
+- A ``@CookCCOption`` class that does not extend another class. CookCC wrote a file
+  ``java/lang/Object.java``.
+- A constant in the token enum that cannot be a token name, such as ``PLUS$``.
+
+In patterns
+~~~~~~~~~~~
+
+- A repeat count with its minimum above its maximum, such as ``a{3,2}``.
+- A range in the wrong order, such as ``[z-a]``, which only matched ``z``.
+
+In tokens and rules
+~~~~~~~~~~~~~~~~~~~
+
+- A character that is declared as a token twice, such as ``'a' '\x61'``.
 - ``'\0'`` in a rule, which is the end of the input, and the characters ``'\1'`` to ``'\4'``,
   which the parser uses itself. ``'\2'`` matched every unknown token, for example.
   Return the value of a named token instead.
-- an octal escape with an ``8`` or ``9`` in a rule, such as ``'\8'`` or ``'\18'``
-- a constant in the token enum that cannot be a token name, such as ``PLUS$``
-- a token in ``<ignore>``, ``@Ignore`` or ``%ignore`` that a rule also uses, such as
+- An octal escape with an ``8`` or ``9`` in a rule, such as ``'\8'`` or ``'\18'``.
+- A token in ``<ignore>``, ``@Ignore`` or ``%ignore`` that a rule also uses, such as
   ``SPACE`` in ``A SPACE B``. The parser then skipped that token nowhere, not even
   outside the rule, so the entry had no effect. Take the token out of the list, or
   out of the rule.
-
-- a lexer with more than 65536 states. Its tables were wrong. Use simpler patterns;
-  the error names the pattern. See :ref:`lexer-state-limit`.
-- a parser with more than 32768 states, or a grammar with more than 32766 rules. With
-  too many states, the tables were wrong; with too many rules, CookCC stopped with an
-  internal error.
-- patterns that need more than a million NFA states together, such as
-  ``a{1000}{1000}{1000}``. CookCC ran until it was out of memory. The lexer would
-  have had too many states anyway.
-- the ``full`` lexer table for a Unicode lexer in Java code, from ``-unicode`` with
-  ``-lexertable full``, from ``<lexer table="full">`` in a Unicode grammar, or from
-  ``@CookCCOption (unicode = true, lexerTable = "full")``. 0.4.3 wrote megabytes of
-  code that ``javac`` rejected even for small grammars (``constant string too long``).
-  Use ``ecs``, which is about as fast in Java, or ``compressed``.
-  See :doc:`table-formats`.
-- ``%start`` given more than once in a yacc file. The last one was used, without a
-  message. Keep only the ``%start`` you want.
-- a name in ``<type>`` or ``%type`` that is not a token or a rule, such as a
+- A name in ``<type>`` or ``%type`` that is not a token or a rule, such as a
   misspelled rule name. It was skipped, so the rule's values had no cast and
   ``javac`` failed on the generated code, or the value stayed an ``Object``.
   Correct the name, or remove it if the rule no longer exists.
-- one symbol with two different types, from two ``<type>`` elements or from
+- One symbol with two different types, from two ``<type>`` elements or from
   ``%token <T>``, ``%left <T>`` and the like together with ``%type``. The last
   type was used, without a message. Keep only the right one. The same type
   given twice is still allowed.
-- a start symbol that can never be finished, such as ``list : list A`` without
+- A start symbol that can never be finished, such as ``list : list A`` without
   ``| A``. The parser rejected every input. Add the missing base case. Other
   rules that can never be finished give a
   :ref:`warning <parser-unfinished-rules>`.
 
 An error in a list of tokens, such as an unknown escape, is reported as well;
 before, the tokens of the list were lost without a message.
+
+Size limits
+~~~~~~~~~~~
+
+- A lexer with more than 65536 states. Its tables were wrong. Use simpler patterns;
+  the error names the pattern. See :ref:`lexer-state-limit`.
+- A parser with more than 32768 states, or a grammar with more than 32766 rules. With
+  too many states, the tables were wrong; with too many rules, CookCC stopped with an
+  internal error.
+- Patterns that need more than a million NFA states together, such as
+  ``a{1000}{1000}{1000}``. CookCC ran until it was out of memory. The lexer would
+  have had too many states anyway.
+- The ``full`` lexer table for a Unicode lexer in Java code, from ``-unicode`` with
+  ``-lexertable full``, from ``<lexer table="full">`` in a Unicode grammar, or from
+  ``@CookCCOption (unicode = true, lexerTable = "full")``. 0.4.3 wrote megabytes of
+  code that ``javac`` rejected even for small grammars (``constant string too long``).
+  Use ``ecs``, which is about as fast in Java, or ``compressed``.
+  See :doc:`table-formats`.
 
 Annotation grammars
 -------------------

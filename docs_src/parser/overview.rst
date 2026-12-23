@@ -62,7 +62,7 @@ and ``$1`` are plain text, so write ``"value " + $1``, not ``"value $1"``.
 Positions
 ---------
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
 
 With the :ref:`position option <lexer-positions>` of the lexer, the parser
 keeps the position of every symbol. An action can read where the symbols of its
@@ -238,6 +238,21 @@ parser rejects every input that would need them. In the
 :doc:`extended grammar <extended-grammar>`, ``x*`` and ``x?`` can always be
 finished, while ``x+`` and a group need what they contain. With annotations,
 ``javac`` shows the warning on the ``@Rule``.
+
+Tokens that are not used
+------------------------
+
+CookCC warns about tokens that are declared but that no rule uses:
+
+.. code-block:: text
+
+   warning: Following terminals are specified but not used:
+   warning:     COMMENT
+
+If the lexer returns such a token, it is a syntax error. Remove the token, use it
+in a rule, or, for tokens such as comments, let the parser skip it: with
+``@Ignore`` in :doc:`annotations <../grammars/java-annotations>`, :ref:`\<ignore\>
+<xml-ignore>` in XML, or ``%ignore`` in :doc:`yacc files <../grammars/yacc>`.
 
 Table formats
 -------------

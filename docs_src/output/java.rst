@@ -8,7 +8,7 @@ generated code does not depend on any library at run time, except
 <../parser/extended-grammar>`.
 
 The generated file contains only ASCII characters: CookCC writes every other
-character, in the code from the grammar as well, as a Java unicode escape
+character, in the code from the grammar as well, as a Java Unicode escape
 (``\u00e9`` for ``é``). The file therefore compiles the same whatever source
 encoding ``javac`` uses.
 
@@ -38,7 +38,7 @@ Options
      - Use generics in the generated code.
    * - ``-nogenerated``
      - Do not mark the generated classes with a ``Generated`` annotation;
-       see `Code coverage`_. (Since 1.0.0.)
+       see `Code coverage`_. (Since 1.0.)
 
 ``-debug`` adds tracing code to the generated lexer and parser. The options
 that apply to every language are listed in :doc:`../reference/options`.
@@ -94,7 +94,7 @@ shows the details.
 Code coverage
 -------------
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
 
 CookCC marks the generated class and its nested classes with an annotation named
 ``Generated``, so that code coverage tools such as JaCoCo (0.8.2 and later) skip
@@ -114,7 +114,7 @@ command line (``<option name="-nogenerated"/>`` in Ant and Maven), or
 Names in the generated class
 ----------------------------
 
-.. versionchanged:: 1.0.0
+.. versionchanged:: 1.0
 
 Names that start with ``yy``, ``YY``, ``_yy``, ``m_yy`` or ``s_yy`` are reserved for the
 generated code. Do not use them for names of your own, so that they cannot clash.
@@ -184,16 +184,18 @@ difference, so the default ``-eob auto`` uses it for ``compressed`` only. Use
 ``-eob on`` or ``-eob off`` to choose. The trade-off may differ for lexers
 generated in other languages.
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
    The end-of-buffer marker and the ``-eob`` option.
 
 .. _java-yywrap:
 
-yywrap
-~~~~~~
+``yyWrap ()``
+~~~~~~~~~~~~~
 
-At the end of the input the lexer normally matches ``<<EOF>>``. To be told
-first, set ``yywrap="true"`` on ``<lexer>`` and define:
+At the end of the input the lexer normally matches ``<<EOF>>``. It can call
+``yyWrap ()`` first, so that you can go on with another input. In an ``.xcc``
+file, set ``yywrap="true"`` on ``<lexer>`` and define the method in ``<code>``. In
+a grammar written with annotations, the lexer always calls it, so override it:
 
 .. code-block:: java
 
@@ -226,15 +228,18 @@ of ``file``. The action that switches decides:
    yyPushInput (new FileInputStream (name));
    setBOL (true);      // ^ matches at the start of the included file
 
-After ``yyPopInput ()``, ``^`` depends on the last token of the included
-file in the same way. To choose, call ``setBOL (false)`` after it, in
-``yyWrap ()`` or in the ``<<EOF>>`` action, if the rest of the old line follows,
-or ``setBOL (true)`` if the old input goes on at a new line. A call in
-``yyWrap ()`` is for the first token of the old input, also when the end of the
-file is reached while the lexer looks past its last token. When a token goes on
-from the end of the included file into the old input, it is for the token after
-that one. ``setBOL ()`` is only
-generated if a pattern uses ``^`` or ``bol`` is on.
+In the same way, ``^`` depends on the last token of the included file after
+``yyPopInput ()``. To choose, call ``setBOL ()`` after ``yyPopInput ()``, in
+``yyWrap ()`` or in the ``<<EOF>>`` action:
+
+- ``setBOL (false)`` if the rest of the old line follows
+- ``setBOL (true)`` if the old input goes on at a new line
+
+A call in ``yyWrap ()`` applies to the first token of the old input. If a token
+starts in the included file and ends in the old input, it applies to the token
+after that one.
+
+``setBOL ()`` is only generated if a pattern uses ``^`` or ``bol`` is on.
 
 See the `push input test
 <https://github.com/coconut2015/cookcc/blob/master/tests/java/lexer/pushinput/pushinput.xcc>`__.
@@ -251,7 +256,7 @@ approaches. Pass a ``Reader`` for the right charset to ``setInput (Reader)``.
 When no input is set, the lexer reads ``System.in`` as UTF-8, and the
 generated ``main`` opens the file named on its command line as UTF-8,
 whatever the platform's default charset is. :ref:`lexer-unicode` describes how
-patterns match characters above ``\uffff``.
+patterns match characters above U+FFFF.
 
 A byte order mark at the start of the input is not skipped: Java's UTF-8
 decoder keeps it, so the lexer sees the character ``\ufeff``. Remove it from
@@ -286,7 +291,9 @@ as the ``full`` table in Java, so ``ecs`` is a good default.
 The table below compares word counters on a 5 MB text file, based on flex's
 ``fastwc`` examples (five versions, each tuned a little more than the last).
 MinGW ``wc`` and the flex scanners (full tables) are C, while the CookCC
-(``ecs`` table) and JFlex (``ecs`` table) scanners are Java. Lower is better.
+(``ecs`` table) and JFlex (``ecs`` table) scanners are Java. The numbers are
+running times, so lower is better. Their unit was not recorded: only compare
+them with each other.
 
 .. list-table::
    :header-rows: 1
@@ -304,7 +311,7 @@ MinGW ``wc`` and the flex scanners (full tables) are C, while the CookCC
      - 12.9
      - 12.9
      - 12.9
-   * - Flex
+   * - flex
      - 15.7
      - 15.5
      - 15.0
@@ -331,8 +338,7 @@ is slower.
 JFlex was slower mainly because of its slow start-up: its table unpacking is
 inefficient, so table size has a large effect on its performance. It also
 has no place for local variables in the scanning loop, so all variables must
-be instance fields, and it has no ``yyLength`` variable, only a ``yylength ()``
-method.
+be instance fields.
 
 These measurements were made years ago with older versions of each tool and
 of Java.

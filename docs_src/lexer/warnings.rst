@@ -1,8 +1,8 @@
 Lexer Warnings
 ==============
 
-CookCC warns about four kinds of problems in a lexer. Each section below
-links to test cases that trigger the warning.
+CookCC warns about the problems below in a lexer. Most sections link to test
+cases that trigger the warning. ``-quiet`` turns the warnings off.
 
 .. _lexer-backup:
 

@@ -3,7 +3,7 @@ XTX (XML Table Exchange)
 
 ``-lang xtx`` writes the tables CookCC builds for a grammar as XML, so that a
 code generator for another language can write the lexer and parser itself.
-CookCC computes the tables; the other tool writes the code. *New in 1.0.0.*
+CookCC computes the tables; the other tool writes the code. *New in 1.0.*
 
 `cookcc-cpp <https://github.com/coconut2015/cookcc-cpp>`__ (C++) and
 `cookcc-cs <https://github.com/coconut2015/cookcc-cs>`__ (C#) are two such
@@ -127,14 +127,14 @@ Attributes of ``<lexer>``: ``table`` (``full``, ``ecs`` or ``compressed``;
 
 * ``<stats states classes cases maxsymbol eof eobcase?>``: the number of DFA
   states, of character classes (with ``full``, of symbols), and of cases; the
-  largest symbol; the symbol of the end of input; and with ``eob``, the case
+  largest symbol; the symbol of the end of the input; and with ``eob``, the case
   of the end of the buffer.
 * ``<state name begin>``: each lexer state and its start state.
 * ``<case value id? internal? newline>``: one per pattern, so a rule with two
   patterns gives two cases with the same ``id`` unless the patterns have ids
   of their own. ``internal`` marks a case CookCC adds: ``default`` (input no
   pattern matches), ``surrogate`` (a lone surrogate half in Unicode lexers)
-  or ``eof`` (the end of input). ``newline`` says whether the pattern,
+  or ``eof`` (the end of the input). ``newline`` says whether the pattern,
   with its trailing context, can match ``\n``. If it cannot, the generated code
   does not have to look for ``\n`` in the text to count lines, and the next
   token is not at the beginning of a line. An empty match, from trailing context
@@ -181,19 +181,19 @@ Attributes of ``<parser>``: ``table`` (``ecs`` or ``compressed``),
 
 * ``<stats states rules cases maxterminal usedterminals nonterminals
   shiftreduce reducereduce>``.
-* ``<symbol value name>``: each nonterminal and named token, for messages and
+* ``<symbol value name>``: each non-terminal and named token, for messages and
   debugging.
 * ``<rule value id? internal? lhs symbol length symbols terms? translated?>``:
   one per production. ``value`` is its case; ``symbols`` the symbol values of
-  its right side, ``length`` of them. ``internal`` marks a production CookCC
+  its right-hand side, ``length`` of them. ``internal`` marks a production CookCC
   adds for the :doc:`extended grammar <../parser/extended-grammar>`: ``?``,
   ``*``, ``+`` or ``|``, with its symbols in ``terms``.
-  ``translated`` is the right side of a production that uses such parts or
-  parentheses, with each part replaced by the name of its nonterminal and
+  ``translated`` is the right-hand side of a production that uses such parts or
+  parentheses, with each part replaced by the name of its non-terminal and
   without the parentheses.
 * Arrays: ``ecs`` (the class of each token), ``reverse`` (the token of each
   class), ``rules`` (the length of each production), ``lhs`` (the class of
-  each production's left side); with ``ecs``, ``next``; with ``compressed``,
+  each production's left-hand side); with ``ecs``, ``next``; with ``compressed``,
   ``base``, ``next``, ``check``, and when needed ``default``, ``meta`` and
   ``gotodefault``.
 

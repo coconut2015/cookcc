@@ -72,29 +72,11 @@ times, only when the actions read no text at all. The Unicode tables are
 larger, though: 109 KB instead of 81 KB with ``ecs``, and 61 KB instead of
 12 KB with ``compressed``.
 
-See :ref:`lexer-unicode` for how patterns match characters above ``￿``.
+See :ref:`lexer-unicode` for how patterns match characters above U+FFFF.
 
 How do I handle a byte order mark?
 ----------------------------------
 
-The lexer does not skip it: Java's UTF-8 decoder keeps it, so a Unicode lexer
-sees the character ``\ufeff``. Remove it from the input stream before
-decoding, for example with `BOMInputStream
-<https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/input/BOMInputStream.html>`__
-from Apache Commons IO, and decode the rest with the charset that the mark
-names:
-
-.. code-block:: java
-
-   BOMInputStream in = BOMInputStream.builder ()
-       .setInputStream (new FileInputStream (fileName))
-       .setByteOrderMarks (ByteOrderMark.UTF_8, ByteOrderMark.UTF_16BE,
-                           ByteOrderMark.UTF_16LE)
-       .get ();
-   String charset = in.getBOMCharsetName ();   // null without a mark
-   lexer.setInput (new InputStreamReader (in,
-                   charset == null ? "UTF-8" : charset));
-
-This is done once, at no cost to the lexer. A rule such as ``^\ufeff`` would
-not do, since ``^`` matches at the start of every line. See also
-:ref:`java-unicode`.
+The lexer does not skip it. Remove it from the input stream before decoding,
+since a pattern cannot do that: ``^`` matches at the start of every line, not
+only at the start of the input. :ref:`java-unicode` has an example.

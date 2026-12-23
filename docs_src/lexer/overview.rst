@@ -78,8 +78,12 @@ These methods of the generated class are available in lexer actions:
      - Where the token starts, with the ``position`` option; see
        :ref:`lexer-positions`.
    * - ``yyWrap ()``
-     - Called at the end of each input when ``yywrap`` is on; see
-       :ref:`java-yywrap`.
+     - Called at the end of each input, always in annotation grammars and with
+       ``yywrap="true"`` in XML; see :ref:`java-yywrap`.
+   * - ``getLineNumber ()``
+     - The line of the token, only in `Line mode`_.
+   * - ``echo ()``
+     - Write the matched text to standard output.
 
 Beginning and end of line
 -------------------------
@@ -128,7 +132,7 @@ starting from ``1``. A ``\n`` belongs to the line that it ends.
 Positions
 ---------
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
 
 The lexer can keep track of where each token is in the input, for error
 messages, syntax trees and editors. Turn it on with ``position="true"`` on
@@ -250,7 +254,7 @@ the groups when it generates the lexer. This limits where they can be used:
   either group. ``(?<key>.+)=(?<value>.+)`` does not work either, because there
   can be more than one ``=``. Use ``[^=\n]+`` for the key instead.
 
-  The search compares ``char``\ s, so it cannot tell characters above ``\uffff``
+  The search compares ``char``\ s, so it cannot tell characters above U+FFFF
   apart if their surrogate pairs start with the same half.
 - A group cannot be inside ``|``, ``*``, ``+``, ``?`` or ``{n}``, or in the
   trailing context. It can contain any of the operators except trailing
@@ -271,7 +275,7 @@ option to read Java ``char``\ s instead. This is also the way to match UTF-8
 text: Java decodes the input, and the patterns match characters. See also
 :doc:`../reference/encoding-detection`.
 
-A character above ``\uffff``, such as an emoji, is two ``char``\ s in Java, a
+A character above U+FFFF, such as an emoji, is two ``char``\ s in Java, a
 surrogate pair. Since 1.0, patterns match it as one character:
 
 - ``.``, ``[^a]`` and ``[[:^digit:]]`` match all of it. So do ranges, such as

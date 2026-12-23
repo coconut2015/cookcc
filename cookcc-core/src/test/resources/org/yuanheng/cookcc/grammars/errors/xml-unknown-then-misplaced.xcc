@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-unknown-then-misplaced.xcc:5: unknown tag <nosuch> -->
+<cookcc>
+	<lexer>
+		<nosuch/>
+		<tokens>A</tokens>
+	</lexer>
+</cookcc>

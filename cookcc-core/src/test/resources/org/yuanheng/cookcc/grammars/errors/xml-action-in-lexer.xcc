@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-action-in-lexer.xcc:8: <action> cannot be in <lexer> -->
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+		</rule>
+		<action>x ();</action>
+	</lexer>
+</cookcc>

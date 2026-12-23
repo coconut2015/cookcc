@@ -158,6 +158,7 @@ public class XmlParser
             {
                 is.close ();
             }
+            TagChecker.check (file, parser.getDocument ().getDocumentElement ());
             return (Document)cookXml.xmlDecode (parser.getDocument ());
         }
         catch (SAXParseException ex)

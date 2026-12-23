@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-shortcut-in-state.xcc:6: <shortcut> cannot be in <state> -->
+<cookcc>
+	<lexer>
+		<state name="X">
+			<shortcut name="a">b</shortcut>
+			<rule>
+				<pattern>{a}</pattern>
+			</rule>
+		</state>
+	</lexer>
+</cookcc>

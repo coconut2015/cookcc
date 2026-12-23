@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-cookcc-in-cookcc.xcc:4: <cookcc> cannot be in <cookcc> -->
+<cookcc>
+	<cookcc>
+	</cookcc>
+</cookcc>

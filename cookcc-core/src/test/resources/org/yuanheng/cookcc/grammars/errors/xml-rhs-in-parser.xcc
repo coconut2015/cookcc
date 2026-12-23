@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-rhs-in-parser.xcc:5: <rhs> cannot be in <parser> -->
+<cookcc>
+	<parser>
+		<rhs>'a'</rhs>
+	</parser>
+</cookcc>

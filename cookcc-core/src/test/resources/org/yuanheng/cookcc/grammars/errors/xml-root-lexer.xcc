@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-root-lexer.xcc:3: the outermost tag must be <cookcc>, not <lexer> -->
+<lexer>
+	<rule>
+		<pattern>a</pattern>
+	</rule>
+</lexer>

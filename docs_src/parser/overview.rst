@@ -182,7 +182,8 @@ The hint is shown when a precedence solves the problem; see
 :ref:`parser-precedence`.
 
 In a reduce/reduce conflict, the parser has read the end of two or more
-rules. It uses the one that comes first in the grammar:
+rules. It uses the one that comes first in the grammar, also if the rules for
+one symbol are in several places:
 
 .. code-block:: text
 

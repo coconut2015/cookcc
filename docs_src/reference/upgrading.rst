@@ -172,6 +172,12 @@ to guess at, with an example.
   token. Now each one is, as in yacc: a later rule with a higher precedence than the
   token is used, and rules that lose against the token are not reported as a
   reduce/reduce conflict.
+- **A reduce/reduce conflict uses the rule that comes first in the file**, as in yacc.
+  Before, all rules for one symbol counted as if they were next to its first one.
+  With ``s : x``, then ``x : A``, then ``s : A``, the input ``A`` was read with the last rule,
+  and is now read with ``x : A``. This matters only for a symbol whose rules are not
+  next to each other, such as ``@Rule`` methods in different places. If you need the
+  old result, put the rules for the symbol together.
 - **Operators that are not associative cannot be chained.** ``a=b=c`` is now a
   syntax error if ``'='`` is ``nonassoc``; before, it was ``(a=b)=c``. This also applies to
   every ``<tokens>`` or ``@TokenGroup`` without a type after the first one, since

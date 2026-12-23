@@ -118,6 +118,22 @@ public class ExportTest
     }
 
     /**
+     * The order of the rules decides reduce/reduce conflicts, so a rule that is
+     * continued after another one stays in two parts.
+     */
+    @Test
+    public void testRuleOrder () throws Exception
+    {
+        File file = write ("order.xcc", HEAD + "<cookcc><parser><grammar rule=\"s\"><rhs>x</rhs></grammar>" +
+            "<grammar rule=\"x\"><rhs>'a'</rhs></grammar><grammar rule=\"s\"><rhs>'a'</rhs></grammar>" +
+            "<grammar rule=\"s\"><rhs>'b'</rhs></grammar></parser></cookcc>\n");
+        String text = export ("xcc", file, "copy.xcc");
+        Assertions.assertTrue (text.replaceAll ("\\s*\n\\s*", "").contains ("<grammar rule=\"s\"><rhs>x</rhs></grammar><grammar rule=\"x\"><rhs>'a'</rhs></grammar>" +
+                               "<grammar rule=\"s\"><rhs>'a'</rhs><rhs>'b'</rhs></grammar>"), text);
+        Assertions.assertEquals (getTables (file), getTables (new File (m_folder, "copy.xcc")));
+    }
+
+    /**
      * What is not set in the grammar is not in the output either.
      */
     @Test

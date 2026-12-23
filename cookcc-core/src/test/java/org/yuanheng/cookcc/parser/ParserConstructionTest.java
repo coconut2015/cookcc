@@ -356,6 +356,45 @@ public class ParserConstructionTest
                      "\thint: declare the precedence and associativity of '*', '+'");
     }
 
+    /**
+     * The earlier rule is used, also if the rules for one symbol are in several
+     * places.  The results are the same as with bison.
+     */
+    @ParameterizedTest
+    @CsvSource (delimiter = '#', value = {
+        "s : x ;     # x : 'a' ;             # s : 'a' ; # x : 'a' .",
+        "s : x | 'a' ; # x : 'a' ;           # t : s ;   # s : 'a' .",
+        "s : x ;     # s : 'a' ;             # x : 'a' ; # s : 'a' .",
+        "s : x | y ; # x : 'b' ; y : 'a' ;   # x : 'a' ; # y : 'a' .",
+    })
+    public void testRuleOrder (String first, String second, String third, String used) throws Exception
+    {
+        String[] rules = { first, second, third };
+        Parser parser = build (String.join ("\n", rules));
+        checkRuleOrder (parser, used);
+
+        // the same grammar in XML
+        StringBuilder xml = new StringBuilder ();
+        for (String rule : String.join (" ", rules).split (";"))
+        {
+            if (rule.trim ().length () == 0)
+            {
+                continue;
+            }
+            String[] parts = rule.split (":", 2);
+            xml.append ("<grammar rule=\"").append (parts[0].trim ()).append ("\"><rhs>")
+               .append (parts[1].trim ().replace ("|", "</rhs><rhs>")).append ("</rhs></grammar>\n");
+        }
+        checkRuleOrder (buildXml ("", xml.toString ().replace ("\"s\"", "\"E\"").replace (">s<", ">E<")), used.replace ("s :", "E :"));
+    }
+
+    private static void checkRuleOrder (Parser parser, String used)
+    {
+        Assertions.assertEquals (1, parser.getReduceConflict ());
+        String report = String.join ("\n", parser.getConflictReport ().describe (false));
+        Assertions.assertTrue (report.replaceAll (" +", " ").contains ("used: " + used), report);
+    }
+
     @Test
     public void testReduceReduceReport () throws Exception
     {

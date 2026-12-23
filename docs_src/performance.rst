@@ -81,6 +81,13 @@ classes and the tables, but not the start of the JVM.
          Handwritten 3.4, re2c 3.5, JFlex 3.5, CookCC compressed 3.6, JavaCC
          4.3, java.util.regex 4.5, CookCC ecs 4.6, ANTLR 4 39.9.
 
+CookCC with ``ecs`` tables starts about 1 millisecond slower than JFlex, but then
+scans faster. Both have the same reason: CookCC prepares its table when the class
+is loaded, so that there is less work to do for each character. JFlex does not
+prepare its table, and does that work again for every character.
+
+With ``compressed`` tables, CookCC starts about as fast as JFlex.
+
 Choosing a table format
 -----------------------
 

@@ -2,6 +2,34 @@
 <#macro array a><#list a as i><#if i_index &gt; 0>,</#if>${i}</#list></#macro>
 <#macro longintarray a>${a?stringresource()}</#macro>
 <#macro intarray a>${a?javastring()}</#macro>
+<#-- the class of each character, as runs if that is smaller -->
+<#macro ecsTable ecs runs>
+<#if runs?has_content>
+<@longintarray runs/>
+		// runs of characters of the same class: the length of each run, then the class
+		private final static char[] s_yyEcs = expand (<@intarray runs/>);
+
+		private static char[] expand (char[] runs)
+		{
+			char[] table = new char[${ecs?size}];
+			int end = 0;
+			for (int i = 0; i < runs.length; i += 2)
+			{
+				int start = end;
+				end += runs[i];
+				for (int j = start; j < end; ++j)
+				{
+					table[j] = runs[i + 1];
+				}
+			}
+			return table;
+		}
+
+<#else>
+<@longintarray ecs/>
+		private final static char[] s_yyEcs = <@intarray ecs/>;
+</#if>
+</#macro>
 <#macro type a b c d>${a?type(b,c,d)}</#macro>
 <#--
   premul: the lexer stores each DFA state as its row offset (state * premulWidth)
@@ -235,11 +263,9 @@ ${generated}
 		private final static char[] s_yyNul = <@intarray lexer.nul/>;
 </#if>
 <#if premul && lexer.table == "ecs">
-<@longintarray lexer.premulEcs/>
-		private final static char[] s_yyEcs = <@intarray lexer.premulEcs/>;
+<@ecsTable lexer.premulEcs lexer.premulEcsRuns!/>
 <#elseif lexer.table == "compressed">
-<@longintarray lexer.ecs/>
-		private final static char[] s_yyEcs = <@intarray lexer.ecs/>;
+<@ecsTable lexer.ecs lexer.ecsRuns!/>
 </#if>
 <#if premul>
 <@longintarray lexer.premulTable/>

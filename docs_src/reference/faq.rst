@@ -68,9 +68,8 @@ text without decoding.
 On 64 MB of UTF-8 text (an SQL grammar, JDK 8, decoding included), the
 Unicode lexer was as fast or up to 25% faster than a byte lexer when the
 actions read the text of every token. The byte lexer was faster, up to 1.5
-times, only when the actions read no text at all. The Unicode tables are
-larger, though: 109 KB instead of 81 KB with ``ecs``, and 61 KB instead of
-12 KB with ``compressed``.
+times, only when the actions read no text at all. The classes are only slightly
+larger, as the :doc:`class sizes <../performance>` show.
 
 See :ref:`lexer-unicode` for how patterns match characters above U+FFFF.
 

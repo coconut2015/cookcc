@@ -20,6 +20,7 @@ import java.util.*;
 import org.w3c.dom.Element;
 
 import org.yuanheng.cookcc.dfa.LexerDFAInfo;
+import org.yuanheng.cookcc.dfa.RunLengths;
 import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.parser.Token;
 import org.yuanheng.cookcc.util.TerminalUtils;
@@ -45,6 +46,8 @@ public class XtxLexerInfo
     private final List<Token> m_tokens;
     private final Element m_stats;
     private int[] m_premulEcs;
+    private int[] m_ecsRuns;
+    private int[] m_premulEcsRuns;
     private int[] m_premulTable;
 
     /**
@@ -258,6 +261,24 @@ public class XtxLexerInfo
             m_premulEcs = LexerDFAInfo.getPremulEcs (getEcs ());
         }
         return m_premulEcs;
+    }
+
+    public int[] getEcsRuns ()
+    {
+        if (m_ecsRuns == null)
+        {
+            m_ecsRuns = RunLengths.encode (getEcs ());
+        }
+        return m_ecsRuns;
+    }
+
+    public int[] getPremulEcsRuns ()
+    {
+        if (m_premulEcsRuns == null)
+        {
+            m_premulEcsRuns = RunLengths.encode (getPremulEcs ());
+        }
+        return m_premulEcsRuns;
     }
 
     public int getPremulWidth ()

@@ -111,8 +111,8 @@ Java output options
 
 See :doc:`../output/java`.
 
-Yacc, XML and plain text output options
----------------------------------------
+Yacc, XML, XTX and plain text output options
+--------------------------------------------
 
 .. list-table::
    :header-rows: 1
@@ -122,6 +122,9 @@ Yacc, XML and plain text output options
      - Description
    * - ``-o <file>``
      - Output file. Without it, the output goes to the console.
+   * - ``-doctype``
+     - XTX only: write a ``DOCTYPE`` line that names the DTD. See
+       :doc:`../output/xtx`. *New in 1.0.0.*
 
 Grammar settings
 ----------------

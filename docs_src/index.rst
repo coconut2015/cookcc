@@ -156,7 +156,6 @@ the code that CookCC generates belongs to you.
    reference/encoding-detection
    reference/faq
    reference/troubleshooting
-   reference/legacy
    reference/building
 
 .. toctree::

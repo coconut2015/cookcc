@@ -96,6 +96,7 @@ redirects = {
     'output/xml': 'output/xcc',
     'Output-Yacc': 'output/yacc',
     'Troubleshooting': 'reference/troubleshooting',
+    'reference/legacy': 'index',
 }
 
 REDIRECT_PAGE = '''<!DOCTYPE html>

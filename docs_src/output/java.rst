@@ -96,35 +96,14 @@ Code coverage
 
 .. versionadded:: 1.0.0
 
-CookCC marks the generated class and each of its nested classes with a
-``CLASS``-retention annotation named ``Generated``. Code coverage tools such
-as JaCoCo (0.8.2 and later) skip classes and methods whose annotations have
-``Generated`` in their simple name, so generated lexers and parsers do not
-count against your coverage.
+CookCC marks the generated class and its nested classes with an annotation named
+``Generated``, so that code coverage tools such as JaCoCo (0.8.2 and later) skip
+them. Generated lexers and parsers then do not count against your coverage.
 
-For grammars read from ``.xcc`` or yacc files, the generated class declares
-its own nested ``Generated`` annotation, so it still needs no library:
-
-.. code-block:: java
-
-   @Lexer.Generated
-   class Lexer
-   {
-       @interface Generated
-       {
-       }
-
-       @Lexer.Generated
-       private final static class YYLexerTables
-       {
-           // ...
-       }
-   }
-
-For grammars written with Java annotations, the generated class uses
-``@org.yuanheng.cookcc.Generated`` from the CookCC jar, which is already on
-the compile class path. Because of its ``CLASS`` retention, it is not needed
-at run time.
+The annotation is not needed at run time. For ``.xcc`` and yacc grammars, it is
+declared inside the generated class, so the class still needs no library. For
+grammars written with Java annotations, it is ``@org.yuanheng.cookcc.Generated`` from
+the CookCC jar, which is already on the compile class path.
 
 To keep generated code in coverage reports, pass ``-nogenerated`` on the
 command line (``<option name="-nogenerated"/>`` in Ant and Maven), or

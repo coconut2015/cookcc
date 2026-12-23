@@ -16,14 +16,14 @@ Lexer tables
    * - Format
      - Description
    * - ``full``
-     - One row per state with an entry for every character. The fastest
+     - One row per state with an entry for every character. The simplest
        lookups, but very large, especially for 16-bit characters. Java code
        cannot use it for 16-bit characters: see below.
    * - ``ecs``
      - Characters that always behave the same are merged into *equivalence
        classes*, and the table has one entry per class. Much smaller than
-       ``full`` and, in Java, about as fast. The default on the command line
-       and in XML.
+       ``full`` and, in Java, :doc:`about as fast <../performance>`. The
+       default on the command line and in XML.
    * - ``compressed``
      - Equivalence classes plus row compression similar to flex's. Usually
        the smallest, at some cost in speed. The default for Java annotation
@@ -58,8 +58,8 @@ How the tables are stored
 -------------------------
 
 In the generated Java code, the tables are stored compactly in the class and
-unpacked when it is loaded, which keeps class loading and start-up fast even
-for large tables. See :ref:`java-performance`.
+unpacked when it is loaded. See :doc:`../performance` for the speed and the class
+size of each lexer format.
 
 For ``ecs`` and ``full`` tables, the Java lexer keeps the transition table in
 one flat array and stores each state as the offset of its row, so that each

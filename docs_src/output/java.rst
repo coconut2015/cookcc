@@ -7,6 +7,8 @@ generated code does not depend on any library at run time, except
 ``cookcc-rt`` for grammars that use the :doc:`extended grammar operators
 <../parser/extended-grammar>`.
 
+See :doc:`../performance` for how fast the generated lexers are.
+
 The generated file contains only ASCII characters: CookCC writes every other
 character, in the code from the grammar as well, as a Java Unicode escape
 (``\u00e9`` for ``é``). The file therefore compiles the same whatever source
@@ -277,68 +279,3 @@ start of the input:
    String charset = in.getBOMCharsetName ();   // null without a mark
    lexer.setInput (new InputStreamReader (in,
                    charset == null ? "UTF-8" : charset));
-
-.. _java-performance:
-
-Performance
------------
-
-The generated lexer and parser are designed to start fast: the DFA tables are
-stored compactly and unpacked quickly when the class loads. Word count tests
-on large files (5 MB to 22 MB) showed that the ``ecs`` table is about as fast
-as the ``full`` table in Java, so ``ecs`` is a good default.
-
-The table below compares word counters on a 5 MB text file, based on flex's
-``fastwc`` examples (five versions, each tuned a little more than the last).
-MinGW ``wc`` and the flex scanners (full tables) are C, while the CookCC
-(``ecs`` table) and JFlex (``ecs`` table) scanners are Java. The numbers are
-running times, so lower is better. Their unit was not recorded: only compare
-them with each other.
-
-.. list-table::
-   :header-rows: 1
-   :stub-columns: 1
-
-   * - Version
-     - 1
-     - 2
-     - 3
-     - 4
-     - 5
-   * - MinGW wc
-     - 12.9
-     - 12.9
-     - 12.9
-     - 12.9
-     - 12.9
-   * - flex
-     - 15.7
-     - 15.5
-     - 15.0
-     - 15.0
-     - 15.1
-   * - CookCC
-     - 51.2
-     - 46.2
-     - 42.9
-     - 41.7
-     - 46.3
-   * - JFlex
-     - 74.0
-     - 75.9
-     - 74.1
-     - 77.3
-     - 74.9
-
-The file is too small to show the differences between flex's five versions,
-but the CookCC times follow the expected pattern: versions 1 to 4 improve
-step by step, and version 5 introduces :ref:`backing up <lexer-backup>` and
-is slower.
-
-JFlex was slower mainly because of its slow start-up: its table unpacking is
-inefficient, so table size has a large effect on its performance. It also
-has no place for local variables in the scanning loop, so all variables must
-be instance fields.
-
-These measurements were made years ago with older versions of each tool and
-of Java.

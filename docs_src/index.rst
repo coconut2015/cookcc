@@ -18,10 +18,10 @@ What makes CookCC different
    :doc:`grammars/java-annotations`.
 
 **Fast generated code.**
-   CookCC stores and loads its DFA tables in a way that keeps the start-up
-   cost of the generated Java code low, and the generated lexer and parser
-   loops have been tuned case by case for speed. See
-   :ref:`java-performance`.
+   A generated lexer can scan about 100 million tokens per second, without
+   creating an object. In our :doc:`comparison <performance>` it scanned faster
+   than the lexers of JFlex, re2c, ANTLR 4 and JavaCC, and came close to one
+   written by hand.
 
 **Small tables.**
    The lexer DFA is minimized (flex does not minimize its DFA), and both the
@@ -97,6 +97,7 @@ the code that CookCC generates belongs to you.
 
    getting-started/installation
    getting-started/quick-start
+   performance
    Tutorial slides (PDF) <https://github.com/coconut2015/cookcc/blob/master/docs_src/CookCC.pdf>
 
 .. toctree::

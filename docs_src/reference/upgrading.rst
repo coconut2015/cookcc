@@ -326,6 +326,8 @@ Command line and builds
 
 - Arguments after the input file are an error. Before, they were ignored, so in
   ``cookcc Calc.xcc -public`` the option had no effect. Put the options first.
+- A ``-class`` name that Java does not allow, such as ``1x`` or ``a..b``, is an error.
+  Before, CookCC wrote a file that did not compile.
 - ``-lang`` after an option of another output language is an error. Before, ``-public
   -lang plain`` still wrote Java. Put ``-lang`` first.
 - ``-lang plain``, ``-lang xcc`` and ``-lang yacc`` write UTF-8 to the console too, and not

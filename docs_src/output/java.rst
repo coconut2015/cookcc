@@ -26,7 +26,7 @@ Options
        written to the package subdirectory, which is created if needed.
    * - ``-class <name>``
      - Fully qualified name of the generated class. The default is
-       ``Lexer``.
+       ``Lexer``. A name that Java does not allow is an error.
    * - ``-public``
      - Make the class ``public``. By default it has package scope.
    * - ``-abstract``

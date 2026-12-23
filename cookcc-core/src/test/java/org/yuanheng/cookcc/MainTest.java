@@ -100,6 +100,26 @@ public class MainTest
     }
 
     @Test
+    public void testInvalidClassName () throws Exception
+    {
+        File dir = new File (m_tempDir, "out");
+        Assertions.assertTrue (dir.mkdir ());
+        String grammar = GeneratedCode.grammar ("calc.xcc").getPath ();
+        for (String name : new String[]{ "1x", "a b", "", " Calc", "a..b", ".Calc", "Calc.", "class", "a.new.Calc", "a/Calc", "Calc<T>" })
+        {
+            FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class,
+                () -> Main.run (new String[]{ "-d", dir.getPath (), "-class", name, grammar }), name);
+            Assertions.assertEquals ("invalid class name: " + name + ".  It must be a Java class name, such as Calc or org.example.Calc.", ex.getMessage ());
+            Assertions.assertEquals (0, dir.list ().length, name);
+        }
+        for (String name : new String[]{ "Calc", "a.b.Calc", "Outer$Calc", "_calc1", "Caf\u00e9" })
+        {
+            Main.run (new String[]{ "-d", dir.getPath (), "-class", name, grammar });
+            Assertions.assertTrue (new File (dir, name.replace ('.', '/') + ".java").isFile (), name);
+        }
+    }
+
+    @Test
     public void testLanguagesKeepDefault () throws Exception
     {
         // getLanguages () and the -lang help text used to remove "default" from the shared

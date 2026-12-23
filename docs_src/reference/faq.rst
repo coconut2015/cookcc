@@ -19,7 +19,7 @@ Wrap it in a stream and pass that to ``setInput``:
 The lexer copies the text into its own buffer in blocks. For large text, this is a
 small part of the work.
 
-For many short strings, most of the time goes into allocating the buffer, which
+For many short strings, a large part of the time goes into allocating the buffer, which
 starts at 4096 characters, for every new lexer. Set the buffer size to the length
 of the input plus one before calling ``setInput``:
 

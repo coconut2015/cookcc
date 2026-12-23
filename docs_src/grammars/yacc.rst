@@ -124,14 +124,14 @@ In bison, the string of a token can stand for it in the rules, and two tokens
 cannot have the same string. In CookCC, the rules use the token itself, and
 tokens can share a name.
 
-``%token`` declares non-associative tokens
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Each token is declared once
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In yacc and bison, ``%token`` declares a token without precedence, and the
-token may be listed again in ``%left``, ``%right`` or ``%nonassoc`` to give it
-one. In CookCC, ``%token`` works like ``%nonassoc``, and a token declared
-with ``%token`` cannot appear in another token declaration. Declare each token
-exactly once, with the directive that gives it the precedence it needs.
+As in yacc and bison, ``%token`` declares tokens without a precedence. There,
+such a token may be listed again in ``%left``, ``%right`` or ``%nonassoc`` to
+give it one. In CookCC, that is an error (``Duplicate token``). Declare each
+token exactly once: with ``%token`` if it needs no precedence, and otherwise
+with the directive that gives it the right one.
 
 CookCC extensions
 -----------------

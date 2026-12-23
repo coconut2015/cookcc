@@ -38,13 +38,13 @@ These are the times of a Unicode lexer (``ecs`` table, JDK 8, middle of three ru
      - A string of 20 characters
      - A string of 100 characters
    * - Default
-     - 227 ms
-     - 1.4 µs
-     - 1.8 µs
+     - 226 ms
+     - 1.27 µs
+     - 1.60 µs
    * - ``setBufferSize (length + 1)``
-     - 257 ms
-     - 0.8 µs
-     - 1.1 µs
+     - 252 ms
+     - 0.72 µs
+     - 1.02 µs
 
 See also :ref:`java-buffer-size`.
 
@@ -53,12 +53,14 @@ See also :ref:`java-buffer-size`.
 Why is there no ``setInput (String)`` or ``setInput (char[])``?
 ---------------------------------------------------------------
 
-Because there is no performance difference. Nearly all of the time goes into matching
-the characters, which is the same work wherever the text comes from. A stream only
-adds a copy of the text into the lexer's buffer, and copying a block is very fast.
+Because the gain would be small. Nearly all of the time goes into matching the
+characters, which is the same work wherever the text comes from. Using the caller's
+``char[]`` directly was about 5% faster on 64 MB of text, and saved 0.1 to 0.2 µs on
+a short string.
 
-This was measured with a lexer that got the whole text at once, with a single
-``String.getChars`` into a buffer of the right size, instead of from a stream:
+This was measured with a Unicode lexer that was changed to match the text in the
+caller's array, without a buffer of its own (``ecs`` table, JDK 8, middle of three
+runs):
 
 .. list-table::
    :header-rows: 1
@@ -67,17 +69,21 @@ This was measured with a lexer that got the whole text at once, with a single
      - 64 MB of text
      - A string of 20 characters
      - A string of 100 characters
+   * - ``StringReader``, default buffer
+     - 226 ms
+     - 1.27 µs
+     - 1.60 µs
    * - ``StringReader`` with ``setBufferSize (length + 1)``
-     - 257 ms
-     - 0.8 µs
-     - 1.1 µs
-   * - Whole text at once
-     - 253 ms
-     - 0.7 µs
-     - 1.1 µs
+     - 252 ms
+     - 0.72 µs
+     - 1.02 µs
+   * - The caller's ``char[]``
+     - 216 ms
+     - 0.65 µs
+     - 0.81 µs
 
-The differences are within the noise of the measurement. Such a method would only save
-you from writing ``new StringReader (text)``.
+A ``String`` would first have to be copied into a ``char[]``, which takes up some or
+all of the gain.
 
 .. _faq-utf8:
 

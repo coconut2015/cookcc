@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015, Heng Yuan
+ * Copyright (c) 2015-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,8 +19,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
- * This is a very simple annotation to tell CookCC APT Processor to scan a particular
- * interface for CookCC parser grammar.
+ * This is a very simple annotation to tell the CookCC annotation processor to scan
+ * a particular interface for CookCC parser grammar.
  *
  * @author  Heng Yuan
  * @since   0.4

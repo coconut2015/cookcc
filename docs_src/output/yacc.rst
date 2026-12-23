@@ -38,6 +38,10 @@ already used by a rule or token). Their actions build
 just as the generated Java parser does. Parentheses without an operator are
 flattened, as in the generated parser.
 
+These rules are at the end. If the grammar has a reduce/reduce conflict, they
+come right after the rule that uses them instead, and a rule can be written in
+several parts, so that yacc uses the same rule in the conflict as CookCC.
+
 Tokens
 ~~~~~~
 

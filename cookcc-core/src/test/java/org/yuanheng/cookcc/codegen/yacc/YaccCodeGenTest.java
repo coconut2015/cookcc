@@ -20,6 +20,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -27,6 +29,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.yuanheng.cookcc.Main;
+import org.yuanheng.cookcc.OptionMap;
 import org.yuanheng.cookcc.codegen.options.OutputOption;
 import org.yuanheng.cookcc.codegen.xml.XmlCodeGen;
 import org.yuanheng.cookcc.doc.Document;
@@ -34,6 +38,8 @@ import org.yuanheng.cookcc.doc.IgnoreDoc;
 import org.yuanheng.cookcc.exception.ParserException;
 import org.yuanheng.cookcc.input.xml.XmlParser;
 import org.yuanheng.cookcc.input.yacc.YaccParser;
+import org.yuanheng.cookcc.interfaces.WarningHandler;
+import org.yuanheng.cookcc.parser.Parser;
 
 /**
  * Unit tests for {@link YaccCodeGen} and {@link YaccParser} ignore/capture support.
@@ -217,6 +223,83 @@ public class YaccCodeGenTest
             + "\t\t{org.yuanheng.cookcc.ASTNode ast = new org.yuanheng.cookcc.ASTNode (261, \"@1\", 3);"
             + " ast.add ($1); ast.add ($2); $$ = ast;}\n"
             + "\t|\tC\n\t\t{$$ = $1;}\n\t;\n"), yacc);
+    }
+
+    /**
+     * The helper rules keep their place, since the earlier rule is used in a
+     * reduce/reduce conflict.
+     */
+    @Test
+    public void testReduceConflict () throws Exception
+    {
+        String yacc = exportGrammar ("<grammar rule=\"s\"><rhs>'a'?</rhs><rhs>x</rhs></grammar><grammar rule=\"x\"><rhs>'a'</rhs></grammar>");
+        Assertions.assertTrue (yacc.contains ("%%\ns\n\t:\tcc_ebnf_1\n\t;\n\ncc_ebnf_1\n\t:\n\t\t{$$ = null;}\n\t|\t'a'\n\t\t{$$ = $1;}\n\t;\n\n" +
+                                              "s\n\t:\tx\n\t;\n\nx\n\t:\t'a'\n\t;\n"), yacc);
+        // without the conflict, the rule stays in one part
+        yacc = exportGrammar ("<grammar rule=\"s\"><rhs>'a'?</rhs><rhs>x</rhs></grammar><grammar rule=\"x\"><rhs>'b'</rhs></grammar>");
+        Assertions.assertTrue (yacc.contains ("%%\ns\n\t:\tcc_ebnf_1\n\t|\tx\n\t;\n\nx\n\t:\t'b'\n\t;\n\ncc_ebnf_1\n"), yacc);
+    }
+
+    /**
+     * The exported grammar uses the same rule in a conflict when it is read again.
+     */
+    @Test
+    public void testReduceConflictRoundTrip () throws Exception
+    {
+        String[] grammars =
+        {
+            "<grammar rule=\"s\"><rhs>'a'?</rhs></grammar><grammar rule=\"s\"><rhs>x</rhs></grammar><grammar rule=\"x\"><rhs>'a'</rhs></grammar>",
+            "<grammar rule=\"s\"><rhs>x</rhs></grammar><grammar rule=\"x\"><rhs>'a'</rhs></grammar><grammar rule=\"s\"><rhs>'a'+</rhs></grammar>",
+            "<grammar rule=\"s\"><rhs>('a' | 'b')</rhs></grammar><grammar rule=\"s\"><rhs>x</rhs></grammar><grammar rule=\"x\"><rhs>'b'</rhs></grammar>",
+        };
+        for (String grammar : grammars)
+        {
+            File xcc = writeYacc ("conflict.xcc", "<cookcc><parser start=\"s\">" + grammar + "</parser></cookcc>");
+            File file = writeYacc ("conflict.y", exportGrammar (grammar));
+            Assertions.assertEquals (isHelperUsed (XmlParser.parse (xcc)), isHelperUsed (YaccParser.parse (file)), grammar);
+        }
+    }
+
+    /**
+     * Gets which rule the only conflict of a grammar uses.
+     *
+     * @param   doc
+     *          the grammar.
+     * @return  true for a helper rule, or false for x.
+     */
+    private static boolean isHelperUsed (Document doc) throws Exception
+    {
+        final List<String> warnings = new ArrayList<String> ();
+        Main.setWarningHandler (new WarningHandler ()
+        {
+            @Override
+            public void warn (String message, long lineNumber)
+            {
+                warnings.add (message);
+            }
+        });
+        try
+        {
+            Assertions.assertEquals (1, Parser.getParser (doc, new OptionMap ()).getReduceConflict ());
+        }
+        finally
+        {
+            Main.setWarningHandler (null);
+        }
+        Assertions.assertEquals (1, warnings.size (), warnings.toString ());
+        String used = warnings.get (0).split ("\n")[1].trim ();
+        Assertions.assertTrue (used.startsWith ("used:"), used);
+        return !used.contains (" x :");
+    }
+
+    private String exportGrammar (String grammar) throws Exception
+    {
+        File xcc = writeYacc ("grammar.xcc", "<cookcc><parser start=\"s\">" + grammar + "</parser></cookcc>");
+        File outFile = new File (m_tempDir, "grammar.y");
+        YaccCodeGen codeGen = new YaccCodeGen ();
+        codeGen.getOptions ().addOption (OutputOption.OPTION_OUTPUT, outFile.getPath ());
+        codeGen.generateOutput (XmlParser.parse (xcc));
+        return new String (Files.readAllBytes (outFile.toPath ()), "UTF-8").replace ("\r\n", "\n");
     }
 
     @Test

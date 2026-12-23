@@ -55,15 +55,15 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
             return;
         }
 
-        Parser.getParser (doc, getOptions ());
+        Parser parser = Parser.getParser (doc, getOptions ());
 
         StringWriter writer = new StringWriter ();
-        Map<String, Object> map = buildModel (doc);
+        Map<String, Object> map = buildModel (doc, parser.getReduceConflict () > 0);
         TemplateCoverage.process (YaccResources.template, map, writer);
         m_outputOption.write (writer.toString ());
     }
 
-    private static Map<String, Object> buildModel (Document doc)
+    private static Map<String, Object> buildModel (Document doc, boolean ruleOrder)
     {
         ParserDoc parserDoc = doc.getParser ();
         Map<String, String> renameMap = buildRenameMap (doc, parserDoc);
@@ -94,7 +94,7 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
             map.put ("start", renameSymbol (start, renameMap));
         }
 
-        map.put ("grammars", buildGrammars (parserDoc.getGrammars (), renameMap));
+        map.put ("grammars", buildGrammars (parserDoc.getGrammars (), renameMap, ruleOrder));
         return map;
     }
 
@@ -323,8 +323,24 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
         return lines;
     }
 
-    private static List<GrammarView> buildGrammars (GrammarDoc[] grammars, Map<String, String> renameMap)
+    /**
+     * Builds the rules for the template.
+     *
+     * @param   grammars
+     *          the grammar rules, with the helper rules at the end.
+     * @param   renameMap
+     *          the new names of the helper rules.
+     * @param   ruleOrder
+     *          true to keep the order of the productions, even if a rule is
+     *          then written in several parts.  The order decides which rule
+     *          is used in a reduce/reduce conflict.
+     * @return  the rules.
+     */
+    private static List<GrammarView> buildGrammars (GrammarDoc[] grammars, Map<String, String> renameMap, boolean ruleOrder)
     {
+        // the name of the rule of each production, and the production, by its number
+        TreeMap<Integer, String> names = new TreeMap<Integer, String> ();
+        Map<Integer, RhsView> views = new HashMap<Integer, RhsView> ();
         List<GrammarView> list = new ArrayList<GrammarView> (grammars.length);
         for (GrammarDoc grammar : grammars)
         {
@@ -342,9 +358,30 @@ public class YaccCodeGen extends TemplatedCodeGen implements CodeGen
                     // the } after the action must not be in the comment
                     action = action + "\n";
                 }
-                rhsList.add (new RhsView (terms, renameTerms (rhs.getPrecedence (), renameMap), action));
+                RhsView view = new RhsView (terms, renameTerms (rhs.getPrecedence (), renameMap), action);
+                rhsList.add (view);
+                names.put (rhs.getCaseValue (), ruleName);
+                views.put (rhs.getCaseValue (), view);
             }
             list.add (new GrammarView (ruleName, rhsList));
+        }
+        if (!ruleOrder)
+        {
+            return list;
+        }
+
+        list.clear ();
+        String last = null;
+        List<RhsView> rhsList = null;
+        for (Map.Entry<Integer, String> entry : names.entrySet ())
+        {
+            if (!entry.getValue ().equals (last))
+            {
+                last = entry.getValue ();
+                rhsList = new ArrayList<RhsView> ();
+                list.add (new GrammarView (last, rhsList));
+            }
+            rhsList.add (views.get (entry.getKey ()));
         }
         return list;
     }

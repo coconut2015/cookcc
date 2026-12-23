@@ -108,7 +108,12 @@ public class GeneratedNamesTest
 
     private static void checkParse (GeneratedCode code, List<String> out) throws Exception
     {
-        Assertions.assertEquals (0, code.parse ("aa b\nbcb"));
+        checkParse (code, "aa b\nbcb", out);
+    }
+
+    private static void checkParse (GeneratedCode code, String input, List<String> out) throws Exception
+    {
+        Assertions.assertEquals (0, code.parse (input));
         Assertions.assertEquals (out, code.getOut ());
     }
 
@@ -162,6 +167,41 @@ public class GeneratedNamesTest
     public void testMethod (String table, String eob, boolean position) throws Exception
     {
         checkParse (generate ("", "", "private static Integer getInteger (int n) { return Integer.valueOf (n); }\n", table, eob, position), list ("s"));
+    }
+
+    /**
+     * A token, a lexer state or a field called "java" hides the package in
+     * expressions, so the generated code cannot use java.lang.X.Y there.
+     */
+    @ParameterizedTest
+    @CsvSource ({ "ecs,off", "ecs,on", "compressed,off", "compressed,on", "full,off", "full,on" })
+    public void testNameJava (String table, String eob) throws Exception
+    {
+        checkNameJava ("java", "S", "", table, eob, "-debug");
+        checkNameJava ("A", "java", "", table, eob, "-debug");
+        checkNameJava ("A", "S", "private String java = \"x\";", table, eob, "-debug");
+        if (!"full".equals (table))
+        {
+            checkNameJava ("java", "S", "", table, eob, "-unicode");
+        }
+    }
+
+    // yywrap, bol and position add code that uses java.util classes
+    private void checkNameJava (String token, String state, String code, String table, String eob, String option) throws Exception
+    {
+        String text = "<cookcc><tokens>" + token + "</tokens><lexer yywrap=\"true\" bol=\"true\" position=\"true\">" +
+                      rule ("^a", "return " + token + ";") + rule ("a", "begin (" + state + ");") +
+                      "<state name=\"" + state + "\">" + rule ("b", "begin (INITIAL); return " + token + ";") + "</state>" +
+                      "<state name=\"INITIAL," + state + "\">" + rule (".|\\n", "") + rule ("<<EOF>>", "return 0;") + "</state></lexer>" +
+                      "<parser>" + grammar ("s", token + " " + token, "out.add (\"s\");") + "</parser>" +
+                      "<code><![CDATA[public final List<String> out = new ArrayList<String> ();\n" +
+                      "public boolean yyWrap () { return true; }\n" + code + "]]></code>" +
+                      "<code name=\"fileheader\">import java.util.*;</code></cookcc>";
+        File file = new File (m_folder, "java.xcc");
+        Files.write (file.toPath (), text.getBytes ("UTF-8"));
+        File dir = Files.createTempDirectory (m_folder.toPath (), "java").toFile ();
+        checkParse (GeneratedCode.generate (GeneratedCode.parseXml (file), dir, "Names", "-lexertable", table,
+                                            "-parsertable", getParserTable (table), "-eob", eob, option), "aab", list ("s"));
     }
 
     /**

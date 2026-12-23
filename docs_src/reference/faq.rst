@@ -16,51 +16,19 @@ Wrap it in a stream and pass that to ``setInput``:
    // byte lexer: a byte array
    lexer.setInput (new ByteArrayInputStream (bytes));
 
-The lexer copies the text into its own buffer in blocks. For large text, this is a
-small part of the work.
-
-For many short strings, a large part of the time goes into allocating the buffer, which
-starts at 4096 characters, for every new lexer. Set the buffer size to the length
-of the input plus one before calling ``setInput``:
+For many short strings, also set the buffer size to the length of the input plus one.
+Otherwise a large part of the time goes into allocating the buffer, which starts at
+4096 characters, for every new lexer:
 
 .. code-block:: java
 
    lexer.setBufferSize (text.length () + 1);
    lexer.setInput (new StringReader (text));
 
-These are the times of a Unicode lexer (``ecs`` table, JDK 8, middle of three runs):
-
-.. list-table::
-   :header-rows: 1
-
-   * - Buffer
-     - 64 MB of text
-     - A string of 20 characters
-     - A string of 100 characters
-   * - Default
-     - 226 ms
-     - 1.27 µs
-     - 1.60 µs
-   * - ``setBufferSize (length + 1)``
-     - 252 ms
-     - 0.72 µs
-     - 1.02 µs
-
-See also :ref:`java-buffer-size`.
-
-.. _faq-direct-input:
-
-Why is there no ``setInput (String)`` or ``setInput (char[])``?
----------------------------------------------------------------
-
-Because the gain would be small. Nearly all of the time goes into matching the
-characters, which is the same work wherever the text comes from. Using the caller's
-``char[]`` directly was about 5% faster on 64 MB of text, and saved 0.1 to 0.2 µs on
-a short string.
-
-This was measured with a Unicode lexer that was changed to match the text in the
-caller's array, without a buffer of its own (``ecs`` table, JDK 8, middle of three
-runs):
+There is no ``setInput (String)`` or ``setInput (char[])``, because the gain would be
+small: nearly all of the time goes into matching the characters. The last row of this
+table is a Unicode lexer that was changed to match the text in the caller's array,
+without a buffer of its own (``ecs`` table, JDK 8, middle of three runs):
 
 .. list-table::
    :header-rows: 1
@@ -84,6 +52,8 @@ runs):
 
 A ``String`` would first have to be copied into a ``char[]``, which takes up some or
 all of the gain.
+
+See also :ref:`java-buffer-size`.
 
 .. _faq-utf8:
 

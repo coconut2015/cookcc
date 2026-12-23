@@ -110,7 +110,6 @@ its own nested ``Generated`` annotation, so it still needs no library:
    @Lexer.Generated
    class Lexer
    {
-       @java.lang.annotation.Retention (java.lang.annotation.RetentionPolicy.CLASS)
        @interface Generated
        {
        }
@@ -157,6 +156,12 @@ grammars still compile. Two of them are for the actions of ``.xcc`` files:
 
 The other fields are internal and can change. Use the methods where there is one,
 such as ``yyClearError ()`` instead of ``_yyInError = false``.
+
+Each token and lexer state becomes a constant of the generated class. Do not call one
+``System``, ``Math``, ``Integer`` or ``Charset``: the constant hides the Java class of that
+name, which the generated code can need, and then ``javac`` reports ``int cannot be
+dereferenced``. The same goes for a field of your own with such a name. Java names are
+case-sensitive, so ``INTEGER`` is fine.
 
 Lexer
 -----

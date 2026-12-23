@@ -255,6 +255,24 @@ public class ErrorRecoveryTest
     }
 
     /**
+     * A token from the lexer with the value of the error token, right after a
+     * recovery, is an error of its own.  The parser reduces a with this token as
+     * the lookahead, which ends the recovery, as for any other token.
+     */
+    @Test
+    public void testReservedValueInRecovery () throws Exception
+    {
+        GeneratedCode parser = parser ("", "<grammar rule=\"prog\"><rhs>a 'c'</rhs><action>add (\"prog\");</action><rhs>'d' a error</rhs><action>add (\"d\");</action></grammar>" +
+                                           "<grammar rule=\"a\"><rhs>'1' ';'</rhs><action>add (\"a\");</action><rhs>error ';'</rhs><action>add (\"bad\");</action></grammar>");
+        check (parser, "1;c", 0, "a", "prog");
+        check (parser, "b;c", 0, "error b", "bad", "prog");
+        check (parser, "b;\u0001;c", 0, "error b", "bad", "error \u0001", "bad", "prog");
+        check (parser, "1;\u0001;c", 0, "error \u0001", "a", "bad", "prog");
+        // the same as for a token that the grammar does not use
+        check (parser, "b;x;c", 0, "error b", "bad", "error x", "bad", "prog");
+    }
+
+    /**
      * Without recovery, and with the default message.
      */
     @Test

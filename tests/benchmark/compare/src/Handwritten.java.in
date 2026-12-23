@@ -1,0 +1,278 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package @PACKAGE@;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+import bench.KeywordTable;
+
+/**
+ * A lexer as one would write it by hand: a switch on the first character, a
+ * loop for each kind of token, and a hash table for the keywords.
+ */
+public class Sql
+{
+    private final static int ID_PART = 1;
+    private final static int DIGIT = 2;
+    private final static int SPACE = 4;
+
+    private final static byte[] s_classes = new byte[65536];
+
+    static
+    {
+        for (int c = 'a'; c <= 'z'; ++c)
+        {
+            s_classes[c] = ID_PART;
+            s_classes[c - 'a' + 'A'] = ID_PART;
+        }
+        s_classes['_'] = ID_PART;
+        for (int c = '0'; c <= '9'; ++c)
+        {
+            s_classes[c] = ID_PART | DIGIT;
+        }
+        s_classes[' '] = SPACE;
+        s_classes['\t'] = SPACE;
+        s_classes['\r'] = SPACE;
+        s_classes['\n'] = SPACE;
+    }
+
+    private final @INPUT@ m_input;
+    private @TYPE@[] m_buffer = new @TYPE@[4097];
+    private int m_start;
+    private int m_end;
+    private int m_limit;
+    private boolean m_eof;
+
+    public Sql (@INPUT@ input)
+    {
+        m_input = input;
+    }
+
+    // Moves the current token to the start of the buffer and reads more.  The
+    // buffer has a \0 after its last character.  Returns false at the end of
+    // the input.
+    private boolean fill () throws IOException
+    {
+        if (m_eof)
+        {
+            return false;
+        }
+        int kept = m_limit - m_start;
+        if (kept * 2 > m_buffer.length)
+        {
+            m_buffer = Arrays.copyOfRange (m_buffer, m_start, m_start + m_buffer.length * 2);
+        }
+        else
+        {
+            System.arraycopy (m_buffer, m_start, m_buffer, 0, kept);
+        }
+        m_start = 0;
+        int count = m_input.read (m_buffer, kept, m_buffer.length - 1 - kept);
+        m_eof = count <= 0;
+        m_limit = m_eof ? kept : kept + count;
+        m_buffer[m_limit] = 0;
+        return !m_eof;
+    }
+
+    // The character at the offset, or -1 at the end of the input.  It can move the
+    // buffer, so callers keep offsets from the start of the token.
+    private int at (int offset) throws IOException
+    {
+        while (m_start + offset >= m_limit)
+        {
+            if (!fill ())
+            {
+                return -1;
+            }
+        }
+        return @GET(m_start + offset);
+    }
+
+    // Returns the offset of the first character that is not in the classes.
+    private int skip (int offset, int classes) throws IOException
+    {
+        while (true)
+        {
+            @TYPE@[] buffer = m_buffer;
+            int pos = m_start + offset;
+            // the \0 after the last character is in no class
+            while ((s_classes[@GETBUF@] & classes) != 0)
+            {
+                ++pos;
+            }
+            offset = pos - m_start;
+            if (pos < m_limit || !fill ())
+            {
+                return offset;
+            }
+        }
+    }
+
+    private int token (int length, int type)
+    {
+        m_end = m_start + length;
+        return type;
+    }
+
+    public int next () throws IOException
+    {
+        m_start = m_end;
+        int c = at (0);
+        if (c < 0)
+        {
+            return 0;
+        }
+        switch (s_classes[c])
+        {
+            case SPACE:
+                return token (skip (1, SPACE), @WS@);
+            case ID_PART:
+            {
+                int length = skip (1, ID_PART);
+                m_end = m_start + length;
+                return KeywordTable.find (m_buffer, m_start, m_end);
+            }
+            case ID_PART | DIGIT:
+                return number ();
+            default:
+                break;
+        }
+        switch (c)
+        {
+            case '\'':
+                return string ();
+            case '-':
+                return at (1) == '-' ? comment () : token (1, @OTHER@);
+            case '<':
+                c = at (1);
+                return c == '=' ? token (2, @LE@) : c == '>' ? token (2, @NE1@) : token (1, @OTHER@);
+            case '>':
+                return at (1) == '=' ? token (2, @GE@) : token (1, @OTHER@);
+            case '!':
+                return at (1) == '=' ? token (2, @NE2@) : token (1, @OTHER@);
+            case '|':
+                return at (1) == '|' ? token (2, @CONCAT@) : token (1, @OTHER@);
+            case ':':
+                return at (1) == ':' ? token (2, @CAST@) : token (1, @OTHER@);
+            default:
+                if (c >= 0xd800 && c < 0xdc00)
+                {
+                    c = at (1);
+                    if (c >= 0xdc00 && c < 0xe000)
+                    {
+                        return token (2, @OTHER@);
+                    }
+                }
+                return token (1, @OTHER@);
+        }
+    }
+
+    private int number () throws IOException
+    {
+        int length = skip (1, DIGIT);
+        if (at (length) != '.')
+        {
+            return token (length, @INT@);
+        }
+        length = skip (length + 1, DIGIT);
+        int c = at (length);
+        if (c == 'e' || c == 'E')
+        {
+            int digits = length + 1;
+            c = at (digits);
+            if (c == '+' || c == '-')
+            {
+                ++digits;
+            }
+            int end = skip (digits, DIGIT);
+            if (end > digits)
+            {
+                length = end;
+            }
+        }
+        return token (length, @DEC@);
+    }
+
+    private int comment () throws IOException
+    {
+        int offset = 2;
+        while (true)
+        {
+            @TYPE@[] buffer = m_buffer;
+            int pos = m_start + offset;
+            int limit = m_limit;
+            while (pos < limit && buffer[pos] != '\n')
+            {
+                ++pos;
+            }
+            offset = pos - m_start;
+            if (pos < limit || !fill ())
+            {
+                return token (offset, @COMMENT@);
+            }
+        }
+    }
+
+    private int string () throws IOException
+    {
+        // the end of the longest string so far: a quote ends it, unless
+        // another one follows and the string goes on to a later quote
+        int end = 0;
+        int offset = 1;
+        while (true)
+        {
+            @TYPE@[] buffer = m_buffer;
+            int pos = m_start + offset;
+            int limit = m_limit;
+            while (pos < limit && buffer[pos] != '\'' && buffer[pos] != '\n')
+            {
+                ++pos;
+            }
+            offset = pos - m_start;
+            if (pos == limit)
+            {
+                if (fill ())
+                {
+                    continue;
+                }
+                break;
+            }
+            if (buffer[pos] == '\n')
+            {
+                break;
+            }
+            end = ++offset;
+            if (at (offset) != '\'')
+            {
+                break;
+            }
+            ++offset;
+        }
+        return end > 0 ? token (end, @STR@) : token (1, @OTHER@);
+    }
+
+    public int length ()
+    {
+        return m_end - m_start;
+    }
+
+    public String text ()
+    {
+        return @TEXT@;
+    }
+}

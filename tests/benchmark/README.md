@@ -1,7 +1,7 @@
 # Lexer benchmark
 
 `bench.sh` compares the speed of the lexers that two CookCC jars generate for
-`sql.xcc` (about 150 SQL keywords plus identifiers, numbers, strings, comments
+`sql.xcc` (about 220 SQL keywords plus identifiers, numbers, strings, comments
 and operators).  It is not part of the test suite.
 
 ```
@@ -35,3 +35,6 @@ compare the lexers with and without the end-of-buffer marker using one jar:
 ```
 OPTS_A="-eob off" OPTS_B="-eob on" ./bench.sh dist/cookcc-1.0.0-SNAPSHOT.jar dist/cookcc-1.0.0-SNAPSHOT.jar 3 /tmp/corpus.txt
 ```
+
+To compare CookCC with JFlex, ANTLR, JavaCC, re2c and `java.util.regex`, see
+[compare](compare/README.md).

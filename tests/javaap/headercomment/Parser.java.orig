@@ -1,0 +1,12 @@
+//////////////////////////////
+// Built from grammars/**/*.java
+//////////////////////////////
+
+import org.yuanheng.cookcc.CookCCByte;
+
+/**
+ * @author  Heng Yuan
+ */
+public class Parser extends CookCCByte
+{
+}

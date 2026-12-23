@@ -330,6 +330,9 @@ Command line and builds
   -lang plain`` still wrote Java. Put ``-lang`` first.
 - ``-lang plain``, ``-lang xcc`` and ``-lang yacc`` write UTF-8 to the console too, and not
   only to a file. Before, they used the encoding of the system.
+- ``-lang yacc`` keeps the order of the rules if the grammar has a reduce/reduce
+  conflict. Before, the rules for ``?``, ``*``, ``+`` and ``|`` were always at the end, so the
+  exported grammar could use another rule in the conflict than CookCC.
 - ``-lang xcc`` writes the settings that it left out before, such as ``precedence`` and
   ``<ignore>``.
 - **Java 8 or later is required** to run CookCC. 0.4.3 also runs on older

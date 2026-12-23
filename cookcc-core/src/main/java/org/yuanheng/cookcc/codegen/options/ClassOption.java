@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 package org.yuanheng.cookcc.codegen.options;
+
+import javax.lang.model.SourceVersion;
 
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
@@ -38,6 +40,10 @@ public class ClassOption implements OptionHandler
 
     public void handleOption (String className) throws Exception
     {
+        if (className == null || !SourceVersion.isName (className))
+        {
+            throw new IllegalArgumentException ("invalid class name: " + className + ".  It must be a Java class name, such as Calc or org.example.Calc.");
+        }
         m_class = className;
     }
 

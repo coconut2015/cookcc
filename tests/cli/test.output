@@ -33,6 +33,9 @@ error: nosuchdir does not exist.
 ### cookcc -d
 exit=1
 error: Missing argument for option -d
+### cookcc -class 1x cli.xcc
+exit=1
+error: invalid class name: 1x.  It must be a Java class name, such as Calc or org.example.Calc.
 ### cookcc -quiet -public -lang plain cli.xcc
 exit=1
 error: -lang plain must come before the options of the output language.

@@ -40,6 +40,7 @@ check_all -quiet -lexertable bad cli.xcc
 check_all -quiet -unicode -lexertable full cli.xcc
 check_all -d nosuchdir cli.xcc
 check 1 -d
+check_all -class 1x cli.xcc
 check_all -quiet -public -lang plain cli.xcc
 check_all -quiet cli.xcc -public
 check 1 malformed.xcc

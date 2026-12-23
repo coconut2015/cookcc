@@ -419,15 +419,6 @@ class ClassVisitor
         m_tokenReferences.add (new TokenReference (lex.token ().trim (), location));
     }
 
-    private void parseTreeRule (ExecutableElement method)
-    {
-        TreeRule treeRule = method.getAnnotation (TreeRule.class);
-        if (treeRule == null)
-            return;
-
-        //String grammar = m_parent.getJavaDoc (method);
-    }
-
     private void parseIgnore (Ignore ignore, ExecutableElement method) throws IOException
     {
         if (ignore == null)
@@ -703,7 +694,6 @@ class ClassVisitor
         parseLex (method.getAnnotation (Lex.class), method);
         parseShortcuts (method.getAnnotation (Shortcuts.class));
         parseShortcut (method.getAnnotation (Shortcut.class));
-        parseTreeRule (method);
         parseIgnore (method.getAnnotation (Ignore.class), method);
         parseRules (method.getAnnotation (Rules.class), method);
         parseRuleContainer (method.getAnnotation (RuleContainer.class), method);

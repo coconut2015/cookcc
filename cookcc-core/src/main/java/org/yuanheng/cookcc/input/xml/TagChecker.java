@@ -48,7 +48,7 @@ class TagChecker
         s_parents.put ("rule", Arrays.asList ("lexer", "state"));
         s_parents.put ("pattern", Arrays.asList ("rule"));
         s_parents.put ("action", Arrays.asList ("rule", "grammar"));
-        for (String tag : new String[]{ "grammar", "ignore", "treerule", "type" })
+        for (String tag : new String[]{ "grammar", "ignore", "type" })
         {
             s_parents.put (tag, Arrays.asList ("parser"));
         }

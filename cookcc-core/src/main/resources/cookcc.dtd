@@ -19,7 +19,7 @@
 		 INTEGER "number" LE "'<='" -->
 	<!ELEMENT tokens    (#PCDATA)>
 	<!ELEMENT lexer     (shortcut*, (state | rule)+)>
-	<!ELEMENT parser    (ignore?, type*, (grammar | treerule)+)>
+	<!ELEMENT parser    (ignore?, type*, grammar+)>
 	<!ELEMENT code      (#PCDATA)>
 
 	<!ELEMENT shortcut  (#PCDATA)>
@@ -63,7 +63,6 @@
 	<!ELEMENT type      (#PCDATA)>
 	<!ELEMENT grammar   ((rhs,action?)+)>
 	<!ELEMENT rhs       (#PCDATA)>
-	<!ELEMENT treerule  (#PCDATA)>
 	<!ELEMENT ignore    EMPTY>
 
 	<!ATTLIST parser    start CDATA #IMPLIED>

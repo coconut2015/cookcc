@@ -18,6 +18,7 @@ package org.yuanheng.cookcc.input.ap;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
@@ -39,6 +40,10 @@ class ClassVisitor
     private final static String PROP_TOKEN = "tokenClass";
     private final static String PROP_PUBLIC = "publicClass";
     private final static String PROP_SUPPRESSING_UNCHECK_WARNING = "SuppressUnCheckWarning";
+
+    // javac reads the Unicode escapes of the two characters as the characters
+    private final static Pattern COMMENT_END = Pattern.compile ("(\\*|\\\\u+002[aA])(/|\\\\u+002[fF])");
+    private final static Pattern LEADING_SLASH = Pattern.compile ("/|\\\\u+002[fF]");
 
     private static String THIS_STR = "m_this.";
 
@@ -100,6 +105,14 @@ class ClassVisitor
         return returnArgv;
     }
 
+    /**
+     * Writes the comments at the start of a source file as one block comment.
+     * A space is added where the text would end the comment.
+     *
+     * @param   docComment
+     *          the text of the comments.
+     * @return  the block comment, or an empty string if there is no text.
+     */
     static String generateFileHeader (String docComment)
     {
         if (docComment == null || docComment.length () == 0)
@@ -117,8 +130,15 @@ class ClassVisitor
                 firstLine = false;
             }
             else
+            {
                 buffer.append (" *");
-            buffer.append (line).append ("\n");
+                if (LEADING_SLASH.matcher (line).lookingAt ())
+                {
+                    // such as a line of slashes, which would end the comment
+                    buffer.append (' ');
+                }
+            }
+            buffer.append (COMMENT_END.matcher (line).replaceAll ("$1 $2")).append ("\n");
         }
         buffer.append (" */");
         return buffer.toString ();

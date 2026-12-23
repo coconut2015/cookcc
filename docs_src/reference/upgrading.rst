@@ -303,6 +303,8 @@ before, the tokens of the list were lost without a message.
 Annotation grammars
 -------------------
 
+- **A blank** ``state`` **of a** ``@Lex``, such as ``state = ""``, now means ``INITIAL``, as in
+  an ``.xcc`` file. Before, the pattern was ignored without a message.
 - **Errors make** ``javac`` **fail.** Before, CookCC printed the error, but ``javac``
   succeeded and left the old generated class in place. A build that seemed to
   work can now fail because of an error that was always there.

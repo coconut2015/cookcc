@@ -270,7 +270,7 @@ their source order, and either can be used:
    * - ``state``
      - ``"INITIAL"``
      - The lexer states in which the pattern is active, separated by spaces
-       or commas. See :ref:`lexer-states`.
+       or commas. Blank means ``INITIAL``. See :ref:`lexer-states`.
    * - ``token``
      - (none)
      - The token to send to the parser when the pattern matches.

@@ -1,0 +1,8 @@
+import org.yuanheng.cookcc.CookCCByte;
+
+/**
+ * @author  Heng Yuan
+ */
+public class Lexer extends CookCCByte
+{
+}

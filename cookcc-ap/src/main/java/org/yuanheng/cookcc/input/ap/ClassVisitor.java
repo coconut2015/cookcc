@@ -410,6 +410,11 @@ class ClassVisitor
 
         rule.addPattern (pattern);
         rule.addStates (lex.state ());
+        if (rule.getStates ().length == 0)
+        {
+            // a blank state, which means the same as in an .xcc file
+            rule.addStates (LexerDoc.INITIAL_STATE);
+        }
 
         m_tokenReferences.add (new TokenReference (lex.token ().trim (), location));
     }

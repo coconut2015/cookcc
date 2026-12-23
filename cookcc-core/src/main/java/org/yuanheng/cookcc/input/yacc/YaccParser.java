@@ -208,7 +208,7 @@ public class YaccParser extends YaccLexer
 	 * lexer function, we will just have to use a hack.
 	 * <p>
 	 * We will just directly return the value (since our code does not need
-	 * to be compiled to pass through APT correctly).
+	 * to be compiled to pass through the annotation processor correctly).
 	 *
 	 * @return token
 	 */

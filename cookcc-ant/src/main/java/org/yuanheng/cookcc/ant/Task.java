@@ -304,7 +304,7 @@ public class Task extends org.apache.tools.ant.Task
         // do not compile the source code
         cmd.createArgument ().setValue ("-proc:only");
 
-        // set the CookCC APT processor
+        // set the CookCC annotation processor
         cmd.createArgument ().setValue ("-processor");
         cmd.createArgument ().setValue ("org.yuanheng.cookcc.input.ap.CookCCProcessor");
 
@@ -361,7 +361,7 @@ public class Task extends org.apache.tools.ant.Task
 
         if (executeCmd (cmd))
         {
-            throw new BuildException ("Error executing CookCC using APT");
+            throw new BuildException ("Error executing the CookCC annotation processor");
         }
     }
 

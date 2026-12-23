@@ -539,7 +539,7 @@ public class CookCCProcessor implements Processor
         // m_filer = env.getFiler ();
         m_messager = env.getMessager ();
 
-        log ("Initiating COOKCC APT");
+        log ("Initiating the CookCC annotation processor");
 
         Map<String, String> ccOptions = convertOptions (env.getOptions ());
         try

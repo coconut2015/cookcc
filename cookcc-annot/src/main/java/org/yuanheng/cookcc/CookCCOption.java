@@ -70,7 +70,7 @@ public @interface CookCCOption
      * The token enum class name shared between the lexer and parser.  If not
      * specified.  The class name needs to be the full name.
      * <p>
-     * Due to the specific APT behavior that would throw MirroredTypeException
+     * Because annotation processing throws MirroredTypeException for a Class value
      * even when the class is located in the classpath, we have to use String
      * instead of Class.  See
      * http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=5089128

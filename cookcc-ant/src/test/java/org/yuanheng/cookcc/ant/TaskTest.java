@@ -380,7 +380,7 @@ public class TaskTest
         }
         catch (RuntimeException ex)
         {
-            Assertions.assertEquals ("Error executing CookCC using APT", ex.getMessage ());
+            Assertions.assertEquals ("Error executing the CookCC annotation processor", ex.getMessage ());
         }
     }
 
@@ -549,7 +549,7 @@ public class TaskTest
         task.setSrcDir (srcDir);
         task.setSrc ("pkg/WordScanner.java");
         RuntimeException ex = Assertions.assertThrows (RuntimeException.class, () -> task.execute ());
-        Assertions.assertEquals ("Error executing CookCC using APT", ex.getMessage ());
+        Assertions.assertEquals ("Error executing the CookCC annotation processor", ex.getMessage ());
     }
 
     @Test

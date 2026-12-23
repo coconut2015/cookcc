@@ -220,7 +220,7 @@ Syntax errors at run time
   ``\x01`` in the input was the ``error`` token, which could match a rule with ``error``
   without a message, and ``\x03`` or ``\x04`` was skipped if the grammar has ignored
   tokens. If your lexer returns 1 to start the error recovery, ``yyParseError`` is now
-  called first.
+  called first, and the parser recovers as before.
 - **Error recovery always ends.** With a rule such as ``stmt : error``, a token
   that still cannot continue the input after the recovery made the parser repeat
   the same steps forever. Now the parser skips the token. See

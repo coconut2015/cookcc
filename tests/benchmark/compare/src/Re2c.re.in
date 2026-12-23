@@ -1,0 +1,103 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package @PACKAGE@;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+import bench.KeywordTable;
+
+public class Sql
+{
+    private final @INPUT@ m_input;
+    private @TYPE@[] m_buffer = new @TYPE@[4097];
+    private int m_start;
+    private int m_end;
+    private int m_limit;
+    private boolean m_eof;
+    private int yycursor;
+    private int yymarker;
+
+    public Sql (@INPUT@ input)
+    {
+        m_input = input;
+    }
+
+    // Moves the current token to the start of the buffer and reads more.  The
+    // buffer has a \0 after its last character.  Returns false at the end of
+    // the input.
+    private boolean fill () throws IOException
+    {
+        if (m_eof)
+        {
+            return false;
+        }
+        int kept = m_limit - m_start;
+        if (kept * 2 > m_buffer.length)
+        {
+            m_buffer = Arrays.copyOfRange (m_buffer, m_start, m_start + m_buffer.length * 2);
+        }
+        else
+        {
+            System.arraycopy (m_buffer, m_start, m_buffer, 0, kept);
+        }
+        m_start = 0;
+        int count = m_input.read (m_buffer, kept, m_buffer.length - 1 - kept);
+        m_eof = count <= 0;
+        m_limit = m_eof ? kept : kept + count;
+        m_buffer[m_limit] = 0;
+        return !m_eof;
+    }
+
+    // fill (), and moves the positions of re2c with the token
+    private boolean refill () throws IOException
+    {
+        int start = m_start;
+        boolean more = fill ();
+        yycursor -= start - m_start;
+        yymarker -= start - m_start;
+        return more;
+    }
+
+    public int next () throws IOException
+    {
+        m_start = m_end;
+        yycursor = m_start;
+        yymarker = m_start;
+        /*!re2c
+            re2c:YYCTYPE = "int";
+            re2c:YYPEEK = "@GET(yycursor)";
+            re2c:YYLIMIT = "m_limit";
+            re2c:YYFILL = "refill ()";
+            re2c:eof = 0;
+
+            * { m_end = yycursor; return -1; }
+            $ { return 0; }
+@RULES@
+        */
+    }
+
+    public int length ()
+    {
+        return m_end - m_start;
+    }
+
+    public String text ()
+    {
+        return @TEXT@;
+    }
+}

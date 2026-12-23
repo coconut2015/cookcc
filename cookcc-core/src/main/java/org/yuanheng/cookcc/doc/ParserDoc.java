@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ public class ParserDoc extends TreeDoc
 
     // we use linked list to keep the state being used in order, may be useful.
     private final ArrayList<GrammarDoc> m_grammarList = new ArrayList<GrammarDoc> ();
+    private final ArrayList<RhsDoc> m_rhsList = new ArrayList<RhsDoc> ();
     private final HashMap<String, GrammarDoc> m_grammarMap = new HashMap<String, GrammarDoc> ();
 
     private final LinkedList<TypeDoc> m_types = new LinkedList<TypeDoc> ();
@@ -127,7 +128,7 @@ public class ParserDoc extends TreeDoc
         GrammarDoc grammarDoc = m_grammarMap.get (term);
         if (grammarDoc == null)
         {
-            grammarDoc = new GrammarDoc (term);
+            grammarDoc = new GrammarDoc (term, this);
             m_grammarMap.put (term, grammarDoc);
             m_grammarList.add (grammarDoc);
         }
@@ -156,6 +157,29 @@ public class ParserDoc extends TreeDoc
     public GrammarDoc[] getGrammars ()
     {
         return m_grammarList.toArray (new GrammarDoc[m_grammarList.size ()]);
+    }
+
+    /**
+     * Adds a production in the order of the input.
+     *
+     * @param   rhs
+     *          the production.
+     */
+    void addRhs (RhsDoc rhs)
+    {
+        m_rhsList.add (rhs);
+    }
+
+    /**
+     * Gets the productions of all grammar rules in the order of the input.  The
+     * productions of one rule are not always next to each other, since a rule
+     * can be continued after others.
+     *
+     * @return  the productions.
+     */
+    public RhsDoc[] getRhsList ()
+    {
+        return m_rhsList.toArray (new RhsDoc[m_rhsList.size ()]);
     }
 
     public int getGrammarCount ()

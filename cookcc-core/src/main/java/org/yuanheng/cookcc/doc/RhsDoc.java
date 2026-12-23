@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2013, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ public class RhsDoc extends TreeDoc
 
     private final int m_termCount;
     private String m_transTerms;
+    private GrammarDoc m_grammar;
 
     public RhsDoc ()
     {
@@ -144,5 +145,20 @@ public class RhsDoc extends TreeDoc
     public int getTermCount ()
     {
         return m_termCount;
+    }
+
+    /**
+     * Gets the grammar rule that this production belongs to.
+     *
+     * @return  the grammar rule, or null if it is not added to one yet.
+     */
+    public GrammarDoc getGrammar ()
+    {
+        return m_grammar;
+    }
+
+    void setGrammar (GrammarDoc grammar)
+    {
+        m_grammar = grammar;
     }
 }

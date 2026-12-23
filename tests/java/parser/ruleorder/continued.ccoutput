@@ -1,0 +1,7 @@
+warning: shift/reduce conflicts: 0, reduce/reduce conflicts: 1
+warning: reduce/reduce conflict on the end of input, resolved with the earlier rule
+warning: 	used:   name : 'a' .  (line 25)
+warning: 	unused: program : 'a' .  (line 29)
+warning: 	example with two meanings: 'a' .
+warning: 		used:   [name: 'a' .]
+warning: 		unused: 'a' .

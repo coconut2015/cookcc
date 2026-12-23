@@ -32,12 +32,40 @@ class XmlParserOutput
             p.println ("\t\t\t<action>" + Utils.translate (rhs.getAction ()) + "</action>");
     }
 
-    private void printGrammar (GrammarDoc grammar, PrintWriter p)
+    /**
+     * Prints the productions in the order of the input, which decides
+     * reduce/reduce conflicts.  A rule that is continued after other rules
+     * has several grammar elements.
+     */
+    private void printGrammars (ParserDoc doc, PrintWriter p)
     {
-        p.println ("\t\t<grammar rule=\"" + Utils.attr (grammar.getRule ()) + "\">");
-        for (RhsDoc rhs : grammar.getRhs ())
+        GrammarDoc last = null;
+        for (RhsDoc rhs : doc.getRhsList ())
+        {
+            GrammarDoc grammar = rhs.getGrammar ();
+            if (grammar != last)
+            {
+                if (last != null)
+                {
+                    p.println ("\t\t</grammar>");
+                }
+                p.println ("\t\t<grammar rule=\"" + Utils.attr (grammar.getRule ()) + "\">");
+                last = grammar;
+            }
             printRhs (rhs, p);
-        p.println ("\t\t</grammar>");
+        }
+        if (last != null)
+        {
+            p.println ("\t\t</grammar>");
+        }
+        for (GrammarDoc grammar : doc.getGrammars ())
+        {
+            if (grammar.getRhs ().length == 0)
+            {
+                p.println ("\t\t<grammar rule=\"" + Utils.attr (grammar.getRule ()) + "\">");
+                p.println ("\t\t</grammar>");
+            }
+        }
     }
 
     private void printType (TypeDoc type, PrintWriter p)
@@ -70,8 +98,7 @@ class XmlParserOutput
         for (TypeDoc type : doc.getTypes ())
             printType (type, p);
 
-        for (GrammarDoc grammar : doc.getGrammars ())
-            printGrammar (grammar, p);
+        printGrammars (doc, p);
 
         p.println ("\t</parser>");
     }

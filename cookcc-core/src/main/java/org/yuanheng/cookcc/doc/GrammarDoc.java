@@ -23,6 +23,8 @@ import java.util.LinkedList;
 public class GrammarDoc extends TreeDoc
 {
     private final String m_rule;
+    /** the parser that keeps the order of all productions.  It can be null. */
+    private final ParserDoc m_parser;
 
     private final LinkedList<RhsDoc> m_rhs = new LinkedList<RhsDoc> ();
 
@@ -31,9 +33,15 @@ public class GrammarDoc extends TreeDoc
 
     public GrammarDoc (String rule)
     {
+        this (rule, null);
+    }
+
+    GrammarDoc (String rule, ParserDoc parser)
+    {
         if (rule == null || rule.length () == 0)
             throw new IllegalArgumentException ("rule must not be empty.");
         m_rule = rule;
+        m_parser = parser;
     }
 
     /**
@@ -94,6 +102,11 @@ public class GrammarDoc extends TreeDoc
     public void addRhs (RhsDoc rhs)
     {
         m_rhs.add (rhs);
+        rhs.setGrammar (this);
+        if (m_parser != null)
+        {
+            m_parser.addRhs (rhs);
+        }
     }
 
     public RhsDoc[] getRhs ()

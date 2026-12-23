@@ -448,45 +448,43 @@ public class Parser implements SymbolLibrary
         productionCounter.newId (0); // skip the start
 
         ProductionParser productionParser = new ProductionParser ();
-        int initialGrammarCount = parserDoc.getGrammarCount ();
-        for (int grammarId = 0; grammarId < initialGrammarCount; ++grammarId)
+        // The helper rules are added to the same document, so get these first.
+        GrammarDoc[] grammars = parserDoc.getGrammars ();
+        // Number the productions in the order of the input, since the earlier one
+        // is used in a reduce/reduce conflict.
+        for (RhsDoc rhsDoc : parserDoc.getRhsList ())
         {
-            GrammarDoc grammar = parserDoc.getGrammar (grammarId);
-            Symbol lhs = getSymbol (grammar.getRule ());
-            RhsDoc[] rhsDocs = grammar.getRhs ();
-            long firstLine = rhsDocs.length == 0 ? 0 : rhsDocs[0].getLineNumber ();
-            int lhsValue = lhs.getValue (this, firstLine);
-            if (lhsValue <= m_maxTerminal)
+            Symbol lhs = getLhs (rhsDoc.getGrammar (), rhsDoc.getLineNumber ());
+            String rhs = rhsDoc.getTerms ();
+            ArrayList<Symbol> symbols;
+            try
             {
-                throw new ParserException (firstLine, grammar.getRule () + " is a token, so it cannot have rules");
+                symbols = productionParser.parse (this, rhsDoc.getLineNumber (), rhs);
             }
-            grammar.internalSetSymbol (lhsValue);
-            for (RhsDoc rhsDoc : grammar.getRhs ())
+            catch (RuntimeException ex)
             {
-                String rhs = rhsDoc.getTerms ();
-                ArrayList<Symbol> symbols;
-                try
-                {
-                    symbols = productionParser.parse (this, rhsDoc.getLineNumber (), rhs);
-                }
-                catch (RuntimeException ex)
-                {
-                    Main.setErrorSource ("rhs", rhsDoc.getCallerId (), -1, rhsDoc.getLineNumber ());
-                    throw ex;
-                }
-                long lineNumber = rhsDoc.getLineNumber ();
-                String precedence = rhsDoc.getPrecedence ();
-                SingleRule singleRule = new SingleRule (lhs, symbols.toArray (new Symbol[symbols.size ()]), precedence, lineNumber, productionCounter, rhsDoc);
-                rules.add (singleRule);
-                if (productionParser.hasParentheses () || hasInternalSymbols (symbols))
-                {
-                    rhsDoc.internalSetTranslatedTerms (singleRule.getTerms ());
-                }
+                Main.setErrorSource ("rhs", rhsDoc.getCallerId (), -1, rhsDoc.getLineNumber ());
+                throw ex;
+            }
+            long lineNumber = rhsDoc.getLineNumber ();
+            String precedence = rhsDoc.getPrecedence ();
+            SingleRule singleRule = new SingleRule (lhs, symbols.toArray (new Symbol[symbols.size ()]), precedence, lineNumber, productionCounter, rhsDoc);
+            rules.add (singleRule);
+            if (productionParser.hasParentheses () || hasInternalSymbols (symbols))
+            {
+                rhsDoc.internalSetTranslatedTerms (singleRule.getTerms ());
+            }
 
-                int newRules = internalRules.size ();
-                singleRule.addNewRules (internalRules, this, parserDoc, productionCounter);
-                setOrigin (internalRules, newRules, rhsDoc);
-                rhsDoc.setCaseValue (singleRule.caseValue);
+            int newRules = internalRules.size ();
+            singleRule.addNewRules (internalRules, this, parserDoc, productionCounter);
+            setOrigin (internalRules, newRules, rhsDoc);
+            rhsDoc.setCaseValue (singleRule.caseValue);
+        }
+        for (GrammarDoc grammar : grammars)
+        {
+            if (grammar.getRhs ().length == 0)
+            {
+                getLhs (grammar, 0);
             }
         }
 
@@ -503,6 +501,27 @@ public class Parser implements SymbolLibrary
         rules.addAll (internalRules);
 
         return rules;
+    }
+
+    /**
+     * Gets the symbol on the left-hand side of a grammar rule.
+     *
+     * @param   grammar
+     *          the grammar rule.
+     * @param   lineNumber
+     *          the line number for an error.
+     * @return  the symbol.
+     */
+    private Symbol getLhs (GrammarDoc grammar, long lineNumber)
+    {
+        Symbol lhs = getSymbol (grammar.getRule ());
+        int lhsValue = lhs.getValue (this, lineNumber);
+        if (lhsValue <= m_maxTerminal)
+        {
+            throw new ParserException (lineNumber, grammar.getRule () + " is a token, so it cannot have rules");
+        }
+        grammar.internalSetSymbol (lhsValue);
+        return lhs;
     }
 
     /**
@@ -586,40 +605,33 @@ public class Parser implements SymbolLibrary
     }
 
     /**
-     * Generate all the productions.
-     * It assumes that all the SingleRule are added in a way LHS are
-     * grouped together.
+     * Generate all the productions.  Those of one symbol are not always next
+     * to each other.
      *
      * @param   rules
      *          the parsed SingleRule rules
      */
     private void generateProductions (ArrayList<SingleRule> rules)
     {
-        ArrayList<Production> prods = new ArrayList<Production> ();
-        int prevLhs = -1;
-
+        Map<Integer, List<Production>> productions = new HashMap<Integer, List<Production>> ();
         for (SingleRule singleRule : rules)
         {
             Production production = generateProduction (singleRule);
             m_productions.add (production);
 
-            int lhs = production.getSymbol ();
-
-            // are we handling a new symbol?
-            if (lhs != prevLhs &&
-                prevLhs != -1)  // -1 is the initial case
+            List<Production> list = productions.get (production.getSymbol ());
+            if (list == null)
             {
-                m_productionMap.put (prevLhs, prods.toArray (new Production[prods.size ()]));
-                prods.clear ();
+                list = new ArrayList<Production> ();
+                productions.put (production.getSymbol (), list);
             }
-
-            prods.add (production);
-            prevLhs = lhs;
+            list.add (production);
         }
 
-        if (prevLhs != -1)
+        for (Map.Entry<Integer, List<Production>> entry : productions.entrySet ())
         {
-            m_productionMap.put (prevLhs, prods.toArray (new Production[prods.size ()]));
+            List<Production> list = entry.getValue ();
+            m_productionMap.put (entry.getKey (), list.toArray (new Production[list.size ()]));
         }
 
         /*

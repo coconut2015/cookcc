@@ -1,0 +1,37 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!-- program is continued after name, so name comes first for a.  -->
+	<lexer>
+		<rule>
+			<pattern>[ab]</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0; /* 0 is the EOF token */</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>name</rhs>
+			<action>System.out.println ("program: name");</action>
+		</grammar>
+		<grammar rule="name">
+			<rhs>'a'</rhs>
+			<action>System.out.println ("name: 'a'");</action>
+		</grammar>
+		<grammar rule="program">
+			<rhs>'a'</rhs>
+			<action>System.out.println ("program: 'a'");</action>
+			<rhs>'a' 'b'</rhs>
+			<action>System.out.println ("program: 'a' 'b'");</action>
+			<rhs>name name name</rhs>
+			<action>System.out.println ("program: name name name");</action>
+		</grammar>
+	</parser>
+</cookcc>

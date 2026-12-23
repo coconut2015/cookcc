@@ -46,6 +46,12 @@ public class FileHeaderScanner extends FileHeaderLexer
 		m_buffer.append (yyText ().substring (2));
 	}
 
+	// longer than the start of a comment, so this one is used for /**/ and /***/, but not for /*/
+	@Lex (pattern = "[/][*][*]+[/]")
+	protected void ignoreEmptyComment ()
+	{
+	}
+
 	@Lex (pattern = "[/][*]+")
 	protected void startBlockComment ()
 	{

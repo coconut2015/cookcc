@@ -1,39 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" width="720" height="310" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919">
-<title>With the text of each token (MB per second)</title>
+<title>With the text of each token (milliseconds for 8 MB)</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="0" y="18" font-size="15" font-weight="600">With the text of each token<tspan font-weight="400" font-size="13" fill="#666666" dx="8">MB per second, longer is better</tspan></text>
+<text x="0" y="18" font-size="15" font-weight="600">With the text of each token<tspan font-weight="400" font-size="13" fill="#666666" dx="8">milliseconds for 8 MB, shorter is better</tspan></text>
 <line x1="170.0" x2="170.0" y1="44" y2="284" stroke="#c2c2c2"/>
 <text x="170.0" y="302" text-anchor="middle" font-size="12" fill="#666666">0</text>
-<line x1="278.4" x2="278.4" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="278.4" y="302" text-anchor="middle" font-size="12" fill="#666666">50</text>
-<line x1="386.9" x2="386.9" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="386.9" y="302" text-anchor="middle" font-size="12" fill="#666666">100</text>
-<line x1="495.3" x2="495.3" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="495.3" y="302" text-anchor="middle" font-size="12" fill="#666666">150</text>
-<line x1="603.8" x2="603.8" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="603.8" y="302" text-anchor="middle" font-size="12" fill="#666666">200</text>
+<line x1="295.6" x2="295.6" y1="44" y2="284" stroke="#e7e7e7"/>
+<text x="295.6" y="302" text-anchor="middle" font-size="12" fill="#666666">50</text>
+<line x1="421.1" x2="421.1" y1="44" y2="284" stroke="#e7e7e7"/>
+<text x="421.1" y="302" text-anchor="middle" font-size="12" fill="#666666">100</text>
+<line x1="546.7" x2="546.7" y1="44" y2="284" stroke="#e7e7e7"/>
+<text x="546.7" y="302" text-anchor="middle" font-size="12" fill="#666666">150</text>
 <text x="160" y="63.5" text-anchor="end">Handwritten</text>
-<path fill="#b4b4b4" d="M170 51h486.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-486.0z"/>
-<text x="667.0" y="63.5">226</text>
+<path fill="#b4b4b4" d="M170 51h89.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-89.2z"/>
+<text x="270.2" y="63.5">37.1</text>
 <text x="160" y="93.5" text-anchor="end" font-weight="600">CookCC (ecs)</text>
-<path fill="#257de0" d="M170 81h423.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-423.8z"/>
-<text x="604.8" y="93.5" font-weight="600">197</text>
+<path fill="#257de0" d="M170 81h102.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-102.8z"/>
+<text x="283.8" y="93.5" font-weight="600">42.5</text>
 <text x="160" y="123.5" text-anchor="end">JFlex</text>
-<path fill="#b4b4b4" d="M170 111h380.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-380.2z"/>
-<text x="561.2" y="123.5">177</text>
+<path fill="#b4b4b4" d="M170 111h114.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-114.9z"/>
+<text x="295.9" y="123.5">47.4</text>
 <text x="160" y="153.5" text-anchor="end">re2c</text>
-<path fill="#b4b4b4" d="M170 141h363.7q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-363.7z"/>
-<text x="544.7" y="153.5">170</text>
+<path fill="#b4b4b4" d="M170 141h120.3q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-120.3z"/>
+<text x="301.3" y="153.5">49.5</text>
 <text x="160" y="183.5" text-anchor="end" font-weight="600">CookCC (compressed)</text>
-<path fill="#257de0" d="M170 171h301.7q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-301.7z"/>
-<text x="482.7" y="183.5" font-weight="600">141</text>
+<path fill="#257de0" d="M170 171h145.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-145.4z"/>
+<text x="326.4" y="183.5" font-weight="600">59.5</text>
 <text x="160" y="213.5" text-anchor="end">JavaCC</text>
-<path fill="#b4b4b4" d="M170 201h173.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-173.4z"/>
-<text x="354.4" y="213.5">82</text>
+<path fill="#b4b4b4" d="M170 201h253.5q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-253.5z"/>
+<text x="434.5" y="213.5">102.5</text>
 <text x="160" y="243.5" text-anchor="end">ANTLR 4</text>
-<path fill="#b4b4b4" d="M170 231h171.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-171.0z"/>
-<text x="352.0" y="243.5">81</text>
+<path fill="#b4b4b4" d="M170 231h257.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-257.0z"/>
+<text x="438.0" y="243.5">103.9</text>
 <text x="160" y="273.5" text-anchor="end">java.util.regex</text>
-<path fill="#b4b4b4" d="M170 261h89.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-89.2z"/>
-<text x="270.2" y="273.5">43</text>
+<path fill="#b4b4b4" d="M170 261h486.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-486.0z"/>
+<text x="667.0" y="273.5">195.1</text>
 </svg>

@@ -37,9 +37,9 @@ def label (value, digits):
     return '&lt;1' if value > 0 and float (text) == 0 else text
 
 
-def chart (file_name, title, unit, rows, digits=0, longer=False):
+def chart (file_name, title, unit, rows, digits=0):
     """rows: name, whether it is highlighted, and the value"""
-    rows = sorted (rows, key=lambda row: row[2], reverse=longer)
+    rows = sorted (rows, key=lambda row: row[2])
     bottom = TOP + ROW * len (rows)
     largest = max (row[2] for row in rows)
     scale = (WIDTH - LEFT - RIGHT) / largest
@@ -49,7 +49,7 @@ def chart (file_name, title, unit, rows, digits=0, longer=False):
            '<title>%s (%s)</title>' % (title, unit),
            '<rect width="100%" height="100%" fill="#ffffff"/>',
            '<text x="0" y="18" font-size="15" font-weight="600">%s<tspan font-weight="400" font-size="13" fill="#666666" dx="8">'
-           '%s, %s is better</tspan></text>' % (title, unit, 'longer' if longer else 'shorter')]
+           '%s, shorter is better</tspan></text>' % (title, unit)]
     tick = 0
     while tick <= largest:
         x = LEFT + tick * scale
@@ -79,17 +79,16 @@ def rows (value):
     return [(NAMES[lexer], lexer.startswith ('cookcc'), value (lexer)) for lexer in NAMES]
 
 
-def speed (mode, lexer):
-    # characters per ms, to millions of characters (MB) per second
-    return results.lengths[source] / results.time (mode, source, lexer)[0] / 1000
+def time (mode, lexer):
+    return results.time (mode, source, lexer)[0]
 
 
-chart ('tokens', 'Tokens only', 'MB per second', rows (lambda lexer: speed ('scan', lexer)), longer=True)
-chart ('text', 'With the text of each token', 'MB per second', rows (lambda lexer: speed ('scanText', lexer)), longer=True)
+chart ('tokens', 'Tokens only', 'milliseconds for 8 MB', rows (lambda lexer: time ('scan', lexer)), digits=1)
+chart ('text', 'With the text of each token', 'milliseconds for 8 MB', rows (lambda lexer: time ('scanText', lexer)), digits=1)
 chart ('memory', 'Memory allocated for 8 MB of input', 'MB', rows (lambda lexer: results.memory['scan', source, lexer] / 1048576))
 chart ('short', 'One short statement', 'microseconds', rows (lambda lexer: results.time ('small', '', lexer)[0] / 1000), digits=2)
 chart ('startup', 'First statement in a new JVM', 'milliseconds', rows (lambda lexer: results.starts[lexer] / 1000), digits=1)
-chart ('formats-speed', 'Speed of each table format', 'MB per second',
-       [(FORMATS[lexer], True, speed ('scan', lexer)) for lexer in FORMATS], longer=True)
+chart ('formats-time', 'Time with each table format', 'milliseconds for 8 MB',
+       [(FORMATS[lexer], True, time ('scan', lexer)) for lexer in FORMATS], digits=1)
 chart ('formats-size', 'Class size of each table format', 'KB', [(FORMATS[lexer], True, results.size (lexer)[0] / 1024) for lexer in FORMATS])
 chart ('size', 'Size of the classes', 'KB, with the runtime library', rows (lambda lexer: sum (results.size (lexer)) / 1024))

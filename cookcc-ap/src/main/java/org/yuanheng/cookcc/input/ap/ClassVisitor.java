@@ -518,6 +518,19 @@ class ClassVisitor
         return buffer.toString ();
     }
 
+    /**
+     * Writes the $ in a Java name as a Unicode escape.  In the action of a
+     * parser rule, $$ and $1 are values.
+     *
+     * @param   name
+     *          the name of a method or a type.
+     * @return  the same name for javac.
+     */
+    private static String escapeDollar (String name)
+    {
+        return name.replace ("$", "\\u0024");
+    }
+
     private String getParseAction (ExecutableElement method, String args)
     {
         if (args == null)
@@ -530,7 +543,7 @@ class ClassVisitor
         else if (!"void".equals (returnType))
         buffer.append ("_yyValue = ");
 
-        buffer.append (THIS_STR).append (method.getSimpleName ()).append (" (");
+        buffer.append (THIS_STR).append (escapeDollar (method.getSimpleName ().toString ())).append (" (");
 
         VariableElement[] params = method.getParameters ().toArray (new VariableElement[method.getParameters ().size ()]);
 
@@ -554,7 +567,7 @@ class ClassVisitor
             String cl = params[i].asType ().toString ();
             if (!"java.lang.Object".equals (cl))
             {
-                buffer.append ("(").append (cl).append (")");
+                buffer.append ("(").append (escapeDollar (cl)).append (")");
                 if (cl.indexOf ('<') > 0)
                 {
                     getParser ().setProperty (PROP_SUPPRESSING_UNCHECK_WARNING, Boolean.TRUE);

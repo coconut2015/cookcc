@@ -84,6 +84,17 @@ if [ -e NestedParent ]; then
 fi
 apt_error NoTokenClass.java "NoTokenClass.java:4: error: Unable to find the token class NoSuchEnum"
 
+# two grammars for the same generated class: only the second one is an error
+apt_error_only SameParent.java "SameParent.java:15: error: SameParent.Second and SameParent.First cannot both extend Lexer, since each of them needs a generated class of its own."
+if ! grep -q "SameParent.First m_this" Lexer.java || ! grep -q "SameParent.Other m_this" Parser.java; then
+	testerror "SameParent.java (generated classes)"
+fi
+# the name of the class does not matter for other output
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet SameParent.java > ccoutput 2>&1 || testerror "SameParent.java (plain)"
+rm -f ccoutput
+cp Lexer.java.orig Lexer.java
+cp Parser.java.orig Parser.java
+
 # nothing is generated after an error in the options
 COOKCC_JAVAC_OPTS="$COOKCC_JAVAC_OPTS -Alexertable=bad" apt_error BadLexer.java "error: invalid lexer table: bad.  Valid choices are ecs, full, compressed."
 

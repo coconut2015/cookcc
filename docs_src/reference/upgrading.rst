@@ -308,6 +308,10 @@ Annotation grammars
 - **Errors make** ``javac`` **fail.** Before, CookCC printed the error, but ``javac``
   succeeded and left the old generated class in place. A build that seemed to
   work can now fail because of an error that was always there.
+- **Two classes with** ``@CookCCOption`` **cannot extend the same class.** Before, the
+  second generated class replaced the first one without a message, and the first
+  grammar failed with a ``ClassCastException``. Give each grammar a parent class of
+  its own.
 - **Conflicts are** ``javac`` **warnings**, so a grammar with conflicts fails with
   ``-Werror``. Resolve the conflicts, or turn off the warnings with ``-Aquiet``.
 - **The generated class cannot be nested in another class.** Before, CookCC wrote

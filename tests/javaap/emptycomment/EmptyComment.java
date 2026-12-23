@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2026, Heng Yuan
+ * Copyright (c) 2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,22 +13,39 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.yuanheng.cookcc.input.javaap;
-
+import java.io.FileInputStream;
 import java.io.IOException;
 
-import org.junit.jupiter.api.Test;
+import org.yuanheng.cookcc.CookCCOption;
+import org.yuanheng.cookcc.Lex;
 
 /**
- * Tests file header scanning.
- *
  * @author  Heng Yuan
  */
-public class FileHeaderScannerTest
+@CookCCOption
+public class EmptyComment extends Parser
 {
-    @Test
-    public void zz_getFileHeader () throws IOException
+    @Lex (pattern = "[a-z]+")
+    void word ()
     {
-//      System.out.println (FileHeaderScanner.getFileHeader (new File ("junit\\org\\yuanheng\\cookcc\\input\\javaap\\zz_FileheaderScanner.java")));
+        System.out.println ("word " + yyText ());
+    }
+
+    @Lex (pattern = ".|\\n")
+    void other ()
+    {
+    }
+
+    @Lex (pattern = "<<EOF>>")
+    int eof ()
+    {
+        return 0;
+    }
+
+    public static void main (String[] args) throws IOException
+    {
+        EmptyComment lexer = new EmptyComment ();
+        lexer.setInput (new FileInputStream (args[0]));
+        lexer.yyLex ();
     }
 }

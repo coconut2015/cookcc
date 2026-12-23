@@ -90,6 +90,8 @@ public class CookCCProcessor implements Processor
     /** there is an error in the -A options */
     private boolean m_badOptions;
 
+    private boolean m_javaOutput;
+
     public CookCCProcessor ()
     {
     }
@@ -543,6 +545,7 @@ public class CookCCProcessor implements Processor
         try
         {
             Main.parseOptions (ccOptions);
+            m_javaOutput = Main.getCodeGen () instanceof JavaCodeGen;
         }
         catch (Exception ex)
         {
@@ -551,6 +554,30 @@ public class CookCCProcessor implements Processor
             String message = ex.getMessage ();
             error (message == null ? ex.toString () : message);
         }
+    }
+
+    /**
+     * Finds the grammar that a Java class is generated from.
+     *
+     * @param   outputClass
+     *          the name of the generated class.
+     * @return  the name of the class with the grammar.  {@code null} if there is none yet, or if
+     *          the output is not Java, which does not use the name.
+     */
+    private String findInputClass (String outputClass)
+    {
+        if (!m_javaOutput)
+        {
+            return null;
+        }
+        for (Document doc : m_docs.values ())
+        {
+            if (outputClass.equals (ClassVisitor.getOutputClass (doc)))
+            {
+                return ClassVisitor.getInputClass (doc);
+            }
+        }
+        return null;
     }
 
     public void visit (Element elem)
@@ -598,6 +625,13 @@ public class CookCCProcessor implements Processor
                 // such as a @Rule whose args do not match the method; skip the class
                 String message = ex.getMessage ();
                 error (message == null ? ex.toString () : message, classVisitor.getCurrentLocation ());
+                return;
+            }
+            String other = findInputClass (ClassVisitor.getOutputClass (classVisitor.getDoc ()));
+            if (other != null)
+            {
+                error (className + " and " + other + " cannot both extend " + ClassVisitor.getOutputClass (classVisitor.getDoc ()) +
+                       ", since each of them needs a generated class of its own.", classVisitor.getLocation ());
                 return;
             }
             m_docs.put (className, classVisitor.getDoc ());

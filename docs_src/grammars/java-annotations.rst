@@ -52,7 +52,7 @@ reads 16-bit (Unicode) characters.
 When CookCC generates the real class, it keeps the placeholder's file header
 comment, its class comment and its access modifier. A good practice is to put
 the generated class in the same package as your class and give it package
-scope.
+scope. Each grammar needs a generated class of its own.
 
 The annotations and ``CookCCByte`` are only needed at compile time. The
 generated class does not extend ``CookCCByte`` and does not depend on the

@@ -228,15 +228,35 @@ class NFA implements Comparable<NFA>
         return false;
     }
 
-    private void recursiveUpdateMap (NFA nfa, IdentityHashMap<NFA, NFA> nfaMap)
+    /**
+     * Collects the states that can be reached from this one.  It uses a loop,
+     * since a large pattern has more states than the stack has room for.
+     *
+     * @return  the states, including this one.
+     */
+    private Collection<NFA> getReachableStates ()
     {
-        if (nfaMap.containsKey (nfa))
-            return;
-        nfaMap.put (nfa, null);
-        if (nfa.next != null)
-            recursiveUpdateMap (nfa.next, nfaMap);
-        if (nfa.next2 != null)
-            recursiveUpdateMap (nfa.next2, nfaMap);
+        IdentityHashMap<NFA, NFA> visited = new IdentityHashMap<NFA, NFA> ();
+        ArrayDeque<NFA> todo = new ArrayDeque<NFA> ();
+        todo.push (this);
+        while (!todo.isEmpty ())
+        {
+            NFA nfa = todo.pop ();
+            if (visited.containsKey (nfa))
+            {
+                continue;
+            }
+            visited.put (nfa, nfa);
+            if (nfa.next != null)
+            {
+                todo.push (nfa.next);
+            }
+            if (nfa.next2 != null)
+            {
+                todo.push (nfa.next2);
+            }
+        }
+        return visited.keySet ();
     }
 
     /**
@@ -291,14 +311,11 @@ class NFA implements Comparable<NFA>
     {
         StringBuffer buffer = new StringBuffer ();
 
-        IdentityHashMap<NFA, NFA> nfaMap = new IdentityHashMap<NFA, NFA> ();
-        // serialize all the NFA into nfaMap
-        recursiveUpdateMap (this, nfaMap);
-
+        // this state comes first, then the others in the order of their ids
         toString (buffer);
-        nfaMap.remove (this);
         Collection<NFA> set = getSortedSet ();
-        set.addAll (nfaMap.keySet ());
+        set.addAll (getReachableStates ());
+        set.remove (this);
 
         for (NFA n : set)
             n.toString (buffer);

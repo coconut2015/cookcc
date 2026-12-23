@@ -335,6 +335,19 @@ public class MainTest
     }
 
     @Test
+    public void testAnalysisOfLargePattern () throws Exception
+    {
+        // one state per character, which is too deep for a recursive method
+        File file = writeFile ("large.xcc", "<cookcc><lexer><rule><pattern>(x{30000}|y)z</pattern></rule></lexer></cookcc>");
+        Main.run (new String[]{ "-quiet", "-lexeranalysis", "-analysisdir", m_tempDir.getPath (),
+                                "-d", m_tempDir.getPath (), "-class", "Large", file.getPath () });
+        String analysis = new String (Files.readAllBytes (new File (m_tempDir, Main.LEXER_ANALYSIS_FILE).toPath ()), "UTF-8");
+        Assertions.assertTrue (analysis.split ("'x'", -1).length > 30000, "states for x");
+        Assertions.assertTrue (analysis.contains ("'y'") && analysis.contains ("'z'"));
+        Assertions.assertTrue (new File (m_tempDir, "Large.java").isFile ());
+    }
+
+    @Test
     public void testUserErrors ()
     {
         Assertions.assertTrue (Main.isUserError (new IllegalArgumentException ("out does not exist")));

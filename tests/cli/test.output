@@ -48,6 +48,9 @@ error: malformed.xcc:8:4: The element type "rule" must be terminated by the matc
 ### cookcc unknowntag.xcc
 exit=1
 error: unknowntag.xcc:5: unknown tag <nosuch>
+### cookcc misplacedtag.xcc
+exit=1
+error: misplacedtag.xcc:5: <tokens> cannot be in <lexer>
 ### cookcc nosuch.xcc
 exit=1
 error: nosuch.xcc (No such file or directory)

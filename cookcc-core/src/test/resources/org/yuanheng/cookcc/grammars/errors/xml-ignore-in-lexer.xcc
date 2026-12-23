@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-ignore-in-lexer.xcc:5: <ignore> cannot be in <lexer> -->
+<cookcc>
+	<lexer>
+		<ignore list="A"/>
+	</lexer>
+</cookcc>

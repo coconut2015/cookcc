@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-rule-in-rule.xcc:6: <rule> cannot be in <rule> -->
+<cookcc>
+	<lexer>
+		<rule>
+			<rule>
+				<pattern>a</pattern>
+			</rule>
+		</rule>
+	</lexer>
+</cookcc>

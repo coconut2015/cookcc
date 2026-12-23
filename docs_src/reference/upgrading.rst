@@ -243,6 +243,8 @@ Errors in grammars
 These mistakes were ignored or only gave a warning, and now stop CookCC:
 
 - an unknown tag or attribute in an ``.xcc`` file
+- a tag in the wrong place in an ``.xcc`` file, such as a ``<rule>`` that is not in the
+  ``<lexer>``. Move it, or delete it: CookCC did not use it before
 - a character that is not allowed in the declarations or rules of a ``.y`` file
 - a ``.y`` file that is not UTF-8. Save it as UTF-8.
 - in a Java annotation, a ``@Lex`` token that is not in the token enum, a position in

@@ -45,6 +45,7 @@ check_all -quiet -public -lang plain cli.xcc
 check_all -quiet cli.xcc -public
 check 1 malformed.xcc
 check_all unknowntag.xcc
+check_all misplacedtag.xcc
 check_all nosuch.xcc
 check_all nosuch.y
 check_all missingprod.y

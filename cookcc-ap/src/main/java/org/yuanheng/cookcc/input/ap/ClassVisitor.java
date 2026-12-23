@@ -25,6 +25,7 @@ import javax.lang.model.element.*;
 import javax.lang.model.type.DeclaredType;
 
 import org.yuanheng.cookcc.*;
+import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.doc.*;
 import org.yuanheng.cookcc.util.FileHeaderScanner;
 
@@ -618,7 +619,7 @@ class ClassVisitor
         return first;
     }
 
-    public void visit (CookCCOption option, TypeElement typeElem) throws IOException
+    public void visit (CookCCOption option, TypeElement typeElem) throws Exception
     {
         m_option = option;
         m_classLocation = new SourceLocation (typeElem);
@@ -632,6 +633,11 @@ class ClassVisitor
         if (superClass.getQualifiedName ().contentEquals ("java.lang.Object"))
         {
             throw new IllegalArgumentException (inputClass + " must extend the class to be generated.");
+        }
+        if (superClass.getNestingKind ().isNested () && Main.getCodeGen () instanceof JavaCodeGen)
+        {
+            // the generated class has a file of its own
+            throw new IllegalArgumentException (inputClass + " cannot extend " + superClass.getQualifiedName () + ", since the class to be generated must not be nested in another class.");
         }
         m_doc.setProperty (PROP_OUTPUT, superClass.getQualifiedName ().toString ());
 

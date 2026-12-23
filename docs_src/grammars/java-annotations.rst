@@ -30,7 +30,8 @@ parser tables and calls your annotated methods:
    }
 
 Because the parent class does not exist before CookCC runs, start with a
-placeholder in the same package:
+placeholder in the same package. It must have a file of its own, and cannot be
+nested in another class:
 
 .. code-block:: java
 

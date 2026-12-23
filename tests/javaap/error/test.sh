@@ -77,6 +77,11 @@ apt_error NoSuperClass.java "NoSuperClass.java:4: error: NoSuperClass must exten
 if [ -e java ]; then
 	testerror "NoSuperClass.java (java/lang/Object.java)"
 fi
+# a class to generate that is nested in another class; the grammar itself can be nested
+apt_error_only NestedParent.java "NestedParent.java:10: error: NestedParent.Grammar cannot extend NestedParent.Generated, since the class to be generated must not be nested in another class."
+if [ -e NestedParent ]; then
+	testerror "NestedParent.java (NestedParent/Generated.java)"
+fi
 apt_error NoTokenClass.java "NoTokenClass.java:4: error: Unable to find the token class NoSuchEnum"
 
 # nothing is generated after an error in the options

@@ -308,6 +308,8 @@ Annotation grammars
   work can now fail because of an error that was always there.
 - **Conflicts are** ``javac`` **warnings**, so a grammar with conflicts fails with
   ``-Werror``. Resolve the conflicts, or turn off the warnings with ``-Aquiet``.
+- **The generated class cannot be nested in another class.** Before, CookCC wrote
+  it to the wrong package, and it did not compile. Move it to a file of its own.
 
 Encodings
 ---------

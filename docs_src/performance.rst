@@ -77,9 +77,9 @@ This is the time for the first statement in a new JVM. It includes loading the
 classes and the tables, but not the start of the JVM.
 
 .. image:: images/performance-startup.svg
-   :alt: Bar chart of the time for the first statement in milliseconds. JFlex
-         5.7, re2c 6.0, handwritten 6.0, CookCC compressed 6.2, java.util.regex
-         6.8, CookCC ecs 7.2, JavaCC 7.2, ANTLR 4 42.1.
+   :alt: Bar chart of the time for the first statement in milliseconds.
+         Handwritten 3.4, re2c 3.5, JFlex 3.5, CookCC compressed 3.6, JavaCC
+         4.3, java.util.regex 4.5, CookCC ecs 4.6, ANTLR 4 39.9.
 
 Choosing a table format
 -----------------------
@@ -97,22 +97,23 @@ the fastest lexer.
 
 .. image:: images/performance-formats-size.svg
    :alt: Bar chart of the class size of each table format in KB. Bytes,
-         compressed 24; bytes, ecs 65; characters, compressed 72; characters,
-         ecs 117; bytes, full 411.
+         compressed 24; characters, compressed 24; bytes, ecs 65; characters,
+         ecs 69; bytes, full 411.
 
 See :doc:`reference/table-formats` for how the formats work.
 
 Class size
 ----------
 
-The tables make the classes of a CookCC lexer larger than those of most other
-tools. They need no library at run time, while ANTLR 4 needs one of 319 KB,
-which is included here.
+With ``compressed`` tables, the classes of a CookCC lexer are smaller than those
+of JFlex and JavaCC. The larger ``ecs`` tables are the price of the fastest
+scanning. Neither needs a library at run time, while ANTLR 4 needs one of
+319 KB, which is included here.
 
 .. image:: images/performance-size.svg
    :alt: Bar chart of the size of the classes in KB. java.util.regex 2,
-         handwritten 3, re2c 6, JFlex 28, JavaCC 59, CookCC compressed 72,
-         CookCC ecs 117, ANTLR 4 with its runtime library 363.
+         handwritten 3, re2c 6, CookCC compressed 24, JFlex 28, JavaCC 59,
+         CookCC ecs 69, ANTLR 4 with its runtime library 363.
 
 .. _performance-jdk17:
 

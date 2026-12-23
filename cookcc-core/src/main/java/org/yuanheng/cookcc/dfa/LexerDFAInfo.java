@@ -49,6 +49,8 @@ public class LexerDFAInfo
     private Object m_dfa;
     private int[] m_ecs;
     private int[] m_premulEcs;
+    private int[] m_ecsRuns;
+    private int[] m_premulEcsRuns;
     private int[] m_premulTable;
 
     private LexerDFAInfo (LexerDoc lexerDoc, Lexer lexer)
@@ -123,6 +125,36 @@ public class LexerDFAInfo
             m_premulEcs = getPremulEcs (getEcs ());
         }
         return m_premulEcs;
+    }
+
+    /**
+     * Gets {@link #getEcs} as runs.
+     *
+     * @return  the runs, or null to store the table as is.
+     * @see     RunLengths#encode
+     */
+    public int[] getEcsRuns ()
+    {
+        if (m_ecsRuns == null)
+        {
+            m_ecsRuns = RunLengths.encode (getEcs ());
+        }
+        return m_ecsRuns;
+    }
+
+    /**
+     * Gets {@link #getPremulEcs} as runs.
+     *
+     * @return  the runs, or null to store the table as is.
+     * @see     RunLengths#encode
+     */
+    public int[] getPremulEcsRuns ()
+    {
+        if (m_premulEcsRuns == null)
+        {
+            m_premulEcsRuns = RunLengths.encode (getPremulEcs ());
+        }
+        return m_premulEcsRuns;
     }
 
     /**

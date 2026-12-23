@@ -61,6 +61,10 @@ In the generated Java code, the tables are stored compactly in the class and
 unpacked when it is loaded. See :doc:`../performance` for the speed and the class
 size of each lexer format.
 
+The class of each character is stored as runs, such as "65,000 characters of
+class 1", when that is smaller. The classes of a Unicode lexer are therefore
+usually not much larger than those of a byte lexer.
+
 For ``ecs`` and ``full`` tables, the Java lexer keeps the transition table in
 one flat array and stores each state as the offset of its row, so that each
 character takes a single table lookup.

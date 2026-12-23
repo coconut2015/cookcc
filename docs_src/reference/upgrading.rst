@@ -406,4 +406,5 @@ None of these change an existing grammar:
 - A warning for :ref:`rules that can never be finished <parser-unfinished-rules>`
 - A faster lexer, with an :ref:`end-of-buffer marker <java-eob>` for compressed
   tables
+- Smaller classes for Unicode lexers (:doc:`table-formats`)
 - :doc:`../output/xtx`, the tables as XML for code generators of other languages

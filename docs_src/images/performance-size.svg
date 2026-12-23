@@ -19,18 +19,18 @@
 <text x="160" y="123.5" text-anchor="end">re2c</text>
 <path fill="#b4b4b4" d="M170 111h4.7q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-4.7z"/>
 <text x="185.7" y="123.5">6</text>
-<text x="160" y="153.5" text-anchor="end">JFlex</text>
-<path fill="#b4b4b4" d="M170 141h33.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-33.9z"/>
-<text x="214.9" y="153.5">28</text>
-<text x="160" y="183.5" text-anchor="end">JavaCC</text>
-<path fill="#b4b4b4" d="M170 171h75.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-75.2z"/>
-<text x="256.2" y="183.5">59</text>
-<text x="160" y="213.5" text-anchor="end" font-weight="600">CookCC (compressed)</text>
-<path fill="#257de0" d="M170 201h93.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-93.4z"/>
-<text x="274.4" y="213.5" font-weight="600">72</text>
+<text x="160" y="153.5" text-anchor="end" font-weight="600">CookCC (compressed)</text>
+<path fill="#257de0" d="M170 141h28.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-28.6z"/>
+<text x="209.6" y="153.5" font-weight="600">24</text>
+<text x="160" y="183.5" text-anchor="end">JFlex</text>
+<path fill="#b4b4b4" d="M170 171h33.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-33.9z"/>
+<text x="214.9" y="183.5">28</text>
+<text x="160" y="213.5" text-anchor="end">JavaCC</text>
+<path fill="#b4b4b4" d="M170 201h75.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-75.2z"/>
+<text x="256.2" y="213.5">59</text>
 <text x="160" y="243.5" text-anchor="end" font-weight="600">CookCC (ecs)</text>
-<path fill="#257de0" d="M170 231h154.3q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-154.3z"/>
-<text x="335.3" y="243.5" font-weight="600">117</text>
+<path fill="#257de0" d="M170 231h89.7q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-89.7z"/>
+<text x="270.7" y="243.5" font-weight="600">69</text>
 <text x="160" y="273.5" text-anchor="end">ANTLR 4</text>
 <path fill="#b4b4b4" d="M170 261h486.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-486.0z"/>
 <text x="667.0" y="273.5">363</text>

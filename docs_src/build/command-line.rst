@@ -17,53 +17,27 @@ For example, to generate ``src/org/example/Calc.java`` from ``Calc.xcc``:
 Grammars written as Java annotations are processed by ``javac`` instead; see
 :doc:`javac`.
 
+The options come before the file; anything after the file is an error.
+
 Options
 -------
 
-These options apply to every output language:
+:doc:`../reference/options` lists all options. The most common ones are:
 
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
+- ``-class`` and ``-d`` for the name and the output directory of the generated
+  class
+- ``-lexertable`` and ``-parsertable`` for the :doc:`table formats
+  <../reference/table-formats>`
+- ``-analysis`` for a description of the :ref:`parser states and conflicts
+  <parser-analysis>`
+- ``-lang`` for an output language other than Java
 
-   * - Option
-     - Description
-   * - ``-help``
-     - List the options. Add ``-lang <language>`` to include that language's
-       options.
-   * - ``-lang <language>``
-     - Output language: ``java`` (default), ``yacc``, ``xcc``, ``xtx`` or
-       ``plain``. See the Generated Output pages. ``xcc`` replaces ``xml``,
-       which 1.0.0 removed.
-   * - ``-quiet``
-     - Do not print warnings. Errors are still printed.
-   * - ``-debug``
-     - Generate debugging code. What it does depends on the output language.
-   * - ``-unicode``
-     - Generate a lexer for 16-bit characters.
-   * - ``-lexertable <format>``
-     - Lexer table format: ``ecs`` (default), ``full`` or ``compressed``, in
-       any letter case.
-       Overrides the format set in the grammar. Java code for a
-       ``-unicode`` lexer cannot use ``full``. See
-       :doc:`../reference/table-formats`.
-   * - ``-parsertable <format>``
-     - Parser table format: ``ecs`` (default) or ``compressed``, in any
-       letter case. Overrides
-       the format set in the grammar.
-   * - ``-defaultreduce``
-     - Make the parser table smaller by reducing by default; see
-       :ref:`parser-default-reduce`.
-   * - ``-analysis``
-     - Write ``cookcc_parser_analysis.txt``; see :ref:`parser-analysis`.
-   * - ``-lexeranalysis``
-     - Write ``cookcc_lexer_analysis.txt``.
-   * - ``-analysisdir <directory>``
-     - Write the analysis files to this directory instead of the working
-       directory.
+Some options belong to one output language, such as ``-class`` to Java. Using
+one with another language is an error. Put ``-lang`` before them:
 
-Each output language has options of its own, such as ``-class`` and ``-d``
-for Java; see :doc:`../output/java`, :doc:`../output/yacc`,
-:doc:`../output/xcc`, :doc:`../output/xtx` and :doc:`../output/plain`. An
-option that the language does not have is an error.
-:doc:`../reference/options` lists all options in one table.
+.. code-block:: bash
+
+   java -jar cookcc-0.4.3.jar -lang yacc -o calc.y Calc.xcc
+
+``-help`` lists the options. Add ``-lang <language>`` to include those of that
+language.

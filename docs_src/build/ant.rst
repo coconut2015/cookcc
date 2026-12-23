@@ -60,7 +60,7 @@ as in Ant's own ``<javac>`` task:
        </cookcc>
    </target>
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
    ``classpath``, ``classpathref`` and ``<classpath>``.
 
 Attributes

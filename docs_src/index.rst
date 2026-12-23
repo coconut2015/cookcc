@@ -35,7 +35,23 @@ What makes CookCC different
 
 Other input formats are supported too: an XML grammar format (``.xcc``) and
 traditional yacc / bison files. Besides Java, CookCC can export a grammar as
-yacc, as XML, or as plain-text tables.
+yacc or XML, and the tables as XML (:doc:`XTX <output/xtx>`) or plain text.
+
+The current release is |version|. CookCC runs on Java 8 or later; see
+:doc:`getting-started/installation`.
+
+Where to go next
+----------------
+
+- New to CookCC? Start with :doc:`getting-started/installation` and the
+  :doc:`getting-started/quick-start`.
+- Not sure which grammar format to use? Read :doc:`grammars/choosing`.
+- Working in another language? See :ref:`cpp-csharp`.
+- Adding CookCC to a build? See :doc:`build/maven`, :doc:`build/ant` or
+  :doc:`build/command-line`.
+- Upgrading from 0.4.3? See :doc:`reference/upgrading`.
+- Something not working? See :doc:`reference/troubleshooting`, or ask in
+  `Discussions <https://github.com/coconut2015/cookcc/discussions>`__.
 
 .. _cpp-csharp:
 
@@ -65,18 +81,6 @@ grammar rules are written in your own code, on the methods that act on them.
 Both run CookCC during the build to compute the tables, which they read as
 :doc:`XTX <output/xtx>`, and then write the lexer and parser in their own
 language. The build needs Java, but the finished program does not.
-
-Requirements
-------------
-
-- CookCC runs on Java 8 or later.
-- The generated Java code compiles and runs on Java 8, and it does not need
-  Java 8 features, so it can also be compiled for older Java versions.
-- The :doc:`Maven plugin <build/maven>` supports Maven 3.6.3 through 3.10.
-  An :doc:`Ant task <build/ant>` and a :doc:`command line <build/command-line>`
-  interface are available as well.
-
-The current release is |version|.
 
 License
 -------
@@ -165,19 +169,6 @@ the code that CookCC generates belongs to you.
 
    GitHub repository <https://github.com/coconut2015/cookcc>
    Discussions <https://github.com/coconut2015/cookcc/discussions>
-   JavaDoc <https://javadoc.io/doc/org.yuanheng.cookcc/cookcc>
+   Javadoc <https://javadoc.io/doc/org.yuanheng.cookcc/cookcc>
    Test cases <https://github.com/coconut2015/cookcc/tree/master/tests>
    License <https://www.apache.org/licenses/LICENSE-2.0>
-
-Where to go next
-----------------
-
-- New to CookCC? Start with :doc:`getting-started/installation` and the
-  :doc:`getting-started/quick-start`.
-- Not sure which grammar format to use? Read :doc:`grammars/choosing`.
-- Working in another language? See :ref:`cpp-csharp`.
-- Adding CookCC to a build? See :doc:`build/maven`, :doc:`build/ant` or
-  :doc:`build/command-line`.
-- Upgrading from 0.4.3? See :doc:`reference/upgrading`.
-- Something not working? See :doc:`reference/troubleshooting`, or ask in
-  `Discussions <https://github.com/coconut2015/cookcc/discussions>`__.

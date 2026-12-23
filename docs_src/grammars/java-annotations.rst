@@ -59,7 +59,7 @@ The annotations and ``CookCCByte`` are only needed at compile time. The
 generated class does not extend ``CookCCByte`` and does not depend on the
 CookCC jar at run time.
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
    The generated class is marked with ``@org.yuanheng.cookcc.Generated`` so
    that code coverage tools skip it. That annotation is also only needed at
    compile time. Pass ``-Anogenerated`` to turn it off; see
@@ -255,7 +255,7 @@ their source order, and either can be used:
        return null;
    }
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
    ``@Lex`` can be repeated. Earlier versions need ``@Lexs``.
 
 .. list-table::
@@ -402,7 +402,7 @@ several ``@Rule`` annotations on one method instead of listing them in
        return node;
    }
 
-.. versionadded:: 1.0.0
+.. versionadded:: 1.0
    ``@Rule`` can be repeated. Earlier versions need ``@Rules``.
 
 .. list-table::

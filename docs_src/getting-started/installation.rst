@@ -14,6 +14,9 @@ Requirements
 - For the :doc:`Maven plugin <../build/maven>`: Maven 3.6.3 through 3.10.
 - For the :doc:`Ant task <../build/ant>`: any recent Apache Ant.
 
+The generated Java code compiles and runs on Java 8. It does not need Java 8
+features, so it can also be compiled for older Java versions.
+
 Getting the jar
 ---------------
 
@@ -68,6 +71,9 @@ need it on the run-time class path:
        <artifactId>cookcc-rt</artifactId>
        <version>0.4.0</version>
    </dependency>
+
+0.4.0 is the latest release of ``cookcc-rt``. With a CookCC that you built from
+source, use the ``cookcc-rt`` jar from the same build.
 
 Next steps
 ----------

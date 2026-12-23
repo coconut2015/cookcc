@@ -43,7 +43,8 @@ to list the commands.
        once, as many as there are CPUs; ``--jobs N`` changes that number, and
        ``--jobs 1`` runs them one after another. All of them run even if some
        fail, and the failed ones are listed at the end. Add ``--coverage`` for
-       coverage reports (see `Coverage reports`_).
+       coverage reports (see `Coverage reports`_), or ``--viaxtx`` to check that
+       :doc:`XTX <../output/xtx>` holds everything that a code generator needs.
    * - ``docs``
      - Builds this documentation in ``docs_src/_build/html``. Open
        ``index.html`` there.
@@ -66,7 +67,8 @@ Maven arguments that contain ``=``.
 Build output
 ------------
 
-``package`` places these files in ``dist/`` (shown for version 0.4.3):
+``package`` places these files in ``dist/``, where ``<version>`` is the version
+in the ``pom.xml`` files:
 
 .. list-table::
    :header-rows: 1
@@ -74,14 +76,14 @@ Build output
 
    * - File
      - Contents
-   * - ``cookcc-0.4.3.jar``
+   * - ``cookcc-<version>.jar``
      - CookCC with all of its dependencies bundled. Run it with
-       ``java -jar cookcc-0.4.3.jar``.
-   * - ``cookcc-0.4.3-sources.jar``
+       ``java -jar cookcc-<version>.jar``.
+   * - ``cookcc-<version>-sources.jar``
      - Sources for the above.
-   * - ``cookcc-0.4.3-javadoc.jar``
+   * - ``cookcc-<version>-javadoc.jar``
      - Javadoc for all modules.
-   * - ``cookcc-rt-0.4.3.jar``
+   * - ``cookcc-rt-<version>.jar``
      - The small runtime library used by parsers that use the
        :doc:`extended grammar operators <../parser/extended-grammar>`.
 

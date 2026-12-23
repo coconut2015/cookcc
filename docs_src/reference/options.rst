@@ -19,11 +19,13 @@ General options
      - Maven ``<task>``
      - Ant ``<cookcc>``
    * - ``-help``
-     - List the options.
+     - List the options. Add ``-lang <language>`` to include the options of
+       that language.
      -
      -
    * - ``-lang <language>``
-     - ``java`` (default), ``yacc``, ``xcc``, ``xtx`` or ``plain``.
+     - Output language: ``java`` (default), ``yacc``, ``xcc``, ``xtx`` or
+       ``plain``. 1.0 renamed ``xml`` to ``xcc``.
      -
      - ``lang``
    * - ``-quiet``
@@ -31,7 +33,7 @@ General options
      -
      -
    * - ``-debug``
-     - Generate debugging code.
+     - Generate code that traces the lexer and the parser.
      - ``debug``
      - ``debug``
    * - ``-unicode``
@@ -39,25 +41,29 @@ General options
      -
      -
    * - ``-lexertable <format>``
-     - ``ecs`` (default), ``full`` or ``compressed``, in any letter case.
+     - Lexer table format: ``ecs`` (default), ``full`` or ``compressed``, in
+       any letter case. Java code for a Unicode lexer cannot use ``full``.
+       See :doc:`table-formats`.
      - ``lexerTable``
      - ``lexertable``
    * - ``-parsertable <format>``
-     - ``ecs`` (default) or ``compressed``, in any letter case.
+     - Parser table format: ``ecs`` (default) or ``compressed``, in any letter
+       case. See :doc:`table-formats`.
      - ``parserTable``
      - ``parsertable``
    * - ``-eob <choice>``
-     - Use ``\\0`` to mark the end of the lexer buffer: ``auto`` (default),
+     - Use ``\0`` to mark the end of the lexer buffer: ``auto`` (default),
        ``on`` or ``off``. ``auto`` turns it on for the ``compressed`` lexer
-       table only. See :ref:`java-eob`. *New in 1.0.0.*
+       table only. See :ref:`java-eob`. *New in 1.0.*
      -
      -
    * - ``-defaultreduce``
-     - Reduce by default for smaller parser tables.
+     - Reduce by default for smaller parser tables; see
+       :ref:`parser-default-reduce`.
      - ``defaultReduce``
      - ``defaultreduce``
    * - ``-analysis``
-     - Write ``cookcc_parser_analysis.txt``.
+     - Write ``cookcc_parser_analysis.txt``; see :ref:`parser-analysis`.
      - ``analysis``
      - ``analysis``
    * - ``-lexeranalysis``
@@ -83,7 +89,7 @@ Java output options
    * - ``-d <directory>``
      - Output directory.
      -
-     - ``destdir`` (annotation grammars)
+     - ``destdir``
    * - ``-class <name>``
      - Fully qualified class name. Default ``Lexer``.
      -
@@ -111,7 +117,7 @@ Java output options
 
 See :doc:`../output/java`.
 
-Yacc, XML, XTX and plain text output options
+Yacc, XCC, XTX and plain text output options
 --------------------------------------------
 
 .. list-table::
@@ -124,13 +130,13 @@ Yacc, XML, XTX and plain text output options
      - Output file. Without it, the output goes to the console.
    * - ``-doctype``
      - XTX only: write a ``DOCTYPE`` line that names the DTD. See
-       :doc:`../output/xtx`. *New in 1.0.0.*
+       :doc:`../output/xtx`. *New in 1.0.*
 
 Grammar settings
 ----------------
 
-Some settings are part of the grammar rather than options. The command line
-options above override the table formats.
+Some settings are part of the grammar. If there is an option for the table
+format as well, the option takes precedence.
 
 .. list-table::
    :header-rows: 1

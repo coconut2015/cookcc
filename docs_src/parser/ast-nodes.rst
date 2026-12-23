@@ -144,7 +144,7 @@ For the input ``width = 1; sizes : int = 2, 3, 4;``, it prints:
    width (any) = [1]
    sizes (int) = [2, 3, 4]
 
-In the action of an XML or yacc grammar, cast the value first, as in
+In the action of an XML grammar, cast the value first, as in
 ``((org.yuanheng.cookcc.ASTListNode)$5).size ()``.
 
 A rule that returns an object for each item avoids the counting. With

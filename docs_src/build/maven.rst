@@ -87,6 +87,11 @@ Plugin configuration
      - Java target level used when compiling annotation grammars. Default:
        ``maven.compiler.release``, else ``maven.compiler.target``, else ``1.8``.
 
+.. note::
+
+   In versions of the plugin up to 1.0.2, ``<source>`` and ``<target>`` are
+   ``1.8`` by default, whatever the project's level is.
+
 ``<task>`` attributes
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -119,6 +124,11 @@ Plugin configuration
        grammars: their generated class is always abstract.
    * - ``extend``
      - Same as ``-extend``. Not passed for annotation grammars.
+
+.. note::
+
+   Versions of the plugin up to 1.0.2 write the analysis files to the current
+   directory, not to ``target``.
 
 ``<option>``
 ~~~~~~~~~~~~

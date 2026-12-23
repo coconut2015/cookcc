@@ -14,8 +14,17 @@ python3 ../make_corpus.py /tmp/corpus.txt 8 <python dir> <markdown dir> <java so
 
 `build.sh` needs Python 3, Maven (it downloads the versions in `pom.xml`) and
 re2c 4 or later.  `run.sh` measures with the JDK in `JAVA_HOME`, takes about
-15 minutes, and prints the results as Markdown tables.  Leave the computer
+45 minutes, and prints the results as Markdown tables.  Leave the computer
 alone while it runs.
+
+`charts.py` draws the charts of the documentation from the results:
+
+```
+python3 charts.py /tmp/compare jdk8 ../../../docs_src/images
+```
+
+Each time is the average of five JVMs.  They take turns with the other lexers, so
+that a busy moment does not affect only one of them.
 
 ## What is compared
 
@@ -29,8 +38,7 @@ buffers, and stops if they do not.
 - `Short statement`: a new lexer for one statement of about 100 characters.
 - `First statement in a new JVM`: loading the classes and tables, and the first
   tokens.  It leaves out the start of the JVM itself.
-- Memory is what is allocated, not what is kept.  It is only shown for JDK 9 and
-  later, since JMH misses it on JDK 8.
+- Memory is what is allocated, not what is kept.
 
 The names end in `-byte` for lexers that read an `InputStream`, and in `-char`
 for those that read a `Reader`.  Compare those with the same ending.
@@ -47,4 +55,5 @@ for those that read a `Reader`.  Compare those with the same ending.
 - re2c, `java.util.regex` and the handwritten lexers match an identifier and
   look it up in a table of keywords.  With the keywords as rules, the method
   that re2c generates is larger than the 64 KB that Java allows.
-- The other tools have their default table and code options.
+- JavaCC does not track lines and columns either, which is not its default and
+  makes it faster.  The other table and code options are the defaults.

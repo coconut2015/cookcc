@@ -57,8 +57,8 @@ Because there is no performance difference. Nearly all of the time goes into mat
 the characters, which is the same work wherever the text comes from. A stream only
 adds a copy of the text into the lexer's buffer, and copying a block is very fast.
 
-This was measured with a lexer that had the whole text in its buffer from the start,
-so that it never read from a stream:
+This was measured with a lexer that got the whole text at once, with a single
+``String.getChars`` into a buffer of the right size, instead of from a stream:
 
 .. list-table::
    :header-rows: 1
@@ -71,7 +71,7 @@ so that it never read from a stream:
      - 257 ms
      - 0.8 µs
      - 1.1 µs
-   * - Whole text in the buffer
+   * - Whole text at once
      - 253 ms
      - 0.7 µs
      - 1.1 µs

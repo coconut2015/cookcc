@@ -11,7 +11,8 @@ and verification, and let Antigravity do the typing.
 | Role | Who | Runs as | Does |
 |---|---|---|---|
 | Architect + reviewer | Claude (Claude Code) | this session | Designs, breaks work into tasks, writes the handoff prompt, reviews diffs, runs the build and tests, commits and pushes. |
-| Implementer ("Neo") | Gemini 4 Neon in Google Antigravity | `agy --model gemini-4-neon-high` | Edits files to satisfy one task spec. Does not run commands. |
+| Implementer ("Neo") | Gemini 4 Neon in Google Antigravity | `agy --model gemini-4-neon-high` | Edits files to satisfy one task spec. |
+| Second reviewer | GPT (Codex) or Gemini 4 Neon | `codex exec` or `agy`, see "Reviews by another model" | Looks for bugs in a diff or an area of the code and proves them. |
 
 Model ids come from `agy models` (checked Dec 13 2026). Effort is part of the model id
 (`-low/-medium/-high/-xhigh`); `agy --effort` also exists but the model id is the reliable switch.
@@ -26,8 +27,8 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
   `agy -p` fails until this is done. `agy usage` shows remaining quota.
 - **agy can't run shell commands headless.** Tool calls that run commands are auto-denied in print
   mode, and `--dangerously-skip-permissions` is blocked; `--mode auto` isn't available on this
-  account. So AGENTS.md tells every run "edit files only, do not run commands", and **the reviewer
-  runs every build, test and generator run.**
+  account. AGENTS.md allows commands, but agy cannot run them, so **the reviewer runs every build,
+  test and generator run.**
 - Always use `--mode accept-edits` so edits land without prompts, and run from the repo root.
 - **Quota fallback:** when Gemini 4 Neon's usage limit is reached (a 429 / quota error; `agy usage`
   shows it), don't wait for the reset: the architect (Claude Code) implements the task directly
@@ -36,8 +37,8 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
   quota is too small to be worth it.
 - **agy auto-loads `AGENTS.md`** (and `GEMINI.md`) from the repo root on every run; it does not load
   CLAUDE.md. CookCC's `AGENTS.md` holds the must-follow rules for every agy run: Java 8, follow
-  CODE_STYLE.md, always braces, copyright year, never hand-edit generated parsers, edit files only
-  and run no commands, list changed files. **Prompts do not repeat those rules**; keep them in
+  CODE_STYLE.md, always braces, copyright year, never hand-edit generated parsers, no commits, list
+  changed files, and how to review. **Prompts do not repeat those rules**; keep them in
   AGENTS.md, and add a rule there (not to each prompt) when Neon keeps missing it.
 
 ## Specs live in the repo
@@ -63,7 +64,7 @@ agy is installed on the MSI machine, so run it there (from a cloud session, thro
    exact files to change, any CLAUDE.md conventions that apply beyond AGENTS.md, the tests to add
    (JUnit under `<module>/src/test/java`, integration cases under `tests/`), and "update the
    docs_src page if user-visible behaviour changes". The standing rules (style, braces, copyright
-   year, Java 8, generated parsers, no commands, list changed files) come from AGENTS.md.
+   year, Java 8, generated parsers, no commits, list changed files) come from AGENTS.md.
    If a grammar changes, Neo edits the grammar only; the architect regenerates the parser.
 3. **Verify (architect).** Checklist below. If it fails, send Neo a fix prompt with the exact failure
    (test output, file:line, what's wrong) using `agy -c` to continue the same conversation.
@@ -85,6 +86,23 @@ These apply to whoever fixes the bug, Claude or Neo.
 2. **Write a failing test first.** Add the test, run it without the fix, and check that it fails
    because of the bug and not for another reason. Then fix the bug and run it again. Neo can't run
    tests, so the architect does both runs. If a bug can't be tested this way, say why in the PR.
+
+## Reviews by another model
+
+AGENTS.md ("Reviewing") tells both to load the bug-hunter skills from `C:\workspace\bug-hunter` and to
+prove each bug. Name only the scope in the prompt: a diff (`git diff master...<branch>`), or an area.
+
+```
+codex exec -m gpt-6.2-sol --effort high --ephemeral -C C:/workspace/cookcc "Review <scope>." < /dev/null
+agy -p "Review <scope>." --model gemini-4-neon-high --mode accept-edits --add-dir C:/workspace/bug-hunter
+```
+
+- Codex can run commands and write in the project folder, so it can prove its findings. Start it in the
+  project folder: its sandbox cannot read worktrees under the user's Temp folder.
+- Without `< /dev/null`, `codex exec` waits for more input when a script starts it.
+- agy cannot run commands headless, so its findings are suspects.
+- The architect checks each finding with a case before calling it a bug, and looks at `git status`
+  afterwards.
 
 ## Verification checklist (reviewer)
 

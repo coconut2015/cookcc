@@ -268,8 +268,6 @@ In Java annotations
 
 - A ``@Lex`` token that is not in the token enum, a position in
   ``args`` that the rule does not have, and a ``tokenClass`` that does not exist.
-- A ``@Lex`` token name when the ``tokenClass`` is already compiled. The generated class
-  did not compile. Compile the token enum together with the grammar.
 - A ``@CookCCOption`` class that does not extend another class. CookCC wrote a file
   ``java/lang/Object.java``.
 - A constant in the token enum that cannot be a token name, such as ``PLUS$``.

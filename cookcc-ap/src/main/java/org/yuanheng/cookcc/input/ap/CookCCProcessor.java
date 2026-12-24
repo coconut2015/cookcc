@@ -405,16 +405,10 @@ public class CookCCProcessor implements Processor
                 Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
                 if (tokensDocs == null)
                 {
-                    if (m_elementUtils.getTypeElement (cl) != null)
+                    TypeElement type = m_elementUtils.getTypeElement (cl);
+                    if (type != null && type.getKind () == ElementKind.ENUM)
                     {
-                        // The tokens of a compiled enum are not known here.  A lexer whose
-                        // methods return the token values does not need them.
-                        SourceLocation location = m_visitors.get (doc).getTokenNameLocation ();
-                        if (location != null)
-                        {
-                            error ("The tokens of " + cl + " are not known.  Compile it together with this class.", location);
-                            iter.remove ();
-                        }
+                        warnCompiledTokens (doc, cl);
                         continue;
                     }
                     error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
@@ -437,6 +431,30 @@ public class CookCCProcessor implements Processor
                     break;
                 }
             }
+        }
+    }
+
+    /**
+     * Warns that the tokens of a compiled enum are not known, if the grammar can need them.  It
+     * is not an error, since a lexer can have the names from its parent class.  A lexer whose
+     * methods return the token values does not need the names.
+     *
+     * @param   doc
+     *          the document.
+     * @param   tokenClass
+     *          the name of the enum.
+     */
+    private void warnCompiledTokens (Document doc, String tokenClass)
+    {
+        ClassVisitor visitor = m_visitors.get (doc);
+        SourceLocation location = visitor.getTokenNameLocation ();
+        if (location == null && doc.getParser () != null)
+        {
+            location = visitor.getLocation ();
+        }
+        if (location != null && !Main.isQuiet ())
+        {
+            report (Diagnostic.Kind.WARNING, "The tokens of " + tokenClass + " are not known.  It needs @CookCCToken and has to be compiled together with this class.", location);
         }
     }
 

@@ -16,18 +16,22 @@ do
 	rm -f Lexer.java Words.class Lexer*.class
 done
 
-# the names of the tokens need the source of the enum
-cp Lexer.java.orig Lexer.java
-for other in "" Other.java
+# a warning if the names of the tokens are needed
+for g in "Names.java:27" "Letters.java:25"
 do
-	echo testing BadNames.java
-	"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . BadNames.java $other > ccoutput 2>&1 && testerror BadNames.java
-	if [ "$(head -1 ccoutput | tr -d '\r')" != "BadNames.java:11: error: The tokens of Token are not known.  Compile it together with this class." ]; then
-		cat ccoutput
-		testerror BadNames.java
-	fi
+	v=${g%:*}
+	for other in "" Other.java
+	do
+		echo testing $v
+		cp Lexer.java.orig Lexer.java
+		"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . $v $other > ccoutput 2>&1 || testerror "$v (exit code)"
+		if [ "$(grep -c "warning: The tokens of" ccoutput)" != "1" ] ||
+			[ "$(head -1 ccoutput | tr -d '\r')" != "$g: warning: The tokens of Token are not known.  It needs @CookCCToken and has to be compiled together with this class." ]; then
+			cat ccoutput
+			testerror $v
+		fi
+	done
 done
-cmp Lexer.java Lexer.java.orig || testerror "BadNames.java (generated class)"
 
 rm -f Lexer.java ccoutput
 rm -f *.class

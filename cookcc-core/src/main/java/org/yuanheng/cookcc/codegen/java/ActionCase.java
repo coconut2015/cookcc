@@ -15,10 +15,9 @@
  */
 package org.yuanheng.cookcc.codegen.java;
 
-import freemarker.core.ActionCodeBI;
-
 import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.RhsDoc;
+import org.yuanheng.cookcc.util.ActionUtils;
 
 /**
  * The action of a parser rule, for the template.
@@ -44,7 +43,7 @@ public class ActionCase
      */
     boolean isReturningValue ()
     {
-        return m_grammar.getType () == 'n' && ActionCodeBI.returnsValue (m_rhs.getAction ());
+        return m_grammar.getType () == 'n' && ActionUtils.returnsValue (m_rhs.getAction ());
     }
 
     public GrammarDoc getGrammar ()

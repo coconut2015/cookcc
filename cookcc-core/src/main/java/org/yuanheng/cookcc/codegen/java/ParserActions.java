@@ -24,6 +24,7 @@ import freemarker.core.ActionCodeBI;
 
 import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.RhsDoc;
+import org.yuanheng.cookcc.util.ActionUtils;
 
 /**
  * Divides the actions of a parser between yyParse () and other methods, for the
@@ -180,7 +181,7 @@ public class ParserActions
         int i = 0;
         while (i < code.length ())
         {
-            int end = ActionCodeBI.skipText (code, i);
+            int end = ActionUtils.skipText (code, i);
             char ch = code.charAt (i);
             if (end > i)
             {

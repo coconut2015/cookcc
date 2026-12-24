@@ -21,6 +21,8 @@ import freemarker.ext.beans.StringModel;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateModel;
 
+import org.yuanheng.cookcc.util.ActionUtils;
+
 /**
  * The <code>?actioncode</code> FreeMarker built-in, which splits a parser
  * action into code and value references so that the template can substitute
@@ -85,7 +87,7 @@ public class ActionCodeBI extends BuiltIn
         int i = 0;
         while (i < length)
         {
-            int end = skipText (input, i);
+            int end = ActionUtils.skipText (input, i);
             if (end > i)
             {
                 i = end;
@@ -124,107 +126,8 @@ public class ActionCodeBI extends BuiltIn
         return list.toArray (new String[list.size ()]);
     }
 
-    /**
-     * Checks if an action has a return statement with a value.  Those in
-     * literals and comments do not count.
-     *
-     * @param   input
-     *          the user action code.
-     * @return  true if there is a return that is not followed by a semicolon.
-     */
-    public static boolean returnsValue (String input)
-    {
-        int length = input.length ();
-        int i = 0;
-        // whether the last word was a return
-        boolean found = false;
-        while (i < length)
-        {
-            int end = skipText (input, i);
-            char ch = input.charAt (i);
-            if (end > i && ch == '/')
-            {
-                // a comment can be between the return and the value
-                i = end;
-                continue;
-            }
-            if (Character.isWhitespace (ch))
-            {
-                ++i;
-                continue;
-            }
-            if (found && ch != ';')
-            {
-                return true;
-            }
-            found = false;
-            if (end == i)
-            {
-                while (end < length && Character.isJavaIdentifierPart (input.charAt (end)))
-                {
-                    ++end;
-                }
-                found = input.substring (i, end).equals ("return");
-                end = Math.max (end, i + 1);
-            }
-            i = end;
-        }
-        return false;
-    }
-
     private static boolean isDigit (char ch)
     {
         return ch >= '0' && ch <= '9';
-    }
-
-    /**
-     * Finds the end of a string literal, a character literal or a comment.
-     *
-     * @param   input
-     *          the action code.
-     * @param   start
-     *          where the literal or comment could start.
-     * @return  the position after it, or start if there is none.  A literal
-     *          that does not end on its line and a comment that does not end
-     *          are none.
-     */
-    public static int skipText (String input, int start)
-    {
-        char quote = input.charAt (start);
-        if (quote == '/')
-        {
-            if (input.startsWith ("//", start))
-            {
-                int end = input.indexOf ('\n', start);
-                return end < 0 ? input.length () : end;
-            }
-            if (input.startsWith ("/*", start))
-            {
-                int end = input.indexOf ("*/", start + 2);
-                return end < 0 ? start : end + 2;
-            }
-            return start;
-        }
-        if (quote != '"' && quote != '\'')
-        {
-            return start;
-        }
-        for (int i = start + 1; i < input.length (); ++i)
-        {
-            char ch = input.charAt (i);
-            if (ch == quote)
-            {
-                return i + 1;
-            }
-            if (ch == '\n')
-            {
-                break;
-            }
-            if (ch == '\\')
-            {
-                ++i;
-            }
-        }
-        return start;
     }
 }

@@ -59,8 +59,14 @@ class Utils
     public static String translatePattern (String inputStr)
     {
         String text = translate (inputStr);
-        // a CDATA section cannot have a character reference
-        return text.replace ("\r", text.startsWith ("<![CDATA[") ? "]]>&#13;<![CDATA[" : "&#13;");
+        if (text.startsWith ("<![CDATA["))
+        {
+            // A CDATA section cannot have a character reference.  There must be
+            // no empty section between two of them, since reading that back
+            // loses one.
+            text = text.replaceAll ("\r+", "]]>$0<![CDATA[");
+        }
+        return text.replace ("\r", "&#13;");
     }
 
     /**

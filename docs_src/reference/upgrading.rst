@@ -372,6 +372,9 @@ Command line and builds
   exported grammar could use another rule in the conflict than CookCC.
 - ``-lang xcc`` writes the settings that it left out before, such as ``precedence`` and
   ``<ignore>``.
+- ``-lang xcc`` keeps a carriage return in a pattern that has the character itself, such as
+  ``"&#13;"``. Before, the exported pattern matched a new line instead. Export the
+  grammar again from the original.
 - **Java 8 or later is required** to run CookCC. 0.4.3 also runs on older
   versions.
 - ``-lang xml`` is now ``-lang xcc``. The old name is an error.

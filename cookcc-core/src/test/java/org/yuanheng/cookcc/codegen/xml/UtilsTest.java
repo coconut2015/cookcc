@@ -49,7 +49,7 @@ public class UtilsTest
         Assertions.assertEquals ("", Utils.translatePattern (null));
         Assertions.assertEquals ("[a-z]+\n", Utils.translatePattern ("[a-z]+\n"));
         Assertions.assertEquals ("[a&#13;]", Utils.translatePattern ("[a\r]"));
-        Assertions.assertEquals ("<![CDATA[<a]]>&#13;<![CDATA[]]>&#13;<![CDATA[b]]>", Utils.translatePattern ("<a\r\rb"));
+        Assertions.assertEquals ("<![CDATA[<a]]>&#13;&#13;<![CDATA[b]]>", Utils.translatePattern ("<a\r\rb"));
         // an escape is not a carriage return
         Assertions.assertEquals ("\\r", Utils.translatePattern ("\\r"));
         // code can keep its line ends

@@ -16,19 +16,24 @@ do
 	rm -f Lexer.java Words.class Lexer*.class
 done
 
-# an error if the names of the tokens can be needed, or if it is not an enum
-for g in "Names.java:25" "Letters.java:25" "NotEnum.java:25"
-do
-	v=${g%:*}
-	echo testing $v
+function checkerror
+{
+	echo testing $1 $2
 	cp Lexer.java.orig Lexer.java
-	"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . $v Other.java > ccoutput 2>&1 && testerror $v
-	if [[ "$(head -1 ccoutput | tr -d '\r')" != "$g: error: Unable to find the token class "* ]]; then
+	"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . $1 $2 > ccoutput 2>&1 && testerror $1
+	if [ "$(head -1 ccoutput | tr -d '\r')" != "$1:25: error: $3" ]; then
 		cat ccoutput
-		testerror $v
+		testerror $1
 	fi
-	cmp Lexer.java Lexer.java.orig || testerror "$v (generated class)"
-done
+	cmp Lexer.java Lexer.java.orig || testerror "$1 (generated class)"
+}
+
+# an error if the tokens are needed, or if the token class is not an enum
+advice="not known.  It needs @CookCCToken and has to be compiled together with this class."
+checkerror Letters.java "" "The tokens of Token and their precedence are $advice"
+checkerror Letters.java Other.java "The tokens of Token and their precedence are $advice"
+checkerror Names.java Other.java "The tokens of Token are $advice"
+checkerror NotEnum.java Other.java "Unable to find the token class java.lang.String"
 
 rm -f Lexer.java ccoutput
 rm -f *.class

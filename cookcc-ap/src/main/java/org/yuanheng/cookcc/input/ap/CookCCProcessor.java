@@ -405,12 +405,12 @@ public class CookCCProcessor implements Processor
                 Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
                 if (tokensDocs == null)
                 {
-                    if (canUseCompiledTokens (doc, cl))
+                    String message = checkTokenClass (doc, cl);
+                    if (message != null)
                     {
-                        continue;
+                        error (message, m_visitors.get (doc).getLocation ());
+                        iter.remove ();
                     }
-                    error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
-                    iter.remove ();
                     continue;
                 }
                 addTokens (doc, tokensDocs);
@@ -433,28 +433,35 @@ public class CookCCProcessor implements Processor
     }
 
     /**
-     * Checks if a grammar can use a token class that is already compiled, whose tokens are not
-     * known here.
+     * Checks if a grammar can use a token class whose tokens are not known.  That is an enum that
+     * is already compiled, since the class file does not have the CookCC annotations, or one
+     * without a {@code @CookCCToken}.
      *
      * @param   doc
      *          the document.
      * @param   tokenClass
      *          the name of the token class.
-     * @return  true if it can.
+     * @return  the error message, or null if the grammar can use it.
      */
-    private boolean canUseCompiledTokens (Document doc, String tokenClass)
+    private String checkTokenClass (Document doc, String tokenClass)
     {
         TypeElement type = m_elementUtils.getTypeElement (tokenClass);
-        if (type == null)
+        if (type != null && type.getKind () == ElementKind.ENUM)
         {
-            return false;
+            String advice = " not known.  It needs @CookCCToken and has to be compiled together with this class.";
+            if (doc.getParser () != null)
+            {
+                return "The tokens of " + tokenClass + " and their precedence are" + advice;
+            }
+            // A lexer whose methods return the token values does not need the names.  Without
+            // any token enum, the names can come from the parent class.
+            if (m_tokens.isEmpty () || !m_visitors.get (doc).hasTokenNames ())
+            {
+                return null;
+            }
+            return "The tokens of " + tokenClass + " are" + advice;
         }
-        if (m_tokens.isEmpty ())
-        {
-            return true;
-        }
-        // a lexer whose methods return the token values does not need the names
-        return type.getKind () == ElementKind.ENUM && doc.getParser () == null && !m_visitors.get (doc).hasTokenNames ();
+        return type != null && m_tokens.isEmpty () ? null : "Unable to find the token class " + tokenClass;
     }
 
     /**

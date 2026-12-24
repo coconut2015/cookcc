@@ -268,6 +268,10 @@ In Java annotations
 
 - A ``@Lex`` token that is not in the token enum, a position in
   ``args`` that the rule does not have, and a ``tokenClass`` that does not exist.
+- A parser whose ``tokenClass`` is an enum that is already compiled, or that has no
+  ``@CookCCToken``. CookCC does not know its tokens and their precedence, so the parser
+  only worked if its rules did not use them. Add ``@CookCCToken`` to the enum and
+  compile it together with the grammar, or remove a ``tokenClass`` that is not used.
 - A ``@CookCCOption`` class that does not extend another class. CookCC wrote a file
   ``java/lang/Object.java``.
 - A constant in the token enum that cannot be a token name, such as ``PLUS$``.

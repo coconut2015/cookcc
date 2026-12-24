@@ -557,6 +557,16 @@ public class CookCCProcessor implements Processor
     }
 
     /**
+     * Checks if the output is a Java class, which calls the methods of the grammar.
+     *
+     * @return  false for other output, such as <code>-Alang=plain</code>.
+     */
+    boolean isJavaOutput ()
+    {
+        return m_javaOutput;
+    }
+
+    /**
      * Finds the grammar that a Java class is generated from.
      *
      * @param   outputClass

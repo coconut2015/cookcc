@@ -7,7 +7,7 @@ public class BadLexsParameter extends Lexer
         @Lex (pattern = "a", token = "$"),
         @Lex (pattern = "b", token = "$")
     })
-    void scan (int count, String... text)
+    void scan (String... text)
     {
     }
 }

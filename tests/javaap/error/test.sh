@@ -74,7 +74,10 @@ apt_error BadArgsRange.java 'BadArgsRange.java:9: error: Error on line 9: $2 is 
 
 # a @Lex method with parameters, also if there is another method with the same name
 apt_error_only BadLexParameter.java "BadLexParameter.java:11: error: Method scan(java.lang.String) has parameters, but a method with @Lex is called without arguments."
-apt_error_only BadLexsParameter.java "BadLexsParameter.java:10: error: Method scan(int,java.lang.String...) has parameters, but a method with @Lex is called without arguments."
+apt_error_only BadLexsParameter.java "BadLexsParameter.java:10: error: Method scan(java.lang.String...) has parameters, but a method with @Lex is called without arguments."
+# other output does not call the method
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet BadLexParameter.java > ccoutput 2>&1 || testerror "BadLexParameter.java (plain)"
+rm -f ccoutput
 
 # a class that does not extend the class to generate, a token enum that does not exist
 apt_error NoSuperClass.java "NoSuperClass.java:4: error: NoSuperClass must extend the class to be generated."

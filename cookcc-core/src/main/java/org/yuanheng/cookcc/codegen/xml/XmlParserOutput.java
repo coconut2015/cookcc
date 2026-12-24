@@ -29,7 +29,7 @@ class XmlParserOutput
         p.println ("\t\t\t<rhs" + Utils.id (rhs.getCallerId ()) + Utils.attribute ("precedence", rhs.getPrecedence ()) + ">" + Utils.translate (rhs.getTerms ()) + "</rhs>");
         String action = rhs.getAction ();
         if (action != null && action.length () > 0)
-            p.println ("\t\t\t<action" + Utils.flag ("function", rhs.isFunction ()) + ">" + Utils.translate (rhs.getAction ()) + "</action>");
+            p.println ("\t\t\t<action>" + Utils.translate (rhs.getAction ()) + "</action>");
     }
 
     /**

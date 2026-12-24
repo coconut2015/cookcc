@@ -24,7 +24,6 @@ public class RhsDoc extends TreeDoc
     private int m_caseValue = -1;            // special value indicating no case value set, since we do get case 0.
     private long m_lineNumber;
     private int m_actionLineNumber;
-    private boolean m_function;
     private String m_action = "";
     private String m_precedence;
 
@@ -131,20 +130,6 @@ public class RhsDoc extends TreeDoc
         if (action == null)
             action = "";
         m_action = action;
-    }
-
-    /**
-     * @return  whether the generated class has a method of its own for the
-     *          action.  Otherwise, the action is a part of yyParse ().
-     */
-    public boolean isFunction ()
-    {
-        return m_function;
-    }
-
-    public void setFunction (boolean function)
-    {
-        m_function = function;
     }
 
     public String getPrecedence ()

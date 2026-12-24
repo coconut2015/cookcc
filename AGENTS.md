@@ -1,8 +1,11 @@
 # AGENTS.md
 
 Rules for coding agents working in CookCC (a lexer and LALR(1) parser generator in Java). Antigravity
-(`agy`) loads this file on every run. These rules apply to every task, even when the prompt does not
-repeat them. A task prompt can add rules but does not relax these.
+(`agy`, Gemini Neon) and Codex (GPT) load this file on every run. These rules apply to every task,
+even when the prompt does not repeat them. A task prompt can add rules but does not relax these.
+
+A task is either **implementing** (change the code) or **reviewing** (find problems). "Must follow"
+applies to every line you write in both. For a review, see also "Reviewing".
 
 ## Must follow
 
@@ -25,8 +28,10 @@ repeat them. A task prompt can add rules but does not relax these.
    `ProductionParser`, `FileHeaderScanner`, `TokenParser` and the like). Change the grammar
    (annotations or `.xcc`) only, and say so in your report: the reviewer then rebuilds
    `tool/cookcc-latest.jar` and regenerates all of them with it. Do not replace that jar.
-6. **Edit files only. Do not run commands** (builds, tests, the generator, git). The reviewer runs
-   them. Never claim you verified, built or tested anything.
+6. **You may run commands**: builds, tests, the generator, and git commands that only read. Do not
+   commit, push, switch branches or discard changes that are not yours. If your tools cannot run
+   commands, work without them. Never claim you verified, built or tested anything that you did not
+   run, and say what you could not run.
 7. Change only the files the task needs. Do not reformat untouched code, and keep each file's
    existing line endings.
 8. **Wildcard imports above 4 classes.** When a file you change imports more than 4 classes from
@@ -39,6 +44,23 @@ repeat them. A task prompt can add rules but does not relax these.
     behave differently (bug fixes and new errors included), add it to
     `docs_src/reference/upgrading.rst` with the old behavior, the new one and what users should do.
 11. When done, list the files you changed.
+
+## Reviewing
+
+1. **Load the bug-hunter skills first**: read these files and follow them. They are in
+   `C:\workspace\bug-hunter` (https://github.com/coconut2015/bug-hunter). If you cannot read them, say
+   so in the report.
+   - `skills/bug-hunter/SKILL.md`: prove each bug and find its root cause.
+   - `skills/find-potential-problems/SKILL.md`: where to look.
+   - `skills/write-good-tests/SKILL.md`: for the tests in the change, and for your proving cases.
+2. **Prove each bug by running a case**: a small grammar or test, its input, the expected and the
+   actual result. If you cannot run it, report it as a suspect, not as a bug.
+3. Put your cases and the generated files in `target/review/`, which git ignores. Do not change the
+   project's own files in a review unless the task asks for a fix.
+4. Check `docs_src/` before you report something: it may be documented or deliberate, and
+   `docs_src/reference/upgrading.rst` lists the intended changes since the last release.
+5. For each finding give the file and line, the root cause, the case, and whether it is proven or a
+   suspect. Put the most serious first, and say what you did not check. No findings is a fine result.
 
 ## More detail
 

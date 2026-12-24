@@ -750,20 +750,20 @@ class ClassVisitor
     }
 
     /**
-     * Gets the location of the first {@code @Lex} that has the name of a token.
+     * Checks if a {@code @Lex} has the name of a token.
      *
-     * @return  the location, or null if there is none.
+     * @return  true if one has.
      */
-    SourceLocation getTokenNameLocation ()
+    boolean hasTokenNames ()
     {
         for (TokenReference reference : m_tokenReferences)
         {
             if (isTokenName (reference.m_name))
             {
-                return reference.m_location;
+                return true;
             }
         }
-        return null;
+        return false;
     }
 
     /**

@@ -934,17 +934,6 @@ public class Main
     }
 
     /**
-     * Checks if warnings are left out.
-     *
-     * @return  true if <code>-quiet</code> is set.
-     * @since   1.0
-     */
-    public static boolean isQuiet ()
-    {
-        return current ().m_quiet;
-    }
-
-    /**
      * Checks if warnings and errors go into the output, as with
      * <code>-lang xtx</code>, instead of {@code System.err}.  Code that
      * reports a warning about several patterns or productions then reports

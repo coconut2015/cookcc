@@ -91,6 +91,20 @@ by the lexer and parser actions. The `Java template
 <https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/templates/java/class.ftl>`__
 shows the details.
 
+.. _java-large-parsers:
+
+Large parsers
+~~~~~~~~~~~~~
+
+The actions of all rules are in ``yyParse ()``. By default, the HotSpot Java VM does not
+compile a method with more than 8000 bytes of bytecode and only interprets it, which is
+much slower, and ``javac`` rejects one with more than 64 KB. ``javap -c`` shows the size of a method.
+
+If ``yyParse ()`` is too large, make it smaller: put the code of long actions into
+methods of your own, or, in an ``.xcc`` file, add ``function="true"`` to the
+:ref:`<action> <xcc-action>`. This does not help with short actions, since a call
+needs about as much bytecode.
+
 .. _java-code-coverage:
 
 Code coverage

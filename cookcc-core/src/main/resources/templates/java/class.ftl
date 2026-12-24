@@ -2833,7 +2833,11 @@ ${generated}
 				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 <#if p.translatedTerms??>					// converted to ${i.rule} : ${cc_terms (p.translatedTerms)} </#if>
 				{
+<#if p.function>
+					yyAction${p.caseValue} ();
+<#else>
 					<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
+</#if>
 				}
 				case ${p.caseValue + parser.caseCount}: break;
 </#list>
@@ -2955,6 +2959,23 @@ ${generated}
 			yyStateStack.add (yyReduced);
 		}
 	}
+<#list parser.cases as i>
+<#if i.type == 'n'>
+<#list i.rhs as p>
+<#if p.function>
+
+	// ${i.rule} : ${cc_terms (p.terms)}
+<#if parser.getProperty("SuppressUnCheckWarning")?has_content && parser.getProperty("SuppressUnCheckWarning")?string == 'true'>
+	@SuppressWarnings ("unchecked")
+</#if>
+	private void yyAction${p.caseValue} () throws IOException
+	{
+		<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
+	}
+</#if>
+</#list>
+</#if>
+</#list>
 
 <#if positions>
 	// Finds where the rule being reduced starts and ends.  The start is that of

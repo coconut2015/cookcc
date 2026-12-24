@@ -96,20 +96,14 @@ shows the details.
 Large parsers
 ~~~~~~~~~~~~~
 
-.. versionadded:: 1.0
+The actions of all rules are in ``yyParse ()``. By default, the HotSpot Java VM does not
+compile a method with more than 8000 bytes of bytecode and only interprets it, which is
+much slower, and ``javac`` rejects one with more than 64 KB. ``javap -c`` shows the size of a method.
 
-The Java VM only interprets a method with more than 8000 bytes of bytecode, which
-is several times slower, and ``javac`` rejects one with more than 64 KB. If the
-actions of the parser are too large for ``yyParse ()``, CookCC puts them into private
-methods, ``yyAction1 ()``, ``yyAction2 ()`` and so on. A ``return`` in an action still
-returns from ``yyParse ()``.
-
-With ``parserprolog``, the actions always stay in ``yyParse ()``, since they can use
-its local variables. For a large grammar, declare fields in the ``default`` code
-instead.
-
-An action that is too large itself is not divided. Move its code to a method
-of your own.
+If ``yyParse ()`` is too large, make it smaller: put the code of long actions into
+methods of your own, or, in an ``.xcc`` file, add ``function="true"`` to the
+:ref:`<action> <xcc-action>`. This does not help with short actions, since a call
+needs about as much bytecode.
 
 .. _java-code-coverage:
 

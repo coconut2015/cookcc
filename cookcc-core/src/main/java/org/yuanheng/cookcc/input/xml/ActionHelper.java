@@ -13,44 +13,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.yuanheng.cookcc.codegen.java;
-
-import org.yuanheng.cookcc.doc.GrammarDoc;
-import org.yuanheng.cookcc.doc.RhsDoc;
+package org.yuanheng.cookcc.input.xml;
 
 /**
- * The action of a parser rule, for the template.
+ * An &lt;action&gt; element.
  *
  * @author  Heng Yuan
  */
-public class ActionCase
+public class ActionHelper
 {
-    private final GrammarDoc m_grammar;
-    private final RhsDoc m_rhs;
-    private final int m_index;
+    private final String m_text;
+    private boolean m_function;
 
-    ActionCase (GrammarDoc grammar, RhsDoc rhs, int index)
+    ActionHelper (String text)
     {
-        m_grammar = grammar;
-        m_rhs = rhs;
-        m_index = index;
+        m_text = text;
     }
 
-    public GrammarDoc getGrammar ()
+    String getText ()
     {
-        return m_grammar;
+        return m_text;
     }
 
-    public RhsDoc getRhs ()
+    boolean isFunction ()
     {
-        return m_rhs;
+        return m_function;
     }
 
-    /**
-     * @return  the index of the right hand side in the grammar.
-     */
-    public int getIndex ()
+    public void setFunction (boolean function)
     {
-        return m_index;
+        m_function = function;
     }
 }

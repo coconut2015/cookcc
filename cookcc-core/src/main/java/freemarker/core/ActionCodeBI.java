@@ -140,7 +140,7 @@ public class ActionCodeBI extends BuiltIn
      *          that does not end on its line and a comment that does not end
      *          are none.
      */
-    public static int skipText (String input, int start)
+    private static int skipText (String input, int start)
     {
         char quote = input.charAt (start);
         if (quote == '/')

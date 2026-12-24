@@ -113,11 +113,8 @@ CookCC cannot do this in two cases:
 
 - With ``parserprolog``, all actions stay in ``yyParse ()``, since they can use its
   local variables. Use fields, declared in the ``default`` code, instead of the
-  variables, or add ``function="true"`` to the long :ref:`actions <xcc-action>` that do
-  not use them.
+  variables, or put the code of long actions into methods of your own.
 - One long action is not divided. Put its code into methods of your own.
-
-In an ``.xcc`` file, an action with ``function="true"`` always has a method of its own.
 
 .. _java-code-coverage:
 

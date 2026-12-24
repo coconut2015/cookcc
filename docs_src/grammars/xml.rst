@@ -365,8 +365,6 @@ empty production. The :doc:`extended grammar operators
 <../parser/extended-grammar>` can be used here. The ``precedence`` attribute
 gives the production the precedence of a token, like yacc's ``%prec``.
 
-.. _xcc-action:
-
 ``<action>``
 ~~~~~~~~~~~~
 
@@ -374,23 +372,5 @@ The code to run when the production before it is reduced. ``$$`` is the value
 of the left-hand side, and ``$1``, ``$2``, ... are the values of the
 right-hand side symbols, counting from 1. Returning an ``int`` ends the parse with that value.
 
-The code goes into ``yyParse ()``. In a large grammar without ``parserprolog``, CookCC puts
-the actions into several methods, see :ref:`java-large-parsers`. With
-``function="true"``, an action goes into a method of its own:
-
-.. code-block:: xml
-
-   <rhs>IF '(' expr ')' stmt</rhs>
-   <action function="true">
-       // a long action
-       $$ = new IfNode ($3, $5, null);
-   </action>
-
-Use this for the long actions of a large grammar that has ``parserprolog`` code. Such
-an action cannot use the local variables of ``parserprolog``. ``return 0;`` ends the
-parse with that value, which must be an ``int``, and ``return;`` ends only the action.
-An action can use one of the two, but not both. The attribute has no effect on
-``-lang yacc``, whose format has nothing like it.
-
-.. versionadded:: 1.0
-   The ``function`` attribute.
+In a large grammar without ``parserprolog``, CookCC puts the actions into several
+methods; see :ref:`java-large-parsers`.

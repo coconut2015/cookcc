@@ -54,7 +54,6 @@ public abstract class TemplatedCodeGen implements CodeGen
         JavaStringResourceBI.init ();
         JavaStringBI.init ();
         ActionCodeBI.init ();
-        ReturnsValueBI.init ();
         TypeBI.init ();
 
         Configuration cfg = new Configuration ();

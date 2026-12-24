@@ -331,18 +331,4 @@ public class LargeParserTest
             Assertions.assertEquals (list ("aaaaa", "y" + i), code.getOut ());
         }
     }
-
-    /**
-     * An action with function="true" keeps a method of its own in a large grammar.
-     */
-    @Test
-    public void testFunction () throws Exception
-    {
-        String rules = "<grammar rule=\"word\"><rhs>X A</rhs><action function=\"true\">$$ = \"own\";</action>" +
-            "<rhs>X B</rhs><action function=\"true\">if (out.size () > 2) return 4; $$ = \"b\";</action></grammar>" + RULES;
-        GeneratedCode code = generate (600, "$$ = \"@\";", rules);
-        Assertions.assertTrue (checkSizes () > 1);
-        Assertions.assertEquals (4, code.parse ("xa xb aaaab xb aaaaa"));
-        Assertions.assertEquals (list ("own", "b", "aaaab"), code.getOut ());
-    }
 }

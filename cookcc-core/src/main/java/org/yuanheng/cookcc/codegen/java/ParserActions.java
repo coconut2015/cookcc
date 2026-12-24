@@ -49,8 +49,6 @@ public class ParserActions
     private final static int LABELS = 16;
     // for the rules that the extended grammar operators add, with positions
     private final static int HELPER = 120;
-    // calling the method of an action and checking its result
-    private final static int CALL = 20;
 
     private final List<ActionCase> m_inline = new ArrayList<ActionCase> ();
     private final List<ActionGroup> m_groups = new ArrayList<ActionGroup> ();
@@ -154,8 +152,7 @@ public class ParserActions
         {
             return LABELS + HELPER;
         }
-        // yyParse () only calls the method of an action that has one
-        return LABELS + (c.getRhs ().isFunction () ? CALL : estimate (c.getRhs ().getAction ()));
+        return LABELS + estimate (c.getRhs ().getAction ());
     }
 
     /**

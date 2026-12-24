@@ -121,6 +121,10 @@ Actions
 
   If your actions have variables of their own that start with ``yy``, rename them.
   See :ref:`java-names`.
+- The parser actions of a large grammar are in methods of their own, not in
+  ``yyParse ()``, unless the grammar has ``parserprolog`` code. An action there that
+  used a local variable of ``yyParse ()`` or ``continue`` no longer compiles.
+  ``return`` works as before. See :ref:`java-large-parsers`.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
 - ``^`` also matches at the beginning of a line if reading the input threw an

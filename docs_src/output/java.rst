@@ -91,6 +91,26 @@ by the lexer and parser actions. The `Java template
 <https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/templates/java/class.ftl>`__
 shows the details.
 
+.. _java-large-parsers:
+
+Large parsers
+~~~~~~~~~~~~~
+
+.. versionadded:: 1.0
+
+The Java VM only interprets a method with more than 8000 bytes of bytecode, which
+is several times slower, and ``javac`` rejects one with more than 64 KB. If the
+actions of the parser are too large for ``yyParse ()``, CookCC puts them into private
+methods, ``yyAction1 ()``, ``yyAction2 ()`` and so on. A ``return`` in an action still
+returns from ``yyParse ()``.
+
+With ``parserprolog``, the actions always stay in ``yyParse ()``, since they can use
+its local variables. For a large grammar, declare fields in the ``default`` code
+instead.
+
+An action that is too large itself is not divided. Move its code to a method
+of your own.
+
 .. _java-code-coverage:
 
 Code coverage

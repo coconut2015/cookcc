@@ -48,6 +48,22 @@ class Utils
     }
 
     /**
+     * Converts a pattern to XML element content.  An XML parser reads a
+     * carriage return as a new line, so it is written as a character
+     * reference.
+     *
+     * @param   inputStr
+     *          the pattern.  It can be null.
+     * @return  the pattern, ready to be put in an XML element.
+     */
+    public static String translatePattern (String inputStr)
+    {
+        String text = translate (inputStr);
+        // a CDATA section cannot have a character reference
+        return text.replace ("\r", text.startsWith ("<![CDATA[") ? "]]>&#13;<![CDATA[" : "&#13;");
+    }
+
+    /**
      * Gets the id attribute of an element.
      *
      * @param   id

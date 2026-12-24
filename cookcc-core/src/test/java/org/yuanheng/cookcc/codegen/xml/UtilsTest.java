@@ -44,6 +44,19 @@ public class UtilsTest
     }
 
     @Test
+    public void testTranslatePattern ()
+    {
+        Assertions.assertEquals ("", Utils.translatePattern (null));
+        Assertions.assertEquals ("[a-z]+\n", Utils.translatePattern ("[a-z]+\n"));
+        Assertions.assertEquals ("[a&#13;]", Utils.translatePattern ("[a\r]"));
+        Assertions.assertEquals ("<![CDATA[<a]]>&#13;<![CDATA[]]>&#13;<![CDATA[b]]>", Utils.translatePattern ("<a\r\rb"));
+        // an escape is not a carriage return
+        Assertions.assertEquals ("\\r", Utils.translatePattern ("\\r"));
+        // code can keep its line ends
+        Assertions.assertEquals ("a;\r\nb;", Utils.translate ("a;\r\nb;"));
+    }
+
+    @Test
     public void testAttr ()
     {
         Assertions.assertEquals ("", Utils.attr (null));

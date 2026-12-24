@@ -221,6 +221,16 @@ the previous input, and ``yyInputStackSize ()`` tells how many inputs are
 saved. With the ``position`` option, inputs can have names; see
 :ref:`lexer-positions`.
 
+``yyText ()`` and ``echo ()`` read the text of the token from the buffer of the
+current input. Call them before you switch, also if the action returns a token
+whose text you need later:
+
+.. code-block:: java
+
+   _yyValue = yyText ();
+   yyPushInput (new FileInputStream (name));
+   return INCLUDE;
+
 Switching inputs does not change whether ``^`` matches at the next token, so
 after ``#include file`` on a line of its own, ``^`` does not match at the start
 of ``file``. The action that switches decides:

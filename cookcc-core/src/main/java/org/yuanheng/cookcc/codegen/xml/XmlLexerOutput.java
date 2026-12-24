@@ -26,7 +26,7 @@ class XmlLexerOutput
 {
     private void printShortcut (ShortcutDoc shortcut, PrintWriter p)
     {
-        p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\"" + Utils.id (shortcut.getCallerId ()) + ">" + Utils.translate (shortcut.getPattern ()) + "</shortcut>");
+        p.println ("\t\t<shortcut name=\"" + Utils.attr (shortcut.getName ()) + "\"" + Utils.id (shortcut.getCallerId ()) + ">" + Utils.translatePattern (shortcut.getPattern ()) + "</shortcut>");
     }
 
     private void printRule (RuleDoc rule, PrintWriter p)
@@ -45,7 +45,7 @@ class XmlLexerOutput
                 p.print (" bol=\"true\"");
             if (pattern.isNocase ())
                 p.print (" nocase=\"true\"");
-            p.println (">" + Utils.translate (pattern.getPattern ()) + "</pattern>");
+            p.println (">" + Utils.translatePattern (pattern.getPattern ()) + "</pattern>");
         }
         p.println ("\t\t\t\t<action>" + Utils.translate (rule.getAction ()) + "</action>");
         p.println ("\t\t\t</rule>");

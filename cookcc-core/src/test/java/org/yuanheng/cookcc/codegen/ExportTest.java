@@ -92,6 +92,23 @@ public class ExportTest
         Assertions.assertTrue (count > 10);
     }
 
+    /**
+     * An XML parser reads a carriage return that is not escaped as a new line.
+     */
+    @Test
+    public void testCarriageReturn () throws Exception
+    {
+        File file = write ("cr.xcc", HEAD + "<cookcc><lexer><shortcut name=\"end\">&#13;\\n</shortcut>\n" +
+            "<rule><pattern>\"&#13;\"a</pattern><pattern>\"&lt;&#13;&#13;\"b</pattern><pattern>{end}</pattern>\n" +
+            "<action>return yyText ().charAt (0);</action></rule></lexer>\n" +
+            "</cookcc>\n");
+        String text = export ("xcc", file, "copy.xcc");
+        Assertions.assertEquals (4, text.split ("&#13;", -1).length - 1, text);
+        Assertions.assertFalse (text.contains ("\r"), text);
+        String tables = getTables (file);
+        Assertions.assertEquals (tables, getTables (new File (m_folder, "copy.xcc")));
+    }
+
     @Test
     public void testAttributes () throws Exception
     {

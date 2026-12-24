@@ -405,9 +405,16 @@ public class CookCCProcessor implements Processor
                 Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
                 if (tokensDocs == null)
                 {
-                    if (m_tokens.isEmpty () && m_elementUtils.getTypeElement (cl) != null)
+                    if (m_elementUtils.getTypeElement (cl) != null)
                     {
-                        // a lexer can use a compiled enum, whose tokens are not known here
+                        // The tokens of a compiled enum are not known here.  A lexer whose
+                        // methods return the token values does not need them.
+                        SourceLocation location = m_visitors.get (doc).getTokenNameLocation ();
+                        if (location != null)
+                        {
+                            error ("The tokens of " + cl + " are not known.  Compile it together with this class.", location);
+                            iter.remove ();
+                        }
                         continue;
                     }
                     error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());

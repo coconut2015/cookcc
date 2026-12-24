@@ -149,7 +149,8 @@ Mark an enum with ``@CookCCToken`` to declare the tokens. Every constant in
 it is a terminal. The enum can be nested in your class, or declared elsewhere
 and referenced with ``@CookCCOption (tokenClass = ...)``. If you only need a
 lexer, you can skip this section. If no enum in your class has ``@CookCCToken``,
-the first one is used.
+the first one is used. Compile the enum together with the grammar, since CookCC does
+not read the tokens of an enum that is already compiled.
 
 ``@TokenGroup`` on a constant starts a new precedence level, and its ``type``
 sets the associativity: ``TokenType.LEFT``, ``TokenType.RIGHT`` or

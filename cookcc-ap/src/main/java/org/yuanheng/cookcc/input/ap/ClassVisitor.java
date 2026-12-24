@@ -726,6 +726,31 @@ class ClassVisitor
     }
 
     /**
+     * Checks if the token of a {@code @Lex} is a name that must be in the token enum.
+     */
+    private static boolean isTokenName (String token)
+    {
+        return !"$".equals (token) && !"error".equals (token) && SourceVersion.isIdentifier (token);
+    }
+
+    /**
+     * Gets the location of the first {@code @Lex} that has the name of a token.
+     *
+     * @return  the location, or null if there is none.
+     */
+    SourceLocation getTokenNameLocation ()
+    {
+        for (TokenReference reference : m_tokenReferences)
+        {
+            if (isTokenName (reference.m_name))
+            {
+                return reference.m_location;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Gets the token names in the {@code @Lex} annotations that are not in the token enum.
      * <p>
      * Only plain names are checked.  The special tokens {@code $} and {@code error}, and anything
@@ -753,7 +778,7 @@ class ClassVisitor
         for (TokenReference reference : m_tokenReferences)
         {
             String name = reference.m_name;
-            if ("$".equals (name) || "error".equals (name) || !SourceVersion.isIdentifier (name))
+            if (!isTokenName (name))
             {
                 continue;
             }

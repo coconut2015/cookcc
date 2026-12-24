@@ -45,6 +45,7 @@ class TemplateTestHelper
         JavaStringResourceBI.init ();
         JavaStringBI.init ();
         ActionCodeBI.init ();
+        ReturnsValueBI.init ();
         TypeBI.init ();
 
         @SuppressWarnings ("deprecation")

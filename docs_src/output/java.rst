@@ -111,9 +111,10 @@ annotations, ``.xcc`` and yacc files.
 
 CookCC cannot do this in two cases:
 
-- With ``parserprolog``, all actions stay in ``yyParse ()``, since they can use its
-  local variables. Use fields, declared in the ``default`` code, instead of the
-  variables, or put the code of long actions into methods of your own.
+- An action that uses a local variable or class of ``parserprolog`` stays in
+  ``yyParse ()``. CookCC looks for the names, and keeps an action if it is not sure. If many
+  actions stay, use a field, declared in the ``default`` code, instead of the variable, or
+  put the code of long actions into methods of your own.
 - One long action is not divided. Put its code into methods of your own.
 
 .. _java-code-coverage:

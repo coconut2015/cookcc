@@ -372,5 +372,4 @@ The code to run when the production before it is reduced. ``$$`` is the value
 of the left-hand side, and ``$1``, ``$2``, ... are the values of the
 right-hand side symbols, counting from 1. Returning an ``int`` ends the parse with that value.
 
-In a large grammar without ``parserprolog``, CookCC puts the actions into several
-methods; see :ref:`java-large-parsers`.
+In a large grammar, CookCC puts the actions into several methods; see :ref:`java-large-parsers`.

@@ -15,6 +15,9 @@
  */
 package org.yuanheng.cookcc.codegen.java;
 
+import java.util.Set;
+import java.util.regex.Pattern;
+
 import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.RhsDoc;
 import org.yuanheng.cookcc.util.ActionUtils;
@@ -27,6 +30,9 @@ import org.yuanheng.cookcc.util.ActionUtils;
  */
 public class ActionCase
 {
+    // a value that has a format.  $$ has none.
+    private final static Pattern VALUE = Pattern.compile ("\\$[0-9]");
+
     private final GrammarDoc m_grammar;
     private final RhsDoc m_rhs;
     private final int m_index;
@@ -44,6 +50,25 @@ public class ActionCase
     boolean isReturningValue ()
     {
         return m_grammar.getType () == 'n' && ActionUtils.returnsValue (m_rhs.getAction ());
+    }
+
+    /**
+     * Checks if the action may use local variables of parserprolog.
+     *
+     * @param   names
+     *          the names of the variables.
+     * @param   formats
+     *          whether a format for the values, such as $1, has one of the names.
+     * @return  true if the action has to be in yyParse ().
+     */
+    boolean isUsing (Set<String> names, boolean formats)
+    {
+        if (m_grammar.getType () != 'n')
+        {
+            return false;
+        }
+        String action = m_rhs.getAction ();
+        return (formats && VALUE.matcher (action).find ()) || ActionUtils.hasName (action, names);
     }
 
     public GrammarDoc getGrammar ()

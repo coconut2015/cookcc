@@ -251,7 +251,8 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
         GrammarDoc[] grammars = getGrammars (map.get ("parser"));
         if (grammars != null)
         {
-            map.put ("actions", new ParserActions (grammars, doc.getCode ().get ("parserprolog")));
+            String prolog = doc.getCode ().get ("parserprolog");
+            map.put ("actions", new ParserActions (grammars, prolog, doc.getParser ().getTypes ()));
         }
         new JavaChecker (doc).check ();
         StringWriter sw = new StringWriter ();

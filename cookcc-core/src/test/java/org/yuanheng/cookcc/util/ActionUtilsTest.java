@@ -15,6 +15,8 @@
  */
 package org.yuanheng.cookcc.util;
 
+import java.util.*;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -67,5 +69,61 @@ public class ActionUtilsTest
         {
             checkSkip (0, code);
         }
+    }
+
+    private static void checkNames (String code, String... names)
+    {
+        Assertions.assertEquals (new TreeSet<String> (Arrays.asList (names)), new TreeSet<String> (ActionUtils.getDeclaredNames (code)), code);
+    }
+
+    @Test
+    public void testDeclaredNames ()
+    {
+        checkNames ("int a = 0;", "a");
+        checkNames ("int a, b = 1, c;", "a", "b", "c");
+        checkNames ("int a[] = { 1 }; long[] b;", "a", "b");
+        checkNames ("final List<String> a = new ArrayList<String> ();", "a");
+        checkNames ("Map<String, List<Integer>> a;", "a");
+        checkNames ("java.util.List<?> a /* = */ = null;", "a");
+        checkNames ("@A (\"x\") String // b\n a;", "a");
+        checkNames ("for (String a : list) { }", "a");
+        checkNames ("var a = 1;", "a");
+        checkNames ("class A { } interface B { } enum C { }", "A", "B", "C");
+        checkNames ("char a = ';'; String b = \"int c = 0;\";", "a", "b");
+    }
+
+    @Test
+    public void testNoDeclaredNames ()
+    {
+        for (String code : new String[] { "", "a", "a = 1;", "a (); b = 2;", "this.a = 1;", "a.b = c;", "a (b);", "// int a = 0;", "/* int a; */",
+                                          "a (\"int b;\");", "a (new int[1]);", "a = new String[2];", "if (a) b = 1; else c = 2;", "a[1] = 2;" })
+        {
+            checkNames (code);
+        }
+    }
+
+    @Test
+    public void testHasName ()
+    {
+        Set<String> names = new HashSet<String> (Arrays.asList ("a", "b"));
+        for (String code : new String[] { "a", "x = a;", "$$ = b + 1;", "f(a)", "a.c ()", "c.a", "\\u0061 = 1;" })
+        {
+            Assertions.assertTrue (ActionUtils.hasName (code, names), code);
+        }
+        for (String code : new String[] { "", "c", "ab", "a1", "_a", "\"a\"", "'a'", "// a", "/* a */ c", "$$ = $1;", "\"\\n\"" })
+        {
+            Assertions.assertFalse (ActionUtils.hasName (code, names), code);
+        }
+        Assertions.assertFalse (ActionUtils.hasName ("a", new HashSet<String> ()));
+        Assertions.assertFalse (ActionUtils.hasName ("\\u0061 = 1;", new HashSet<String> ()));
+        // the names are not known
+        String wide = new String (Character.toChars (0x10400));
+        for (String code : new String[] { "int \\u0061 = 1;", "// \\u000a int a = 1;", "b (\"\\u0022); int a = 1; b (\"\");",
+                                          "int " + wide + " = 1;", "int a" + (char)0x200d + " = 1;" })
+        {
+            Assertions.assertNull (ActionUtils.getDeclaredNames (code), code);
+            Assertions.assertTrue (ActionUtils.hasName (code, Collections.singleton ("c")), code);
+        }
+        Assertions.assertNotNull (ActionUtils.getDeclaredNames ("a (\"\\n\", '\\\\', '\u00e9');\r\n\t"));
     }
 }

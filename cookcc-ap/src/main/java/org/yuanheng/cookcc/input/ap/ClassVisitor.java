@@ -399,6 +399,7 @@ class ClassVisitor
 
     private void parseLex (Lex lex, ExecutableElement method, long lineNumber, SourceLocation location)
     {
+        checkNoParameters (method);
         RuleDoc rule = new RuleDoc (getLexer ());
 
         rule.setAction (getLexAction (method, lex.token ()));
@@ -417,6 +418,22 @@ class ClassVisitor
         }
 
         m_tokenReferences.add (new TokenReference (lex.token ().trim (), location));
+    }
+
+    /**
+     * Checks that a method can be called without arguments, as the generated lexer does.  If it
+     * could not, that call would be an error or, worse, call another method with the same name.
+     *
+     * @param   method
+     *          the method with a {@code @Lex}.
+     */
+    private static void checkNoParameters (ExecutableElement method)
+    {
+        int count = method.getParameters ().size ();
+        if (count > 1 || (count == 1 && !method.isVarArgs ()))
+        {
+            throw new IllegalArgumentException ("Method " + method + " has parameters, but a method with @Lex is called without arguments.");
+        }
     }
 
     private void parseIgnore (Ignore ignore, ExecutableElement method) throws IOException

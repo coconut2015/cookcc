@@ -271,6 +271,8 @@ In Java annotations
 - A ``@CookCCOption`` class that does not extend another class. CookCC wrote a file
   ``java/lang/Object.java``.
 - A constant in the token enum that cannot be a token name, such as ``PLUS$``.
+- A method with ``@Lex`` that has parameters. The lexer calls it without arguments, so
+  the generated class did not compile, or it called another method with the same name.
 
 In patterns
 ~~~~~~~~~~~

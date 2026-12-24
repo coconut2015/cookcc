@@ -72,6 +72,10 @@ apt_error BadArgsZero.java "BadArgsZero.java:10: error: Invalid args in @Rule: 0
 apt_error BadArgsNegative.java "BadArgsNegative.java:10: error: Invalid args in @Rule: -1 is not the position of a symbol.  The first one is 1."
 apt_error BadArgsRange.java 'BadArgsRange.java:9: error: Error on line 9: $2 is used in the action of a rule of s that has only $1.'
 
+# a @Lex method with parameters, also if there is another method with the same name
+apt_error_only BadLexParameter.java "BadLexParameter.java:11: error: Method scan(java.lang.String) has parameters, but a method with @Lex is called without arguments."
+apt_error_only BadLexsParameter.java "BadLexsParameter.java:10: error: Method scan(int,java.lang.String...) has parameters, but a method with @Lex is called without arguments."
+
 # a class that does not extend the class to generate, a token enum that does not exist
 apt_error NoSuperClass.java "NoSuperClass.java:4: error: NoSuperClass must extend the class to be generated."
 if [ -e java ]; then

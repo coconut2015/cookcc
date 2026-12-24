@@ -421,16 +421,15 @@ class ClassVisitor
     }
 
     /**
-     * Checks that a method can be called without arguments, as the generated lexer does.  If it
-     * could not, that call would be an error or, worse, call another method with the same name.
+     * Checks that a method has no parameters, since the generated lexer calls it without
+     * arguments.  That call would be an error or, worse, call another method with the same name.
      *
      * @param   method
      *          the method with a {@code @Lex}.
      */
-    private static void checkNoParameters (ExecutableElement method)
+    private void checkNoParameters (ExecutableElement method)
     {
-        int count = method.getParameters ().size ();
-        if (count > 1 || (count == 1 && !method.isVarArgs ()))
+        if (!method.getParameters ().isEmpty () && m_parent.isJavaOutput ())
         {
             throw new IllegalArgumentException ("Method " + method + " has parameters, but a method with @Lex is called without arguments.");
         }

@@ -12,12 +12,6 @@ public class BadLexParameter extends Lexer
     {
     }
 
-    // can be called without arguments
-    @Lex (pattern = "b")
-    void scanAny (String... text)
-    {
-    }
-
     @Lex (pattern = "<<EOF>>", token = "$")
     void scanEOF ()
     {

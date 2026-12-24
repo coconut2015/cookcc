@@ -273,6 +273,7 @@ In Java annotations
 - A constant in the token enum that cannot be a token name, such as ``PLUS$``.
 - A method with ``@Lex`` that has parameters. The lexer calls it without arguments, so
   the generated class did not compile, or it called another method with the same name.
+  Remove the parameters, or move the ``@Lex`` to the method without them.
 
 In patterns
 ~~~~~~~~~~~

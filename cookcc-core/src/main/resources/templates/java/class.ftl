@@ -2833,7 +2833,13 @@ ${generated}
 				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 <#if p.translatedTerms??>					// converted to ${i.rule} : ${cc_terms (p.translatedTerms)} </#if>
 				{
-<#if p.function>
+<#if p.function && p.action?returnsvalue>
+					Integer yyResult = yyAction${p.caseValue} ();
+					if (yyResult != null)
+					{
+						return yyResult;
+					}
+<#elseif p.function>
 					yyAction${p.caseValue} ();
 <#else>
 					<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
@@ -2968,10 +2974,21 @@ ${generated}
 <#if parser.getProperty("SuppressUnCheckWarning")?has_content && parser.getProperty("SuppressUnCheckWarning")?string == 'true'>
 	@SuppressWarnings ("unchecked")
 </#if>
+<#if p.action?returnsvalue>
+	private Integer yyAction${p.caseValue} () throws IOException
+	{
+		if (true)		// the action can end with a return
+		{
+			<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
+		}
+		return null;	// go on with the parser
+	}
+<#else>
 	private void yyAction${p.caseValue} () throws IOException
 	{
 		<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
 	}
+</#if>
 </#if>
 </#list>
 </#if>

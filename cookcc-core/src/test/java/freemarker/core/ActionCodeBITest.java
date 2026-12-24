@@ -151,4 +151,21 @@ public class ActionCodeBITest
         }
         checkCode (code.append ('"').toString ());
     }
+
+    @Test
+    public void testReturnsValue ()
+    {
+        String[] values = { "return 0;", "return(0);", "a (); return\n1;", "if (a) return -1; b ();", "{return $1;}", "return /* ; */ 5;",
+                            "return // ;\n5;", "return \"a\";", "return 'a';", "return; return 1;", "return /5;" };
+        for (String action : values)
+        {
+            Assertions.assertTrue (ActionCodeBI.returnsValue (action), action);
+        }
+        String[] others = { "", "return", "return;", "return ;", "return /* 1 */ ;", "return // 1\n;", "// return 1;", "/* return 1; */ return;",
+                            "a (\"return 1;\");", "returns 1;", "a.return1 (2);", "_return (1);", "$$ = $1;", "a = '\"'; // return 1;", "a = b / c;" };
+        for (String action : others)
+        {
+            Assertions.assertFalse (ActionCodeBI.returnsValue (action), action);
+        }
+    }
 }

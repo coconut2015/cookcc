@@ -122,17 +122,47 @@ public class ActionFunctionTest
     }
 
     /**
-     * Returning a value does not end the parser from a method, so it must not
-     * compile, or the parser would go on without a message.
+     * Returning a value ends the parser, as in an action without the attribute.
+     */
+    @ParameterizedTest
+    @ValueSource (strings = { "", FUNCTION })
+    public void testReturnValue (String attribute) throws Exception
+    {
+        // always, sometimes, and in the middle of an input
+        Assertions.assertEquals (5, generate (grammar (attribute, "return 5;", "")).parse ("1+2;"));
+        GeneratedCode code = generate (grammar (attribute, "if ($1 == 0) return $3; $$ = $1 + $3; // $1", ""));
+        Assertions.assertEquals (7, code.parse ("1+2; 3+4;"));
+        Assertions.assertEquals (list ("3", "7"), code.getOut ());
+        code = generate (grammar (attribute, "if ($1 == 0) return $3; $$ = $1 + $3;", ""));
+        Assertions.assertEquals (9, code.parse ("1+2; 0+9; 3+4;"));
+        Assertions.assertEquals (list ("3"), code.getOut ());
+        // 0 is a value too
+        Assertions.assertEquals (0, generate (grammar (attribute, "return 0;", "")).parse ("1+2;"));
+    }
+
+    /**
+     * The words in comments, literals and names are not return statements, so
+     * that return without a value still compiles.
      */
     @Test
-    public void testReturnValue () throws Exception
+    public void testNoReturnValue () throws Exception
     {
-        File file = grammar (FUNCTION, "return 5;", "");
-        AssertionError ex = Assertions.assertThrows (AssertionError.class, () -> generate (file));
-        Assertions.assertTrue (ex.getMessage ().contains ("unexpected return value"), ex.getMessage ());
-        // it is the attribute that makes the difference
-        Assertions.assertEquals (5, generate (grammar ("", "return 5;", "")).parse ("1+2;"));
+        String action = "/* return 1 */ String return1 = \"return 2\"; if ($1 == 0) return /* early */ ; $$ = return1.length ();";
+        GeneratedCode code = generate (grammar (FUNCTION, action, ""));
+        Assertions.assertEquals (2, count (getSource ()));
+        Assertions.assertEquals (7, code.parse ("0+1; 1+1;"));
+        Assertions.assertEquals (list ("null", "8"), code.getOut ());
+    }
+
+    @Test
+    public void testReturnTypes () throws Exception
+    {
+        File text = grammar (FUNCTION, "return \"5\";", "");
+        AssertionError ex = Assertions.assertThrows (AssertionError.class, () -> generate (text));
+        Assertions.assertTrue (ex.getMessage ().contains ("incompatible types"), ex.getMessage ());
+        File both = grammar (FUNCTION, "if ($1 == 0) return; return 5;", "");
+        ex = Assertions.assertThrows (AssertionError.class, () -> generate (both));
+        Assertions.assertTrue (ex.getMessage ().contains ("incompatible types"), ex.getMessage ());
     }
 
     @Test

@@ -5,3 +5,5 @@ line: 2
 syntax error: unexpected '+', expecting N
 bad line
 line: 7
+line: 7
+end

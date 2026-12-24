@@ -124,6 +124,54 @@ public class ActionCodeBI extends BuiltIn
         return list.toArray (new String[list.size ()]);
     }
 
+    /**
+     * Checks if an action has a return statement with a value.  Those in
+     * literals and comments do not count.
+     *
+     * @param   input
+     *          the user action code.
+     * @return  true if there is a return that is not followed by a semicolon.
+     */
+    public static boolean returnsValue (String input)
+    {
+        int length = input.length ();
+        int i = 0;
+        // whether the last word was a return
+        boolean found = false;
+        while (i < length)
+        {
+            int end = skipText (input, i);
+            char ch = input.charAt (i);
+            if (end > i && ch == '/')
+            {
+                // a comment can be between the return and the value
+                i = end;
+                continue;
+            }
+            if (Character.isWhitespace (ch))
+            {
+                ++i;
+                continue;
+            }
+            if (found && ch != ';')
+            {
+                return true;
+            }
+            found = false;
+            if (end == i)
+            {
+                while (end < length && Character.isJavaIdentifierPart (input.charAt (end)))
+                {
+                    ++end;
+                }
+                found = input.substring (i, end).equals ("return");
+                end = Math.max (end, i + 1);
+            }
+            i = end;
+        }
+        return false;
+    }
+
     private static boolean isDigit (char ch)
     {
         return ch >= '0' && ch <= '9';

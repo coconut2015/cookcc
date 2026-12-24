@@ -386,9 +386,10 @@ its own, which ``yyParse ()`` calls:
    </action>
 
 Use this for the long actions of a large grammar; see :ref:`java-large-parsers`. Such
-an action cannot use the local variables of ``parserprolog``, and it cannot end the
-parse: ``return;`` only ends the action, and ``return 0;`` does not compile. The
-attribute has no effect on ``-lang yacc``, whose format has nothing like it.
+an action cannot use the local variables of ``parserprolog``. ``return 0;`` ends the
+parse with that value, which must be an ``int``, and ``return;`` ends only the action.
+An action can use one of the two, but not both. The attribute has no effect on
+``-lang yacc``, whose format has nothing like it.
 
 .. versionadded:: 1.0
    The ``function`` attribute.

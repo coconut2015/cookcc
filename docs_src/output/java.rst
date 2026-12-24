@@ -221,15 +221,19 @@ the previous input, and ``yyInputStackSize ()`` tells how many inputs are
 saved. With the ``position`` option, inputs can have names; see
 :ref:`lexer-positions`.
 
-``yyText ()`` and ``echo ()`` read the text of the token from the buffer of the
-current input. Call them before you switch, also if the action returns a token
-whose text you need later:
+In an action, call ``yyText ()`` and ``echo ()`` before ``yyPushInput ()`` or
+``yyPopInput ()``. After the switch, the text of the token is no longer there. If the
+action returns a token whose text is needed later, keep it as the value of the token,
+for example in an ``.xcc`` file:
 
 .. code-block:: java
 
    _yyValue = yyText ();
    yyPushInput (new FileInputStream (name));
    return INCLUDE;
+
+The parser gets it as the value of ``INCLUDE``, and without a parser, ``yyValue ()``
+returns it. With annotations, the ``@Lex`` method returns the text instead.
 
 Switching inputs does not change whether ``^`` matches at the next token, so
 after ``#include file`` on a line of its own, ``^`` does not match at the start

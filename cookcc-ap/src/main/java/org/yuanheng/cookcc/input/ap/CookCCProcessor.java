@@ -405,10 +405,8 @@ public class CookCCProcessor implements Processor
                 Collection<TokensDoc> tokensDocs = m_tokens.get (cl);
                 if (tokensDocs == null)
                 {
-                    TypeElement type = m_elementUtils.getTypeElement (cl);
-                    if (type != null && type.getKind () == ElementKind.ENUM)
+                    if (canUseCompiledTokens (doc, cl))
                     {
-                        warnCompiledTokens (doc, cl);
                         continue;
                     }
                     error ("Unable to find the token class " + cl, m_visitors.get (doc).getLocation ());
@@ -435,27 +433,28 @@ public class CookCCProcessor implements Processor
     }
 
     /**
-     * Warns that the tokens of a compiled enum are not known, if the grammar can need them.  It
-     * is not an error, since a lexer can have the names from its parent class.  A lexer whose
-     * methods return the token values does not need the names.
+     * Checks if a grammar can use a token class that is already compiled, whose tokens are not
+     * known here.
      *
      * @param   doc
      *          the document.
      * @param   tokenClass
-     *          the name of the enum.
+     *          the name of the token class.
+     * @return  true if it can.
      */
-    private void warnCompiledTokens (Document doc, String tokenClass)
+    private boolean canUseCompiledTokens (Document doc, String tokenClass)
     {
-        ClassVisitor visitor = m_visitors.get (doc);
-        SourceLocation location = visitor.getTokenNameLocation ();
-        if (location == null && doc.getParser () != null)
+        TypeElement type = m_elementUtils.getTypeElement (tokenClass);
+        if (type == null)
         {
-            location = visitor.getLocation ();
+            return false;
         }
-        if (location != null && !Main.isQuiet ())
+        if (m_tokens.isEmpty ())
         {
-            report (Diagnostic.Kind.WARNING, "The tokens of " + tokenClass + " are not known.  It needs @CookCCToken and has to be compiled together with this class.", location);
+            return true;
         }
+        // a lexer whose methods return the token values does not need the names
+        return type.getKind () == ElementKind.ENUM && doc.getParser () == null && !m_visitors.get (doc).hasTokenNames ();
     }
 
     /**

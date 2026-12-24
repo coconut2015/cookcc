@@ -151,7 +151,7 @@ and referenced with ``@CookCCOption (tokenClass = ...)``. If you only need a
 lexer, you can skip this section. If no enum in your class has ``@CookCCToken``,
 the first one is used. Compile the enum together with the grammar, since CookCC does
 not read the tokens of an enum that is already compiled. Only a lexer whose ``@Lex``
-methods all return the token values themselves does not need that.
+methods return the token values themselves does not need that.
 
 ``@TokenGroup`` on a constant starts a new precedence level, and its ``type``
 sets the associativity: ``TokenType.LEFT``, ``TokenType.RIGHT`` or

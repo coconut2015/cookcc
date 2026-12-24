@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package bench;
+
+import java_cup.runtime.Scanner;
+import java_cup.runtime.Symbol;
+
+/** Gives the tokens of an array to the parser of CUP. */
+class Cup_@VARIANT@ implements Scanner
+{
+    private final int[] m_types;
+    private final String[] m_values;
+    private int m_pos;
+
+    Cup_@VARIANT@ (int[] types, String[] values)
+    {
+        m_types = types;
+        m_values = values;
+    }
+
+    @Override
+    public Symbol next_token ()
+    {
+        int pos = m_pos++;
+        return new Symbol (m_types[pos], m_values[pos]);
+    }
+
+    static void parse (Scanner scanner) throws Exception
+    {
+        new cup@VARIANT@.Parser (scanner)
+        {
+            @Override
+            public void syntax_error (Symbol token)
+            {
+            }
+
+            @Override
+            public void report_fatal_error (String message, Object info)
+            {
+                throw new IllegalArgumentException ("syntax error");
+            }
+        }.parse ();
+    }
+}

@@ -1,0 +1,44 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+    private final ByaccLexer m_lexer;
+
+    public Parser (ByaccLexer lexer)
+    {
+        m_lexer = lexer;
+    }
+
+    private int yylex ()
+    {
+        try
+        {
+            int token = m_lexer.next ();
+            yylval = m_lexer.value ();
+            return token;
+        }
+        catch (java.io.IOException ex)
+        {
+            throw new java.io.UncheckedIOException (ex);
+        }
+    }
+
+    private void yyerror (String message)
+    {
+    }
+
+    public boolean parse ()
+    {
+        return yyparse () == 0;
+    }

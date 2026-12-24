@@ -1,0 +1,238 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+parser grammar @NAME@;
+
+options { tokenVocab = SqlLexer; }
+
+@header
+{
+import bench.Node;
+import bench.Tree;
+}
+
+@members
+{
+    private static int kind (Token token)
+    {
+        switch (token.getType ())
+        {
+            case EQ: return Tree.EQ;
+            case NE: return Tree.NE;
+            case LT: return Tree.LT;
+            case GT: return Tree.GT;
+            case LE: return Tree.LE;
+            case GE: return Tree.GE;
+            case PLUS: return Tree.PLUS;
+            case MINUS: return Tree.MINUS;
+            case CONCAT: return Tree.CONCAT;
+            case STAR: return Tree.TIMES;
+            case SLASH: return Tree.DIVIDE;
+            default: return Tree.MODULO;
+        }
+    }
+
+    private static String text (Token token)
+    {
+        return token == null ? null : token.getText ();
+    }
+
+    private static Node not (Token not, Node node)
+    {
+        return not == null ? node : Tree.not (node);
+    }
+
+    private static Node name (Token name)
+    {
+        return name == null ? null : Tree.node (Tree.ID, name.getText ());
+    }
+}
+
+// rules
+script : (s=statement SEMI { Tree.statement ($s.n); })* EOF ;
+
+statement returns [Node n]
+    : q=query { $n = $q.n; }
+    | i=insert { $n = $i.n; }
+    | u=update { $n = $u.n; }
+    | d=delete { $n = $d.n; }
+    | c=create { $n = $c.n; }
+    ;
+
+query returns [Node n] locals [Node u, Node m, Node o, Node l]
+    : a=select { $u = $a.n; } (UNION { $m = null; } (ALL { $m = Tree.node (Tree.ALL, null); })? b=select { $u = Tree.node (Tree.UNION, null, $u, $m, $b.n); })*
+      (ORDER BY x=orders { $o = $x.n; })? (y=limit { $l = $y.n; })?
+      { $n = Tree.node (Tree.QUERY, null, $u, $o, $l); }
+    ;
+
+limit returns [Node n]
+    : LIMIT a=INT (OFFSET b=INT)? { $n = $b == null ? Tree.node (Tree.LIMIT, text ($a)) : Tree.node (Tree.LIMIT, text ($a), Tree.node (Tree.INT, text ($b))); }
+    ;
+
+select returns [Node n] locals [Node f, Node w, Node g, Node h]
+    : SELECT d=DISTINCT? i=items (FROM t=tables { $f = $t.n; })? (WHERE a=expr { $w = $a.n; })?
+      (GROUP BY b=exprs { $g = $b.n; })? (HAVING c=expr { $h = $c.n; })?
+      { $n = Tree.node (Tree.SELECT, null, $d == null ? null : Tree.node (Tree.DISTINCT, null), $i.n, $f, $w, $g, $h); }
+    ;
+
+items returns [Node n]
+    : a=item { $n = Tree.list ($a.n); } (COMMA b=item { $n = Tree.add ($n, $b.n); })*
+    ;
+
+item returns [Node n]
+    : STAR { $n = Tree.node (Tree.STAR, null); }
+    | i=ID DOT STAR { $n = Tree.node (Tree.STAR, text ($i)); }
+    | e=expr (AS? i=ID)? { $n = Tree.node (Tree.ITEM, null, $e.n, name ($i)); }
+    ;
+
+tables returns [Node n]
+    : a=joined { $n = Tree.list ($a.n); } (COMMA b=joined { $n = Tree.add ($n, $b.n); })*
+    ;
+
+joined returns [Node n]
+    : a=source { $n = $a.n; } (j=join b=source ON e=expr { $n = Tree.node (Tree.JOIN, null, $n, $j.n, $b.n, $e.n); })*
+    ;
+
+join returns [Node n]
+    : INNER? JOIN { $n = Tree.node (Tree.INNER, null); }
+    | LEFT OUTER? JOIN { $n = Tree.node (Tree.LEFT, null); }
+    | RIGHT OUTER? JOIN { $n = Tree.node (Tree.RIGHT, null); }
+    ;
+
+source returns [Node n]
+    : t=ID (AS? i=ID)? { $n = Tree.node (Tree.TABLE, text ($t), name ($i)); }
+    | LP q=query RP (AS? i=ID)? { $n = Tree.node (Tree.SUBQUERY, null, $q.n, name ($i)); }
+    ;
+
+orders returns [Node n]
+    : a=order { $n = Tree.list ($a.n); } (COMMA b=order { $n = Tree.add ($n, $b.n); })*
+    ;
+
+order returns [Node n]
+    : e=expr (ASC | d=DESC)? { $n = Tree.node ($d == null ? Tree.ASC : Tree.DESC, null, $e.n); }
+    ;
+
+insert returns [Node n] locals [Node l]
+    : INSERT INTO t=ID (LP c=names RP { $l = $c.n; })?
+      ( VALUES r=rows { $n = Tree.node (Tree.INSERT, text ($t), $l, $r.n); }
+      | q=query { $n = Tree.node (Tree.INSERT, text ($t), $l, $q.n); }
+      )
+    ;
+
+names returns [Node n]
+    : a=ID { $n = Tree.list (name ($a)); } (COMMA b=ID { $n = Tree.add ($n, name ($b)); })*
+    ;
+
+rows returns [Node n]
+    : LP a=exprs RP { $n = Tree.list ($a.n); } (COMMA LP b=exprs RP { $n = Tree.add ($n, $b.n); })*
+    ;
+
+update returns [Node n] locals [Node w]
+    : UPDATE t=ID SET a=assigns (WHERE e=expr { $w = $e.n; })? { $n = Tree.node (Tree.UPDATE, text ($t), $a.n, $w); }
+    ;
+
+assigns returns [Node n]
+    : a=assign { $n = Tree.list ($a.n); } (COMMA b=assign { $n = Tree.add ($n, $b.n); })*
+    ;
+
+assign returns [Node n]
+    : i=ID EQ e=expr { $n = Tree.node (Tree.ASSIGN, text ($i), $e.n); }
+    ;
+
+delete returns [Node n] locals [Node w]
+    : DELETE FROM t=ID (WHERE e=expr { $w = $e.n; })? { $n = Tree.node (Tree.DELETE, text ($t), $w); }
+    ;
+
+create returns [Node n] locals [Node l]
+    : CREATE TABLE t=ID LP a=column { $l = Tree.list ($a.n); } (COMMA b=column { $l = Tree.add ($l, $b.n); })* RP
+      { $n = Tree.node (Tree.CREATE, text ($t), $l); }
+    ;
+
+column returns [Node n] locals [Node l]
+    : i=ID t=type (c=constraint { $l = Tree.add ($l, $c.n); })* { $n = Tree.node (Tree.COLUMN, text ($i), $t.n, $l); }
+    ;
+
+type returns [Node n]
+    : INTEGER { $n = Tree.node (Tree.TYPE, "integer"); }
+    | BIGINT { $n = Tree.node (Tree.TYPE, "bigint"); }
+    | BOOLEAN { $n = Tree.node (Tree.TYPE, "boolean"); }
+    | TEXT { $n = Tree.node (Tree.TYPE, "text"); }
+    | DATE { $n = Tree.node (Tree.TYPE, "date"); }
+    | TIMESTAMP { $n = Tree.node (Tree.TYPE, "timestamp"); }
+    | VARCHAR LP a=INT RP { $n = Tree.node (Tree.TYPE, "varchar", Tree.node (Tree.INT, text ($a))); }
+    | DECIMAL LP a=INT COMMA b=INT RP { $n = Tree.node (Tree.TYPE, "decimal", Tree.node (Tree.INT, text ($a)), Tree.node (Tree.INT, text ($b))); }
+    ;
+
+constraint returns [Node n]
+    : NULL { $n = Tree.node (Tree.NULL, null); }
+    | NOT NULL { $n = Tree.node (Tree.NOT, null); }
+    | UNIQUE { $n = Tree.node (Tree.UNIQUE, null); }
+    | PRIMARY KEY { $n = Tree.node (Tree.PRIMARY, null); }
+    | DEFAULT_ p=primary { $n = Tree.node (Tree.DEFAULT, null, $p.n); }
+    | REFERENCES t=ID LP c=ID RP { $n = Tree.node (Tree.REFERENCES, text ($t), name ($c)); }
+    ;
+
+exprs returns [Node n]
+    : a=expr { $n = Tree.list ($a.n); } (COMMA b=expr { $n = Tree.add ($n, $b.n); })*
+    ;
+
+expr returns [Node n]
+    : NOT a=expr { $n = Tree.node (Tree.NOT, null, $a.n); }
+    | a=expr AND b=expr { $n = Tree.node (Tree.AND, null, $a.n, $b.n); }
+    | a=expr OR b=expr { $n = Tree.node (Tree.OR, null, $a.n, $b.n); }
+    | p=predicate { $n = $p.n; }
+    ;
+
+predicate returns [Node n]
+    : a=sum { $n = $a.n; }
+      ( op=(EQ | NE | LT | GT | LE | GE) b=sum { $n = Tree.node (kind ($op), null, $n, $b.n); }
+      | t=NOT? LIKE b=sum { $n = not ($t, Tree.node (Tree.LIKE, null, $n, $b.n)); }
+      | t=NOT? BETWEEN b=sum AND c=sum { $n = not ($t, Tree.node (Tree.BETWEEN, null, $n, $b.n, $c.n)); }
+      | t=NOT? IN LP ( l=exprs { $n = not ($t, Tree.node (Tree.IN, null, $n, $l.n)); }
+                     | q=query { $n = not ($t, Tree.node (Tree.IN, null, $n, $q.n)); } ) RP
+      | IS t=NOT? NULL { $n = not ($t, Tree.node (Tree.IS_NULL, null, $n)); }
+      )?
+    | EXISTS LP q=query RP { $n = Tree.node (Tree.EXISTS, null, $q.n); }
+    ;
+
+sum returns [Node n]
+    : MINUS a=sum { $n = Tree.node (Tree.NEGATE, null, $a.n); }
+    | a=sum op=(STAR | SLASH | PERCENT) b=sum { $n = Tree.node (kind ($op), null, $a.n, $b.n); }
+    | a=sum op=(PLUS | MINUS | CONCAT) b=sum { $n = Tree.node (kind ($op), null, $a.n, $b.n); }
+    | p=primary { $n = $p.n; }
+    ;
+
+primary returns [Node n] locals [Node l]
+    : t=INT { $n = Tree.node (Tree.INT, text ($t)); }
+    | t=DEC { $n = Tree.node (Tree.DEC, text ($t)); }
+    | t=STR { $n = Tree.node (Tree.STR, text ($t)); }
+    | NULL { $n = Tree.node (Tree.NULL, null); }
+    | TRUE { $n = Tree.node (Tree.TRUE, null); }
+    | FALSE { $n = Tree.node (Tree.FALSE, null); }
+    | t=ID { $n = Tree.node (Tree.ID, text ($t)); }
+    | t=ID DOT f=ID { $n = Tree.node (Tree.FIELD, text ($t), name ($f)); }
+    | t=ID LP RP { $n = Tree.node (Tree.CALL, text ($t)); }
+    | t=ID LP x=exprs RP { $n = Tree.node (Tree.CALL, text ($t), $x.n); }
+    | COUNT LP STAR RP { $n = Tree.node (Tree.COUNT, null); }
+    | COUNT LP e=expr RP { $n = Tree.node (Tree.COUNT, null, $e.n); }
+    | CASE w=whens (ELSE e=expr { $l = $e.n; })? END { $n = Tree.node (Tree.CASE, null, $w.n, $l); }
+    | CAST LP e=expr AS y=type RP { $n = Tree.node (Tree.CAST, null, $e.n, $y.n); }
+    | LP e=expr RP { $n = $e.n; }
+    | LP q=query RP { $n = $q.n; }
+    ;
+
+whens returns [Node n]
+    : (WHEN a=expr THEN b=expr { $n = Tree.add ($n, Tree.node (Tree.WHEN, null, $a.n, $b.n)); })+
+    ;

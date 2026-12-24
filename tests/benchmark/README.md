@@ -38,3 +38,5 @@ OPTS_A="-eob off" OPTS_B="-eob on" ./bench.sh dist/cookcc-1.0.0-SNAPSHOT.jar dis
 
 To compare CookCC with JFlex, ANTLR, JavaCC, re2c and `java.util.regex`, see
 [compare](compare/README.md).
+To compare the parsers of CookCC with those of CUP, Bison, BYACC/J, ANTLR and
+JavaCC, see [compare-parsers](compare-parsers/README.md).

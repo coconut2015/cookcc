@@ -227,7 +227,13 @@ public class ActionFunctionTest
         Assertions.assertEquals (7, code.parse ("1+2; 3 4;"));
         Assertions.assertEquals (list ("3", "7"), code.getOut ());
 
-        AssertionError ex = Assertions.assertThrows (AssertionError.class, () -> generate (write (text.replace (FUNCTION, ""))));
+        // without the attribute, only parserprolog keeps them in yyParse ()
+        String plain = text.replace (FUNCTION, "");
+        code = generate (write (plain));
+        Assertions.assertEquals (7, code.parse ("1+2; 3 4;"));
+        Assertions.assertEquals (list ("3", "7"), code.getOut ());
+        String prolog = "<code name=\"parserprolog\">int count = 0;</code></cookcc>";
+        AssertionError ex = Assertions.assertThrows (AssertionError.class, () -> generate (write (plain.replace ("</cookcc>", prolog))));
         Assertions.assertTrue (ex.getMessage ().contains ("code too large"), ex.getMessage ());
     }
 

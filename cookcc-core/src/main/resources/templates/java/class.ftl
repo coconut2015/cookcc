@@ -64,6 +64,121 @@
 					yyAst.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
 									 yyGetEndLine (0), yyGetEndColumn (0), yyGetEndOffset (0));
 </#macro>
+<#-- the action of a rule: the grammar i, its right side p, and the index of p in i -->
+<#macro cc_case i p index>
+<#if i.type == 'n'>
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
+<#if p.translatedTerms??>					// converted to ${i.rule} : ${cc_terms (p.translatedTerms)} </#if>
+				{
+<#if p.function && p.action?returnsvalue>
+					Integer yyResult = yyAction${p.caseValue} ();
+					if (yyResult != null)
+					{
+						return yyResult;
+					}
+<#elseif p.function>
+					yyAction${p.caseValue} ();
+<#else>
+					<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
+</#if>
+				}
+				case ${p.caseValue + parser.caseCount}: break;
+<#elseif i.type == '?'>
+				// internally generated optional rule
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
+				{
+				<#if index == 0>
+					_yyValue = null;
+				<#else>
+					<#if p.termCount == 1>
+					_yyValue = yyGetValue (1);
+					<#else>
+					org.yuanheng.cookcc.ASTNode yyAst = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
+					{
+						yyAst.add (yyGetValue (yyI + 1));
+					}
+<#if positions>
+<@cc_astPosition/>
+</#if>
+					_yyValue = yyAst;
+					</#if>
+				</#if>
+					break;
+				}
+<#elseif i.type == '*'>
+				// internally generated optional list rule
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
+				{
+				<#if index == 0>
+<#if positions>
+					org.yuanheng.cookcc.ASTListNode yyAst = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+<@cc_astPosition/>
+					_yyValue = yyAst;
+<#else>
+					_yyValue = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+</#if>
+				<#else>
+					org.yuanheng.cookcc.ASTListNode yyAst = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
+					for (int yyI = 1; yyI < ${p.termCount}; ++yyI)
+					{
+						yyAst.add (yyGetValue (yyI + 1));
+					}
+<#if positions>
+<@cc_astPosition/>
+</#if>
+					_yyValue = yyAst;
+				</#if>
+					break;
+				}
+<#elseif i.type == '+'>
+				// internally generated list rule
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
+				{
+				<#if index == 0>
+					org.yuanheng.cookcc.ASTListNode yyAst = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					<#if p.termCount == 1>
+					yyAst.add (yyGetValue (1));
+					<#else>
+					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
+					{
+						yyAst.add (yyGetValue (yyI + 1));
+					}
+					</#if>
+				<#else>
+					org.yuanheng.cookcc.ASTListNode yyAst = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
+					for (int yyI = 1; yyI < ${p.termCount}; ++yyI)
+					{
+						yyAst.add (yyGetValue (yyI + 1));
+					}
+				</#if>
+<#if positions>
+<@cc_astPosition/>
+</#if>
+					_yyValue = yyAst;
+					break;
+				}
+<#elseif i.type == '|'>
+				// internally generated or rule
+				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
+				{
+					<#if p.termCount == 1>
+					_yyValue = yyGetValue (1);
+					<#else>
+					org.yuanheng.cookcc.ASTNode yyAst = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
+					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
+					{
+						yyAst.add (yyGetValue (yyI + 1));
+					}
+<#if positions>
+<@cc_astPosition/>
+</#if>
+					_yyValue = yyAst;
+					</#if>
+					break;
+				}
+</#if>
+</#macro>
 <#-- local variables for the parser tables -->
 <#macro cc_parserTables>
 <#if parser.table == "ecs">
@@ -2827,132 +2942,36 @@ ${generated}
 			{
 				case 1:					// accept
 					return 0;
-<#list parser.cases as i>
-<#if i.type == 'n'>
-<#list i.rhs as p>
-				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
-<#if p.translatedTerms??>					// converted to ${i.rule} : ${cc_terms (p.translatedTerms)} </#if>
-				{
-<#if p.function && p.action?returnsvalue>
-					Integer yyResult = yyAction${p.caseValue} ();
-					if (yyResult != null)
-					{
-						return yyResult;
-					}
-<#elseif p.function>
-					yyAction${p.caseValue} ();
-<#else>
-					<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
-</#if>
-				}
-				case ${p.caseValue + parser.caseCount}: break;
-</#list>
-<#elseif i.type == '?'>
-<#list i.rhs as p>
-				// internally generated optional rule
-				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
-				{
-				<#if p_index == 0>
-					_yyValue = null;
-				<#else>
-					<#if p.termCount == 1>
-					_yyValue = yyGetValue (1);
-					<#else>
-					org.yuanheng.cookcc.ASTNode yyAst = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
-					{
-						yyAst.add (yyGetValue (yyI + 1));
-					}
-<#if positions>
-<@cc_astPosition/>
-</#if>
-					_yyValue = yyAst;
-					</#if>
-				</#if>
-					break;
-				}
-</#list>
-<#elseif i.type == '*'>
-<#list i.rhs as p>
-				// internally generated optional list rule
-				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
-				{
-				<#if p_index == 0>
-<#if positions>
-					org.yuanheng.cookcc.ASTListNode yyAst = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-<@cc_astPosition/>
-					_yyValue = yyAst;
-<#else>
-					_yyValue = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-</#if>
-				<#else>
-					org.yuanheng.cookcc.ASTListNode yyAst = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					for (int yyI = 1; yyI < ${p.termCount}; ++yyI)
-					{
-						yyAst.add (yyGetValue (yyI + 1));
-					}
-<#if positions>
-<@cc_astPosition/>
-</#if>
-					_yyValue = yyAst;
-				</#if>
-					break;
-				}
-</#list>
-<#elseif i.type == '+'>
-<#list i.rhs as p>
-				// internally generated list rule
-				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
-				{
-				<#if p_index == 0>
-					org.yuanheng.cookcc.ASTListNode yyAst = new org.yuanheng.cookcc.ASTListNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					<#if p.termCount == 1>
-					yyAst.add (yyGetValue (1));
-					<#else>
-					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
-					{
-						yyAst.add (yyGetValue (yyI + 1));
-					}
-					</#if>
-				<#else>
-					org.yuanheng.cookcc.ASTListNode yyAst = (org.yuanheng.cookcc.ASTListNode)yyGetValue (1);
-					for (int yyI = 1; yyI < ${p.termCount}; ++yyI)
-					{
-						yyAst.add (yyGetValue (yyI + 1));
-					}
-				</#if>
-<#if positions>
-<@cc_astPosition/>
-</#if>
-					_yyValue = yyAst;
-					break;
-				}
-</#list>
-<#elseif i.type == '|'>
-<#list i.rhs as p>
-				// internally generated or rule
-				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
-				{
-					<#if p.termCount == 1>
-					_yyValue = yyGetValue (1);
-					<#else>
-					org.yuanheng.cookcc.ASTNode yyAst = new org.yuanheng.cookcc.ASTNode (${i.symbol}, "${i.rule}", ${p.caseValue});
-					for (int yyI = 0; yyI < ${p.termCount}; ++yyI)
-					{
-						yyAst.add (yyGetValue (yyI + 1));
-					}
-<#if positions>
-<@cc_astPosition/>
-</#if>
-					_yyValue = yyAst;
-					</#if>
-					break;
-				}
-</#list>
-</#if>
+<#list actions.inline as c>
+<@cc_case c.grammar c.rhs c.index/>
 </#list>
 				default:
+<#if actions.groups?has_content>
+				{
+					// The other actions are in methods of their own, since HotSpot
+					// does not compile a method that is too large.
+<#list actions.groups as g>
+<#if g_has_next>
+					<#if g_index != 0>else </#if>if (yyRuleState <= ${g.last})
+<#elseif g_index != 0>
+					else
+</#if>
+					{
+<#if g.returnsValue>
+						Integer yyResult = yyActions${g_index + 1} (yyRuleState);
+						if (yyResult != null)
+						{
+							return yyResult;
+						}
+<#else>
+						yyActions${g_index + 1} (yyRuleState);
+</#if>
+					}
+</#list>
+				}
+<#else>
 					throw new IOException ("Internal error in ${ccclass} parser.");
+</#if>
 			}
 
 			YYParserState yyReduced = new YYParserState (-yyRuleState, _yyValue, yyToState);
@@ -2965,6 +2984,30 @@ ${generated}
 			yyStateStack.add (yyReduced);
 		}
 	}
+<#list actions.groups as g>
+
+	// The actions of the rules ${g.first} to ${g.last} that are not in yyParse ().
+<#if g.returnsValue>
+	// If one returns a value, so does yyParse ().  null goes on with the parser.
+</#if>
+<#if parser.getProperty("SuppressUnCheckWarning")?has_content && parser.getProperty("SuppressUnCheckWarning")?string == 'true'>
+	@SuppressWarnings ("unchecked")
+</#if>
+	private ${g.returnsValue?string ("Integer", "void")} yyActions${g_index + 1} (int yyRuleState) throws IOException
+	{
+			switch (yyRuleState)
+			{
+<#list g.cases as c>
+<@cc_case c.grammar c.rhs c.index/>
+</#list>
+				default:
+					throw new IOException ("Internal error in ${ccclass} parser.");
+			}
+<#if g.returnsValue>
+			return null;
+</#if>
+	}
+</#list>
 <#list parser.cases as i>
 <#if i.type == 'n'>
 <#list i.rhs as p>

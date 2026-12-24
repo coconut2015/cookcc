@@ -255,6 +255,10 @@ their source order, and either can be used:
        return null;
    }
 
+If a method has both forms, the patterns in ``@Lexs`` come first, even if a ``@Lex`` is
+above it. The order matters if two patterns match the same text. To choose it
+yourself, use only one of the forms.
+
 .. versionadded:: 1.0
    ``@Lex`` can be repeated. Earlier versions need ``@Lexs``.
 
@@ -401,6 +405,10 @@ several ``@Rule`` annotations on one method instead of listing them in
    {
        return node;
    }
+
+If a method has both forms, the rules in ``@Rules`` come first, even if a ``@Rule`` is
+above it. The order matters for the default start symbol and for reduce/reduce
+conflicts. To choose it yourself, use only one of the forms.
 
 .. versionadded:: 1.0
    ``@Rule`` can be repeated. Earlier versions need ``@Rules``.

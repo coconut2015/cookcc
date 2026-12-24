@@ -288,6 +288,24 @@ public class LargeParserTest
     }
 
     /**
+     * The rule that CookCC adds for ? does not use the variables or formats.
+     */
+    @Test
+    public void testPrologHelperRule () throws Exception
+    {
+        String rules = "<type format=\"(prefix + {0})\">A X</type><grammar rule=\"word\"><rhs>X? Y</rhs>" +
+            "<action>$$ = prefix + yyGetValue (1);</action></grammar>" + RULES;
+        GeneratedCode code = generate (600, "$$ = \"@\";", rules + prolog ("String prefix = \"-\";"));
+        Assertions.assertTrue (checkSizes () > 1);
+        String source = new String (Files.readAllBytes (new File (m_folder, "Large.java").toPath ()), "UTF-8");
+        int start = source.indexOf (" yyActions1 (int yyRuleState)");
+        Assertions.assertTrue (source.indexOf ("// internally generated optional rule") > start);
+        Assertions.assertTrue (source.indexOf ("prefix + yyGetValue (1)") < start);
+        Assertions.assertEquals (0, code.parse ("y aaaab xy"));
+        Assertions.assertEquals (list ("-null", "aaaab", "-x", "end"), code.getOut ());
+    }
+
+    /**
      * Code that is not known to have no variables keeps all actions.
      */
     @Test

@@ -689,15 +689,39 @@ class ClassVisitor
     public void visitMethod (ExecutableElement method) throws IOException
     {
         m_currentLocation = new SourceLocation (method);
-        parseLexs (method.getAnnotation (Lexs.class), method);
-        parseLexContainer (method.getAnnotation (LexContainer.class), method);
-        parseLex (method.getAnnotation (Lex.class), method);
+        // In the order of the annotations: the first of two patterns that match the same text wins,
+        // and the first rule is the start rule.
+        for (AnnotationMirror mirror : method.getAnnotationMirrors ())
+        {
+            String name = ((TypeElement)mirror.getAnnotationType ().asElement ()).getQualifiedName ().toString ();
+            if (Lexs.class.getName ().equals (name))
+            {
+                parseLexs (method.getAnnotation (Lexs.class), method);
+            }
+            else if (LexContainer.class.getName ().equals (name))
+            {
+                parseLexContainer (method.getAnnotation (LexContainer.class), method);
+            }
+            else if (Lex.class.getName ().equals (name))
+            {
+                parseLex (method.getAnnotation (Lex.class), method);
+            }
+            else if (Rules.class.getName ().equals (name))
+            {
+                parseRules (method.getAnnotation (Rules.class), method);
+            }
+            else if (RuleContainer.class.getName ().equals (name))
+            {
+                parseRuleContainer (method.getAnnotation (RuleContainer.class), method);
+            }
+            else if (Rule.class.getName ().equals (name))
+            {
+                parseRule (method.getAnnotation (Rule.class), method, -1);
+            }
+        }
         parseShortcuts (method.getAnnotation (Shortcuts.class));
         parseShortcut (method.getAnnotation (Shortcut.class));
         parseIgnore (method.getAnnotation (Ignore.class), method);
-        parseRules (method.getAnnotation (Rules.class), method);
-        parseRuleContainer (method.getAnnotation (RuleContainer.class), method);
-        parseRule (method.getAnnotation (Rule.class), method, -1);
     }
 
     public Document getDoc ()

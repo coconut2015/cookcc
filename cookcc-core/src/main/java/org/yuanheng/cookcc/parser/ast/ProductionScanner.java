@@ -74,12 +74,12 @@ abstract class ProductionScanner
 	{
 		private final static char[] s_yyRule = ("\000\001\000\001\001\001\001\002\002\003\003\003\003\001\002\002\002\002\002\002").toCharArray ();
 		private final static char[] s_yyEcs = ("\000\001\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\003\004\005\006\007\010\011").toCharArray ();
-		private final static char[] s_yyBase = ("\017\025\002\005\000\001\030\000\000\000\000\035\003\000\035\000\000\000\000\000\000\000\004\013\014\024\015\047\050\051\025\052\053\054\055\030\031\056\060\076\065\076\065\076\076\076\076\076\076\076\076\071\076\076\073\076\076\076\076\076\076\076\076").toCharArray ();
-		private final static char[] s_yyNext = ("\ufffd\ufffc\000\000\ufff7\uffff\015\020\025\ufff7\ufff7\ufff6\ufff3\ufffb\ufff3\ufffe\ufff6\ufff6\001\002\ufffa\ufff8\ufffa\ufff8\ufff5\ufff4\ufff5\ufff4\010\011\012\021\022\023\024\015\021\022\023\uffee\ufff0\ufff2\ufff9\uffed\uffef\ufff1\000\000\000\003\004\005\006\007\000\013\014\016\017\026\000\027\000\000\000\000\000\000").toCharArray ();
-		private final static char[] s_yyCheck = ("\004\005\002\014\026\003\004\005\014\026\026\027\030\032\030\000\027\027\000\000\031\036\031\036\043\044\043\044\001\001\001\006\006\006\013\013\016\016\016\033\034\035\037\040\041\042\045\045\045\046\046\046\046\046\050\050\050\052\052\063\063\066\076\076\076\076\076\076").toCharArray ();
+		private final static char[] s_yyBase = ("\017\025\002\005\000\001\030\000\000\000\000\035\003\000\035\000\000\000\000\000\000\000\004\013\014\024\015\047\050\051\025\052\053\054\055\030\031\056\000\000\060\062\055\057").toCharArray ();
+		private final static char[] s_yyNext = ("\ufffd\ufffc\000\000\ufff7\uffff\015\020\025\ufff7\ufff7\ufff6\ufff3\ufffb\ufff3\ufffe\ufff6\ufff6\001\002\ufffa\ufff8\ufffa\ufff8\ufff5\ufff4\ufff5\ufff4\010\011\012\021\022\023\024\015\021\022\023\uffee\ufff0\ufff2\ufff9\uffed\uffef\ufff1\000\000\000\016\013\017\014\000\000\000\016\000\017\000\000\026\000\000\027\000\000\016\016\017\017").toCharArray ();
+		private final static char[] s_yyCheck = ("\004\005\002\014\026\003\004\005\014\026\026\027\030\032\030\000\027\027\000\000\031\036\031\036\043\044\043\044\001\001\001\006\006\006\013\013\016\016\016\033\034\035\037\040\041\042\045\045\045\052\050\053\051\054\054\054\052\054\053\054\054\050\054\054\050\054\054\052\052\053\053").toCharArray ();
 		private final static char[] s_yyDefaults = ("\045\030\000\045\000\045\031\032\033\034\035\002\005\002\036\037\002\040\041\042\043\044\000\000\045\045\045\045\045\045\045\045\045\045\045\045\045\045").toCharArray ();
 		private final static char[] s_yyMeta = ("\000\001\001\000\000\000\000\002\002\002").toCharArray ();
-		private final static char[] s_yyGotoDefault = ("\076\076\046\076\076\076\076\076\076\076\076\052\076\050\076\076\063\076\076\076\076\076\052\052\076").toCharArray ();
+		private final static char[] s_yyGotoDefault = ("\000\003\004\005\006\007").toCharArray ();
 		private final static char[] s_yyLhs = ("\000\012\013\013\013\014\014\014\014\015\015\016\016\017\017\017\017\017\017\017").toCharArray ();
 	}
 
@@ -1030,11 +1030,10 @@ abstract class ProductionScanner
 				yyToState = 0;			// reset the parser
 			else
 			{
-				yyToState = yyFromState + 38;
-				int yyTmpCh = yyLhs[yyRuleState] - 10;
-				while (yyCheck[yyTmpCh + yyBase[yyToState]] != yyToState)
-					yyToState = yyGotoDefault[yyToState - 38];
-				yyToState = yyNext[yyTmpCh + yyBase[yyToState]];
+				// the row of the symbol on the left side
+				int yyLeft = yyLhs[yyRuleState] + 28;
+				int yyPos = yyBase[yyLeft] + yyFromState;
+				yyToState = yyCheck[yyPos] == yyLeft ? yyNext[yyPos] : yyGotoDefault[yyLeft - 38];
 			}
 
 			_yyValue = null;
@@ -1402,11 +1401,10 @@ abstract class ProductionScanner
 			top -= yyRule[yyRuleState];
 			yyFromState = states[top];
 			{
-				yyToState = yyFromState + 38;
-				int yyTmpCh = yyLhs[yyRuleState] - 10;
-				while (yyCheck[yyTmpCh + yyBase[yyToState]] != yyToState)
-					yyToState = yyGotoDefault[yyToState - 38];
-				yyToState = yyNext[yyTmpCh + yyBase[yyToState]];
+				// the row of the symbol on the left side
+				int yyLeft = yyLhs[yyRuleState] + 28;
+				int yyPos = yyBase[yyLeft] + yyFromState;
+				yyToState = yyCheck[yyPos] == yyLeft ? yyNext[yyPos] : yyGotoDefault[yyLeft - 38];
 			}
 			++top;
 			if (top == states.length)
@@ -1656,6 +1654,6 @@ abstract class ProductionScanner
  *
  * memory usage:
  * ecs table = 647
- * compressed table = 535
+ * compressed table = 503
  */
 }

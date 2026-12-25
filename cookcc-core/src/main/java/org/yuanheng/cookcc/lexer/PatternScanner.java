@@ -2086,7 +2086,7 @@ abstract class PatternScanner
  * check = 837
  * default = 214
  * meta = 48
- * compressed table = 67473
+ * compressed table = 67687
  *
  * parser properties:
  * symbols = 25

@@ -1641,7 +1641,7 @@ abstract class ProductionScanner
  * check = 78
  * default = 40
  * meta = 21
- * compressed table = 65754
+ * compressed table = 65794
  *
  * parser properties:
  * symbols = 13

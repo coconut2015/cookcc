@@ -1005,7 +1005,7 @@ abstract class CCLScanner
  * check = 102
  * default = 43
  * meta = 21
- * compressed table = 65805
+ * compressed table = 65848
  *
  */
 }

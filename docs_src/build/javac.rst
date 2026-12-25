@@ -25,7 +25,9 @@ Running the processor
   ``-s``, the directory where generated sources are written.
 - Several grammar files can be processed in one run.
 
-On Windows, separate class path entries with ``;`` instead of ``:``.
+On Windows, separate class path entries with ``;`` instead of ``:``, and put the
+class path in quotes, as in ``-cp "cookcc-0.4.3.jar;src"``. Without them, PowerShell
+takes the ``;`` as the end of the command.
 
 Passing CookCC options
 ----------------------

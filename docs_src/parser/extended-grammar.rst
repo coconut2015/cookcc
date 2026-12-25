@@ -26,7 +26,8 @@ CookCC turns each use of an operator into helper rules, shown below with
 names like ``@1``. The values of lists and groups are collected in
 ``ASTNode`` and ``ASTListNode`` objects from the small ``cookcc-rt`` runtime
 library, which then has to be on the class path of the generated parser (see
-:doc:`../getting-started/installation`).
+:doc:`../getting-started/installation`). The rules below are simplified. They show
+which values are collected, but cannot be used as they are.
 
 The `extended grammar tests
 <https://github.com/coconut2015/cookcc/tree/v0.4.3/tests/java/parser/ext>`__

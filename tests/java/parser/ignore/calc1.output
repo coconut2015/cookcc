@@ -1,2 +1,3 @@
 syntax error: unexpected COMMENT
 parser: fatal error!
+exit=1

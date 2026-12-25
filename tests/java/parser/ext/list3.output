@@ -3,3 +3,4 @@ statement: @1 : [B, B]
 statement: @1 : [B, B, B, B, B]
 syntax error: unexpected C, expecting B
 parser: fatal error!
+exit=1

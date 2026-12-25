@@ -7,3 +7,4 @@ syntax error: unexpected ':=', expecting variable "name", IF or end of input
 syntax error: unexpected ';', expecting variable "name", IF or end of input
 syntax error: unexpected token 100000, expecting plus, '-' or ';'
 parser: fatal error!
+exit=1

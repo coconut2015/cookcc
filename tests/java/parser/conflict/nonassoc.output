@@ -3,3 +3,4 @@
 ((a + b) + c)
 syntax error: unexpected '<', expecting '+' or ';'
 parser: fatal error!
+exit=1

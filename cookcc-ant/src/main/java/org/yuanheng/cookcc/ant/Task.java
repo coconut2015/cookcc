@@ -26,6 +26,7 @@ import org.apache.tools.ant.types.Commandline;
 import org.apache.tools.ant.types.Path;
 import org.apache.tools.ant.types.Reference;
 import org.apache.tools.ant.util.JavaEnvUtils;
+import org.apache.tools.ant.util.LoaderUtils;
 
 /**
  * @author  Heng Yuan
@@ -277,12 +278,24 @@ public class Task extends org.apache.tools.ant.Task
         return project.resolveFile (fileName).getPath ();
     }
 
+    /**
+     * Finds the class path to run CookCC with, which is where this task was
+     * loaded from.
+     *
+     * @return  the class path.
+     */
     protected String getCookCCPath ()
     {
         ClassLoader cl = Task.class.getClassLoader ();
         if (cl instanceof AntClassLoader)
         {
             return ((AntClassLoader)cl).getClasspath ();
+        }
+        // loaded by Ant itself, such as with ant -lib or from Ant's lib directory
+        File file = LoaderUtils.getResourceSource (cl, "org/yuanheng/cookcc/Main.class");
+        if (file != null)
+        {
+            return file.getPath ();
         }
         throw new BuildException ("Unable to determine the runtime path of CookCC.");
     }

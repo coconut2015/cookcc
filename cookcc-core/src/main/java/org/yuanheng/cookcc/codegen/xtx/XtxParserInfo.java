@@ -145,7 +145,6 @@ public class XtxParserInfo
                 rhs = new RhsDoc ();
                 rhs.setTerms (source.getTerms ());
                 rhs.setAction (source.getAction ());
-                rhs.setFunction (source.isFunction ());
                 String translated = XtxReader.attr (elm, "translated");
                 if (translated != null)
                 {

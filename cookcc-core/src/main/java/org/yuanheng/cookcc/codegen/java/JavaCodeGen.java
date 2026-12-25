@@ -25,7 +25,10 @@ import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
 import org.yuanheng.cookcc.codegen.options.OutputDirectoryOption;
+import org.yuanheng.cookcc.codegen.xtx.XtxParserInfo;
+import org.yuanheng.cookcc.dfa.ParserDFAInfo;
 import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
@@ -182,6 +185,18 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
         }
     }
 
+    /**
+     * Gets the rules that the template writes.  Tests can send them through XTX.
+     */
+    private static GrammarDoc[] getGrammars (Object parser)
+    {
+        if (parser instanceof XtxParserInfo)
+        {
+            return ((XtxParserInfo)parser).getCases ();
+        }
+        return parser == null ? null : ((ParserDFAInfo)parser).getCases ();
+    }
+
     private void generateTemplateOutput (Document doc, File file) throws Exception
     {
         if (doc.getLexer () == null && doc.getParser () == null)
@@ -233,6 +248,12 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
             }
         }
         setup (map, doc);
+        GrammarDoc[] grammars = getGrammars (map.get ("parser"));
+        if (grammars != null)
+        {
+            String prolog = doc.getCode ().get ("parserprolog");
+            map.put ("actions", new ParserActions (grammars, prolog, doc.getParser ().getTypes ()));
+        }
         new JavaChecker (doc).check ();
         StringWriter sw = new StringWriter ();
         // String resource field names (s_s1, s_s2, ...) are numbered per class.

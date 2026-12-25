@@ -1,0 +1,129 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.yuanheng.cookcc.util;
+
+import java.util.*;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+/**
+ * @author  Heng Yuan
+ */
+public class ActionUtilsTest
+{
+    @Test
+    public void testReturnsValue ()
+    {
+        String[] values = { "return 0;", "return(0);", "a (); return\n1;", "if (a) return -1; b ();", "{return $1;}", "return /* ; */ 5;",
+                            "return // ;\n5;", "return \"a\";", "return 'a';", "return; return 1;", "return /5;" };
+        for (String action : values)
+        {
+            Assertions.assertTrue (ActionUtils.returnsValue (action), action);
+        }
+        String[] others = { "", "return", "return;", "return ;", "return /* 1 */ ;", "return // 1\n;", "// return 1;", "/* return 1; */ return;",
+                            "a (\"return 1;\");", "returns 1;", "a.return1 (2);", "_return (1);", "$$ = $1;", "a = '\"'; // return 1;", "a = b / c;" };
+        for (String action : others)
+        {
+            Assertions.assertFalse (ActionUtils.returnsValue (action), action);
+        }
+    }
+
+    private static void checkSkip (int expected, String code)
+    {
+        Assertions.assertEquals (expected, ActionUtils.skipText (code, 0), code);
+    }
+
+    @Test
+    public void testSkipText ()
+    {
+        checkSkip (3, "\"a\" b");
+        checkSkip (6, "\"\\\"bc\" d");
+        checkSkip (4, "'\\''+");
+        checkSkip (4, "// a\nb");
+        checkSkip (4, "// a");
+        checkSkip (7, "/* a */ b");
+        Assertions.assertEquals (5, ActionUtils.skipText ("a \"b\" c", 2));
+    }
+
+    /**
+     * What is not a literal or comment, or does not end, is not skipped.
+     */
+    @Test
+    public void testNoText ()
+    {
+        for (String code : new String[] { "a \"b\"", " // a", "/ 2", "/", "/* a", "/*/", "\"a", "\"a\n\"", "'", "\"a\\" })
+        {
+            checkSkip (0, code);
+        }
+    }
+
+    private static void checkNames (String code, String... names)
+    {
+        Assertions.assertEquals (new TreeSet<String> (Arrays.asList (names)), new TreeSet<String> (ActionUtils.getDeclaredNames (code)), code);
+    }
+
+    @Test
+    public void testDeclaredNames ()
+    {
+        checkNames ("int a = 0;", "a");
+        checkNames ("int a, b = 1, c;", "a", "b", "c");
+        checkNames ("int a[] = { 1 }; long[] b;", "a", "b");
+        checkNames ("final List<String> a = new ArrayList<String> ();", "a");
+        checkNames ("Map<String, List<Integer>> a;", "a");
+        checkNames ("java.util.List<?> a /* = */ = null;", "a");
+        checkNames ("@A (\"x\") String // b\n a;", "a");
+        checkNames ("for (String a : list) { }", "a");
+        checkNames ("var a = 1;", "a");
+        checkNames ("class A { } interface B { } enum C { }", "A", "B", "C");
+        checkNames ("char a = ';'; String b = \"int c = 0;\";", "a", "b");
+    }
+
+    @Test
+    public void testNoDeclaredNames ()
+    {
+        for (String code : new String[] { "", "a", "a = 1;", "a (); b = 2;", "this.a = 1;", "a.b = c;", "a (b);", "// int a = 0;", "/* int a; */",
+                                          "a (\"int b;\");", "a (new int[1]);", "a = new String[2];", "if (a) b = 1; else c = 2;", "a[1] = 2;" })
+        {
+            checkNames (code);
+        }
+    }
+
+    @Test
+    public void testHasName ()
+    {
+        Set<String> names = new HashSet<String> (Arrays.asList ("a", "b"));
+        for (String code : new String[] { "a", "x = a;", "$$ = b + 1;", "f(a)", "a.c ()", "c.a", "\\u0061 = 1;" })
+        {
+            Assertions.assertTrue (ActionUtils.hasName (code, names), code);
+        }
+        for (String code : new String[] { "", "c", "ab", "a1", "_a", "\"a\"", "'a'", "// a", "/* a */ c", "$$ = $1;", "\"\\n\"" })
+        {
+            Assertions.assertFalse (ActionUtils.hasName (code, names), code);
+        }
+        Assertions.assertFalse (ActionUtils.hasName ("a", new HashSet<String> ()));
+        Assertions.assertFalse (ActionUtils.hasName ("\\u0061 = 1;", new HashSet<String> ()));
+        // the names are not known
+        String wide = new String (Character.toChars (0x10400));
+        for (String code : new String[] { "int \\u0061 = 1;", "// \\u000a int a = 1;", "b (\"\\u0022); int a = 1; b (\"\");",
+                                          "int " + wide + " = 1;", "int a" + (char)0x200d + " = 1;" })
+        {
+            Assertions.assertNull (ActionUtils.getDeclaredNames (code), code);
+            Assertions.assertTrue (ActionUtils.hasName (code, Collections.singleton ("c")), code);
+        }
+        Assertions.assertNotNull (ActionUtils.getDeclaredNames ("a (\"\\n\", '\\\\', '\u00e9');\r\n\t"));
+    }
+}

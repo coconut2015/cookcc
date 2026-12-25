@@ -1,0 +1,193 @@
+word aaa
+x aaa
+letters [a, a, a]
+word aab
+x aab
+letters [a, a, b]
+word aac
+x aac
+letters [a, a, c]
+word aad
+x aad
+letters [a, a, d]
+word aba
+x aba
+letters [a, b, a]
+word abb
+x abb
+letters [a, b, b]
+word abc
+x abc
+letters [a, b, c]
+word abd
+x abd
+letters [a, b, d]
+word aca
+x aca
+letters [a, c, a]
+word acb
+x acb
+letters [a, c, b]
+word acc
+x acc
+letters [a, c, c]
+word acd
+x acd
+letters [a, c, d]
+word ada
+x ada
+letters [a, d, a]
+word adb
+x adb
+letters [a, d, b]
+word adc
+x adc
+letters [a, d, c]
+word add
+x add
+letters [a, d, d]
+word baa
+x baa
+letters [b, a, a]
+word bab
+x bab
+letters [b, a, b]
+word bac
+x bac
+letters [b, a, c]
+word bad
+x bad
+letters [b, a, d]
+word bba
+x bba
+letters [b, b, a]
+word bbb
+x bbb
+letters [b, b, b]
+word bbc
+x bbc
+letters [b, b, c]
+word bbd
+x bbd
+letters [b, b, d]
+word bca
+x bca
+letters [b, c, a]
+word bcb
+x bcb
+letters [b, c, b]
+word bcc
+x bcc
+letters [b, c, c]
+word bcd
+x bcd
+letters [b, c, d]
+word bda
+x bda
+letters [b, d, a]
+word bdb
+x bdb
+letters [b, d, b]
+word bdc
+x bdc
+letters [b, d, c]
+word bdd
+x bdd
+letters [b, d, d]
+word caa
+x caa
+letters [c, a, a]
+word cab
+x cab
+letters [c, a, b]
+word cac
+x cac
+letters [c, a, c]
+word cad
+x cad
+letters [c, a, d]
+word cba
+x cba
+letters [c, b, a]
+word cbb
+x cbb
+letters [c, b, b]
+word cbc
+x cbc
+letters [c, b, c]
+word cbd
+x cbd
+letters [c, b, d]
+word cca
+x cca
+letters [c, c, a]
+word ccb
+x ccb
+letters [c, c, b]
+word ccc
+x ccc
+letters [c, c, c]
+word ccd
+x ccd
+letters [c, c, d]
+word cda
+x cda
+letters [c, d, a]
+word cdb
+x cdb
+letters [c, d, b]
+word cdc
+x cdc
+letters [c, d, c]
+word cdd
+x cdd
+letters [c, d, d]
+word daa
+x daa
+letters [d, a, a]
+word dab
+x dab
+letters [d, a, b]
+word dac
+x dac
+letters [d, a, c]
+word dad
+x dad
+letters [d, a, d]
+word dba
+x dba
+letters [d, b, a]
+word dbb
+x dbb
+letters [d, b, b]
+word dbc
+x dbc
+letters [d, b, c]
+word dbd
+x dbd
+letters [d, b, d]
+word dca
+x dca
+letters [d, c, a]
+word dcb
+x dcb
+letters [d, c, b]
+word dcc
+x dcc
+letters [d, c, c]
+word dcd
+x dcd
+letters [d, c, d]
+word dda
+x dda
+letters [d, d, a]
+word ddb
+x ddb
+letters [d, d, b]
+word ddc
+x ddc
+letters [d, d, c]
+word ddd
+x ddd
+letters [d, d, d]
+end

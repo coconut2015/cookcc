@@ -75,5 +75,3 @@
 	<!ATTLIST type      format CDATA #REQUIRED>
 	<!ATTLIST grammar   rule CDATA #REQUIRED>
 	<!ATTLIST rhs       precedence CDATA #IMPLIED>
-	<!-- function: only for the action of an rhs -->
-	<!ATTLIST action    function (true|false) #IMPLIED>

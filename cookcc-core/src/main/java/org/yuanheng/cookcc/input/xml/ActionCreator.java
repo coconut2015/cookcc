@@ -17,7 +17,6 @@ package org.yuanheng.cookcc.input.xml;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
-import org.yuanheng.cookcc.doc.RhsDoc;
 import org.yuanheng.cookcc.doc.RuleDoc;
 
 import cookxml.core.DecodeEngine;
@@ -33,7 +32,7 @@ class ActionCreator implements Creator
     {
         decodeEngine.setDoAdd (false);
         checkPlace (parentTag, elm);
-        return new ActionHelper (TextUtils.getText (elm));
+        return TextUtils.getText (elm);
     }
 
     /**
@@ -58,24 +57,17 @@ class ActionCreator implements Creator
         {
             throw new IllegalArgumentException ("<action> must come after an <rhs>");
         }
-        if (elm.hasAttribute ("function"))
-        {
-            throw new IllegalArgumentException ("the function attribute is only for an <action> of a <grammar>");
-        }
     }
 
     public Object editFinished (String parentNS, String parentTag, Element elm, Object parentObj, Object obj, DecodeEngine decodeEngine) throws Exception
     {
-        ActionHelper action = (ActionHelper)obj;
         if (parentObj instanceof RuleDoc)
         {
-            ((RuleDoc)parentObj).setAction (action.getText ());
+            ((RuleDoc)parentObj).setAction ((String)obj);
         }
         else if (parentObj instanceof GrammarHelper)
         {
-            RhsDoc rhs = ((GrammarHelper)parentObj).getGrammar ().getLastRhs ();
-            rhs.setAction (action.getText ());
-            rhs.setFunction (action.isFunction ());
+            ((GrammarHelper)parentObj).getGrammar ().getLastRhs ().setAction ((String)obj);
         }
         return obj;
     }

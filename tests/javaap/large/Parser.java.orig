@@ -13,35 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.yuanheng.cookcc.input.xml;
+import org.yuanheng.cookcc.CookCCByte;
 
 /**
- * An &lt;action&gt; element.
- *
  * @author  Heng Yuan
  */
-public class ActionHelper
+public class Parser extends CookCCByte
 {
-    private final String m_text;
-    private boolean m_function;
-
-    ActionHelper (String text)
-    {
-        m_text = text;
-    }
-
-    String getText ()
-    {
-        return m_text;
-    }
-
-    boolean isFunction ()
-    {
-        return m_function;
-    }
-
-    public void setFunction (boolean function)
-    {
-        m_function = function;
-    }
 }

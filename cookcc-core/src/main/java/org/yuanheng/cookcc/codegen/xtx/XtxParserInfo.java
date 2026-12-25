@@ -44,6 +44,7 @@ public class XtxParserInfo
     private final ParserDoc m_parserDoc;
     private final Map<String, int[]> m_arrays;
     private final XtxTable m_dfa;
+    private int[] m_premulTable;
     private final GrammarDoc[] m_cases;
     private final String[] m_symbols;
     private final List<Token> m_tokens;
@@ -237,6 +238,20 @@ public class XtxParserInfo
     public Object getDfa ()
     {
         return m_dfa;
+    }
+
+    public int getPremulWidth ()
+    {
+        return getUsedTerminalCount () + getNonTerminalCount ();
+    }
+
+    public int[] getPremulTable ()
+    {
+        if (m_premulTable == null)
+        {
+            m_premulTable = ParserDFAInfo.getPremulTable (m_dfa.getTable (), getPremulWidth ());
+        }
+        return m_premulTable;
     }
 
     public String[] getSymbols ()

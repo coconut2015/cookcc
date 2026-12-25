@@ -43,6 +43,9 @@ public class ParserDFAInfo
     private final Parser m_parser;
     private Object m_dfa;
 
+    /** The ecs table as one flat array. */
+    private int[] m_premulTable;
+
     private int[] m_rules;
 
     private int[] m_lhs;
@@ -168,6 +171,52 @@ public class ParserDFAInfo
         else if ("compressed".equals (table))
             m_dfa = new CompressedParserTable (m_parser);
         return m_dfa;
+    }
+
+    /**
+     * Gets the width of a row in {@link #getPremulTable ()}.
+     *
+     * @return  the number of columns of the ecs table.
+     */
+    public int getPremulWidth ()
+    {
+        return getUsedTerminalCount () + getNonTerminalCount ();
+    }
+
+    /**
+     * Gets the ecs table as one flat array, for parsers that store each state
+     * as its row offset (state * width) so that a transition is a single array
+     * lookup.  Row i starts at i * width.  The states are state numbers here; the
+     * generated parser multiplies them by the width when it loads the table.
+     *
+     * @return  the flat table.
+     */
+    public int[] getPremulTable ()
+    {
+        if (m_premulTable == null)
+        {
+            m_premulTable = getPremulTable (((ECSParserTable)getDfa ()).getTable (), getPremulWidth ());
+        }
+        return m_premulTable;
+    }
+
+    /**
+     * Gets an ecs table as one flat array (see {@link #getPremulTable ()}).
+     *
+     * @param   rows
+     *          the rows of the table.
+     * @param   width
+     *          the width of each row.
+     * @return  the flat table.
+     */
+    public static int[] getPremulTable (int[][] rows, int width)
+    {
+        int[] table = new int[rows.length * width];
+        for (int i = 0; i < rows.length; ++i)
+        {
+            System.arraycopy (rows[i], 0, table, i * width, width);
+        }
+        return table;
     }
 
     public String[] getSymbols ()

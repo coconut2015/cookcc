@@ -46,6 +46,16 @@
 <#assign premulWidth = lexer.premulWidth>
 <#assign premulType = (lexer.premulTable?size gt 65535)?then("int", "char")>
 </#if>
+<#--
+  parserPremul: the same for the states of an ecs parser, without an accept
+  value.  A positive entry is a row offset, and a negative one a rule to reduce.
+  The largest offset is less than the size of the table.
+-->
+<#assign parserPremul = parser?has_content && parser.table == "ecs">
+<#if parserPremul>
+<#assign parserWidth = parser.premulWidth>
+<#assign parserType = (parser.premulTable?size gt 32767)?then("int", "short")>
+</#if>
 <#-- state expression as stored in the lexer: the row offset for premul -->
 <#macro cc_state e><#if premul><#if e?contains(" ")>(${e})<#else>${e}</#if> * ${premulWidth}<#else>${e}</#if></#macro>
 <#-- state number of a stored state, for debug output -->
@@ -171,8 +181,8 @@
 </#macro>
 <#-- local variables for the parser tables -->
 <#macro cc_parserTables>
-<#if parser.table == "ecs">
-		char[][] yyNext = YYParserTables.s_yyNext;
+<#if parserPremul>
+		${parserType}[] yyNext = YYParserTables.s_yyNext;
 <#else>
 		char[] yyNext = YYParserTables.s_yyNext;
 		char[] yyCheck = YYParserTables.s_yyCheck;
@@ -190,8 +200,8 @@
 </#macro>
 <#-- parser action from yyFromState on yyCh into yyToState -->
 <#macro cc_parserAction>
-<#if parser.table == "ecs">
-			yyToState = (short)yyNext[yyFromState][yyCh];
+<#if parserPremul>
+			yyToState = yyNext[yyFromState + yyCh];
 <#else>
 	<#if !parser.dfa.default?has_content>
 			if (yyCheck[yyCh + yyBase[yyFromState]] == yyFromState)
@@ -223,8 +233,8 @@
 </#macro>
 <#-- parser transition from yyFromState on the left side of yyRuleState into yyToState -->
 <#macro cc_parserGoto>
-<#if parser.table == "ecs">
-				yyToState = yyNext[yyFromState][yyLhs[yyRuleState]];
+<#if parserPremul>
+				yyToState = yyNext[yyFromState + yyLhs[yyRuleState]];
 <#else>
 				yyToState = yyFromState + ${parser.dfa.baseAdd};
 				int yyTmpCh = yyLhs[yyRuleState] - ${parser.dfa.usedTerminalCount};
@@ -468,8 +478,24 @@ ${generated}
 	{
 		private final static char[] s_yyRule = <@intarray parser.rules/>;
 		private final static char[] s_yyEcs = <@intarray parser.ecs/>;
-<#if parser.table == "ecs">
-		private final static char[][] s_yyNext = {<#list parser.dfa.table as i><#if i_index &gt; 0>,</#if><@intarray i/></#list>};
+<#if parserPremul>
+<@longintarray parser.premulTable/>
+		// each row is ${parserWidth} wide: the tokens, then the left sides of the rules
+		private final static ${parserType}[] s_yyNext = premul (<@intarray parser.premulTable/>);
+
+		// multiply the states in the table by the row width, so that each state
+		// is stored as its row offset.  A negative value is a rule to reduce.
+		private static ${parserType}[] premul (char[] table)
+		{
+			${parserType}[] next = new ${parserType}[table.length];
+			for (int i = 0; i < table.length; ++i)
+			{
+				short value = (short)table[i];
+				next[i] = <#if parserType == "short">(short)(value > 0 ? value * ${parserWidth} : value)<#else>value > 0 ? value * ${parserWidth} : value</#if>;
+			}
+			return next;
+		}
+
 <#else>
 		private final static char[] s_yyBase = <@intarray parser.dfa.base/>;
 		private final static char[] s_yyNext = <@intarray parser.dfa.next/>;
@@ -2849,7 +2875,7 @@ ${generated}
 <@cc_parserAction/>
 
 <#if debug>
-			debugParser (yyFromState, yyToState, yyToState < 0 ? YYParserTables.s_yyLhs[-yyToState] : 0, <#if parser.recovery>m_yyHasToken ? m_yyToken : m_yyLookaheads.get (m_yyLookaheads.size () - 1).token<#else>m_yyToken</#if>);
+			debugParser (yyFromState<#if parserPremul> / ${parserWidth}</#if>, <#if parserPremul>yyToState > 0 ? yyToState / ${parserWidth} : </#if>yyToState, yyToState < 0 ? YYParserTables.s_yyLhs[-yyToState] : 0, <#if parser.recovery>m_yyHasToken ? m_yyToken : m_yyLookaheads.get (m_yyLookaheads.size () - 1).token<#else>m_yyToken</#if>);
 </#if>
 
 			//

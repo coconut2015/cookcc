@@ -17,6 +17,7 @@ package org.yuanheng.cookcc.dfa;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.Arrays;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -29,8 +30,9 @@ import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 
 /**
- * Tests the flat lexer table with pre-multiplied row offsets
- * ({@link LexerDFAInfo#getPremulTable}) and which Java lexers use it.
+ * Tests the flat lexer and parser tables with pre-multiplied row offsets
+ * ({@link LexerDFAInfo#getPremulTable}, {@link ParserDFAInfo#getPremulTable ()})
+ * and which Java lexers use them.
  *
  * @author  Heng Yuan
  */
@@ -91,6 +93,25 @@ public class PremulTableTest
         // 256 bytes and the end of file, plus the accept value
         Assertions.assertEquals (info.getEof () + 2, info.getPremulWidth ());
         checkRows (info, ((FullTable)info.getDfa ()).getTable ());
+    }
+
+    /**
+     * Each row of the flat table of a parser is the row of its ecs table.
+     */
+    @Test
+    public void testParser () throws Exception
+    {
+        Document doc = GeneratedCode.parseXml (GeneratedCode.grammar ("parserstack.xcc"));
+        doc.getParser ().setTable ("ecs");
+        ParserDFAInfo info = ParserDFAInfo.getParserDFAInfo (doc, new OptionMap ());
+        int[][] rows = ((ECSParserTable)info.getDfa ()).getTable ();
+        int[] table = info.getPremulTable ();
+        int width = info.getPremulWidth ();
+        Assertions.assertEquals (rows.length * width, table.length);
+        for (int i = 0; i < rows.length; ++i)
+        {
+            Assertions.assertArrayEquals (rows[i], Arrays.copyOfRange (table, i * width, (i + 1) * width), "state " + i);
+        }
     }
 
     /**

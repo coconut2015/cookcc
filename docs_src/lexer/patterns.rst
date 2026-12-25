@@ -433,8 +433,8 @@ Character class operations
        lowercase consonants.
    * - ``^``
      - Negation.
-     - ``[[:^alpha:]]`` is ``[^[:alpha:]]``, which is
-       ``[\0-\xff]{-}[a-zA-Z]``.
+     - ``[[:^alpha:]]`` is ``[^[:alpha:]]``, every character except ``a`` to ``z``
+       and ``A`` to ``Z``.
 
 .. _lexer-state-limit:
 

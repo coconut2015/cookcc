@@ -88,10 +88,13 @@ For example, an error message with the position of the operator:
 
    <rhs>expr '/' expr</rhs>
    <action>
-       if ($3 == 0)
+       int divisor = (Integer)$3;
+       if (divisor == 0)
+       {
            throw new ArithmeticException ("line " + yyGetLine (2) + ", column " +
                                           yyGetColumn (2) + ": division by zero");
-       $$ = $1 / $3;
+       }
+       $$ = (Integer)$1 / divisor;
    </action>
 
 - A symbol that matched nothing is an empty spot right after the symbol before

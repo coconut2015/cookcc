@@ -4,7 +4,8 @@ Installation
 CookCC is distributed as a single jar file that contains the generator, the
 annotation processor, the Ant task and all of their dependencies. It is only
 needed when you build your project: the code it generates does not depend on
-it at run time.
+it at run time. Only some parsers need the small :ref:`runtime library
+<installation-runtime>`.
 
 Requirements
 ------------
@@ -55,6 +56,8 @@ To build the latest development version, clone the `GitHub repository
 (Linux / macOS) or ``make.cmd package`` (Windows). The build needs JDK 8 or
 later and Maven 3.9.0 or later; the jars are placed in ``dist/``. See
 :doc:`../reference/building` for the details.
+
+.. _installation-runtime:
 
 The cookcc-rt runtime library
 -----------------------------

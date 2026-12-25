@@ -24,8 +24,9 @@ Incomplete states
 A state is incomplete when its patterns do not cover every possible
 character. CookCC then adds a default rule that copies unmatched characters
 to standard output, and warns about it. To handle every character yourself,
-end the state with a catch-all rule such as ``.|\n``. Keep it last, or the
-rules after it can never match (see below).
+end the state with a catch-all rule such as ``.|\n``. Keep it last, or
+later rules for a single character can never match (see below). Rules that match a
+longer text still win.
 
 The warning is ``The following states do not have patterns that cover all
 character sets``, followed by the names of the states.

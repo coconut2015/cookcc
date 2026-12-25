@@ -107,6 +107,19 @@ public class CompressedTable
         return m_meta;
     }
 
+    /**
+     * Gets the size of the arrays of the table, without the character classes.
+     *
+     * @return  the number of entries in all the arrays.
+     */
+    public int getTotalSize ()
+    {
+        compute ();
+        int totalSize = m_base.length + m_next.length + m_check.length;
+        totalSize += m_default == null ? 0 : m_default.length;
+        totalSize += m_meta == null ? 0 : m_meta.length;
+        return totalSize;
+    }
 
     public boolean getCorrect ()
     {

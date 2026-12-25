@@ -102,7 +102,8 @@ public class FileHeaderScanner extends FileHeaderLexer
 	public static String getFileHeader (CharSequence source) throws IOException
 	{
 		FileHeaderScanner scanner = new FileHeaderScanner ();
-		scanner.setInput (new StringReader (source.toString ()));
+		// the patterns only know \n, so the other line ends of Java are changed to it
+		scanner.setInput (new StringReader (source.toString ().replaceAll ("\r\n?", "\n")));
 		scanner.yyLex ();
 		return scanner.m_buffer.toString ();
 	}

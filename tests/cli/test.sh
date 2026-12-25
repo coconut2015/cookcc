@@ -50,6 +50,16 @@ check_all nosuch.xcc
 check_all nosuch.y
 check_all missingprod.y
 
+# output that cannot be written, here because the disk is full.  On Windows,
+# Java does not see the error of this device.
+if [ "$(uname)" = Linux ]; then
+	for lang in plain xcc xtx yacc
+	do
+		"$java" $COOKCC_JVM_OPTS -jar "${COOKCC}" -quiet -lang $lang ../xtx/parser.xcc > /dev/full 2> out && testerror -lang $lang on a full disk
+		echo "error: Unable to write to the standard output." | diff - out || testerror -lang $lang on a full disk
+	done
+fi
+
 diff output test.output > /dev/null || testerror cli.xcc
 
 rm -f Lexer.java

@@ -67,4 +67,5 @@ usually not much larger than those of a byte lexer.
 
 For ``ecs`` and ``full`` tables, the Java lexer keeps the transition table in
 one flat array and stores each state as the offset of its row, so that each
-character takes a single table lookup.
+character takes a single table lookup. The Java parser does the same with its
+``ecs`` table.

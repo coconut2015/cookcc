@@ -69,3 +69,9 @@ For ``ecs`` and ``full`` tables, the Java lexer keeps the transition table in
 one flat array and stores each state as the offset of its row, so that each
 character takes a single table lookup. The Java parser does the same with its
 ``ecs`` table.
+
+A parser has two kinds of entries: what to do with the next token, and which
+state follows a reduction. The ``compressed`` table stores the second kind by
+symbol. Most symbols lead to the same state from nearly everywhere, so the
+table has that state once for each symbol, and entries only for the exceptions. A
+state after a reduction thus takes one comparison.

@@ -193,9 +193,7 @@
 	<#if parser.dfa.meta?has_content>
 		char[] yyMeta = YYParserTables.s_yyMeta;
 	</#if>
-	<#if parser.dfa.gotoDefault?has_content>
 		char[] yyGotoDefault = YYParserTables.s_yyGotoDefault;
-	</#if>
 </#if>
 </#macro>
 <#-- parser action from yyFromState on yyCh into yyToState -->
@@ -231,23 +229,16 @@
 	</#if>
 </#if>
 </#macro>
+<#macro cc_add n><#if n gt 0> + ${n}<#elseif n lt 0> - ${-n}</#if></#macro>
 <#-- parser transition from yyFromState on the left side of yyRuleState into yyToState -->
 <#macro cc_parserGoto>
 <#if parserPremul>
 				yyToState = yyNext[yyFromState + yyLhs[yyRuleState]];
 <#else>
-				yyToState = yyFromState + ${parser.dfa.baseAdd};
-				int yyTmpCh = yyLhs[yyRuleState] - ${parser.dfa.usedTerminalCount};
-	<#if !parser.dfa.gotoDefault?has_content>
-				if (yyCheck[yyTmpCh + yyBase[yyToState]] == yyToState)
-					yyToState = yyNext[yyTmpCh + yyBase[yyToState]];
-				else
-					yyToState = 0;
-	<#else>
-				while (yyCheck[yyTmpCh + yyBase[yyToState]] != yyToState)
-					yyToState = yyGotoDefault[yyToState - ${parser.dfa.baseAdd}];
-				yyToState = yyNext[yyTmpCh + yyBase[yyToState]];
-	</#if>
+				// the row of the symbol on the left side
+				int yyLeft = yyLhs[yyRuleState]<@cc_add parser.dfa.baseAdd - parser.dfa.usedTerminalCount/>;
+				int yyPos = yyBase[yyLeft] + yyFromState;
+				yyToState = yyCheck[yyPos] == yyLeft ? yyNext[yyPos] : yyGotoDefault[yyLeft - ${parser.dfa.baseAdd}];
 </#if>
 </#macro>
 <#-- lexer DFA transition from state on ch into yyToState; mask applies & 0xff for byte input -->
@@ -506,9 +497,7 @@ ${generated}
 		<#if parser.dfa.meta?has_content>
 		private final static char[] s_yyMeta = <@intarray parser.dfa.meta/>;
 		</#if>
-		<#if parser.dfa.gotoDefault?has_content>
 		private final static char[] s_yyGotoDefault = <@intarray parser.dfa.gotoDefault/>;
-		</#if>
 </#if>
 		private final static char[] s_yyLhs = <@intarray parser.lhs/>;
 	}

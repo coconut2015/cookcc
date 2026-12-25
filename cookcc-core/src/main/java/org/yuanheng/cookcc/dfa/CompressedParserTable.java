@@ -63,7 +63,7 @@ public class CompressedParserTable
         m_meta = compressor.getMeta ();
 
         GotoTableCompressor gotoCompressor = new GotoTableCompressor (m_parser.getGoto ());
-        gotoCompressor.compute (m_base, m_next, m_check);
+        gotoCompressor.compute (m_base, m_next, m_check, m_default != null);
         m_base = gotoCompressor.getBase ();
         m_next = gotoCompressor.getNext ();
         m_check = gotoCompressor.getCheck ();
@@ -210,24 +210,17 @@ public class CompressedParserTable
             }
             for (int symbol = 0; symbol < nonTerminalCount; ++symbol)
             {
-                int currentState;
-                if (gotoDefault == null)
+                // the parser never looks up a goto that does not exist
+                if (gotoRow[symbol] == 0)
                 {
-                    currentState = state + baseAdd;
-                    if (check[symbol + base[currentState]] == (currentState))
-                        currentState = next[symbol + base[currentState]];
-                    else
-                        currentState = 0;
+                    continue;
                 }
-                else
+                int pos = base[baseAdd + symbol] + state;
+                int nextState = check[pos] == baseAdd + symbol ? next[pos] : gotoDefault[symbol];
+                if (gotoRow[symbol] != nextState)
                 {
-                    currentState = state + baseAdd;
-                    while (check[symbol + base[currentState]] != currentState)
-                        currentState = gotoDefault[currentState - baseAdd];
-                    currentState = next[symbol + base[currentState]];
-                }
-                if (gotoRow[symbol] != currentState)
                     return false;
+                }
             }
         }
         return true;

@@ -59,9 +59,9 @@ public class XtxReader
             throw new IllegalArgumentException ("not an XTX document: <" + root.getTagName () + ">");
         }
         int version = Integer.parseInt (root.getAttribute ("version"));
-        if (version > XtxWriter.VERSION)
+        if (version != XtxWriter.VERSION)
         {
-            throw new IllegalArgumentException ("XTX version " + version + " is newer than this reader, which knows version " + XtxWriter.VERSION + ".");
+            throw new IllegalArgumentException ("XTX version " + version + " is not the one this reader knows, which is " + XtxWriter.VERSION + ".");
         }
         return root;
     }

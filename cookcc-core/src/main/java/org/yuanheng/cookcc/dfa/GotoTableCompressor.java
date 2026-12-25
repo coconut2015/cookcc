@@ -15,332 +15,228 @@
  */
 package org.yuanheng.cookcc.dfa;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
+ * Adds the goto table of a parser to its compressed action table.
+ * <p>
+ * Most non-terminals lead to the same state from nearly everywhere, which is
+ * their default state.  The table only has the exceptions: for non-terminal n
+ * added to state s, the entry at base[baseAdd + n] + s if its check value is
+ * baseAdd + n.  They fill entries that the action table does not use.
+ * <p>
+ * The parser never looks up a goto that does not exist (0 in the goto table), so
+ * it does not matter that it would get the default state.
+ *
  * @author  Heng Yuan
  */
 class GotoTableCompressor
 {
-    public final static short SHORT_MIN = Short.MIN_VALUE;
+    /** For each state, the state that each non-terminal leads to, or 0. */
+    private final ArrayList<short[]> m_goto;
+    private final int m_nonTerminalCount;
 
-    private final ArrayList<short[]> m_dfa;
-    private final ArrayList<short[]> m_dfaCopy;
-
-    int m_baseAdd;
-    private boolean m_useStateDiff;
+    private int m_baseAdd;
+    /** The check value of the entries that are not used. */
+    private short m_freeCheck;
 
     private short[] m_default;
-
     private short[] m_next;
     private short[] m_check;
     private short[] m_base;
 
-    private Map<Integer, ArrayList<Short>> m_fillMap = new HashMap<Integer, ArrayList<Short>> ();
-
-    public GotoTableCompressor (ArrayList<short[]> gotoTable)
+    GotoTableCompressor (ArrayList<short[]> gotoTable)
     {
-        m_dfa = gotoTable;
-        m_dfaCopy = new ArrayList<short[]> ();
-        for (short[] column : m_dfa)
-            m_dfaCopy.add (column.clone ());
+        m_goto = gotoTable;
+        m_nonTerminalCount = gotoTable.get (0).length;
     }
 
-    // find out the # of zeros (i.e. errors) in the state
-    private int getErrorCount (int state)
+    /**
+     * Gets the states that have a goto for each non-terminal.  It reads the
+     * goto table only once, row by row, since most of it is 0.
+     */
+    private int[][] findStates ()
     {
-        int count = 0;
-        short[] column = m_dfa.get (state);
-        for (short c : column)
-            if (c == 0)
-                ++count;
-        return count;
-    }
-
-    private int getStateDiff (int thisState, int cmpState)
-    {
-        short[] column1 = m_dfa.get (thisState);
-        short[] column2 = m_dfa.get (cmpState);
-
-        int diff = 0;
-
-        for (int i = 0; i < column1.length; ++i)
-            if (column1[i] != column2[i])
-                ++diff;
-        return diff;
-    }
-
-    private void cleanState (int thisState, int cmpState)
-    {
-        short[] column1 = m_dfaCopy.get (thisState);
-
-        if (cmpState < 0)
+        int[] counts = new int[m_nonTerminalCount];
+        int[][] states = new int[m_nonTerminalCount][];
+        for (int i = 0; i < m_goto.size (); ++i)
         {
-            for (int i = 0; i < column1.length; ++i)
-                if (column1[i] == 0)
-                    column1[i] = SHORT_MIN;
-        }
-        else
-        {
-            short[] column2 = m_dfa.get (cmpState);
-            m_useStateDiff = true;
-
-            for (int i = 0; i < column1.length; ++i)
-                if (column1[i] == column2[i])
-                    column1[i] = SHORT_MIN;
-        }
-    }
-
-    private int getHoleSize (short thisState, int min, int max)
-    {
-        short[] column = m_dfaCopy.get (thisState);
-        int holes = 0;
-        for (int i = min; i <= max; ++i)
-            if (column[i] == SHORT_MIN)
-                ++holes;
-        return holes;
-    }
-
-    int getBlockSize (short row, int[] minMax)
-    {
-        short[] column = m_dfaCopy.get (row);
-        int i;
-        for (i = 0; i < column.length; ++i)
-            if (column[i] != SHORT_MIN)
-                break;
-        if (i == column.length)
-        {
-            // the same as the row it is compared with
-            return 0;
-        }
-        minMax[0] = i;
-
-        for (i = column.length - 1; i > 0; --i)
-            if (column[i] != SHORT_MIN)
-                break;
-        minMax[1] = i;
-
-        //DEBUGMSG ("row = " << row << ", min = " << min << ", max = " << max);
-        return minMax[1] - minMax[0] + 1;
-    }
-
-    //
-    // return if can fill the row at the position
-    //
-    boolean canFill (int row, int min, int max, int pos)
-    {
-        int bound = m_next.length;
-        short[] column = m_dfaCopy.get (row);
-        for (; pos < bound && min <= max; ++pos, ++min)
-        {
-            if (column[min] != SHORT_MIN &&
-                m_next[pos] != SHORT_MIN)
-                return false;
-        }
-        return true;
-    }
-
-    //
-    // do the actual filling
-    //
-    void doFill (int row, int min, int max, int pos)
-    {
-        int bound = pos + max - min + 1;
-        TableCompressor.checkLimit (bound, "table entries");
-        // allocate space if necessary
-        if (bound > m_next.length)
-        {
-            //DEBUGMSG ("trying to resize to " << bound);
-            m_next = TableCompressor.resize (m_next, bound, SHORT_MIN);
-            m_check = TableCompressor.resize (m_check, bound, SHORT_MIN);
-        }
-
-        int rowIndex = row + m_baseAdd;
-
-        m_base[rowIndex] = (short)(pos - min);
-
-        // now do the fill
-        short[] column = m_dfaCopy.get (row);
-        for (; min <= max; ++pos, ++min)
-        {
-            if (column[min] != SHORT_MIN)
+            short[] row = m_goto.get (i);
+            for (int n = 0; n < m_nonTerminalCount; ++n)
             {
-                m_next[pos] = column[min];
-                m_check[pos] = (short)rowIndex;
-            }
-        }
-    }
-
-    void doFillState (int row, int min, int max)
-    {
-        //DEBUGMSG ("trying to fill state " << row);
-
-        // pretty dumb algorithm here
-        //
-        // just going through all the holes and see
-        // if there is an available position
-
-        int size = m_next.length;
-        // we start from min because we don't want to have any
-        // negative indices
-        for (int i = min; i < size; ++i)
-        {
-            if (canFill (row, min, max, i))
-            {
-                doFill (row, min, max, i);
-                return;
-            }
-        }
-        doFill (row, min, max, Math.max (min, m_next.length));
-    }
-
-    void doInsertState (short state, short cmpState)
-    {
-        if (cmpState >= 0)
-            m_default[state] = (short)(cmpState + m_baseAdd);
-        else
-            m_default[state] = cmpState;
-        cleanState (state, cmpState);
-
-        int[] minMax = new int[2];
-        int blockSize = getBlockSize (state, minMax);
-
-        if (blockSize == 0)
-            return;
-
-        int holeSize = getHoleSize (state, minMax[0], minMax[1]);
-
-        ArrayList<Short> list = m_fillMap.get (holeSize);
-        if (list == null)
-        {
-            list = new ArrayList<Short> ();
-            m_fillMap.put (holeSize, list);
-        }
-        list.add (state);
-    }
-
-    void doFillStates ()
-    {
-        int[] minMax = new int[2];
-
-
-        Integer[] holeSizes = m_fillMap.keySet ().toArray (new Integer[m_fillMap.size ()]);
-
-        // fill the states from the biggest to the smallest
-        for (int i = holeSizes.length - 1; i >= 0; --i)
-        {
-            Integer holeSize = holeSizes[i];
-            for (Short state : m_fillMap.get (holeSize))
-            {
-                getBlockSize (state, minMax);
-                //DEBUGMSG ("min = " << min << ", max = " << max);
-                doFillState (state, minMax[0], minMax[1]);
-            }
-        }
-    }
-
-    //
-    // There are some properties of GOTO table that can be taken advantaged
-    // of:
-    //
-    // 1. 0 values are never ever referenced, so no need to worry about index
-    // out of the bound
-    //
-    //
-    //
-    void compute (short[] base, short[] next, short[] check)
-    {
-        m_base = base;
-        m_next = next;
-        m_check = check;
-
-        m_baseAdd = m_base.length;
-
-        TableCompressor.checkLimit (m_base.length + m_dfaCopy.size () + 1, "states");
-        m_base = TableCompressor.resize (m_base, m_base.length + m_dfaCopy.size () + 1, SHORT_MIN);
-        m_default = TableCompressor.resize (m_default, m_dfaCopy.size () + 1, SHORT_MIN);
-
-        for (short i = 0; i < m_dfaCopy.size (); ++i)
-        {
-            // ignore those empty ones
-            int errorCount = getErrorCount (i);
-            int rowLength = m_dfa.get (i).length;
-            if (errorCount == rowLength)        // ok, this state is full of 0's
-                continue;
-
-            // search the DFA for a nearest state
-            int minDiff = Short.MAX_VALUE;
-            short minState = i;
-            for (short j = 0; j < i; ++j)
-            {
-                int diff = getStateDiff (i, j);
-                if (diff < minDiff)
+                if (row[n] == 0)
                 {
-                    minDiff = diff;
-                    minState = j;
+                    continue;
+                }
+                if (states[n] == null)
+                {
+                    states[n] = new int[4];
+                }
+                else if (counts[n] == states[n].length)
+                {
+                    states[n] = Arrays.copyOf (states[n], 2 * counts[n]);
+                }
+                states[n][counts[n]++] = i;
+            }
+        }
+        for (int n = 0; n < m_nonTerminalCount; ++n)
+        {
+            states[n] = states[n] == null ? new int[0] : Arrays.copyOf (states[n], counts[n]);
+        }
+        return states;
+    }
 
-                    if (diff == 0)
-                        break;
+    /**
+     * Gets the state that a non-terminal leads to most often, and the smallest
+     * one if there are several.
+     */
+    private short findDefault (int nonTerminal, int[] states)
+    {
+        TreeMap<Short, Integer> counts = new TreeMap<Short, Integer> ();
+        for (int state : states)
+        {
+            short next = m_goto.get (state)[nonTerminal];
+            Integer count = counts.get (next);
+            counts.put (next, count == null ? 1 : count + 1);
+        }
+        short defaultState = 0;
+        int max = 0;
+        for (Map.Entry<Short, Integer> entry : counts.entrySet ())
+        {
+            if (entry.getValue () > max)
+            {
+                max = entry.getValue ();
+                defaultState = entry.getKey ();
+            }
+        }
+        return defaultState;
+    }
+
+    /**
+     * Gets the states from which a non-terminal does not lead to its default
+     * state.
+     */
+    private int[] findExceptions (int nonTerminal, int[] states)
+    {
+        int[] exceptions = new int[states.length];
+        int count = 0;
+        for (int state : states)
+        {
+            if (m_goto.get (state)[nonTerminal] != m_default[nonTerminal])
+            {
+                exceptions[count++] = state;
+            }
+        }
+        return Arrays.copyOf (exceptions, count);
+    }
+
+    /** Gets the first base where all entries of these states are not used. */
+    private int findBase (int[] states)
+    {
+        for (int base = 0;; ++base)
+        {
+            boolean free = true;
+            for (int state : states)
+            {
+                int pos = base + state;
+                if (pos < m_check.length && m_check[pos] != m_freeCheck)
+                {
+                    free = false;
+                    break;
                 }
             }
+            if (free)
+            {
+                return base;
+            }
+        }
+    }
 
-            // if found a state like that
-            if (minState < i && minDiff < (rowLength - errorCount))
-                doInsertState (i, minState);
-            else
-                doInsertState (i, SHORT_MIN);
+    private void resize (int size)
+    {
+        if (size > m_next.length)
+        {
+            TableCompressor.checkLimit (size, "table entries");
+            m_next = TableCompressor.resize (m_next, size, (short)0);
+            m_check = TableCompressor.resize (m_check, size, m_freeCheck);
+        }
+    }
+
+    private void addNonTerminal (int nonTerminal, int[] states, int[] exceptions)
+    {
+        if (states.length == 0)
+        {
+            return;
+        }
+        int row = m_baseAdd + nonTerminal;
+        int base = findBase (exceptions);
+        // the parser also looks up the states that lead to the default state
+        resize (base + states[states.length - 1] + 1);
+        m_base[row] = (short)base;
+        for (int state : exceptions)
+        {
+            m_next[base + state] = m_goto.get (state)[nonTerminal];
+            m_check[base + state] = (short)row;
+        }
+    }
+
+    /**
+     * Adds the goto table to an action table.
+     *
+     * @param   base
+     *          the base of each row of the action table.
+     * @param   next
+     *          the entries of the action table.
+     * @param   check
+     *          the row that each entry belongs to.
+     * @param   hasDefault
+     *          whether the action table has default rows.  The last row is then
+     *          the one of the errors, and entries that are not used also have it
+     *          as their check value.  Otherwise their check value is the number of
+     *          rows.
+     */
+    void compute (short[] base, short[] next, short[] check, boolean hasDefault)
+    {
+        m_baseAdd = base.length;
+        TableCompressor.checkLimit (m_baseAdd + m_nonTerminalCount + 1, "states");
+        m_base = TableCompressor.resize (base, m_baseAdd + m_nonTerminalCount, (short)0);
+        m_next = next.clone ();
+        m_check = check.clone ();
+
+        // the entries of the error row are at the end
+        int end = hasDefault ? base[m_baseAdd - 1] : m_check.length;
+        int unused = hasDefault ? m_baseAdd - 1 : m_baseAdd;
+        m_freeCheck = (short)(m_baseAdd + m_nonTerminalCount);
+        for (int i = 0; i < end; ++i)
+        {
+            if (m_check[i] == unused)
+            {
+                m_check[i] = m_freeCheck;
+            }
         }
 
-        doFillStates ();
-
-        // Add an empty state at the end to prevent index out of bound etc
-        // and deal with states with all 0's
-        short defaultState = (short)(m_baseAdd + m_dfa.size ());
-        int end;
-        for (end = m_next.length - 1; end > 0; --end)
+        m_default = new short[m_nonTerminalCount];
+        int[][] states = findStates ();
+        final int[][] exceptions = new int[m_nonTerminalCount][];
+        Integer[] order = new Integer[m_nonTerminalCount];
+        for (int i = 0; i < m_nonTerminalCount; ++i)
         {
-            if (m_check[end] != SHORT_MIN)
-                break;
+            m_default[i] = findDefault (i, states[i]);
+            exceptions[i] = findExceptions (i, states[i]);
+            order[i] = i;
         }
-        ++end;
-        TableCompressor.checkLimit (end + m_dfa.get (0).length, "table entries");
-        m_next = TableCompressor.resize (m_next, end + m_dfa.get (0).length, (short)0);
-        m_check = TableCompressor.resize (m_check, end + m_dfa.get (0).length, defaultState);
-        for (int i = end; i < m_check.length; ++i)
+        // those with the most exceptions are the hardest to place
+        Arrays.sort (order, new Comparator<Integer> ()
         {
-            m_check[i] = defaultState;
-            m_next[i] = (short)0;
-        }
-        m_base[m_base.length - 1] = (short)end;
-
-
-        //
-        // process all SHORT_MIN in _checkArray and _nextArray to
-        // some less high magnitude value
-        //
-        for (int i = 0; i < m_check.length; ++i)
+            @Override
+            public int compare (Integer a, Integer b)
+            {
+                return exceptions[b].length - exceptions[a].length;
+            }
+        });
+        for (int nonTerminal : order)
         {
-            if (m_check[i] == SHORT_MIN)
-                m_check[i] = defaultState;
-            if (m_next[i] == SHORT_MIN)
-                m_next[i] = 0;
-        }
-
-        //
-        // process all SHORT_MIN in _baseArray and _defaultArray
-        // as well
-        //
-        for (int i = m_baseAdd; i < m_base.length; ++i)
-        {
-            if (m_base[i] == SHORT_MIN)
-                m_base[i] = (short)end;
-        }
-        for (int i = 0; i < m_default.length; ++i)
-        {
-            if (m_default[i] == SHORT_MIN)
-                m_default[i] = defaultState;
+            addNonTerminal (nonTerminal, states[nonTerminal], exceptions[nonTerminal]);
         }
     }
 
@@ -364,10 +260,13 @@ class GotoTableCompressor
         return m_baseAdd;
     }
 
+    /**
+     * Gets the default state of each non-terminal.
+     *
+     * @return  the default states.  A non-terminal that is never looked up has 0.
+     */
     short[] getDefault ()
     {
-        if (m_useStateDiff)
-            return m_default;
-        return null;
+        return m_default;
     }
 }

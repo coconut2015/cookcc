@@ -35,7 +35,7 @@ import org.yuanheng.cookcc.util.TerminalUtils;
 public class XtxWriter
 {
     /** The XTX format version. */
-    public final static int VERSION = 1;
+    public final static int VERSION = 2;
 
     /** The public id of xtx.dtd. */
     public final static String PUBLIC_ID = "-//CookCC//XTX 1";

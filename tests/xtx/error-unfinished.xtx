@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xtx version="1">
+<xtx version="2">
 	<messages>
 		<error section="parser" type="rhs" id="list" line="8">Error on line 8: the start symbol list can never be finished: each of its rules needs list, so the parser cannot accept any input.</error>
 	</messages>

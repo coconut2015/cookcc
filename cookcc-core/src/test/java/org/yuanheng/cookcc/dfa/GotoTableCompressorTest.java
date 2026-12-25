@@ -18,6 +18,8 @@ package org.yuanheng.cookcc.dfa;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Random;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -26,8 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.yuanheng.cookcc.GeneratedCode;
 
 /**
- * Tests compressed parser tables where the goto rows start after the end of
- * the table, or are the same for several states.
+ * Tests the goto part of compressed parser tables.
  *
  * @author  Heng Yuan
  */
@@ -85,16 +86,115 @@ public class GotoTableCompressorTest
         check ("after", builder + grammar ("s", "n10"), new String[]{ "a" }, new String[]{ "", "b", "aa" });
     }
 
-    private static void checkTooLarge (int states, int entries, int rowLength, String message)
+    private static GotoTableCompressor compress (short[] base,
+                                                 short[] next,
+                                                 short[] check,
+                                                 boolean hasDefault,
+                                                 short[]... rows)
     {
-        short[] row = new short[rowLength];
-        row[rowLength - 1] = 1;
-        ArrayList<short[]> rows = new ArrayList<short[]> ();
-        rows.add (row);
-        short[] next = new short[entries];
-        short[] check = new short[entries];
+        GotoTableCompressor table = new GotoTableCompressor (new ArrayList<short[]> (Arrays.asList (rows)));
+        table.compute (base, next, check, hasDefault);
+        return table;
+    }
+
+    /** Looks up every goto that exists, as the generated code does. */
+    private static void checkGotos (GotoTableCompressor table, short[]... rows)
+    {
+        for (int state = 0; state < rows.length; ++state)
+        {
+            for (int symbol = 0; symbol < rows[state].length; ++symbol)
+            {
+                if (rows[state][symbol] != 0)
+                {
+                    int row = table.getBaseAdd () + symbol;
+                    int pos = table.getBase ()[row] + state;
+                    int next = table.getCheck ()[pos] == row ? table.getNext ()[pos] : table.getDefault ()[symbol];
+                    Assertions.assertEquals (rows[state][symbol], next, "state " + state + ", symbol " + symbol);
+                }
+            }
+        }
+    }
+
+    /**
+     * The default is the most frequent state, the smallest one if there are
+     * several, and 0 for a symbol that no state goes to.
+     */
+    @Test
+    public void testDefaults ()
+    {
+        short[][] rows = { { 5, 9, 0, 7 }, { 6, 8, 0, 0 }, { 6, 0, 0, 7 } };
+        GotoTableCompressor table = compress (new short[3], new short[0], new short[0], false, rows);
+        Assertions.assertArrayEquals (new short[]{ 6, 8, 0, 7 }, table.getDefault ());
+        checkGotos (table, rows);
+        // only the two exceptions are in the table
+        int used = 0;
+        for (short check : table.getCheck ())
+        {
+            if (check < table.getBaseAdd () + 4)
+            {
+                ++used;
+            }
+        }
+        Assertions.assertEquals (2, used);
+    }
+
+    /**
+     * The exceptions fill entries that are not used, and change neither the
+     * entries of the action table nor those of its error row, which are used
+     * although they have the same check value as the others that are not.
+     */
+    @Test
+    public void testActionTable ()
+    {
+        short[][] rows = { { 1 }, { 2 }, { 2 } };
+        // states 0 to 2, and the error row 3 at entry 4
+        short[] base = { 0, 0, 0, 4 };
+        short[] next = { 7, 0, 8, 0, 0, 0 };
+        short[] check = { 0, 3, 1, 3, 3, 3 };
+        GotoTableCompressor table = compress (base, next, check, true, rows);
+        checkGotos (table, rows);
+        Assertions.assertArrayEquals (new short[]{ 0, 0, 0, 4, 1 }, table.getBase ());
+        Assertions.assertArrayEquals (new short[]{ 7, 1, 8, 0, 0, 0 }, table.getNext ());
+        Assertions.assertArrayEquals (new short[]{ 0, 4, 1, 5, 3, 3 }, table.getCheck ());
+
+        // without default rows, all entries with the number of rows are unused
+        base = new short[]{ 0, 0, 0 };
+        next = new short[]{ 7, 8, 9, 0 };
+        check = new short[]{ 0, 1, 2, 3 };
+        table = compress (base, next, check, false, rows);
+        checkGotos (table, rows);
+        Assertions.assertArrayEquals (new short[]{ 7, 8, 9, 1, 0, 0 }, table.getNext ());
+        Assertions.assertArrayEquals (new short[]{ 0, 1, 2, 3, 4, 4 }, table.getCheck ());
+    }
+
+    /**
+     * Tables with random states, many of them exceptions.
+     */
+    @Test
+    public void testRandom ()
+    {
+        Random random = new Random (7);
+        for (int i = 0; i < 300; ++i)
+        {
+            short[][] rows = new short[1 + random.nextInt (40)][1 + random.nextInt (12)];
+            int values = 1 + random.nextInt (6);
+            for (short[] row : rows)
+            {
+                for (int symbol = 0; symbol < row.length; ++symbol)
+                {
+                    row[symbol] = (short)random.nextInt (values);
+                }
+            }
+            checkGotos (compress (new short[rows.length], new short[0], new short[0], false, rows), rows);
+        }
+    }
+
+    private static void checkTooLarge (int states, int entries, int gotoStates, String message)
+    {
+        short[][] rows = new short[gotoStates][1];
+        rows[gotoStates - 1][0] = 1;
         IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class,
-            () -> new GotoTableCompressor (rows).compute (new short[states], next, check));
+            () -> compress (new short[states], new short[entries], new short[entries], false, rows));
         Assertions.assertTrue (ex.getMessage ().contains (message), ex.getMessage ());
     }
 
@@ -104,10 +204,10 @@ public class GotoTableCompressorTest
     @Test
     public void testTooLarge ()
     {
+        compress (new short[Short.MAX_VALUE - 2], new short[0], new short[0], false, new short[]{ 1 });
         checkTooLarge (Short.MAX_VALUE - 1, 10, 5, "states 32768 > 32767");
-        checkTooLarge (10, Short.MAX_VALUE, 5, "table entries ");
-        // only the empty state at the end does not fit
-        checkTooLarge (10, Short.MAX_VALUE - 5, 5, "table entries ");
+        compress (new short[10], new short[0], new short[0], false, new short[Short.MAX_VALUE][1]);
+        checkTooLarge (10, 10, Short.MAX_VALUE + 1, "table entries 32768 > 32767");
     }
 
     /**

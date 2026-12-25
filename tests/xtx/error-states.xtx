@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xtx version="1">
+<xtx version="2">
 	<messages>
 		<error section="lexer" type="pattern" id="long" line="11">Error on line 11: pattern: x{500}{500}, the lexer has more than 65536 states, and this is the largest pattern in the last state.  Use simpler patterns, for example with smaller repeat counts.</error>
 	</messages>

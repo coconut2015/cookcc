@@ -65,7 +65,7 @@ shortened):
 .. code-block:: xml
 
    <?xml version="1.0" encoding="UTF-8"?>
-   <xtx version="1" generator="1.0.0">
+   <xtx version="2" generator="1.0.0">
        <messages>
            <warning section="lexer" type="incomplete-state">The following states do not have patterns that cover all character sets:
        [INITIAL]</warning>
@@ -105,8 +105,8 @@ General rules
   row. Values are separated by white space.
 * ``<messages>`` always comes first. A grammar with only a lexer has no
   ``<parser>``, and one with only a parser has no ``<lexer>``.
-* ``version`` is the version of the format, now 1. A reader should refuse a
-  file with a higher version. ``generator`` is the CookCC version.
+* ``version`` is the version of the format, now 2. A reader should refuse a
+  file with another version. ``generator`` is the CookCC version.
 
 Tokens
 ------
@@ -169,7 +169,8 @@ beginning of a line is ``begin + 1``. With ``backup``, the lexer keeps the last
 accepting state and returns to it when the DFA stops. The compressed lookup
 of state ``s`` and class ``c`` is ``check[c + base[s]] == s ? next[c +
 base[s]] : 0``; with ``default``, while the check fails, ``s`` becomes
-``default[s]`` and, past the last state, ``c`` becomes ``meta[c]``.
+``default[s]`` and, past the last state, ``c`` becomes ``meta[c]``, or 0
+without ``meta``.
 :doc:`../reference/table-formats` explains the formats.
 
 The parser
@@ -194,11 +195,20 @@ Attributes of ``<parser>``: ``table`` (``ecs`` or ``compressed``),
 * Arrays: ``ecs`` (the class of each token), ``reverse`` (the token of each
   class), ``rules`` (the length of each production), ``lhs`` (the class of
   each production's left-hand side); with ``ecs``, ``next``; with ``compressed``,
-  ``base``, ``next``, ``check``, and when needed ``default``, ``meta`` and
-  ``gotodefault``.
+  ``base``, ``next``, ``check``, ``gotodefault``, and when needed ``default``
+  and ``meta``.
 
 In ``next``, a positive number shifts to that state, a negative one reduces
 by that production, and 0 is a syntax error.
+
+With ``compressed``, the action for a token is looked up as in the lexer. After a
+reduction, the next state is the *goto* of state ``s``, the one below the
+symbols of the production, and the left-hand side: with ``n`` as the class of the
+left-hand side minus ``usedterminals``, and ``r`` as ``baseadd + n``, it is
+``check[base[r] + s] == r ? next[base[r] + s] : gotodefault[n]``. The array
+``gotodefault`` has the most frequent next state of each non-terminal, or 0
+if the parser never needs it. Use this only after a reduction: it also gives a
+state where there is no goto.
 
 Messages
 --------

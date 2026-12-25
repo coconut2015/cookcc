@@ -546,7 +546,7 @@ public class XtxTest
     }
 
     /**
-     * A reader rejects a newer XTX version, and arrays whose size or values
+     * A reader rejects another XTX version, and arrays whose size or values
      * do not match their attributes.
      */
     @Test
@@ -554,15 +554,18 @@ public class XtxTest
     {
         Assertions.assertThrows (IllegalArgumentException.class,
             () -> XtxReader.parse ("<xtx version=\"" + (XtxWriter.VERSION + 1) + "\"><messages/></xtx>"));
+        // the goto table of version 1 is another one
         Assertions.assertThrows (IllegalArgumentException.class,
-            () -> XtxReader.parse ("<other version=\"1\"/>"));
-        Element ok = XtxReader.parse ("<xtx version=\"1\"><p><array name=\"a\" size=\"3\" min=\"0\" max=\"5\">0 5 1</array></p></xtx>");
+            () -> XtxReader.parse ("<xtx version=\"" + (XtxWriter.VERSION - 1) + "\"><messages/></xtx>"));
+        Assertions.assertThrows (IllegalArgumentException.class,
+            () -> XtxReader.parse ("<other version=\"2\"/>"));
+        Element ok = XtxReader.parse ("<xtx version=\"" + XtxWriter.VERSION + "\"><p><array name=\"a\" size=\"3\" min=\"0\" max=\"5\">0 5 1</array></p></xtx>");
         Assertions.assertArrayEquals (new int[]{ 0, 5, 1 }, XtxReader.arrays (XtxReader.child (ok, "p")).get ("a"));
         String[] bad = { "size=\"2\" min=\"0\" max=\"5\">0 5 1", "size=\"3\" min=\"1\" max=\"5\">0 5 1",
                          "size=\"3\" min=\"0\" max=\"4\">0 5 1", "size=\"0\" min=\"0\" max=\"0\">" };
         for (String b : bad)
         {
-            Element root = XtxReader.parse ("<xtx version=\"1\"><p><array name=\"a\" " + b + "</array></p></xtx>");
+            Element root = XtxReader.parse ("<xtx version=\"" + XtxWriter.VERSION + "\"><p><array name=\"a\" " + b + "</array></p></xtx>");
             if (b.startsWith ("size=\"0\""))
             {
                 // an empty array is fine

@@ -335,6 +335,10 @@ Size limits
 - A parser with more than 32768 states, or a grammar with more than 32766 rules. With
   too many states, the tables were wrong; with too many rules, CookCC stopped with an
   internal error.
+- A ``compressed`` parser table with more than 32767 entries. Before, the numbers in
+  such a table overflowed. The tables are also stored in another way now, which makes
+  most of them smaller, but one that was just below the limit can be above it. Use the
+  ``ecs`` table instead; see :doc:`table-formats`.
 - Patterns that need more than a million NFA states together, such as
   ``a{1000}{1000}{1000}``. CookCC ran until it was out of memory. The lexer would
   have had too many states anyway.
@@ -410,6 +414,10 @@ Command line and builds
   in ``src`` start at the base directory of the project. See :doc:`../build/ant`.
 - ``-lang plain`` **writes different compressed lexer tables**, with an end-of-buffer
   state that ``-eob off`` leaves out. The ``ecs`` and ``full`` tables are the same. See :doc:`../output/plain`.
+- ``-lang plain`` **writes different compressed parser tables.** The states after a
+  reduction are stored by symbol instead of by state, and ``goto default`` has the
+  most frequent state of each non-terminal. A tool that reads these arrays needs
+  the new lookup, which is described for :doc:`XTX <../output/xtx>`.
 - **Maven:** the plugin has its own version. See :doc:`../build/maven`.
 - **Coverage tools skip the generated code**, because it has a ``@Generated``
   annotation now. ``-nogenerated`` leaves it out; see :ref:`java-code-coverage`.

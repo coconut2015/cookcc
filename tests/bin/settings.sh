@@ -220,15 +220,25 @@ function run ()
 	diff output $4 > /dev/null || testerror $2
 }
 
+# Adds an exit code to the output, on a line of its own.
+function record_exit ()
+{
+	test -z "$(tail -c 1 output)" || echo >> output
+	echo "exit=$1" >> output
+}
+
+# Like run, but for a class that may fail: the output includes the error
+# messages and, unless it is 0, the exit code.
 function run2 ()
 {
-	"$java" $(gen_coverage_opts "$2") -cp . $1 $3 > output 2>&1
+	"$java" $(gen_coverage_opts "$2") -cp . $1 $3 > output 2>&1 || record_exit $?
 	diff output $4 > /dev/null || testerror $2
 }
 
+# Like run2, for a class that needs cookcc-rt.
 function run3 ()
 {
-	"$java" $(gen_coverage_opts "$2") -cp ".:$COOKCC_RT" $1 $3 > output 2>&1
+	"$java" $(gen_coverage_opts "$2") -cp ".:$COOKCC_RT" $1 $3 > output 2>&1 || record_exit $?
 	diff output $4 > /dev/null || testerror $2
 }
 

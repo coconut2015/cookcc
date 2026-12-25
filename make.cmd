@@ -2,9 +2,13 @@
 rem
 rem Build script for CookCC.  Run "make.cmd help" for usage.
 rem
-setlocal EnableDelayedExpansion
-
+rem Delayed expansion would remove a "!" from the path of this script, so it is
+rem turned on only after the cd.  Without the right directory, stop: the commands
+rem below delete files.
+setlocal DisableDelayedExpansion
 cd /d "%~dp0"
+if errorlevel 1 exit /b 1
+setlocal EnableDelayedExpansion
 
 set "COMMAND=%~1"
 if "%COMMAND%"=="" goto help
@@ -102,8 +106,11 @@ rem Remove jars left over from earlier builds; mvn clean does not touch dist\.
 if not exist dist mkdir dist
 if exist dist\*.jar del /q dist\*.jar
 
-call mvn clean package javadoc:aggregate-jar!MVN_ARGS!
+rem mvn.cmd would get the delayed expansion too, and lose a "!" in the path.
+setlocal DisableDelayedExpansion
+call mvn clean package javadoc:aggregate-jar%MVN_ARGS%
 if errorlevel 1 exit /b 1
+endlocal
 
 rem The aggregated javadoc jar is named after the parent project
 rem (cookcc-parent-<version>-javadoc.jar); publish it as cookcc-<version>-javadoc.jar.

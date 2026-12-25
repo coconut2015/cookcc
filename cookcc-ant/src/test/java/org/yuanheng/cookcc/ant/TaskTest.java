@@ -16,22 +16,31 @@
 package org.yuanheng.cookcc.ant;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
+import org.apache.tools.ant.launch.Locator;
 import org.apache.tools.ant.types.Commandline;
 import org.apache.tools.ant.types.Path;
 import org.apache.tools.ant.types.Reference;
 import org.apache.tools.ant.util.JavaEnvUtils;
+import org.apache.tools.ant.util.LoaderUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -713,33 +722,56 @@ public class TaskTest
     //
 
     /**
-     * The task can only find the CookCC classpath when Ant loads it through an
-     * AntClassLoader, i.e. through &lt;taskdef classpath="..."&gt;.  Loaded any
-     * other way (here: the plain test classpath), it fails before running anything.
+     * Creates the task in a class loader that is not an AntClassLoader, as with
+     * ant -lib, and gets the class path it finds.
+     *
+     * @param   jar
+     *          the CookCC jar, or null if the class loader has no CookCC.
+     * @return  the class path.
+     */
+    private static String getPathWithAntLib (File jar) throws Exception
+    {
+        List<URL> urls = new ArrayList<URL> ();
+        urls.add (LoaderUtils.getClassSource (Project.class).toURI ().toURL ());
+        urls.add (LoaderUtils.getClassSource (Locator.class).toURI ().toURL ());
+        urls.add (LoaderUtils.getClassSource (Task.class).toURI ().toURL ());
+        if (jar != null)
+        {
+            urls.add (jar.toURI ().toURL ());
+        }
+        // no parent, which would find the classes of the test
+        try (URLClassLoader loader = new URLClassLoader (urls.toArray (new URL[urls.size ()]), null))
+        {
+            Class<?> taskClass = loader.loadClass (Task.class.getName ());
+            Assertions.assertSame (loader, taskClass.getClassLoader ());
+            Method method = taskClass.getDeclaredMethod ("getCookCCPath");
+            method.setAccessible (true);
+            return (String)method.invoke (taskClass.getDeclaredConstructor ().newInstance ());
+        }
+    }
+
+    /**
+     * With ant -lib, the task finds the jar that has CookCC.
      */
     @Test
-    public void testCookCCPathRequiresAntClassLoader ()
+    public void testCookCCPathWithAntLib () throws Exception
     {
-        final List<Commandline> executed = new ArrayList<Commandline> ();
-        Task task = new Task ()
+        File jar = new File (newFolder ("with space+plus"), "cookcc.jar");
+        try (ZipOutputStream out = new ZipOutputStream (new FileOutputStream (jar)))
         {
-            @Override
-            protected boolean executeCmd (Commandline cmd)
-            {
-                executed.add (cmd);
-                return false;
-            }
-        };
-        task.setSrc ("grammar.xcc");
-        try
-        {
-            task.execute ();
-            Assertions.fail ("expected the task to fail");
+            out.putNextEntry (new ZipEntry ("org/yuanheng/cookcc/Main.class"));
+            out.closeEntry ();
         }
-        catch (RuntimeException ex)
-        {
-            Assertions.assertEquals ("Unable to determine the runtime path of CookCC.", ex.getMessage ());
-        }
-        Assertions.assertTrue (executed.isEmpty ());
+        Assertions.assertEquals (jar.getCanonicalFile (), new File (getPathWithAntLib (jar)).getCanonicalFile ());
+    }
+
+    /**
+     * Without CookCC in its class loader, the task fails.
+     */
+    @Test
+    public void testCookCCPathNotFound ()
+    {
+        InvocationTargetException ex = Assertions.assertThrows (InvocationTargetException.class, () -> getPathWithAntLib (null));
+        Assertions.assertEquals ("Unable to determine the runtime path of CookCC.", ex.getCause ().getMessage ());
     }
 }

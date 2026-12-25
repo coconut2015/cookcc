@@ -14,6 +14,12 @@ Defining the task
                 classpath="${basedir}/tool/cookcc-0.4.3.jar"/>
    </target>
 
+The jar can also be given to Ant itself, with ``ant -lib tool/cookcc.jar``.
+Leave out the ``classpath`` attribute then.
+
+.. versionchanged:: 1.0
+   Before, the task stopped with an error when it was loaded with ``ant -lib``.
+
 XML and yacc grammars
 ---------------------
 

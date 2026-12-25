@@ -1,2 +1,3 @@
 syntax error: unexpected COMMENT
 Calculator: errors in input.
+exit=1

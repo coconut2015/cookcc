@@ -53,10 +53,9 @@ way each time.  A new parser reads each script.
   CUP is larger than that when they build the tree.  The last line of the results
   has the times of CUP without this limit (`-XX:-DontCompileHugeMethods`).  The
   other tools stay below it here.
-- `yyParse ()` of CookCC also has all of the actions, so a larger grammar can
-  exceed the limit.  With 80 more rules, this grammar does, and takes about 7
-  times as long to build the tree.  `function="true"` on the actions of an `.xcc`
-  grammar moves them out of `yyParse ()`.
+- CookCC divides the actions into several methods if there are too many for
+  `yyParse ()`, as in this grammar.  Thus, larger grammars do not exceed the
+  limit either: 80 more rules do not change the time to build the tree.
 - ANTLR does not build its own parse tree here, since the actions build one.  As
   usual, it keeps all tokens of the input, and its lexer counts lines and columns.
 - ANTLR and JavaCC choose between rules by looking ahead, and the LALR(1) tools

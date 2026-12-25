@@ -46,12 +46,15 @@ public class GeneratedNamesTest
         "captureList", "val", "ast", "i", "count", "length", "state", "token", "value"
     };
 
-    /** The fields of 0.4.3.  They keep their names, since actions of existing grammars may use them. */
+    /**
+     * The fields of 0.4.3.  They keep their names, since actions of existing
+     * grammars may use them.  Only the two parser stacks are gone.
+     */
     private static final List<String> OLD_FIELDS = list
     (
         "_yyArgStart", "_yyBOL", "_yyBaseState", "_yyBuffer", "_yyBufferEnd", "_yyBufferSize", "_yyInError",
         "_yyInputStack", "_yyIs", "_yyIsNextBOL", "_yyLength", "_yyLexerStack", "_yyLineNumber",
-        "_yyLookaheadStack", "_yyMatchStart", "_yyStateStack", "_yySymbolArray", "_yyTextStart", "_yyValue"
+        "_yyMatchStart", "_yySymbolArray", "_yyTextStart", "_yyValue"
     );
 
     /** A declaration of a local variable, or of one in a "for". */

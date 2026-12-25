@@ -153,7 +153,7 @@ Overriding a generated method, such as ``yyWrap ()``, is fine. The prefixes are:
 - ``s_yy``: static tables
 - ``YY``: nested classes
 
-Fields that were already in 0.4.3 keep their old prefix, ``_yy``, so that existing
+Most fields that were already in 0.4.3 keep their old prefix, ``_yy``, so that existing
 grammars still compile. Two of them are for the actions of ``.xcc`` files:
 
 - ``_yyValue``: the value of the current token. A lexer action sets it before it

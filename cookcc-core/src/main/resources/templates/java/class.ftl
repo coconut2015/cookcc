@@ -504,79 +504,103 @@ ${generated}
 <#if generated?has_content>
 	${generated}
 </#if>
-	private final static class YYParserState	// internal tracking tool
+<#if parser.recovery>
+	private final static class YYParserState	// a token that the error recovery works on
 	{
-		int token;			// the current token type
-		Object value;		// the current value associated with token
-		int state;			// the current scan state
+		int token;			// the token type
+		Object value;		// the value associated with the token
 		boolean reserved;	// a token of the input with a value that the parser uses itself
 <#if parser.captureList>
 		ArrayList<Object[]>	captureList;	// for storing captured terminals
 </#if>
 <#if positions>
-		// where the symbol starts and ends.  Both are the same object if the
-		// symbol is a rule that matched nothing.
+		// where the token starts and ends.  Both are the same object if the
+		// token is an error token that covers nothing.
 		YYPosition start;
 		YYPosition end;
 </#if>
 
-		YYParserState ()	// EOF token construction
-		{
-			this (0, null, 0);
-		}
 		YYParserState (int token, Object value)
-		{
-			this (token, value, 0);
-		}
-		YYParserState (int token, Object value, int state)
 		{
 			this.token = token;
 			this.value = value;
-			this.state = state;
 		}
 <#if positions>
 
-		// Makes the symbol, which starts and ends at the same place or before
-		// the other one, cover the text of the other one too.
-		void cover (YYParserState other, boolean before)
+		// Makes the error token, which starts and ends at the same place or
+		// before or after another symbol, cover the text of that symbol too.
+		void cover (YYPosition symbolStart, YYPosition symbolEnd, boolean before)
 		{
-			if (other.start == other.end)
+			if (symbolStart == symbolEnd)
 			{
 				return;
 			}
 			if (start == end)
 			{
-				start = other.start;
-				end = other.end;
+				start = symbolStart;
+				end = symbolEnd;
 			}
 			else if (before)
 			{
-				start = other.start;
+				start = symbolStart;
 			}
 			else
 			{
-				end = other.end;
+				end = symbolEnd;
 			}
 		}
 </#if>
 	}
 
+</#if>
 <#if parser.captureList>
 	// for storing integer objects (so we do not create too many objects)
 	private Integer[] _yySymbolArray;
 </#if>
-	// lookahead stack for the parser
-	private final ArrayList<YYParserState> _yyLookaheadStack = new ArrayList<YYParserState> (512);
-	// state stack for the parser
-	private final ArrayList<YYParserState> _yyStateStack = new ArrayList<YYParserState> (512);
+	// The stack of the parser.  Each entry has a state, a symbol, which is a token
+	// or the negative number of a rule, and a value.
+	private int[] m_yyStates = new int[128];
+	private int[] m_yySymbols = new int[128];
+	private Object[] m_yyValues = new Object[128];
+<#if parser.captureList>
+	// the captured terminals of each entry
+	@SuppressWarnings ("unchecked")
+	private ArrayList<Object[]>[] m_yyCaptures = (ArrayList<Object[]>[])new ArrayList<?>[128];
+</#if>
+<#if positions>
+	// where each entry starts and ends.  Both are the same object if the symbol
+	// is a rule that matched nothing.
+	private YYPosition[] m_yyStarts = new YYPosition[128];
+	private YYPosition[] m_yyEnds = new YYPosition[128];
+</#if>
+	// the last entry of the stack, or -1
+	private int m_yyTop = -1;
+
+	// the token that the parser has read, but not shifted, if m_yyHasToken is true
+	private boolean m_yyHasToken;
+	private int m_yyToken;
+	private char m_yyTokenGroup;	// the column of the token in the parser table
+	private Object m_yyTokenValue;
+<#if parser.captureList>
+	private ArrayList<Object[]> m_yyTokenCaptures;
+</#if>
+<#if positions>
+	private YYPosition m_yyTokenStart;
+	private YYPosition m_yyTokenEnd;
+</#if>
+<#if parser.recovery>
+	// The lookahead stack of the error recovery.  A token that is an error moves
+	// here, and the error token goes on top of it.
+	private final ArrayList<YYParserState> m_yyLookaheads = new ArrayList<YYParserState> ();
+</#if>
 
 <#if parser.recovery>
 	// flag that indicates error
 	private boolean _yyInError;
-	// the token that the last error token was shifted for, the smallest number of
-	// states when that was done, and the states it was done in since then
+	// the token that the last error token was shifted for, the smallest top of the
+	// stack when that was done, and the states it was done in since then
 	private YYParserState m_yyFailedToken;
-	private int m_yyFailedSize;
+	private int m_yyFailedTop;
 	private final ArrayList<Integer> m_yyFailedStates = new ArrayList<Integer> ();
 <#if parser.parseError>
 	// the last token that yyParseError () printed a message for
@@ -1782,8 +1806,31 @@ ${generated}
 	{
 <#if parser?has_content>
 		// reset parser state
-		_yyLookaheadStack.clear ();
-		_yyStateStack.clear ();
+		m_yyTop = -1;
+		m_yyHasToken = false;
+		m_yyTokenValue = null;
+		// let go of the values
+		for (int i = 0; i < m_yyValues.length; ++i)
+		{
+			m_yyValues[i] = null;
+<#if parser.captureList>
+			m_yyCaptures[i] = null;
+</#if>
+<#if positions>
+			m_yyStarts[i] = null;
+			m_yyEnds[i] = null;
+</#if>
+		}
+<#if parser.captureList>
+		m_yyTokenCaptures = null;
+</#if>
+<#if positions>
+		m_yyTokenStart = null;
+		m_yyTokenEnd = null;
+</#if>
+<#if parser.recovery>
+		m_yyLookaheads.clear ();
+</#if>
 		_yyArgStart = 0;
 		_yyValue = null;
 <#if parser.recovery>
@@ -2647,23 +2694,25 @@ ${generated}
 	/**
 	 * Get the debugging string that represent the current parsing stack.
 	 *
-	 * @param	states
-	 *			the current stack
 	 * @return	a string representation of the parsing stack.
 	 */
-	protected String getStateString (Collection<YYParserState> states)
+	protected String yyGetStateString ()
 	{
 		StringBuffer buffer = new StringBuffer ();
-		boolean first = true;
-		for (YYParserState state : states)
+		for (int i = 0; i <= m_yyTop; ++i)
 		{
-			if (!first)
+			if (i > 0)
+			{
 				buffer.append (" ");
-			if (state.token < 0)
-				buffer.append (state.token);
+			}
+			if (m_yySymbols[i] < 0)
+			{
+				buffer.append (m_yySymbols[i]);
+			}
 			else
-				buffer.append (getSymbolName (state.token));
-			first = false;
+			{
+				buffer.append (getSymbolName (m_yySymbols[i]));
+			}
 		}
 		return buffer.toString ();
 	}
@@ -2702,20 +2751,27 @@ ${generated}
 		char[] yyRule = YYParserTables.s_yyRule;
 		char[] yyLhs = YYParserTables.s_yyLhs;
 
-		ArrayList<YYParserState> yyLookaheadStack = _yyLookaheadStack;
-		ArrayList<YYParserState> yyStateStack = _yyStateStack;
+		int[] yyStates = m_yyStates;
+		int[] yySymbols = m_yySymbols;
+		Object[] yyValues = m_yyValues;
+		int yyTop = m_yyTop;
 
-		if (yyStateStack.size () == 0)
-<#if positions>
+		if (yyTop < 0)
 		{
-			YYParserState yyFirst = new YYParserState ();
-			yyFirst.start = yyNextStart ();
-			yyFirst.end = yyFirst.start;
-			yyStateStack.add (yyFirst);
-		}
-<#else>
-			yyStateStack.add (new YYParserState ());
+<#if positions>
+			m_yyStarts[0] = yyNextStart ();
+			m_yyEnds[0] = m_yyStarts[0];
 </#if>
+			// the start state, which has no value
+			yyTop = 0;
+			yyStates[0] = 0;
+			yySymbols[0] = 0;
+			yyValues[0] = null;
+<#if parser.captureList>
+			m_yyCaptures[0] = null;
+</#if>
+			m_yyTop = 0;
+		}
 
 		int yyToState;
 
@@ -2724,16 +2780,24 @@ ${generated}
 </#if>
 		for (;;)
 		{
-			YYParserState yyLookahead;
-
 			int yyFromState;
 			char yyCh;
 
 			//
-			// check if there are any lookahead tokens on stack
+			// check if there is a token that is not shifted yet
 			// if not, then call yyLex ()
 			//
-			if (yyLookaheadStack.size () == 0)
+			if (m_yyHasToken)
+			{
+				yyCh = m_yyTokenGroup;
+			}
+<#if parser.recovery>
+			else if (!m_yyLookaheads.isEmpty ())
+			{
+				yyCh = yyGetGroup (m_yyLookaheads.get (m_yyLookaheads.size () - 1));
+			}
+</#if>
+			else
 			{
 <#if lexer?has_content>
 				_yyValue = null;
@@ -2745,8 +2809,7 @@ ${generated}
 				// a token value that the grammar does not know is unhandled (2)
 				yyCh = (yyVal >= 0 && yyVal <= ${parser.maxTerminal}) ? yyEcs[yyVal] : 2;
 				// so is one that the parser uses itself, such as 1 for error
-				boolean yyReserved = yyVal > 0 && yyVal <= 4;
-				if (yyReserved)
+				if (yyVal > 0 && yyVal <= 4)
 				{
 					yyCh = 2;
 				}
@@ -2767,30 +2830,26 @@ ${generated}
 					continue;
 				}
 </#if>
-				yyLookahead = new YYParserState (yyVal, _yyValue);
-				yyLookahead.reserved = yyReserved;
+				m_yyToken = yyVal;
+				m_yyTokenGroup = yyCh;
+				m_yyTokenValue = _yyValue;
 <#if positions>
 				yyFindEnd ();
-				yyLookahead.start = m_yyStart.copy ();
-				yyLookahead.end = m_yyEnd.copy ();
+				m_yyTokenStart = m_yyStart.copy ();
+				m_yyTokenEnd = m_yyEnd.copy ();
 </#if>
 <#if parser.captureList>
-				yyLookahead.captureList = yyCaptureList;
+				m_yyTokenCaptures = yyCaptureList;
 				yyCaptureList = null;
 </#if>
-				yyLookaheadStack.add (yyLookahead);
-			}
-			else
-			{
-				yyLookahead = yyLookaheadStack.get (yyLookaheadStack.size () - 1);
-				yyCh = (yyLookahead.token >= 0 && yyLookahead.token <= ${parser.maxTerminal} && !yyLookahead.reserved) ? yyEcs[yyLookahead.token] : 2;
+				m_yyHasToken = true;
 			}
 
-			yyFromState = yyStateStack.get (yyStateStack.size () - 1).state;
+			yyFromState = yyStates[yyTop];
 <@cc_parserAction/>
 
 <#if debug>
-			debugParser (yyFromState, yyToState, yyToState < 0 ? YYParserTables.s_yyLhs[-yyToState] : 0, yyLookahead.token);
+			debugParser (yyFromState, yyToState, yyToState < 0 ? YYParserTables.s_yyLhs[-yyToState] : 0, <#if parser.recovery>m_yyHasToken ? m_yyToken : m_yyLookaheads.get (m_yyLookaheads.size () - 1).token<#else>m_yyToken</#if>);
 </#if>
 
 			//
@@ -2800,97 +2859,52 @@ ${generated}
 			if (yyToState > 0)
 			{
 <#if parser.recovery>
-				if (yyCh == 1 && yyLookaheadStack.size () > 1)
+				if (!m_yyHasToken && yyTakeLookahead (yyFromState))
 				{
-					YYParserState yyFailed = yyLookaheadStack.get (yyLookaheadStack.size () - 2);
-					if (yyFailed != m_yyFailedToken || yyStateStack.size () < m_yyFailedSize)
-					{
-						m_yyFailedToken = yyFailed;
-						m_yyFailedSize = yyStateStack.size ();
-						m_yyFailedStates.clear ();
-						m_yyFailedStates.add (yyFromState);
-					}
-					else if (!m_yyFailedStates.contains (yyFromState))
-					{
-						// another rule can go on with this token
-						m_yyFailedStates.add (yyFromState);
-					}
-					else
-					{
-						// The last recovery did not get past this token.  Skip
-						// it, or the parser would repeat the same steps forever.
-						if (yyFailed.token == 0)
-						{
-							return 1;
-						}
-<#if positions>
-						yyLookahead.cover (yyFailed, false);
-</#if>
-						yyLookaheadStack.remove (yyLookaheadStack.size () - 2);
-					}
+					return 1;
 				}
 </#if>
 				// shift
-				yyLookahead.state = yyToState;
-				yyStateStack.add (yyLookahead);
-				yyLookaheadStack.remove (yyLookaheadStack.size () - 1);
+				++yyTop;
+				if (yyTop == yyStates.length)
+				{
+					yyGrowStack ();
+					yyStates = m_yyStates;
+					yySymbols = m_yySymbols;
+					yyValues = m_yyValues;
+				}
+				yyStates[yyTop] = yyToState;
+				yySymbols[yyTop] = m_yyToken;
+				yyValues[yyTop] = m_yyTokenValue;
+<#if parser.captureList>
+				m_yyCaptures[yyTop] = m_yyTokenCaptures;
+</#if>
+<#if positions>
+				m_yyStarts[yyTop] = m_yyTokenStart;
+				m_yyEnds[yyTop] = m_yyTokenEnd;
+</#if>
+				m_yyTop = yyTop;
+				m_yyHasToken = false;
+				m_yyTokenValue = null;
+<#if parser.captureList>
+				m_yyTokenCaptures = null;
+</#if>
+<#if positions>
+				m_yyTokenStart = null;
+				m_yyTokenEnd = null;
+</#if>
 				continue;
 			}
 			else if (yyToState == 0)
 			{
 <#if parser.recovery>
 				// error
-				if (_yyInError)
+				if (yyRecover ())
 				{
-					// first check if the error is at the lookahead
-					if (yyCh == 1)
-					{
-						// so we need to reduce the stack until a state with reduceable
-						// action is found
-						if (_yyStateStack.size () > 1)
-<#if positions>
-							yyLookahead.cover (_yyStateStack.remove (_yyStateStack.size () - 1), true);
-<#else>
-							_yyStateStack.remove (_yyStateStack.size () - 1);
-</#if>
-						else
-							return 1;	// can't do much we exit the parser
-					}
-					else
-					{
-						// this means that we need to dump the lookahead.
-						if (yyCh == 0)		// can't do much with EOF;
-							return 1;
-<#if positions>
-						// the error token, if it is on top of the stack, covers it
-						if (yyStateStack.get (yyStateStack.size () - 1).token == 1)
-						{
-							yyStateStack.get (yyStateStack.size () - 1).cover (yyLookahead, false);
-						}
-</#if>
-						yyLookaheadStack.remove (yyLookaheadStack.size () - 1);
-					}
-					continue;
+					return 1;	// can't do much we exit the parser
 				}
-				else
-				{
-					if (yyParseError (yyLookahead.token))
-						return 1;
-	<#if debug>
-					System.err.println ("parser: inject error token as lookahead");
-	</#if>
-<#if positions>
-					YYParserState yyError = new YYParserState (1, _yyValue);
-					// it covers nothing yet
-					yyError.start = yyLookahead.start;
-					yyError.end = yyLookahead.start;
-					_yyLookaheadStack.add (yyError);
-<#else>
-					_yyLookaheadStack.add (new YYParserState (1, _yyValue));
-</#if>
-					_yyInError = true;
-					continue;
-				}
+				yyTop = m_yyTop;
+				continue;
 <#else>
 				return 1;
 </#if>
@@ -2905,11 +2919,11 @@ ${generated}
 			// now the reduce action
 			int yyRuleState = -yyToState;
 
-			_yyArgStart = yyStateStack.size () - yyRule[yyRuleState] - 1;
+			_yyArgStart = yyTop - yyRule[yyRuleState];
 			//
 			// find the state that said need this non-terminal
 			//
-			yyFromState = yyStateStack.get (_yyArgStart).state;
+			yyFromState = yyStates[_yyArgStart];
 
 			//
 			// find the state to goto after shifting the non-terminal
@@ -2964,14 +2978,39 @@ ${generated}
 </#if>
 			}
 
-			YYParserState yyReduced = new YYParserState (-yyRuleState, _yyValue, yyToState);
-<#if positions>
-			yyReduced.start = m_yyRuleStart;
-			yyReduced.end = m_yyRuleEnd;
+			// replace the symbols of the rule with the one on its left side
+			yyTop = _yyArgStart + 1;
+			if (yyTop == yyStates.length)
+			{
+				yyGrowStack ();
+				yyStates = m_yyStates;
+				yySymbols = m_yySymbols;
+				yyValues = m_yyValues;
+			}
+			// let go of the values that are not on the stack any more
+			for (; m_yyTop > yyTop; --m_yyTop)
+			{
+				yyValues[m_yyTop] = null;
+<#if parser.captureList>
+				m_yyCaptures[m_yyTop] = null;
 </#if>
+<#if positions>
+				m_yyStarts[m_yyTop] = null;
+				m_yyEnds[m_yyTop] = null;
+</#if>
+			}
+			yyStates[yyTop] = yyToState;
+			yySymbols[yyTop] = -yyRuleState;
+			yyValues[yyTop] = _yyValue;
+<#if parser.captureList>
+			m_yyCaptures[yyTop] = null;
+</#if>
+<#if positions>
+			m_yyStarts[yyTop] = m_yyRuleStart;
+			m_yyEnds[yyTop] = m_yyRuleEnd;
+</#if>
+			m_yyTop = yyTop;
 			_yyValue = null;
-			yyStateStack.subList (_yyArgStart + 1, yyStateStack.size ()).clear ();
-			yyStateStack.add (yyReduced);
 		}
 	}
 <#list actions.groups as g>
@@ -2999,20 +3038,190 @@ ${generated}
 	}
 </#list>
 
+	// Makes the stack of the parser larger.
+<#if parser.captureList>
+	@SuppressWarnings ("unchecked")
+</#if>
+	private void yyGrowStack ()
+	{
+		int size = m_yyStates.length;
+		int[] states = new int[size * 2];
+		int[] symbols = new int[size * 2];
+		Object[] values = new Object[size * 2];
+		System.arraycopy (m_yyStates, 0, states, 0, size);
+		System.arraycopy (m_yySymbols, 0, symbols, 0, size);
+		System.arraycopy (m_yyValues, 0, values, 0, size);
+<#if parser.captureList>
+		ArrayList<Object[]>[] captures = (ArrayList<Object[]>[])new ArrayList<?>[size * 2];
+		System.arraycopy (m_yyCaptures, 0, captures, 0, size);
+		m_yyCaptures = captures;
+</#if>
+<#if positions>
+		YYPosition[] starts = new YYPosition[size * 2];
+		YYPosition[] ends = new YYPosition[size * 2];
+		System.arraycopy (m_yyStarts, 0, starts, 0, size);
+		System.arraycopy (m_yyEnds, 0, ends, 0, size);
+		m_yyStarts = starts;
+		m_yyEnds = ends;
+</#if>
+		m_yyStates = states;
+		m_yySymbols = symbols;
+		m_yyValues = values;
+	}
+
+	// Gets the entry of the stack for a symbol of the rule, starting from 1.
+	private int yyGetIndex (int arg)
+	{
+		int index = _yyArgStart + arg;
+		if (index > m_yyTop)
+		{
+			throw new IndexOutOfBoundsException ("symbol " + arg + " of a rule with " + (m_yyTop - _yyArgStart));
+		}
+		return index;
+	}
+
+<#if parser.recovery>
+	// Gets the column of a token in the parser table.  An action can change the
+	// token, so it is not stored.
+	private static char yyGetGroup (YYParserState lookahead)
+	{
+		int token = lookahead.token;
+		return token >= 0 && token <= ${parser.maxTerminal} && !lookahead.reserved ? YYParserTables.s_yyEcs[token] : 2;
+	}
+
+	// Handles a syntax error, or goes on with the recovery from the last one.
+	// Returns true if the parser has to stop.
+	private boolean yyRecover () throws IOException
+	{
+		YYParserState lookahead = yyPeekLookahead ();
+		if (!_yyInError)
+		{
+			if (yyParseError (lookahead.token))
+			{
+				return true;
+			}
+	<#if debug>
+			System.err.println ("parser: inject error token as lookahead");
+	</#if>
+			YYParserState error = new YYParserState (1, _yyValue);
+<#if positions>
+			// it covers nothing yet
+			error.start = lookahead.start;
+			error.end = lookahead.start;
+</#if>
+			m_yyLookaheads.add (error);
+			_yyInError = true;
+			return false;
+		}
+
+		char group = yyGetGroup (lookahead);
+		// first check if the error is at the lookahead
+		if (group == 1)
+		{
+			// so we need to reduce the stack until a state with reduceable
+			// action is found
+			if (m_yyTop == 0)
+			{
+				return true;
+			}
+<#if positions>
+			lookahead.cover (m_yyStarts[m_yyTop], m_yyEnds[m_yyTop], true);
+</#if>
+			m_yyValues[m_yyTop] = null;
+<#if parser.captureList>
+			m_yyCaptures[m_yyTop] = null;
+</#if>
+<#if positions>
+			m_yyStarts[m_yyTop] = null;
+			m_yyEnds[m_yyTop] = null;
+</#if>
+			--m_yyTop;
+			return false;
+		}
+
+		// this means that we need to dump the lookahead.
+		if (group == 0)		// can't do much with EOF;
+		{
+			return true;
+		}
+<#if positions>
+		// the error token, if it is on top of the stack, covers it
+		if (m_yySymbols[m_yyTop] == 1)
+		{
+			if (m_yyStarts[m_yyTop] == m_yyEnds[m_yyTop])
+			{
+				m_yyStarts[m_yyTop] = lookahead.start;
+			}
+			m_yyEnds[m_yyTop] = lookahead.end;
+		}
+</#if>
+		// not with yyPopLookahead (), which is for actions and can be overridden
+		m_yyLookaheads.remove (m_yyLookaheads.size () - 1);
+		return false;
+	}
+
+	// Takes the token to be shifted from the lookahead stack.  Returns true if the
+	// parser has to stop.
+	private boolean yyTakeLookahead (int state)
+	{
+		int last = m_yyLookaheads.size () - 1;
+		YYParserState lookahead = m_yyLookaheads.get (last);
+		if (last > 0 && yyGetGroup (lookahead) == 1)
+		{
+			YYParserState failed = m_yyLookaheads.get (last - 1);
+			if (failed != m_yyFailedToken || m_yyTop < m_yyFailedTop)
+			{
+				m_yyFailedToken = failed;
+				m_yyFailedTop = m_yyTop;
+				m_yyFailedStates.clear ();
+				m_yyFailedStates.add (state);
+			}
+			else if (!m_yyFailedStates.contains (state))
+			{
+				// another rule can go on with this token
+				m_yyFailedStates.add (state);
+			}
+			else
+			{
+				// The last recovery did not get past this token.  Skip
+				// it, or the parser would repeat the same steps forever.
+				if (failed.token == 0)
+				{
+					return true;
+				}
+<#if positions>
+				lookahead.cover (failed.start, failed.end, false);
+</#if>
+				m_yyLookaheads.remove (--last);
+			}
+		}
+		m_yyLookaheads.remove (last);
+		m_yyToken = lookahead.token;
+		m_yyTokenValue = lookahead.value;
+<#if parser.captureList>
+		m_yyTokenCaptures = lookahead.captureList;
+</#if>
+<#if positions>
+		m_yyTokenStart = lookahead.start;
+		m_yyTokenEnd = lookahead.end;
+</#if>
+		return false;
+	}
+
+</#if>
 <#if positions>
 	// Finds where the rule being reduced starts and ends.  The start is that of
 	// the first symbol that is not empty.  If there is none, the rule is the
 	// empty spot after the symbol before it.
 	private void yyFindRule ()
 	{
-		m_yyRuleEnd = _yyStateStack.get (_yyStateStack.size () - 1).end;
+		m_yyRuleEnd = m_yyEnds[m_yyTop];
 		m_yyRuleStart = m_yyRuleEnd;
-		for (int i = _yyArgStart + 1; i < _yyStateStack.size (); ++i)
+		for (int i = _yyArgStart + 1; i <= m_yyTop; ++i)
 		{
-			YYParserState symbol = _yyStateStack.get (i);
-			if (symbol.start != symbol.end)
+			if (m_yyStarts[i] != m_yyEnds[i])
 			{
-				m_yyRuleStart = symbol.start;
+				m_yyRuleStart = m_yyStarts[i];
 				break;
 			}
 		}
@@ -3020,12 +3229,12 @@ ${generated}
 
 	private YYPosition yyGetStart (int arg)
 	{
-		return arg == 0 ? m_yyRuleStart : _yyStateStack.get (_yyArgStart + arg).start;
+		return arg == 0 ? m_yyRuleStart : m_yyStarts[yyGetIndex (arg)];
 	}
 
 	private YYPosition yyGetEnd (int arg)
 	{
-		return arg == 0 ? m_yyRuleEnd : _yyStateStack.get (_yyArgStart + arg).end;
+		return arg == 0 ? m_yyRuleEnd : m_yyEnds[yyGetIndex (arg)];
 	}
 
 	/**
@@ -3126,7 +3335,25 @@ ${generated}
 	 */
 	protected YYParserState yyPeekLookahead ()
 	{
-		return _yyLookaheadStack.get (_yyLookaheadStack.size () - 1);
+		if (m_yyHasToken)
+		{
+			YYParserState lookahead = new YYParserState (m_yyToken, m_yyTokenValue);
+			lookahead.reserved = m_yyToken > 0 && m_yyToken <= 4;
+			m_yyTokenValue = null;
+<#if parser.captureList>
+			lookahead.captureList = m_yyTokenCaptures;
+			m_yyTokenCaptures = null;
+</#if>
+<#if positions>
+			lookahead.start = m_yyTokenStart;
+			lookahead.end = m_yyTokenEnd;
+			m_yyTokenStart = null;
+			m_yyTokenEnd = null;
+</#if>
+			m_yyLookaheads.add (lookahead);
+			m_yyHasToken = false;
+		}
+		return m_yyLookaheads.get (m_yyLookaheads.size () - 1);
 	}
 
 	/**
@@ -3135,7 +3362,22 @@ ${generated}
 	 */
 	protected void yyPopLookahead ()
 	{
-		_yyLookaheadStack.remove (_yyLookaheadStack.size () - 1);
+		if (m_yyHasToken)
+		{
+			m_yyHasToken = false;
+			m_yyTokenValue = null;
+<#if parser.captureList>
+			m_yyTokenCaptures = null;
+</#if>
+<#if positions>
+			m_yyTokenStart = null;
+			m_yyTokenEnd = null;
+</#if>
+		}
+		else
+		{
+			m_yyLookaheads.remove (m_yyLookaheads.size () - 1);
+		}
 	}
 
 	/**
@@ -3179,10 +3421,9 @@ ${generated}
 		char[] yyRule = YYParserTables.s_yyRule;
 		char[] yyLhs = YYParserTables.s_yyLhs;
 
-		int top = _yyStateStack.size () - 1;
+		int top = m_yyTop;
 		int[] states = new int[top + 16];
-		for (int i = 0; i <= top; ++i)
-			states[i] = _yyStateStack.get (i).state;
+		System.arraycopy (m_yyStates, 0, states, 0, top + 1);
 
 		// the limit is for ambiguous grammars that can reduce forever
 		for (int steps = top + 10000; steps > 0; --steps)
@@ -3229,7 +3470,7 @@ ${generated}
 	{
 		int[] tokens = new int[${parser.maxTerminal} + 1];
 		int count = 0;
-		if (_yyStateStack.size () > 0)
+		if (m_yyTop >= 0)
 		{
 			for (int i = 0; i <= ${parser.maxTerminal}; ++i)
 			{
@@ -3265,7 +3506,7 @@ ${generated}
 	{
 <#if positions>
 		StringBuffer buffer = new StringBuffer ();
-		YYPosition position = _yyLookaheadStack.isEmpty () ? m_yyStart : yyPeekLookahead ().start;
+		YYPosition position = !m_yyHasToken && m_yyLookaheads.isEmpty () ? m_yyStart : yyPeekLookahead ().start;
 		if (position.name != null)
 			buffer.append (position.name).append (": ");
 		buffer.append ("line ").append (position.line).append (", column ").append (position.column);
@@ -3374,7 +3615,7 @@ ${generated}
 	 */
 	protected Object yyGetValue (int arg)
 	{
-		return _yyStateStack.get (_yyArgStart + arg).value;
+		return m_yyValues[yyGetIndex (arg)];
 	}
 
 	/**
@@ -3401,7 +3642,7 @@ ${generated}
 	protected Collection<Object[]> getCapturedTerminals (int arg)
 	{
 <#if parser.captureList>
-		return _yyStateStack.get (_yyArgStart + arg).captureList;
+		return m_yyCaptures[yyGetIndex (arg)];
 <#else>
 		return null;
 </#if>

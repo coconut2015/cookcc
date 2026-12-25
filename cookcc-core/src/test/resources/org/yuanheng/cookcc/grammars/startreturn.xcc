@@ -1,0 +1,30 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<!-- The action of the start rule returns, so the parser does not read any further. -->
+<cookcc>
+	<tokens>A B</tokens>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>return A;</action>
+		</rule>
+		<rule>
+			<pattern>b</pattern>
+			<action>return B;</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<grammar rule="program">
+			<rhs>list</rhs>
+			<action>return 7;</action>
+		</grammar>
+		<grammar rule="list">
+			<rhs>A</rhs>
+			<rhs>list A</rhs>
+		</grammar>
+	</parser>
+</cookcc>

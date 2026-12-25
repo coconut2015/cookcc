@@ -127,6 +127,12 @@ Actions
   longer compiles. ``return`` still ends the parse. If such an action moves too, since
   ``yyParse ()`` is still too large, cast a ``char``, ``short`` or ``byte`` value to
   ``int``. See :ref:`java-large-parsers`.
+- **The parser keeps its stack in arrays**, which makes it faster. The private fields
+  ``_yyStateStack`` and ``_yyLookaheadStack`` are gone, so an action that uses one no
+  longer compiles. They were never documented. Use ``yyGetStateString ()`` for
+  ``getStateString (_yyStateStack)``, ``yyGetValue (n)`` for a value of the rule, and
+  ``yyPeekLookahead ()`` and ``yyPopLookahead ()`` for the next token. A parser with
+  ``recovery="false"`` does not have the last two.
 - ``^`` still matches after ``yyLess (0)`` at the beginning of a line. Before, this
   depended on what was in the buffer.
 - ``^`` also matches at the beginning of a line if reading the input threw an
@@ -241,7 +247,8 @@ Syntax errors at run time
   the ``error`` token, but then not shift it, it also called ``yyParseError (1)``, where
   1 is the ``error`` token. Now ``yyParseError`` is called only for tokens of the input.
 - **Parsers made with** ``-defaultreduce`` **no longer accept input that is not
-  complete**, such as ``n+`` in a calculator.
+  complete**, such as ``n+`` in a calculator. They also no longer accept wrong text
+  after the input if the action of the start rule has a ``return``.
 
 Errors in grammars
 ------------------

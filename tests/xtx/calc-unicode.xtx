@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xtx PUBLIC "-//CookCC//XTX 1" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/xtx.dtd">
-<xtx version="2">
+<xtx version="1">
 	<messages/>
 	<token name="VARIABLE" value="256"/>
 	<token name="INTEGER" value="257"/>

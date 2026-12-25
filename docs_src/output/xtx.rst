@@ -65,7 +65,7 @@ shortened):
 .. code-block:: xml
 
    <?xml version="1.0" encoding="UTF-8"?>
-   <xtx version="2" generator="1.0.0">
+   <xtx version="1" generator="1.0.0">
        <messages>
            <warning section="lexer" type="incomplete-state">The following states do not have patterns that cover all character sets:
        [INITIAL]</warning>
@@ -105,8 +105,8 @@ General rules
   row. Values are separated by white space.
 * ``<messages>`` always comes first. A grammar with only a lexer has no
   ``<parser>``, and one with only a parser has no ``<lexer>``.
-* ``version`` is the version of the format, now 2. A reader should refuse a
-  file with another version. ``generator`` is the CookCC version.
+* ``version`` is the version of the format, now 1. A reader should refuse a
+  file with a higher version. ``generator`` is the CookCC version.
 
 Tokens
 ------

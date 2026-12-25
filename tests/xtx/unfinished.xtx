@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xtx version="2">
+<xtx version="1">
 	<messages>
 		<warning section="parser" type="unfinished-rule" id="x" line="12">x can never be finished: each of its rules needs x  (line 12)</warning>
 	</messages>

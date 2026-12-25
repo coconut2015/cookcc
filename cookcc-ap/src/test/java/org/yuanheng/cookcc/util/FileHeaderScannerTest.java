@@ -66,6 +66,32 @@ public class FileHeaderScannerTest
     }
 
     /**
+     * Spaces and tabs at the start of a line do not end the header, only code does.
+     */
+    @Test
+    public void testSpacesAtLineStart () throws IOException
+    {
+        check (" one\n", "  \n// one\nclass A {}\n");
+        check (" one", "\t\n \t \n/* one */\nclass A {}\n");
+        check (" one\n two\n", "// one\n  \n// two\nclass A {}\n");
+        check (" one", "  /* one */\nclass A {}\n");
+        check (" one\n two\n", "\t// one\n  // two\n  class A {}\n");
+        check (" one\n", "  \r\n  // one\r\nclass A {}\r\n");
+    }
+
+    @Test
+    public void testCodeAfterSpaces () throws IOException
+    {
+        check ("", "  package a;\n// later\n");
+        check ("", "  \n\tpackage a;\n// later\n");
+        check ("", " / // later\n");
+        check ("", " * // later\n");
+        check (" one\n", "// one\n  @A /* later */\n");
+        check ("", "  ");
+        check ("", " \n ");
+    }
+
+    /**
      * A source with \r\n or \r at the end of its lines has the same comments.
      */
     @Test

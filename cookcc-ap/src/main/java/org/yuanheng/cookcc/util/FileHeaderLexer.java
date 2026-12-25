@@ -37,7 +37,7 @@ abstract class FileHeaderLexer
 	//
 	////////////////////////////////////////////////////////////////////////
 	protected final static int INITIAL = 0;
-	protected final static int BLOCKCOMMENT = 20;
+	protected final static int BLOCKCOMMENT = 15;
 
 	// an internal class for lazy initiation
 	@org.yuanheng.cookcc.Generated
@@ -63,7 +63,7 @@ abstract class FileHeaderLexer
 		}
 
 		// each row is 9 wide: the accept value, then the transitions
-		private final static char[] s_yyNext = premul (("\000\002\003\004\002\005\006\007\010\000\011\012\004\011\013\014\007\010\007\000\000\000\000\000\000\000\000\001\000\003\000\000\000\000\000\000\002\000\000\004\000\000\000\000\000\007\000\000\000\015\016\000\000\000\012\000\000\000\000\000\000\002\000\012\000\000\000\000\000\000\000\000\010\000\000\000\000\000\000\000\000\006\000\000\000\000\000\000\000\000\001\011\012\011\011\011\017\000\000\006\000\000\000\015\016\000\000\000\012\000\000\000\000\000\000\011\000\005\000\000\000\020\000\000\000\000\000\016\016\021\016\016\022\000\000\000\000\000\000\000\000\000\011\000\005\000\000\000\020\023\000\000\000\003\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\016\000\004\000\000\000\000\000\000\000\000\000\026\027\026\030\031\032\033\034\000\026\035\026\036\031\032\033\034\017\026\000\026\000\000\037\000\000\016\000\027\000\040\000\000\000\000\020\000\000\000\040\041\000\000\000\020\000\000\000\000\000\000\000\000\012\000\000\000\000\000\000\026\000\012\000\000\000\000\000\000\000\000\021\000\000\000\000\000\000\000\000\016\000\035\000\036\000\000\000\000\014\000\000\000\040\041\000\000\000\000\000\000\000\000\000\000\026\000\000\000\000\000\040\041\000\000\000\015\000\000\000\000\000\000\000\000").toCharArray ());
+		private final static char[] s_yyNext = premul (("\000\002\003\004\002\005\006\007\010\000\002\003\004\002\005\006\007\010\006\000\000\000\000\000\000\000\000\001\000\003\000\000\000\000\000\000\002\000\000\004\000\000\000\000\000\006\000\000\000\011\012\000\000\000\011\000\000\000\000\000\000\002\000\011\000\000\000\000\000\000\000\000\007\000\000\000\000\000\000\000\000\005\000\000\000\013\000\000\000\000\000\012\012\014\012\012\015\000\000\005\000\000\000\013\016\000\000\000\003\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\012\000\004\000\000\000\000\000\000\000\000\000\021\022\021\023\024\025\026\027\000\021\030\021\031\024\025\026\027\016\021\000\021\000\000\032\000\000\015\000\022\000\033\000\000\000\000\017\000\000\000\033\034\000\000\000\017\000\000\000\000\000\000\000\000\011\000\000\000\000\000\000\021\000\011\000\000\000\000\000\000\000\000\020\000\000\000\000\000\000\000\000\015\000\030\000\031\000\000\000\000\013\000\000\000\033\034\000\000\000\000\000\000\000\000\000\000\021\000\000\000\000\000\033\034\000\000\000\014\000\000\000\000\000\000\000\000").toCharArray ());
 
 		// multiply the states in the table by the row width, so that each state
 		// is stored as its row offset
@@ -673,92 +673,86 @@ abstract class FileHeaderLexer
 				{
 					m_this.ignoreWhiteSpace ();
 				}
-				case 19: break;
+				case 18: break;
 				case 2:	// \n+
 				{
 					yyCheckNewLine ();
 					m_this.ignoreWhiteSpace ();
 				}
-				case 20: break;
+				case 19: break;
 				case 3:	// [/][/].*\n
 				{
 					yyCheckNewLine ();
 					m_this.scanLineComment ();
 				}
-				case 21: break;
+				case 20: break;
 				case 4:	// [/][*][*]+[/]
 				{
 					m_this.ignoreEmptyComment ();
 				}
-				case 22: break;
+				case 21: break;
 				case 5:	// [/][*]+
 				{
 					m_this.startBlockComment ();
 				}
-				case 23: break;
-				case 12:	// ^{ws}*[*]
+				case 22: break;
+				case 11:	// ^{ws}*[*]
 				{
 					m_this.ignoreLeadingStar ();
 				}
-				case 30: break;
-				case 13:	// {ws}*[*]+[/]
+				case 28: break;
+				case 12:	// {ws}*[*]+[/]
 				{
 					m_this.endBlockComment ();
 				}
+				case 29: break;
+				case 13:	// {ws}+
+				{
+					m_this.scanBlockComment ();
+				}
+				case 30: break;
+				case 14:	// [^ \t*/]+
+				{
+					yyCheckNewLine ();
+					m_this.scanBlockComment ();
+				}
 				case 31: break;
-				case 14:	// {ws}+
+				case 15:	// .
 				{
 					m_this.scanBlockComment ();
 				}
 				case 32: break;
-				case 15:	// [^ \t*/]+
+				case 6:	// .
 				{
-					yyCheckNewLine ();
-					m_this.scanBlockComment ();
+					return m_this.doneScanning ();
 				}
-				case 33: break;
-				case 16:	// .
+				case 23: break;
+				case 7:	// <<EOF>>
 				{
-					m_this.scanBlockComment ();
-				}
-				case 34: break;
-				case 6:	// ^{ws}*[^ \t]
-				{
-					yyCheckNewLine ();
 					return m_this.doneScanning ();
 				}
 				case 24: break;
-				case 7:	// .
+				case 16:	// <<EOF>>
 				{
 					return m_this.doneScanning ();
 				}
-				case 25: break;
-				case 8:	// <<EOF>>
-				{
-					return m_this.doneScanning ();
-				}
-				case 26: break;
-				case 17:	// <<EOF>>
-				{
-					return m_this.doneScanning ();
-				}
-				case 35: break;
-				case 9:	// .|\n
+				case 33: break;
+				case 8:	// .|\n
 				{
 					yyCheckNewLine ();
 					echo ();			// default character action
 				}
-				case 27: break;
-				case 10:	// [\ud800-\udfff]
+				case 25: break;
+				case 9:	// [\ud800-\udfff]
 				{
 					echo ();			// default character action
 				}
-				case 28: break;
-				case 11:	// <<EOF>>
+				case 26: break;
+				case 10:	// <<EOF>>
 				{
 					return 0;			// default EOF action
 				}
-				case 29: break;
+				case 27: break;
 				default:
 					throw new IOException ("Internal error in FileHeaderLexer lexer.");
 			}
@@ -852,15 +846,15 @@ abstract class FileHeaderLexer
  * unicode = true
  * bol = true
  * backup = true
- * cases = 17
+ * cases = 16
  * table = ecs
  * ecs = 8
- * states = 34
+ * states = 29
  * max symbol value = 65536
  *
  * memory usage:
- * full table = 2228258
- * ecs table = 65809
+ * full table = 1900573
+ * ecs table = 65769
  *
  */
 }

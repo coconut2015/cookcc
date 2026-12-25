@@ -80,7 +80,6 @@ public class FileHeaderScanner extends FileHeaderLexer
 	}
 
 	@Lexs (patterns = {
-		@Lex (pattern = "^{ws}*[^ \\t]"),
 		@Lex (pattern = "."),
 		@Lex (pattern = "<<EOF>>"),
 		@Lex(pattern = "<<EOF>>", state = "BLOCKCOMMENT")

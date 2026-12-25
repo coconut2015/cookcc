@@ -426,6 +426,9 @@ Command line and builds
   files with Windows line ends too. Before, a file that started with an empty line lost
   them, and so did every comment after a block comment. The lines of the comment now
   end like the others in the generated file.
+- Those comments are also copied if a line before them has only spaces, or if they are
+  indented. Before, the first such line ended the search, so the comments from there on
+  were lost. Generate the class again to get them.
 - The size of a ``compressed`` lexer table in the comment of the generated class and in
   ``-lang plain`` now includes the ``base`` array.
 - **Maven:** the plugin has its own version. See :doc:`../build/maven`.

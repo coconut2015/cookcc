@@ -13,7 +13,7 @@ Running the processor
 
    javac -proc:only -implicit:none \
          -processor org.yuanheng.cookcc.input.ap.CookCCProcessor \
-         -cp cookcc-0.4.3.jar:src -Ad=src src/org/example/Calculator.java
+         -cp cookcc-1.0.0.jar:src -Ad=src src/org/example/Calculator.java
 
 - ``-proc:only`` runs the annotation processors without compiling. Compile
   your code in a separate, normal ``javac`` run afterwards.
@@ -28,7 +28,7 @@ Running the processor
 - Several grammar files can be processed in one run.
 
 On Windows, separate class path entries with ``;`` instead of ``:``, and put the
-class path in quotes, as in ``-cp "cookcc-0.4.3.jar;src"``. Without them, PowerShell
+class path in quotes, as in ``-cp "cookcc-1.0.0.jar;src"``. Without them, PowerShell
 takes the ``;`` as the end of the command.
 
 Passing CookCC options

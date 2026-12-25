@@ -33,20 +33,20 @@ Maven, add it as a dependency and run it with the :doc:`Maven plugin
    <dependency>
        <groupId>org.yuanheng.cookcc</groupId>
        <artifactId>cookcc</artifactId>
-       <version>0.4.3</version>
+       <version>1.0.0</version>
        <scope>compile</scope>
    </dependency>
 
 Manual download
 ~~~~~~~~~~~~~~~~~~
 
-Download ``cookcc-0.4.3.jar`` from `Maven Central
-<https://repo1.maven.org/maven2/org/yuanheng/cookcc/cookcc/0.4.3/>`__ and
+Download ``cookcc-1.0.0.jar`` from `Maven Central
+<https://repo1.maven.org/maven2/org/yuanheng/cookcc/cookcc/1.0.0/>`__ and
 check that it runs:
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -help
+   java -jar cookcc-1.0.0.jar -help
 
 Building from source
 ~~~~~~~~~~~~~~~~~~~~
@@ -70,15 +70,21 @@ need it on the run-time class path.
 The ``cookcc`` jar has these classes too. If ``cookcc`` is a dependency with the
 scope ``compile``, as above, there is nothing to add.
 
-To run a parser without the ``cookcc`` jar, download ``cookcc-rt-0.4.0.jar`` from
-`Maven Central
-<https://repo1.maven.org/maven2/org/yuanheng/cookcc/cookcc-rt/0.4.0/>`__ and add it
-to the class path. Do not declare version 0.4.0 as a Maven dependency: it names a
-parent that was never published, so Maven stops with ``Could not find artifact
-org.yuanheng.cookcc:cookcc-parent:pom:0.4.0``.
+To run a parser without the ``cookcc`` jar, change the scope of ``cookcc`` to
+``provided``, and add ``cookcc-rt`` with the same version:
 
-0.4.0 is the latest release of ``cookcc-rt``. With a CookCC that you built from
-source, use the ``cookcc-rt`` jar from the same build.
+.. code-block:: xml
+
+   <dependency>
+       <groupId>org.yuanheng.cookcc</groupId>
+       <artifactId>cookcc-rt</artifactId>
+       <version>1.0.0</version>
+   </dependency>
+
+Without Maven, download ``cookcc-rt-1.0.0.jar`` from `Maven Central
+<https://repo1.maven.org/maven2/org/yuanheng/cookcc/cookcc-rt/1.0.0/>`__ and add it
+to the class path. Maven cannot use the older version 0.4.0 as a dependency, since its
+parent was never published.
 
 Next steps
 ----------

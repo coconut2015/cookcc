@@ -26,11 +26,11 @@ project = 'CookCC'
 copyright = '2008-2026, Heng Yuan'
 author = 'Heng Yuan'
 
-# The released version that the examples refer to.  The documentation workflow
+# The version that the examples refer to.  The documentation workflow
 # sets COOKCC_DOCS_RELEASE to label the development build (for example
 # "1.0.0-SNAPSHOT"), and COOKCC_DOCS_GIT_REF to the branch or tag it was built
 # from, for the "Edit on GitHub" links.
-version = '0.4.3'
+version = '1.0.0'
 release = os.environ.get('COOKCC_DOCS_RELEASE') or version
 
 # -- General configuration ---------------------------------------------------

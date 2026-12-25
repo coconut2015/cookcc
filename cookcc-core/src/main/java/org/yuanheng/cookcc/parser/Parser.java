@@ -1199,6 +1199,7 @@ public class Parser implements SymbolLibrary
         verboseSection ("DFA states: " + _DFAStates.size ());
         boolean defaultReduce = getDefaultReduce ();
         verbose ("default reduce = " + defaultReduce);
+        int startSymbol = m_productionMap.get (m_nonTerminals.get (START))[0].getProduction ()[0];
 
         for (int i = 0; i < _DFAStates.size (); ++i)
         {
@@ -1210,9 +1211,12 @@ public class Parser implements SymbolLibrary
 
             // force default reduce on any productions with error tokens
             Production defaultReduceState = hasDefaultReduce (_DFAStates.get (i));
-            // The start rule only accepts the end of the input.
+            // The start rule only accepts the end of the input.  The action of a
+            // rule for the start symbol can return, and nothing would check the
+            // next token after that.
             if (defaultReduceState != null && defaultReduceState.getId () != 1 &&
-                (defaultReduce || defaultReduceState.isErrorCorrecting ()))
+                ((defaultReduce && defaultReduceState.getSymbol () != startSymbol) ||
+                 defaultReduceState.isErrorCorrecting ()))
             {
                 short id = (short)-defaultReduceState.getId ();
                 for (int j = 0; j < column.length; ++j)
@@ -1547,20 +1551,6 @@ public class Parser implements SymbolLibrary
     public ArrayList<Production> getRules ()
     {
         return m_productions;
-    }
-
-    public short[] getDefaultReduces ()
-    {
-        if (!getDefaultReduce ())
-            return null;
-        short[] reduceStates = new short[_DFAStates.size ()];
-        for (int i = 0; i < _DFAStates.size (); ++i)
-        {
-            Production reduceState = hasDefaultReduce (_DFAStates.get (i));
-            if (reduceState != null)
-                reduceStates[i] = reduceState.getId ();
-        }
-        return reduceStates;
     }
 
     public int getCaseCount ()

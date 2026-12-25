@@ -64,4 +64,24 @@ public class FileHeaderScannerTest
         check ("", "package a;\n// later\n");
         check (" not closed", "/* not closed");
     }
+
+    /**
+     * A source with \r\n or \r at the end of its lines has the same comments.
+     */
+    @Test
+    public void testLineEnds () throws IOException
+    {
+        String[] sources = { "\n// one\nclass A {}\n", "\n\n/* one */\n/* two */\nclass A {}\n",
+                             "/*\n * one\n *   two\n */\n// three\n\n/** four */\npackage a;\n",
+                             "// one\n\n// two\n/x", "package a;\n// later\n", "\n", "" };
+        String[] expected = { " one\n", " one two", "\n one\n   two\n three\n four", " one\n two\n", "", "", "" };
+        for (int i = 0; i < sources.length; ++i)
+        {
+            check (expected[i], sources[i]);
+            check (expected[i], sources[i].replace ("\n", "\r\n"));
+            check (expected[i], sources[i].replace ("\n", "\r"));
+        }
+        // \r\n is one line end, not two
+        check (" a\n\n b", "/* a\r\n\r\n b*/");
+    }
 }

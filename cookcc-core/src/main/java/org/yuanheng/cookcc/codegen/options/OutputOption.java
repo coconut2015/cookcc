@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.PrintStream;
 
 import org.yuanheng.cookcc.interfaces.OptionHandler;
 
@@ -77,15 +78,21 @@ public class OutputOption implements OptionHandler
      */
     public void write (String text) throws IOException
     {
-        OutputStream os = m_output == null ? System.out : new FileOutputStream (m_output);
+        PrintStream console = m_output == null ? System.out : null;
+        OutputStream os = console != null ? console : new FileOutputStream (m_output);
         try
         {
             os.write (text.getBytes ("UTF-8"));
             os.flush ();
+            // a PrintStream does not throw an exception when it cannot write
+            if (console != null && console.checkError ())
+            {
+                throw new IOException ("Unable to write to the standard output.");
+            }
         }
         finally
         {
-            if (m_output != null)
+            if (console == null)
             {
                 os.close ();
             }

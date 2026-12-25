@@ -3766,17 +3766,13 @@ ${code.default}
 <#if lexer.table == "compressed">
  * next = ${lexer.dfa.next?size}
  * check = ${lexer.dfa.check?size}
-<#if !lexer.dfa.default?has_content>
- * compressed table = ${lexer.eof + 1 + lexer.dfa.next?size + lexer.dfa.next?size}
-<#else>
+<#if lexer.dfa.default?has_content>
  * default = ${lexer.dfa.default?size}
-<#if !lexer.dfa.meta?has_content>
- * compressed table = ${lexer.eof + 1 + lexer.dfa.next?size + lexer.dfa.next?size + lexer.dfa.default?size}
-<#else>
+</#if>
+<#if lexer.dfa.meta?has_content>
  * meta = ${lexer.dfa.meta?size}
- * compressed table = ${lexer.eof + 1 + lexer.dfa.next?size + lexer.dfa.next?size + lexer.dfa.default?size + lexer.dfa.meta?size}
 </#if>
-</#if>
+ * compressed table = ${lexer.eof + 1 + lexer.dfa.totalSize}
 </#if>
 <#else>
 </#if>

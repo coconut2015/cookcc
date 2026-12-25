@@ -392,6 +392,9 @@ Command line and builds
   -lang plain`` still wrote Java. Put ``-lang`` first.
 - ``-lang plain``, ``-lang xcc`` and ``-lang yacc`` write UTF-8 to the console too, and not
   only to a file. Before, they used the encoding of the system.
+- Generated output that cannot be written to the console, for example because the disk is full or
+  the program that reads it has ended, is an error with the exit code 1. Before, CookCC
+  ended with the exit code 0, and the output was incomplete.
 - ``-lang yacc`` keeps the order of the rules if the grammar has a reduce/reduce
   conflict. Before, the rules for ``?``, ``*``, ``+`` and ``|`` were always at the end, so the
   exported grammar could use another rule in the conflict than CookCC.
@@ -418,6 +421,13 @@ Command line and builds
   reduction are stored by symbol instead of by state, and ``goto default`` has the
   most frequent state of each non-terminal. A tool that reads these arrays needs
   the new lookup, which is described for :doc:`XTX <../output/xtx>`.
+- The comments at the start of a :doc:`Java annotation grammar's
+  <../grammars/java-annotations>` superclass are copied to the generated class from
+  files with Windows line ends too. Before, a file that started with an empty line lost
+  them, and so did every comment after a block comment. The lines of the comment now
+  end like the others in the generated file.
+- The size of a ``compressed`` lexer table in the comment of the generated class and in
+  ``-lang plain`` now includes the ``base`` array.
 - **Maven:** the plugin has its own version. See :doc:`../build/maven`.
 - **Coverage tools skip the generated code**, because it has a ``@Generated``
   annotation now. ``-nogenerated`` leaves it out; see :ref:`java-code-coverage`.

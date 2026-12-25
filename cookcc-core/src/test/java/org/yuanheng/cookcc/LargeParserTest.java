@@ -221,20 +221,121 @@ public class LargeParserTest
         Assertions.assertEquals (list ("abcda 1.7 1", "aaaaa 2.6 0", "error", "ccccc 3.7 0"), code.getOut ());
     }
 
+    private static String prolog (String code)
+    {
+        return "<code name=\"parserprolog\"><![CDATA[" + code + "]]></code>";
+    }
+
     /**
-     * The actions can use the local variables of parserprolog, so they stay in
-     * yyParse ().
+     * The actions that use the local variables of parserprolog stay in yyParse ().
      */
     @Test
-    public void testProlog () throws Exception
+    public void testPrologVariables () throws Exception
     {
-        GeneratedCode code = generate (400, "$$ = \"@\" + ++count;", RULES + "<code name=\"parserprolog\">int count = 0;</code>");
-        Assertions.assertEquals (0, count ("yyActions"));
+        // all of them
+        GeneratedCode code = generate (400, "$$ = \"@\" + ++count;", RULES + prolog ("int count = 0;"));
         Assertions.assertEquals (0, code.parse ("aaaaa baaaa"));
         Assertions.assertEquals (list ("aaaaa1", "baaaa2", "end"), code.getOut ());
-        // an empty one has no variables
-        generate (400, "$$ = \"@\" + $1;", RULES + "<code name=\"parserprolog\"> \n </code>");
-        Assertions.assertTrue (count ("yyActions") > 1);
+        String source = new String (Files.readAllBytes (new File (m_folder, "Large.java").toPath ()), "UTF-8");
+        Assertions.assertTrue (source.lastIndexOf ("++count") < source.indexOf (" yyActions1 (int yyRuleState)"));
+
+        // a few of them, between the others
+        String rules = "<grammar rule=\"word\"><rhs>X A</rhs><action>$$ = \"x\" + ++count + names;</action>" +
+            "<rhs>X B</rhs><action>names.add (\"b\"); $$ = \"b\";</action><rhs>Y</rhs><action>if (count == 1) return 9; $$ = \"y\";</action></grammar>" + RULES;
+        String variables = "// words\nfinal java.util.List<String> names = new java.util.ArrayList<String> (); int a, count = 0;";
+        code = generate (600, "$$ = \"@\";", rules + prolog (variables));
+        Assertions.assertTrue (checkSizes () > 1);
+        Assertions.assertEquals (9, code.parse ("aaaaa y xb aaaab xa y aaaaa"));
+        Assertions.assertEquals (list ("aaaaa", "y", "b", "aaaab", "x1[b]"), code.getOut ());
+    }
+
+    /**
+     * A variable of parserprolog can have the name of a field.  The actions
+     * must not use the field.
+     */
+    @Test
+    public void testPrologHidesField () throws Exception
+    {
+        String rules = RULES.replace (CODE, CODE.replace ("</code>", " private String text = \"field\";</code>"));
+        Assertions.assertNotEquals (RULES, rules);
+        GeneratedCode code = generate (400, "$$ = \"@\" + text;", rules + prolog ("String text = \"local\";"));
+        Assertions.assertEquals (0, code.parse ("aaaaa"));
+        Assertions.assertEquals (list ("aaaaalocal", "end"), code.getOut ());
+        // without a variable, it is the field
+        code = generate (400, "$$ = \"@\" + text;", rules + prolog ("text = \"set\";"));
+        Assertions.assertTrue (checkSizes () > 1);
+        Assertions.assertEquals (0, code.parse ("aaaaa"));
+        Assertions.assertEquals (list ("aaaaaset", "end"), code.getOut ());
+    }
+
+    /**
+     * The format of a type can use a variable too.
+     */
+    @Test
+    public void testPrologFormat () throws Exception
+    {
+        String rules = "<type format=\"(prefix + {0})\">A</type>" + RULES;
+        GeneratedCode code = generate (600, "$$ = \"@\" + $1;", rules + prolog ("String prefix = \"-\";"));
+        Assertions.assertEquals (0, code.parse ("aaaab bcdab"));
+        Assertions.assertEquals (list ("aaaab-a", "bcdabb", "end"), code.getOut ());
+        // $$ has no format
+        generate (600, "$$ = \"@\";", rules + prolog ("String prefix = \"-\";"));
+        Assertions.assertTrue (checkSizes () > 1);
+        // a format for numbers that no action uses
+        String number = "<type format=\"(Integer)({0,number})\">s</type>" + RULES;
+        generate (600, "$$ = \"@\";", number + prolog ("int count = 0;"));
+        Assertions.assertTrue (checkSizes () > 1);
+    }
+
+    /**
+     * The rule that CookCC adds for ? does not use the variables or formats.
+     */
+    @Test
+    public void testPrologHelperRule () throws Exception
+    {
+        String rules = "<type format=\"(prefix + {0})\">A X</type><grammar rule=\"word\"><rhs>X? Y</rhs>" +
+            "<action>$$ = prefix + yyGetValue (1);</action></grammar>" + RULES;
+        GeneratedCode code = generate (600, "$$ = \"@\";", rules + prolog ("String prefix = \"-\";"));
+        Assertions.assertTrue (checkSizes () > 1);
+        String source = new String (Files.readAllBytes (new File (m_folder, "Large.java").toPath ()), "UTF-8");
+        int start = source.indexOf (" yyActions1 (int yyRuleState)");
+        Assertions.assertTrue (source.indexOf ("// internally generated optional rule") > start);
+        Assertions.assertTrue (source.indexOf ("prefix + yyGetValue (1)") < start);
+        Assertions.assertEquals (0, code.parse ("y aaaab xy"));
+        Assertions.assertEquals (list ("-null", "aaaab", "-x", "end"), code.getOut ());
+    }
+
+    /**
+     * Code that is not known to have no variables keeps all actions.
+     */
+    @Test
+    public void testPrologEscape () throws Exception
+    {
+        GeneratedCode code = generate (400, "$$ = \"@\" + count;", RULES + prolog ("int c\\u006funt = 3;"));
+        Assertions.assertEquals (0, count ("yyActions"));
+        Assertions.assertEquals (0, code.parse ("aaaaa"));
+        Assertions.assertEquals (list ("aaaaa3", "end"), code.getOut ());
+    }
+
+    /**
+     * An empty one has no variables, and a long one leaves less space for the actions.
+     */
+    @Test
+    public void testPrologSize () throws Exception
+    {
+        generate (400, "$$ = \"@\" + $1;", RULES + prolog (" \n "));
+        Assertions.assertTrue (checkSizes () > 1);
+        StringBuilder text = new StringBuilder ();
+        for (int i = 0; i < 500; ++i)
+        {
+            text.append ("out.size (); ");
+        }
+        generate (90, "$$ = \"@\";", RULES);
+        Assertions.assertEquals (0, checkSizes ());
+        GeneratedCode code = generate (90, "$$ = \"@\";", RULES + prolog (text.toString ()));
+        Assertions.assertEquals (1, checkSizes ());
+        Assertions.assertEquals (0, code.parse ("aaaaa"));
+        Assertions.assertEquals (list ("aaaaa", "end"), code.getOut ());
     }
 
     private int count (String prefix) throws IOException

@@ -15,15 +15,13 @@
  */
 package org.yuanheng.cookcc.codegen.java;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 import freemarker.core.ActionCodeBI;
 
 import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.RhsDoc;
+import org.yuanheng.cookcc.doc.TypeDoc;
 import org.yuanheng.cookcc.util.ActionUtils;
 
 /**
@@ -33,8 +31,8 @@ import org.yuanheng.cookcc.util.ActionUtils;
  * HotSpot does not compile a method with more than 8000 bytes of bytecode, so
  * that it runs several times slower, and a method cannot have more than 64 KB.
  * Thus, yyParse () has all the actions of a small grammar only.  For a larger
- * one, it keeps those that return a value, which ends the parser, and the others
- * are in several methods.
+ * one, it keeps those that return a value, which ends the parser, and those that
+ * can use local variables of parserprolog.  The others are in several methods.
  *
  * @author  Heng Yuan
  * @since   1.0.0
@@ -60,47 +58,62 @@ public class ParserActions
      * @param   grammars
      *          the rules, which have their numbers.
      * @param   prolog
-     *          the parserprolog code, or null.  The actions can use its local
-     *          variables, so all of them stay in yyParse () if there is any.
+     *          the parserprolog code, or null.  The actions that can use its
+     *          local variables stay in yyParse ().
+     * @param   types
+     *          the types of the values, whose formats are a part of the actions.
      */
-    ParserActions (GrammarDoc[] grammars, String prolog)
+    ParserActions (GrammarDoc[] grammars, String prolog, TypeDoc[] types)
     {
-        List<ActionCase> others = new ArrayList<ActionCase> ();
-        int total = 0;
-        int returnTotal = 0;
+        String code = prolog == null ? "" : prolog;
         for (GrammarDoc grammar : grammars)
         {
             RhsDoc[] list = grammar.getRhs ();
             for (int i = 0; i < list.length; ++i)
             {
-                ActionCase c = new ActionCase (grammar, list[i], i);
-                int size = getSize (c);
-                total += size;
-                if (c.isReturningValue ())
-                {
-                    returnTotal += size;
-                }
-                m_inline.add (c);
-                others.add (c);
+                m_inline.add (new ActionCase (grammar, list[i], i));
             }
         }
-        if (total <= MAX_INLINE || (prolog != null && prolog.trim ().length () > 0))
+        Set<String> names = ActionUtils.getDeclaredNames (code);
+        if (names == null || estimate (code) + getSize (m_inline) <= MAX_INLINE)
         {
             return;
         }
-        m_inline.clear ();
-        if (returnTotal <= MAX_INLINE)
+        boolean formats = hasName (types, names);
+        List<ActionCase> using = new ArrayList<ActionCase> ();
+        List<ActionCase> returning = new ArrayList<ActionCase> ();
+        List<ActionCase> others = new ArrayList<ActionCase> ();
+        for (ActionCase c : m_inline)
         {
-            for (ActionCase c : others)
-            {
-                if (c.isReturningValue ())
-                {
-                    m_inline.add (c);
-                }
-            }
-            others.removeAll (m_inline);
+            (c.isUsing (names, formats) ? using : c.isReturningValue () ? returning : others).add (c);
         }
+        m_inline.clear ();
+        m_inline.addAll (using);
+        (estimate (code) + getSize (using) + getSize (returning) <= MAX_INLINE ? m_inline : others).addAll (returning);
         addGroups (others);
+    }
+
+    private static boolean hasName (TypeDoc[] types, Set<String> names)
+    {
+        for (TypeDoc type : types)
+        {
+            // null works for each kind of format, such as {0,number}
+            if (ActionUtils.hasName (type.getFormat ().format (new Object[] { null }), names))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int getSize (List<ActionCase> cases)
+    {
+        int size = 0;
+        for (ActionCase c : cases)
+        {
+            size += getSize (c);
+        }
+        return size;
     }
 
     private void addGroups (List<ActionCase> cases)

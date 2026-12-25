@@ -62,15 +62,17 @@ The cookcc-rt runtime library
 Parsers that use the :doc:`extended grammar operators
 <../parser/extended-grammar>` (``?``, ``*``, ``+``, ``|`` and grouping) build
 their values from a few small classes in ``cookcc-rt``. Only those parsers
-need it on the run-time class path:
+need it on the run-time class path.
 
-.. code-block:: xml
+The ``cookcc`` jar has these classes too. If ``cookcc`` is a dependency with the
+scope ``compile``, as above, there is nothing to add.
 
-   <dependency>
-       <groupId>org.yuanheng.cookcc</groupId>
-       <artifactId>cookcc-rt</artifactId>
-       <version>0.4.0</version>
-   </dependency>
+To run a parser without the ``cookcc`` jar, download ``cookcc-rt-0.4.0.jar`` from
+`Maven Central
+<https://repo1.maven.org/maven2/org/yuanheng/cookcc/cookcc-rt/0.4.0/>`__ and add it
+to the class path. Do not declare version 0.4.0 as a Maven dependency: it names a
+parent that was never published, so Maven stops with ``Could not find artifact
+org.yuanheng.cookcc:cookcc-parent:pom:0.4.0``.
 
 0.4.0 is the latest release of ``cookcc-rt``. With a CookCC that you built from
 source, use the ``cookcc-rt`` jar from the same build.

@@ -383,4 +383,19 @@ public class GeneratedParserTest
         Assertions.assertEquals (0, parser.parse (""));
         Assertions.assertEquals (list (), parser.getOut ());
     }
+
+    /**
+     * The end of the input has to follow the start symbol, also if the action
+     * of its rule returns before the parser reads any further.
+     */
+    @Test
+    public void testStartRuleReturns () throws Exception
+    {
+        Assertions.assertEquals (7, parser ("startreturn.xcc").parse ("a"));
+        Assertions.assertEquals (7, parser ("startreturn.xcc").parse ("aaa"));
+        for (String input : new String[] { "", "b", "ab", "aab", "aba" })
+        {
+            Assertions.assertEquals (1, parser ("startreturn.xcc").parse (input), "yyParse (\"" + input + "\")");
+        }
+    }
 }

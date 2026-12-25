@@ -241,7 +241,8 @@ Syntax errors at run time
   the ``error`` token, but then not shift it, it also called ``yyParseError (1)``, where
   1 is the ``error`` token. Now ``yyParseError`` is called only for tokens of the input.
 - **Parsers made with** ``-defaultreduce`` **no longer accept input that is not
-  complete**, such as ``n+`` in a calculator.
+  complete**, such as ``n+`` in a calculator. They also no longer accept wrong text
+  after the input if the action of the start rule has a ``return``.
 
 Errors in grammars
 ------------------

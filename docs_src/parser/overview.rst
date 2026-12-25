@@ -268,7 +268,9 @@ Default reduce
 With ``-defaultreduce`` (or ``defaultreduce="true"`` on ``<parser>``), the
 error entries of every state that can reduce are turned into that reduction.
 This makes the ``compressed`` table smaller, but errors are detected a few
-steps later, which makes error recovery slightly harder.
+steps later, which makes error recovery slightly harder. The rules of the start
+symbol are left out, unless they contain ``error``, since their actions can end the
+parse with ``return``.
 
 Do not use it with a grammar that allows any number of empty symbols in a row,
 such as ``s : p s`` where ``p`` can be empty. On a syntax error, the parser could

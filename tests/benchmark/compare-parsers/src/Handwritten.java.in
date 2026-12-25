@@ -1,0 +1,710 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package hand@VARIANT@;
+
+import static bench.Tokens.*;
+
+import bench.Node;
+import bench.Tree;
+
+/** A recursive descent parser.  A subclass gets the tokens. */
+public abstract class Sql
+{
+    // the current token, and its text if it has one
+    protected int m_type;
+    protected String m_value;
+
+    /** Goes to the next token. */
+    protected abstract void next ();
+
+    private static IllegalArgumentException error ()
+    {
+        return new IllegalArgumentException ("syntax error");
+    }
+
+    private void expect (int type)
+    {
+        if (m_type != type)
+        {
+            throw error ();
+        }
+        next ();
+    }
+
+    private boolean accept (int type)
+    {
+        if (m_type != type)
+        {
+            return false;
+        }
+        next ();
+        return true;
+    }
+
+    private String text (int type)
+    {
+        String value = m_value;
+        expect (type);
+        return value;
+    }
+
+    public void script ()
+    {
+        next ();
+        while (m_type != EOF)
+        {
+            Node n = statement ();
+            expect (SEMI);
+            Tree.statement (n);
+        }
+    }
+
+    private Node statement ()
+    {
+        switch (m_type)
+        {
+            case SELECT:
+                return query ();
+            case INSERT:
+                return insert ();
+            case UPDATE:
+                return update ();
+            case DELETE:
+                return delete ();
+            case CREATE:
+                return create ();
+            default:
+                throw error ();
+        }
+    }
+
+    private Node query ()
+    {
+        Node n = select ();
+        while (accept (UNION))
+        {
+            Node all = null;
+            if (accept (ALL))
+            {
+                all = Tree.node (Tree.ALL, null);
+            }
+            Node b = select ();
+            n = Tree.node (Tree.UNION, null, n, all, b);
+        }
+        Node orders = null;
+        if (accept (ORDER))
+        {
+            expect (BY);
+            orders = orders ();
+        }
+        Node limit = null;
+        if (accept (LIMIT))
+        {
+            String count = text (INT);
+            if (accept (OFFSET))
+            {
+                String offset = text (INT);
+                limit = Tree.node (Tree.LIMIT, count, Tree.node (Tree.INT, offset));
+            }
+            else
+            {
+                limit = Tree.node (Tree.LIMIT, count);
+            }
+        }
+        return Tree.node (Tree.QUERY, null, n, orders, limit);
+    }
+
+    private Node select ()
+    {
+        expect (SELECT);
+        Node distinct = null;
+        if (accept (DISTINCT))
+        {
+            distinct = Tree.node (Tree.DISTINCT, null);
+        }
+        Node b = item ();
+        Node items = Tree.list (b);
+        while (accept (COMMA))
+        {
+            b = item ();
+            items = Tree.add (items, b);
+        }
+        Node from = null;
+        if (accept (FROM))
+        {
+            b = joined ();
+            from = Tree.list (b);
+            while (accept (COMMA))
+            {
+                b = joined ();
+                from = Tree.add (from, b);
+            }
+        }
+        Node where = accept (WHERE) ? expr () : null;
+        Node group = null;
+        if (accept (GROUP))
+        {
+            expect (BY);
+            group = exprs ();
+        }
+        Node having = accept (HAVING) ? expr () : null;
+        return Tree.node (Tree.SELECT, null, distinct, items, from, where, group, having);
+    }
+
+    private Node item ()
+    {
+        if (accept (STAR))
+        {
+            return Tree.node (Tree.STAR, null);
+        }
+        Node n;
+        if (m_type == ID)
+        {
+            // "a.*" or an expression that starts with a name
+            String name = m_value;
+            next ();
+            if (accept (DOT))
+            {
+                if (accept (STAR))
+                {
+                    return Tree.node (Tree.STAR, name);
+                }
+                String field = text (ID);
+                n = Tree.node (Tree.FIELD, name, Tree.node (Tree.ID, field));
+            }
+            else
+            {
+                n = name (name);
+            }
+            n = or (and (predicate (sum (n, 0))));
+        }
+        else
+        {
+            n = expr ();
+        }
+        Node alias = alias ();
+        return Tree.node (Tree.ITEM, null, n, alias);
+    }
+
+    private Node alias ()
+    {
+        if (accept (AS) || m_type == ID)
+        {
+            String name = text (ID);
+            return Tree.node (Tree.ID, name);
+        }
+        return null;
+    }
+
+    private Node joined ()
+    {
+        Node n = source ();
+        while (true)
+        {
+            Node join;
+            switch (m_type)
+            {
+                case INNER:
+                    next ();
+                    // fall through
+                case JOIN:
+                    join = Tree.node (Tree.INNER, null);
+                    break;
+                case LEFT:
+                    next ();
+                    accept (OUTER);
+                    join = Tree.node (Tree.LEFT, null);
+                    break;
+                case RIGHT:
+                    next ();
+                    accept (OUTER);
+                    join = Tree.node (Tree.RIGHT, null);
+                    break;
+                default:
+                    return n;
+            }
+            expect (JOIN);
+            Node b = source ();
+            expect (ON);
+            Node on = expr ();
+            n = Tree.node (Tree.JOIN, null, n, join, b, on);
+        }
+    }
+
+    private Node source ()
+    {
+        if (accept (LP))
+        {
+            Node query = query ();
+            expect (RP);
+            Node alias = alias ();
+            return Tree.node (Tree.SUBQUERY, null, query, alias);
+        }
+        String name = text (ID);
+        Node alias = alias ();
+        return Tree.node (Tree.TABLE, name, alias);
+    }
+
+    private Node orders ()
+    {
+        Node b = order ();
+        Node n = Tree.list (b);
+        while (accept (COMMA))
+        {
+            b = order ();
+            n = Tree.add (n, b);
+        }
+        return n;
+    }
+
+    private Node order ()
+    {
+        Node n = expr ();
+        if (accept (DESC))
+        {
+            return Tree.node (Tree.DESC, null, n);
+        }
+        accept (ASC);
+        return Tree.node (Tree.ASC, null, n);
+    }
+
+    private Node insert ()
+    {
+        expect (INSERT);
+        expect (INTO);
+        String table = text (ID);
+        Node names = null;
+        if (accept (LP))
+        {
+            do
+            {
+                String name = text (ID);
+                names = Tree.add (names, Tree.node (Tree.ID, name));
+            }
+            while (accept (COMMA));
+            expect (RP);
+        }
+        Node rows = null;
+        if (accept (VALUES))
+        {
+            do
+            {
+                expect (LP);
+                Node row = exprs ();
+                expect (RP);
+                rows = Tree.add (rows, row);
+            }
+            while (accept (COMMA));
+        }
+        else
+        {
+            rows = query ();
+        }
+        return Tree.node (Tree.INSERT, table, names, rows);
+    }
+
+    private Node update ()
+    {
+        expect (UPDATE);
+        String table = text (ID);
+        expect (SET);
+        Node n = null;
+        do
+        {
+            String name = text (ID);
+            expect (EQ);
+            Node value = expr ();
+            n = Tree.add (n, Tree.node (Tree.ASSIGN, name, value));
+        }
+        while (accept (COMMA));
+        Node where = accept (WHERE) ? expr () : null;
+        return Tree.node (Tree.UPDATE, table, n, where);
+    }
+
+    private Node delete ()
+    {
+        expect (DELETE);
+        expect (FROM);
+        String table = text (ID);
+        Node where = accept (WHERE) ? expr () : null;
+        return Tree.node (Tree.DELETE, table, where);
+    }
+
+    private Node create ()
+    {
+        expect (CREATE);
+        expect (TABLE);
+        String table = text (ID);
+        expect (LP);
+        Node n = null;
+        do
+        {
+            String name = text (ID);
+            Node type = type ();
+            Node constraints = null;
+            while (m_type != COMMA && m_type != RP)
+            {
+                Node constraint = constraint ();
+                constraints = Tree.add (constraints, constraint);
+            }
+            n = Tree.add (n, Tree.node (Tree.COLUMN, name, type, constraints));
+        }
+        while (accept (COMMA));
+        expect (RP);
+        return Tree.node (Tree.CREATE, table, n);
+    }
+
+    private Node type ()
+    {
+        int type = m_type;
+        next ();
+        switch (type)
+        {
+            case INTEGER:
+                return Tree.node (Tree.TYPE, "integer");
+            case BIGINT:
+                return Tree.node (Tree.TYPE, "bigint");
+            case BOOLEAN:
+                return Tree.node (Tree.TYPE, "boolean");
+            case TEXT:
+                return Tree.node (Tree.TYPE, "text");
+            case DATE:
+                return Tree.node (Tree.TYPE, "date");
+            case TIMESTAMP:
+                return Tree.node (Tree.TYPE, "timestamp");
+            case VARCHAR:
+            {
+                expect (LP);
+                String length = text (INT);
+                expect (RP);
+                return Tree.node (Tree.TYPE, "varchar", Tree.node (Tree.INT, length));
+            }
+            case DECIMAL:
+            {
+                expect (LP);
+                String length = text (INT);
+                expect (COMMA);
+                String scale = text (INT);
+                expect (RP);
+                return Tree.node (Tree.TYPE, "decimal", Tree.node (Tree.INT, length), Tree.node (Tree.INT, scale));
+            }
+            default:
+                throw error ();
+        }
+    }
+
+    private Node constraint ()
+    {
+        int type = m_type;
+        next ();
+        switch (type)
+        {
+            case NULL:
+                return Tree.node (Tree.NULL, null);
+            case NOT:
+                expect (NULL);
+                return Tree.node (Tree.NOT, null);
+            case UNIQUE:
+                return Tree.node (Tree.UNIQUE, null);
+            case PRIMARY:
+                expect (KEY);
+                return Tree.node (Tree.PRIMARY, null);
+            case DEFAULT_:
+            {
+                Node value = primary ();
+                return Tree.node (Tree.DEFAULT, null, value);
+            }
+            case REFERENCES:
+            {
+                String table = text (ID);
+                expect (LP);
+                String name = text (ID);
+                expect (RP);
+                return Tree.node (Tree.REFERENCES, table, Tree.node (Tree.ID, name));
+            }
+            default:
+                throw error ();
+        }
+    }
+
+    private Node exprs ()
+    {
+        Node b = expr ();
+        Node n = Tree.list (b);
+        while (accept (COMMA))
+        {
+            b = expr ();
+            n = Tree.add (n, b);
+        }
+        return n;
+    }
+
+    private Node expr ()
+    {
+        return or (and (not ()));
+    }
+
+    // Each of these gets the first operand.
+
+    private Node or (Node n)
+    {
+        while (accept (OR))
+        {
+            Node b = and (not ());
+            n = Tree.node (Tree.OR, null, n, b);
+        }
+        return n;
+    }
+
+    private Node and (Node n)
+    {
+        while (accept (AND))
+        {
+            Node b = not ();
+            n = Tree.node (Tree.AND, null, n, b);
+        }
+        return n;
+    }
+
+    private Node not ()
+    {
+        if (accept (NOT))
+        {
+            Node n = not ();
+            return Tree.node (Tree.NOT, null, n);
+        }
+        if (accept (EXISTS))
+        {
+            expect (LP);
+            Node query = query ();
+            expect (RP);
+            return Tree.node (Tree.EXISTS, null, query);
+        }
+        return predicate (sum (unary (), 0));
+    }
+
+    private Node predicate (Node n)
+    {
+        int kind;
+        switch (m_type)
+        {
+            case EQ:
+                kind = Tree.EQ;
+                break;
+            case NE:
+                kind = Tree.NE;
+                break;
+            case LT:
+                kind = Tree.LT;
+                break;
+            case GT:
+                kind = Tree.GT;
+                break;
+            case LE:
+                kind = Tree.LE;
+                break;
+            case GE:
+                kind = Tree.GE;
+                break;
+            case IS:
+            {
+                next ();
+                boolean not = accept (NOT);
+                expect (NULL);
+                n = Tree.node (Tree.IS_NULL, null, n);
+                return not ? Tree.not (n) : n;
+            }
+            case NOT:
+                next ();
+                n = condition (n);
+                return Tree.not (n);
+            case LIKE:
+            case BETWEEN:
+            case IN:
+                return condition (n);
+            default:
+                return n;
+        }
+        next ();
+        Node b = sum (unary (), 0);
+        return Tree.node (kind, null, n, b);
+    }
+
+    private Node condition (Node n)
+    {
+        if (accept (LIKE))
+        {
+            Node b = sum (unary (), 0);
+            return Tree.node (Tree.LIKE, null, n, b);
+        }
+        if (accept (BETWEEN))
+        {
+            Node b = sum (unary (), 0);
+            expect (AND);
+            Node c = sum (unary (), 0);
+            return Tree.node (Tree.BETWEEN, null, n, b, c);
+        }
+        expect (IN);
+        expect (LP);
+        Node b = m_type == SELECT ? query () : exprs ();
+        expect (RP);
+        return Tree.node (Tree.IN, null, n, b);
+    }
+
+    // Precedence climbing: goes on while the operators bind at least as tightly
+    // as the level.
+    private Node sum (Node n, int level)
+    {
+        while (true)
+        {
+            int kind;
+            int next = 1;
+            switch (m_type)
+            {
+                case PLUS:
+                    kind = Tree.PLUS;
+                    break;
+                case MINUS:
+                    kind = Tree.MINUS;
+                    break;
+                case CONCAT:
+                    kind = Tree.CONCAT;
+                    break;
+                case STAR:
+                    kind = Tree.TIMES;
+                    next = 2;
+                    break;
+                case SLASH:
+                    kind = Tree.DIVIDE;
+                    next = 2;
+                    break;
+                case PERCENT:
+                    kind = Tree.MODULO;
+                    next = 2;
+                    break;
+                default:
+                    return n;
+            }
+            if (next <= level)
+            {
+                return n;
+            }
+            next ();
+            Node b = sum (unary (), next);
+            n = Tree.node (kind, null, n, b);
+        }
+    }
+
+    private Node unary ()
+    {
+        if (accept (MINUS))
+        {
+            Node n = unary ();
+            return Tree.node (Tree.NEGATE, null, n);
+        }
+        return primary ();
+    }
+
+    // a name that is not followed by a dot, or the call of a function
+    private Node name (String name)
+    {
+        if (!accept (LP))
+        {
+            return Tree.node (Tree.ID, name);
+        }
+        if (accept (RP))
+        {
+            return Tree.node (Tree.CALL, name);
+        }
+        Node arguments = exprs ();
+        expect (RP);
+        return Tree.node (Tree.CALL, name, arguments);
+    }
+
+    private Node primary ()
+    {
+        int type = m_type;
+        String value = m_value;
+        next ();
+        switch (type)
+        {
+            case INT:
+                return Tree.node (Tree.INT, value);
+            case DEC:
+                return Tree.node (Tree.DEC, value);
+            case STR:
+                return Tree.node (Tree.STR, value);
+            case NULL:
+                return Tree.node (Tree.NULL, null);
+            case TRUE:
+                return Tree.node (Tree.TRUE, null);
+            case FALSE:
+                return Tree.node (Tree.FALSE, null);
+            case ID:
+                if (accept (DOT))
+                {
+                    String field = text (ID);
+                    return Tree.node (Tree.FIELD, value, Tree.node (Tree.ID, field));
+                }
+                return name (value);
+            case COUNT:
+            {
+                expect (LP);
+                if (accept (STAR))
+                {
+                    expect (RP);
+                    return Tree.node (Tree.COUNT, null);
+                }
+                Node n = expr ();
+                expect (RP);
+                return Tree.node (Tree.COUNT, null, n);
+            }
+            case CASE:
+            {
+                Node whens = null;
+                do
+                {
+                    expect (WHEN);
+                    Node a = expr ();
+                    expect (THEN);
+                    Node b = expr ();
+                    whens = Tree.add (whens, Tree.node (Tree.WHEN, null, a, b));
+                }
+                while (m_type == WHEN);
+                Node other = accept (ELSE) ? expr () : null;
+                expect (END);
+                return Tree.node (Tree.CASE, null, whens, other);
+            }
+            case CAST:
+            {
+                expect (LP);
+                Node n = expr ();
+                expect (AS);
+                Node target = type ();
+                expect (RP);
+                return Tree.node (Tree.CAST, null, n, target);
+            }
+            case LP:
+            {
+                Node n = m_type == SELECT ? query () : expr ();
+                expect (RP);
+                return n;
+            }
+            default:
+                throw error ();
+        }
+    }
+}

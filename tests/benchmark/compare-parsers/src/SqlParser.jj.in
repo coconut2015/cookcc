@@ -1,0 +1,329 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+options
+{
+    STATIC = false;
+    UNICODE_INPUT = true;
+    KEEP_LINE_COLUMN = false;
+    JDK_VERSION = "1.8";
+    USER_TOKEN_MANAGER = @USER@;
+}
+
+PARSER_BEGIN (Sql)
+package javacc@VARIANT@;
+
+import bench.*;
+
+public class Sql
+{
+    private static int kind (Token token)
+    {
+        switch (token.kind)
+        {
+            case EQ: return Tree.EQ;
+            case NE: return Tree.NE;
+            case LT: return Tree.LT;
+            case GT: return Tree.GT;
+            case LE: return Tree.LE;
+            case GE: return Tree.GE;
+            case PLUS: return Tree.PLUS;
+            case MINUS: return Tree.MINUS;
+            case CONCAT: return Tree.CONCAT;
+            case STAR: return Tree.TIMES;
+            case SLASH: return Tree.DIVIDE;
+            default: return Tree.MODULO;
+        }
+    }
+}
+PARSER_END (Sql)
+
+@TOKENS@
+
+void script () :
+{ Node n; }
+{
+    ( n = statement () <SEMI> { Tree.statement (n); } )* <EOF>
+}
+
+Node statement () :
+{ Node n; }
+{
+    ( n = query () | n = insert () | n = update () | n = delete () | n = create () )
+    { return n; }
+}
+
+Node query () :
+{ Node n; Node all; Node b; Node orders = null; Node limit = null; }
+{
+    n = select ()
+    ( <UNION> { all = null; } [ <ALL> { all = Tree.node (Tree.ALL, null); } ] b = select () { n = Tree.node (Tree.UNION, null, n, all, b); } )*
+    [ <ORDER> <BY> orders = orders () ]
+    [ limit = limit () ]
+    { return Tree.node (Tree.QUERY, null, n, orders, limit); }
+}
+
+Node limit () :
+{ Token a; Token b = null; }
+{
+    <LIMIT> a = <INT> [ <OFFSET> b = <INT> ]
+    { return b == null ? Tree.node (Tree.LIMIT, a.image) : Tree.node (Tree.LIMIT, a.image, Tree.node (Tree.INT, b.image)); }
+}
+
+Node select () :
+{ Node distinct = null; Node items; Node from = null; Node where = null; Node group = null; Node having = null; }
+{
+    <SELECT> [ <DISTINCT> { distinct = Tree.node (Tree.DISTINCT, null); } ] items = items ()
+    [ <FROM> from = tables () ] [ <WHERE> where = expr () ] [ <GROUP> <BY> group = exprs () ] [ <HAVING> having = expr () ]
+    { return Tree.node (Tree.SELECT, null, distinct, items, from, where, group, having); }
+}
+
+Node items () :
+{ Node n; Node b; }
+{
+    n = item () { n = Tree.list (n); } ( <COMMA> b = item () { n = Tree.add (n, b); } )*
+    { return n; }
+}
+
+Node item () :
+{ Node n; Node alias; Token t; }
+{
+    <STAR> { return Tree.node (Tree.STAR, null); }
+  | LOOKAHEAD (3) t = <ID> <DOT> <STAR> { return Tree.node (Tree.STAR, t.image); }
+  | n = expr () alias = alias () { return Tree.node (Tree.ITEM, null, n, alias); }
+}
+
+Node alias () :
+{ Token t = null; }
+{
+    [ [ <AS> ] t = <ID> ] { return t == null ? null : Tree.node (Tree.ID, t.image); }
+}
+
+Node tables () :
+{ Node n; Node b; }
+{
+    n = joined () { n = Tree.list (n); } ( <COMMA> b = joined () { n = Tree.add (n, b); } )*
+    { return n; }
+}
+
+Node joined () :
+{ Node n; Node join; Node b; Node on; }
+{
+    n = source () ( join = join () b = source () <ON> on = expr () { n = Tree.node (Tree.JOIN, null, n, join, b, on); } )*
+    { return n; }
+}
+
+Node join () :
+{ }
+{
+    [ <INNER> ] <JOIN> { return Tree.node (Tree.INNER, null); }
+  | <LEFT> [ <OUTER> ] <JOIN> { return Tree.node (Tree.LEFT, null); }
+  | <RIGHT> [ <OUTER> ] <JOIN> { return Tree.node (Tree.RIGHT, null); }
+}
+
+Node source () :
+{ Node n; Node alias; Token t; }
+{
+    t = <ID> alias = alias () { return Tree.node (Tree.TABLE, t.image, alias); }
+  | <LP> n = query () <RP> alias = alias () { return Tree.node (Tree.SUBQUERY, null, n, alias); }
+}
+
+Node orders () :
+{ Node n; Node b; }
+{
+    n = order () { n = Tree.list (n); } ( <COMMA> b = order () { n = Tree.add (n, b); } )*
+    { return n; }
+}
+
+Node order () :
+{ Node n; int kind = Tree.ASC; }
+{
+    n = expr () [ <ASC> | <DESC> { kind = Tree.DESC; } ] { return Tree.node (kind, null, n); }
+}
+
+Node insert () :
+{ Node n; Node names = null; Token t; }
+{
+    <INSERT> <INTO> t = <ID> [ <LP> names = names () <RP> ] ( <VALUES> n = rows () | n = query () )
+    { return Tree.node (Tree.INSERT, t.image, names, n); }
+}
+
+Node names () :
+{ Node n; Token t; }
+{
+    t = <ID> { n = Tree.list (Tree.node (Tree.ID, t.image)); } ( <COMMA> t = <ID> { n = Tree.add (n, Tree.node (Tree.ID, t.image)); } )*
+    { return n; }
+}
+
+Node rows () :
+{ Node n; Node b; }
+{
+    <LP> n = exprs () <RP> { n = Tree.list (n); } ( <COMMA> <LP> b = exprs () <RP> { n = Tree.add (n, b); } )*
+    { return n; }
+}
+
+Node update () :
+{ Node n; Node b; Node where = null; Token t; }
+{
+    <UPDATE> t = <ID> <SET> n = assign () { n = Tree.list (n); } ( <COMMA> b = assign () { n = Tree.add (n, b); } )*
+    [ <WHERE> where = expr () ]
+    { return Tree.node (Tree.UPDATE, t.image, n, where); }
+}
+
+Node assign () :
+{ Node n; Token t; }
+{
+    t = <ID> <EQ> n = expr () { return Tree.node (Tree.ASSIGN, t.image, n); }
+}
+
+Node delete () :
+{ Node where = null; Token t; }
+{
+    <DELETE> <FROM> t = <ID> [ <WHERE> where = expr () ] { return Tree.node (Tree.DELETE, t.image, where); }
+}
+
+Node create () :
+{ Node n; Node b; Token t; }
+{
+    <CREATE> <TABLE> t = <ID> <LP> n = column () { n = Tree.list (n); } ( <COMMA> b = column () { n = Tree.add (n, b); } )* <RP>
+    { return Tree.node (Tree.CREATE, t.image, n); }
+}
+
+Node column () :
+{ Node type; Node n = null; Node b; Token t; }
+{
+    t = <ID> type = type () ( b = constraint () { n = Tree.add (n, b); } )*
+    { return Tree.node (Tree.COLUMN, t.image, type, n); }
+}
+
+Node type () :
+{ Token a; Token b; }
+{
+    <INTEGER> { return Tree.node (Tree.TYPE, "integer"); }
+  | <BIGINT> { return Tree.node (Tree.TYPE, "bigint"); }
+  | <BOOLEAN> { return Tree.node (Tree.TYPE, "boolean"); }
+  | <TEXT> { return Tree.node (Tree.TYPE, "text"); }
+  | <DATE> { return Tree.node (Tree.TYPE, "date"); }
+  | <TIMESTAMP> { return Tree.node (Tree.TYPE, "timestamp"); }
+  | <VARCHAR> <LP> a = <INT> <RP> { return Tree.node (Tree.TYPE, "varchar", Tree.node (Tree.INT, a.image)); }
+  | <DECIMAL> <LP> a = <INT> <COMMA> b = <INT> <RP>
+    { return Tree.node (Tree.TYPE, "decimal", Tree.node (Tree.INT, a.image), Tree.node (Tree.INT, b.image)); }
+}
+
+Node constraint () :
+{ Node n; Token t; Token c; }
+{
+    <NULL> { return Tree.node (Tree.NULL, null); }
+  | <NOT> <NULL> { return Tree.node (Tree.NOT, null); }
+  | <UNIQUE> { return Tree.node (Tree.UNIQUE, null); }
+  | <PRIMARY> <KEY> { return Tree.node (Tree.PRIMARY, null); }
+  | <DEFAULT_> n = primary () { return Tree.node (Tree.DEFAULT, null, n); }
+  | <REFERENCES> t = <ID> <LP> c = <ID> <RP> { return Tree.node (Tree.REFERENCES, t.image, Tree.node (Tree.ID, c.image)); }
+}
+
+Node exprs () :
+{ Node n; Node b; }
+{
+    n = expr () { n = Tree.list (n); } ( <COMMA> b = expr () { n = Tree.add (n, b); } )*
+    { return n; }
+}
+
+Node expr () :
+{ Node n; Node b; }
+{
+    n = and () ( <OR> b = and () { n = Tree.node (Tree.OR, null, n, b); } )*
+    { return n; }
+}
+
+Node and () :
+{ Node n; Node b; }
+{
+    n = not () ( <AND> b = not () { n = Tree.node (Tree.AND, null, n, b); } )*
+    { return n; }
+}
+
+Node not () :
+{ Node n; }
+{
+    <NOT> n = not () { return Tree.node (Tree.NOT, null, n); }
+  | n = predicate () { return n; }
+}
+
+Node predicate () :
+{ Node n; Node b; Node c; Token op; boolean not = false; }
+{
+    <EXISTS> <LP> n = query () <RP> { return Tree.node (Tree.EXISTS, null, n); }
+  | n = sum ()
+    [
+        ( op = <EQ> | op = <NE> | op = <LT> | op = <GT> | op = <LE> | op = <GE> ) b = sum () { n = Tree.node (kind (op), null, n, b); }
+      | <IS> [ <NOT> { not = true; } ] <NULL> { n = Tree.node (Tree.IS_NULL, null, n); }
+      | [ <NOT> { not = true; } ]
+        (
+            <LIKE> b = sum () { n = Tree.node (Tree.LIKE, null, n, b); }
+          | <BETWEEN> b = sum () <AND> c = sum () { n = Tree.node (Tree.BETWEEN, null, n, b, c); }
+          | <IN> <LP> ( b = query () | b = exprs () ) <RP> { n = Tree.node (Tree.IN, null, n, b); }
+        )
+    ]
+    { return not ? Tree.not (n) : n; }
+}
+
+Node sum () :
+{ Node n; Node b; Token op; }
+{
+    n = product () ( ( op = <PLUS> | op = <MINUS> | op = <CONCAT> ) b = product () { n = Tree.node (kind (op), null, n, b); } )*
+    { return n; }
+}
+
+Node product () :
+{ Node n; Node b; Token op; }
+{
+    n = unary () ( ( op = <STAR> | op = <SLASH> | op = <PERCENT> ) b = unary () { n = Tree.node (kind (op), null, n, b); } )*
+    { return n; }
+}
+
+Node unary () :
+{ Node n; }
+{
+    <MINUS> n = unary () { return Tree.node (Tree.NEGATE, null, n); }
+  | n = primary () { return n; }
+}
+
+Node primary () :
+{ Node n = null; Node b = null; Token t; Token f; }
+{
+    t = <INT> { return Tree.node (Tree.INT, t.image); }
+  | t = <DEC> { return Tree.node (Tree.DEC, t.image); }
+  | t = <STR> { return Tree.node (Tree.STR, t.image); }
+  | <NULL> { return Tree.node (Tree.NULL, null); }
+  | <TRUE> { return Tree.node (Tree.TRUE, null); }
+  | <FALSE> { return Tree.node (Tree.FALSE, null); }
+  | t = <ID>
+    (
+        <DOT> f = <ID> { return Tree.node (Tree.FIELD, t.image, Tree.node (Tree.ID, f.image)); }
+      | <LP> ( <RP> { return Tree.node (Tree.CALL, t.image); } | n = exprs () <RP> { return Tree.node (Tree.CALL, t.image, n); } )
+      | { return Tree.node (Tree.ID, t.image); }
+    )
+  | <COUNT> <LP> ( <STAR> <RP> { return Tree.node (Tree.COUNT, null); } | n = expr () <RP> { return Tree.node (Tree.COUNT, null, n); } )
+  | <CASE> n = whens () [ <ELSE> b = expr () ] <END> { return Tree.node (Tree.CASE, null, n, b); }
+  | <CAST> <LP> n = expr () <AS> b = type () <RP> { return Tree.node (Tree.CAST, null, n, b); }
+  | <LP> ( n = query () | n = expr () ) <RP> { return n; }
+}
+
+Node whens () :
+{ Node n = null; Node a; Node b; }
+{
+    ( <WHEN> a = expr () <THEN> b = expr () { n = Tree.add (n, Tree.node (Tree.WHEN, null, a, b)); } )+
+    { return n; }
+}

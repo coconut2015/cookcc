@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	For the stack of the parser: the lists and the parentheses make it as deep as
+	the input is long.  Actions check the values, positions and captured tokens
+	from both ends of the deepest part.
+-->
+<cookcc>
+	<tokens>ID SPACE</tokens>
+	<lexer position="true">
+		<rule>
+			<pattern>[a-w]</pattern>
+			<action>_yyValue = yyText (); return ID;</action>
+		</rule>
+		<rule>
+			<pattern>[ ]+</pattern>
+			<action>_yyValue = yyText (); return SPACE;</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>
+				if (yyText ().equals ("!"))
+				{
+					throw new IOException ("unreadable");
+				}
+				return yyText ().charAt (0);
+			</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program">
+		<ignore list="SPACE" capture="SPACE"/>
+		<grammar rule="program">
+			<rhs>stmt</rhs>
+			<rhs>program stmt</rhs>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>nested ';'</rhs>
+			<action>result = $1 + "@" + yyGetColumn (1) + "-" + yyGetEndColumn (1);</action>
+			<rhs>'[' list ']'</rhs>
+			<action>result = $2 + "@" + yyGetColumn (2) + "-" + yyGetEndColumn (2);</action>
+			<rhs>'?'</rhs>
+			<action>return 5;</action>
+			<rhs>'$' ID</rhs>
+			<action>result = yyGetValue (3);</action>
+			<rhs>'^' ID</rhs>
+			<action>result = getCapturedTerminals (3);</action>
+			<rhs>'~' ID</rhs>
+			<action>result = yyGetColumn (3);</action>
+			<rhs>error ';'</rhs>
+			<action>result = "error@" + yyGetColumn (1) + "-" + yyGetEndColumn (1) + " " + yyGetStateString ();</action>
+			<rhs>turn 'x'</rhs>
+			<action>result = "x";</action>
+			<rhs>turn 'y'</rhs>
+			<action>result = "y";</action>
+		</grammar>
+		<!-- changes the next token -->
+		<grammar rule="turn">
+			<rhs>'%'</rhs>
+			<action>yyPeekLookahead ().token = 'y';</action>
+		</grammar>
+		<grammar rule="nested">
+			<rhs>ID</rhs>
+			<action>$$ = $1;</action>
+			<rhs>'(' nested ')'</rhs>
+			<action>$$ = $2 + spaces (1) + spaces (3);</action>
+		</grammar>
+		<!-- the empty rule is reduced when the stack is at its deepest -->
+		<grammar rule="list">
+			<rhs>ID list</rhs>
+			<action>$$ = "" + $1 + $2 + spaces (1);</action>
+			<rhs></rhs>
+			<action>$$ = ".";</action>
+		</grammar>
+	</parser>
+	<code>
+		public Object result;
+
+		/* the name of a method of 0.4.3, but without a parameter */
+		private String getStateString ()
+		{
+			return "";
+		}
+
+		private String spaces (int arg)
+		{
+			String text = "";
+			if (getCapturedTerminals (arg) != null)
+			{
+				for (Object[] token : getCapturedTerminals (arg))
+				{
+					text += token[1].toString ().length ();
+				}
+			}
+			return text;
+		}
+	</code>
+</cookcc>

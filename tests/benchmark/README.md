@@ -27,9 +27,11 @@ python3 make_corpus.py /tmp/corpus.txt 64 /usr/lib/python3.13 <markdown dir> <ja
 ./bench.sh old/cookcc.jar dist/cookcc-1.0.0-SNAPSHOT.jar 3 /tmp/corpus.txt
 ```
 
-It stops with `MISMATCH` if the two lexers produce different tokens.
+It stops with `MISMATCH` if the two lexers produce different tokens.  Each rule
+of `sql.xcc` returns a different token.
 
-`OPTS_A` and `OPTS_B` add CookCC options for the first and second jar.  To
+`OPTS_A` and `OPTS_B` add CookCC options for the first and second jar.  A lexer
+with `-unicode` reads the input as UTF-8.  To
 compare the lexers with and without the end-of-buffer marker using one jar:
 
 ```

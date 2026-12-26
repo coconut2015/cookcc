@@ -13,14 +13,14 @@
 #
 #	OPTS_A="-eob off" OPTS_B="-eob on" ./bench.sh cookcc.jar cookcc.jar
 
-set -e
+set -e -o pipefail
 
 JAR_A=`realpath "$1"`
 JAR_B=`realpath "$2"`
 RUNS=${3:-3}
-INPUTS="short long"
+INPUTS=(short long)
 if [ -n "$4" ]; then
-	INPUTS=`realpath "$4"`
+	INPUTS=("`realpath "$4"`")
 fi
 DIR=`dirname "$(realpath "$0")"`
 
@@ -38,7 +38,7 @@ trap "rm -rf $WORK" EXIT
 for table in ecs full compressed; do
 	# Java code for a Unicode lexer cannot use the full table
 	if [ $table = full ]; then
-		case " $OPTS_A $OPTS_B " in
+		case " "`echo $OPTS_A $OPTS_B`" " in
 		*" -unicode "*) continue ;;
 		esac
 	fi
@@ -49,11 +49,28 @@ for table in ecs full compressed; do
 		"$JAVA" -jar "$jar" -quiet $opts -public -class Sql -lexertable $table -d "$WORK/gen/$v" "$DIR/sql.xcc"
 		(echo "package $v;"; cat "$WORK/gen/$v/Sql.java") > "$WORK/gen/$v/Sql.java.tmp"
 		mv "$WORK/gen/$v/Sql.java.tmp" "$WORK/gen/$v/Sql.java"
+		# a Unicode lexer reads characters, not bytes
+		input="new java.io.ByteArrayInputStream (data)"
+		case " "`echo $opts`" " in
+		*" -unicode "*) input="new java.io.InputStreamReader ($input, \"UTF-8\")" ;;
+		esac
+		cat > "$WORK/gen/$v/Input.java" <<-EOF
+			package $v;
+			public class Input
+			{
+			    public static void set (Sql lexer, byte[] data) throws java.io.IOException
+			    {
+			        lexer.setInput ($input);
+			    }
+			}
+		EOF
 	done
-	"$JAVAC" -nowarn -d "$WORK/classes" "$WORK/gen/a/Sql.java" "$WORK/gen/b/Sql.java" "$DIR/LexerBench.java" 2>&1 | grep -v '^Note:' || true
-	for tokens in $INPUTS; do
+	"$JAVAC" -nowarn -d "$WORK/classes" "$WORK"/gen/[ab]/*.java "$DIR/LexerBench.java" 2>&1 | { grep -v '^Note:' || true; }
+	for tokens in "${INPUTS[@]}"; do
 		for ((i = 0; i < RUNS; ++i)); do
-			echo "$table `basename $tokens`: `"$JAVA" -Xmx2g -cp "$WORK/classes" LexerBench $tokens 12`"
+			# not in the echo, which would hide the exit code
+			result=`"$JAVA" -Xmx2g -cp "$WORK/classes" LexerBench "$tokens" 12` || { echo "$table: $result"; exit 1; }
+			echo "$table `basename "$tokens"`: $result"
 		done
 	done
 done

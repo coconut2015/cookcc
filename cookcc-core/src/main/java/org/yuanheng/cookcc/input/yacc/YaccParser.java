@@ -97,19 +97,19 @@ public class YaccParser extends YaccLexer
 		@Shortcut (name = "ESC", pattern = "[\\\\](.|(u[a-fA-F0-9]{4})|([0-9]{1,3})|(x[a-fA-F0-9]{1,2}))")
 	})
 
-	@Lex (pattern = "{WS}", state = "INITIAL, SECTION2")
+	@Lex (pattern = "{WS}", state = "INITIAL, UNKNOWN, SECTION2")
 	void ignoreWhiteSpace ()
 	{
 	}
 
-	@Lex (pattern = "'//'.*", state = "INITIAL, SECTION2, ACTION")
+	@Lex (pattern = "'//'.*", state = "INITIAL, UNKNOWN, UNKNOWNBRACE, SECTION2, ACTION")
 	void lineComment ()
 	{
 		if (m_currentBuffer != null)
 			m_currentBuffer.append (yyText ());
 	}
 
-	@Lex (pattern = "{NL}", state = "INITIAL, SECTION2, BLOCKCOMMENT, CODEINCLUDE, ACTION, TYPETAG, TYPETAGNESTED")
+	@Lex (pattern = "{NL}", state = "INITIAL, UNKNOWN, UNKNOWNBRACE, SECTION2, BLOCKCOMMENT, CODEINCLUDE, ACTION, TYPETAG, TYPETAGNESTED")
 	void newLine ()
 	{
 		if (m_currentBuffer != null)
@@ -119,7 +119,7 @@ public class YaccParser extends YaccLexer
 
 	////////////// block comment //////////////////////////////////////////////////
 
-	@Lex (pattern = "'/*'", state = "INITIAL, SECTION2, ACTION")
+	@Lex (pattern = "'/*'", state = "INITIAL, UNKNOWN, UNKNOWNBRACE, SECTION2, ACTION")
 	void blockCommentStart ()
 	{
 		if (m_currentBuffer != null)
@@ -371,19 +371,64 @@ public class YaccParser extends YaccLexer
 		error ("unclosed type.");
 	}
 
-	@Lex (pattern = "^{OPTWS}%{NAME}")
+	// bison has names such as %token-table
+	@Lex (pattern = "^{OPTWS}%{NAME}(-{NAME})*")
 	void unknownDirective ()
 	{
 		warn ("unknown directive: " + yyText ().trim ());
+		m_inDeclaration = false;
+		begin ("UNKNOWN");
 	}
 
-	@Lex (pattern = "{OPTWS}%{NAME}")
+	/**
+	 * A % inside braces is an operator, not the start of a directive.
+	 */
+	@Lex (pattern = "[{]", state = "UNKNOWN, UNKNOWNBRACE")
+	void ignoreBraceStart ()
+	{
+		yyPushLexerState ("UNKNOWNBRACE");
+	}
+
+	@Lex (pattern = "[}]", state = "UNKNOWNBRACE")
+	void ignoreBraceEnd ()
+	{
+		yyPopLexerState ();
+	}
+
+	@Lex (pattern = "<<EOF>>", state = "UNKNOWNBRACE")
+	void ignoreBraceEof ()
+	{
+		error ("unclosed { in the arguments of an unknown directive.");
+	}
+
+	/**
+	 * The arguments of an unknown directive are ignored too.  They would be
+	 * read as the tokens of the directive before it.
+	 */
+	@Lexs (patterns = {
+		@Lex (pattern = "[\"]([^\"\\\\\\n]|\\\\.)*[\"]", state = "UNKNOWN, UNKNOWNBRACE"),
+		@Lex (pattern = "[']([^'\\\\\\n]|\\\\.)*[']", state = "UNKNOWN, UNKNOWNBRACE"),
+		@Lex (pattern = "[^ \\t\\r\\n\"'/%{}]+", state = "UNKNOWN, UNKNOWNBRACE"),
+		@Lex (pattern = ".", state = "UNKNOWN, UNKNOWNBRACE")
+	})
+	void ignoreArguments ()
+	{
+	}
+
+	@Lex (pattern = "{OPTWS}%[a-zA-Z_{%]", state = "UNKNOWN")
+	void endArguments ()
+	{
+		yyLess (0);
+		begin ("INITIAL");
+	}
+
+	@Lex (pattern = "{OPTWS}%{NAME}(-{NAME})*")
 	void unknownDirectiveInLine ()
 	{
 		error ("unknown directive: " + yyText ().trim ());
 	}
 
-	@Lex (pattern = "<<EOF>>", state = "INITIAL")
+	@Lex (pattern = "<<EOF>>", state = "INITIAL, UNKNOWN")
 	void earlyEof ()
 	{
 		error ("grammar section not found.");
@@ -401,9 +446,16 @@ public class YaccParser extends YaccLexer
 		return m_lastToken;
 	}
 
-	@Lex (pattern = "%prec", token = "PREC", state = "SECTION2")
+	@Lex (pattern = "{OPTWS}%prec", token = "PREC", state = "SECTION2")
 	void scanPrec ()
 	{
+	}
+
+	// after %prec, since the first one wins if both match
+	@Lex (pattern = "{OPTWS}%{NAME}", state = "SECTION2")
+	void unknownDirectiveInRule ()
+	{
+		error ("unknown directive: " + yyText ().trim ());
 	}
 
 	@Lex (pattern = "[:|;]", state = "SECTION2")

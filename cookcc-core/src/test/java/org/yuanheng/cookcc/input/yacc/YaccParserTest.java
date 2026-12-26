@@ -262,11 +262,19 @@ public class YaccParserTest
     @Test
     public void testDirectiveErrors () throws Exception
     {
-        checkError ("[3]: invalid character: #", "%nosuch\n  %startx\n#\n%%\na : A ;\n");
+        checkError ("[4]: invalid character: #", "%nosuch\n  %startx\n%token A\n#\n%%\na : A ;\n");
         checkError ("[2]: unknown directive: %nosuch", "%token A\n%left B %nosuch\n%%\na : A ;\n");
         checkError ("[1]: unknown directive: %startx", "%token A %startx\n%%\na : A ;\n");
         checkError ("[1]: invalid character: %", "%token A % B\n%%\na : A ;\n");
-        checkError ("[3]: invalid character: %", "%token A\n%%\na : %start A ;\n");
+        checkError ("[3]: unknown directive: %start", "%token A\n%%\na : %start A ;\n");
+        checkError ("[3]: invalid character: %", "%token A\n%%\na : % A ;\n");
+        checkError ("[4]: unknown directive: %precB", "%left A B\n%%\na : A\n %precB ;\n");
+        checkError ("[3]: unknown directive: %prec_", "%left A\n%%\na : A %prec_ A ;\n");
+        checkError ("[2]: grammar section not found.", "%token A\n%nosuch B");
+        checkError ("[1]: unknown directive: %token-table", "%token A %token-table\n%%\na : A ;\n");
+        checkError ("[1]: invalid character: -", "%token - A\n%%\na : A ;\n");
+        checkError ("[4]: unclosed { in the arguments of an unknown directive.", "%token A\n%code { {}\n%%\n");
+        checkError ("[3]: unclosed block comment", "%token A\n%nosuch /* %%\n");
 
         String[][] errors = {
             { "%token A\n%ignore A\n%ignore A\n\n\n%%\na : A ;\n", "Error on line 3: multiple %ignore lines." },
@@ -277,6 +285,54 @@ public class YaccParserTest
             File file = write ("lines.y", c[0]);
             ParserException ex = Assertions.assertThrows (ParserException.class, () -> YaccParser.parse (file), c[0]);
             Assertions.assertEquals (c[1], ex.toString ());
+        }
+    }
+
+    /**
+     * The arguments of an unknown directive are not tokens of the directive
+     * before it.
+     */
+    @Test
+    public void testUnknownDirectiveArguments () throws Exception
+    {
+        String[] unknown =
+        {
+            "%bogus B", "%expect 3", "%expect-rr 3", "%token-table", "%bogus", "%define api.prefix {yy}",
+            "  %bogus B 'c' <x> \"%left B\" 5% $", "%code {\n  int a = b;\n}", "%bogus B // %left C",
+            "%bogus B /* %left C\n%% */ D", "%bogus\n B", "%bogus B \"open", "%bogus B\n%other C", "%bogus B\r",
+            "%code { a%b; {\n%left C\n}%% '}' \"}\" /* } */ // }\n %left }", "%bogus } B", "%bogus 'open",
+            "%bogus '\\'%left'"
+        };
+        for (String text : unknown)
+        {
+            Document doc = YaccParser.parse (write ("unknown.y", "%token A\n" + text + "\n%%\na : A ;\n"));
+            Assertions.assertEquals (1, doc.getTokens ().length, text);
+            Assertions.assertArrayEquals (new String[]{ "A" }, doc.getTokens ()[0].getTokens (), text);
+            int lines = text.split ("\n").length;
+            Assertions.assertEquals (3 + lines, doc.getParser ().getGrammar ("a").getRhs ()[0].getLineNumber (), text);
+        }
+        for (String end : new String[] { " ", "\n", "\n  ", " '\"' ", " \"'\" ", " {'\"'}", " {}" })
+        {
+            Document doc = YaccParser.parse (write ("next.y", "%token A\n%bogus B" + end + "%left C\n%%\na : A C ;\n"));
+            Assertions.assertEquals (2, doc.getTokens ().length);
+            Assertions.assertArrayEquals (new String[]{ "A" }, doc.getTokens ()[0].getTokens ());
+            Assertions.assertArrayEquals (new String[]{ "C" }, doc.getTokens ()[1].getTokens ());
+            doc = YaccParser.parse (write ("code.y", "%token A\n%bogus B" + end + "%{ x %}\n%%\na : A ;\n"));
+            Assertions.assertEquals (" x ", doc.getCode ().get ("fileheader"));
+        }
+    }
+
+    /**
+     * The precedence of a rule can be written without a space before it.
+     */
+    @Test
+    public void testPrec () throws Exception
+    {
+        for (String prec : new String[] { "%prec B", " %prec B", "\t%prec\nB", "%prec'b'" })
+        {
+            Document doc = YaccParser.parse (write ("prec.y", "%left A B 'b'\n%%\na : A" + prec + " ;\n"));
+            String expected = prec.endsWith ("'") ? "'b'" : "B";
+            Assertions.assertEquals (expected, doc.getParser ().getGrammar ("a").getRhs ()[0].getPrecedence (), prec);
         }
     }
 

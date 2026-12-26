@@ -24,7 +24,15 @@ if command -v cygpath > /dev/null; then SEP=";"; fi
 WORK=`abspath "$1"`
 OUT="$WORK/results/$2"
 INPUTS=sql
-if [ -n "$3" ]; then INPUTS="sql,`abspath "$3"`"; fi
+if [ -n "$3" ]; then
+	INPUT=`abspath "$3"`
+	# the results of each input are stored by its file name
+	if [ "`basename "$INPUT"`" = sql ]; then
+		echo "error: rename the input file, sql is the name of the built-in input" >&2
+		exit 1
+	fi
+	INPUTS="sql,$INPUT"
+fi
 JAVA="$JAVA_HOME/bin/java"
 CP="$WORK/classes$SEP$WORK/lib/*"
 # the same garbage collector on every JDK, and a stack for java.util.regex

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Random;
@@ -74,19 +73,21 @@ public class LexerBench
                 if (which == 0)
                 {
                     a.Sql lexer = new a.Sql ();
-                    lexer.setInput (new ByteArrayInputStream (data));
-                    while (lexer.yyLex () != 0)
+                    a.Input.set (lexer, data);
+                    int token;
+                    while ((token = lexer.yyLex ()) != 0)
                     {
-                        h = h * 31 + lexer.yyLength ();
+                        h = (h * 1000003 + token) * 1000003 + lexer.yyLength ();
                     }
                 }
                 else
                 {
                     b.Sql lexer = new b.Sql ();
-                    lexer.setInput (new ByteArrayInputStream (data));
-                    while (lexer.yyLex () != 0)
+                    b.Input.set (lexer, data);
+                    int token;
+                    while ((token = lexer.yyLex ()) != 0)
                     {
-                        h = h * 31 + lexer.yyLength ();
+                        h = (h * 1000003 + token) * 1000003 + lexer.yyLength ();
                     }
                 }
                 long ms = (System.nanoTime () - start) / 1000000;

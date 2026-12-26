@@ -9,7 +9,7 @@ export JAVA_HOME=<JDK 8 or later>
 export JAVA11_HOME=<JDK 11 or later>
 ./build.sh ../../../dist/cookcc-1.0.0-SNAPSHOT.jar /tmp/compare
 python3 ../make_corpus.py /tmp/corpus.txt 8 <python dir> <markdown dir> <java source dir>
-./run.sh /tmp/compare jdk8 /tmp/corpus.txt
+./run.sh /tmp/compare jdk8 /tmp/corpus.txt     # any file name except sql
 ```
 
 `build.sh` needs Python 3, Maven (it downloads the versions in `pom.xml`) and

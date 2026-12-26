@@ -36,6 +36,11 @@ class RepeatPattern implements Pattern
 
     private int repeat (int length)
     {
+        if (m_repeat.getMax () == 0)
+        {
+            // no text, even if the length of the pattern is not known
+            return 0;
+        }
         return length > 0 && m_repeat.getMin () == m_repeat.getMax () ? length * m_repeat.getMax () : -1;
     }
 

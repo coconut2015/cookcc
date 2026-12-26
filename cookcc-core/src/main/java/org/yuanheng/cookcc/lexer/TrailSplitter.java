@@ -280,6 +280,7 @@ class TrailSplitter
         List<BitSet> dfaStates = new ArrayList<BitSet> ();
         Map<BitSet, Integer> dfaIds = new HashMap<BitSet, Integer> ();
         List<int[]> ranges = new ArrayList<int[]> ();
+        int tableSize = 0;
         BitSet first = closure (starts, empty);
         dfaStates.add (first);
         dfaIds.put (first, 0);
@@ -333,6 +334,13 @@ class TrailSplitter
                 array[j] = list.get (j);
             }
             ranges.add (array);
+            // checked here, since the number of states can double with each
+            // character of the pattern
+            tableSize += 2 + array.length;
+            if (tableSize > MAX_TABLE)
+            {
+                throw new LexerException (m_lineNumber, m_input, "the table that finds where the pattern ends before its trailing context is too large");
+            }
         }
 
         int[] offsets = new int[dfaStates.size ()];
@@ -341,10 +349,6 @@ class TrailSplitter
         {
             offsets[i] = offset;
             offset += 2 + ranges.get (i).length;
-        }
-        if (offset > MAX_TABLE)
-        {
-            throw new LexerException (m_lineNumber, m_input, "the table that finds where the pattern ends before its trailing context is too large");
         }
         StringBuilder buffer = new StringBuilder ();
         for (int i = 0; i < offsets.length; ++i)

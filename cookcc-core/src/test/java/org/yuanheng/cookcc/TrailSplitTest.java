@@ -96,12 +96,12 @@ public class TrailSplitTest
      * match would be at the same place.  yyText () returns null for no text.
      */
     @ParameterizedTest
-    @CsvSource ({ "-nogenerated", "-unicode" })
-    public void testEmptyHead (String option) throws Exception
+    @CsvSource ({ "-nogenerated,a{0}", "-unicode,a{0}", "-nogenerated,.{0}", "-unicode,.{0}", "-unicode,([^a]|bc){0}" })
+    public void testEmptyHead (String option, String head) throws Exception
     {
-        File file = new File (m_folder, "emptyhead" + option + ".xcc");
+        File file = new File (m_folder, "emptyhead.xcc");
         String grammar = "<cookcc><lexer>" +
-                         "<rule><pattern>a{0}/b+</pattern><action>out.add (\"EMPTY:\" + yyText ()); begin (B);</action></rule>" +
+                         "<rule><pattern>" + head + "/b+</pattern><action>out.add (\"EMPTY:\" + yyText ()); begin (B);</action></rule>" +
                          "<rule state=\"B\"><pattern>b+</pattern><action>out.add (\"B:\" + yyText ()); begin (INITIAL);</action></rule>" +
                          "<rule state=\"INITIAL, B\"><pattern>.|\\n</pattern><action>out.add (\"CHAR:\" + yyText ());</action></rule>" +
                          "<rule state=\"INITIAL, B\"><pattern>&lt;&lt;EOF>></pattern><action>return 0;</action></rule></lexer>" +

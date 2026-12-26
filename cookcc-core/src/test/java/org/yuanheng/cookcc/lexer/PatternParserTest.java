@@ -371,6 +371,8 @@ public class PatternParserTest
         Assertions.assertEquals ("x 1 -0;y 2 3;", groups ("a(?<x>b(?<y>c)d*)"));
         Assertions.assertEquals ("x 2 4;", groups ("(ab|cd)(?<x>ef|gh)i*"));
         Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)/cd"));
+        // no text, although the length of b* is not known
+        Assertions.assertEquals ("x 0 -1;", groups ("(?<x>[a-z]+)(b*){0}[a-z]"));
         Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)$"));
         Assertions.assertEquals ("x 1 -0;", groups ("a(?<x>b*)<<EOF>>"));
     }

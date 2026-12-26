@@ -224,6 +224,12 @@ those with rules after one that uses ``*``, ``+`` or ``?``, or with symbols that
 empty only through other symbols. They work now. Since CookCC sees more of the
 grammar, it can report conflicts that it missed before.
 
+In a yacc file, the arguments of an unknown directive at the beginning of a line are
+ignored together with the directive. Before, they were added to the ``%token`` or other directive above it, and
+arguments that are not tokens, such as in ``%expect 3``, were errors. If your grammar uses the tokens after such a
+directive, move them to the directive above it, such as from ``%bogus B`` to
+``%left A B``, to keep their precedence.
+
 Syntax errors at run time
 -------------------------
 
@@ -273,6 +279,8 @@ In yacc files
 
 - A character that is not allowed in the declarations or rules.
 - A file that is not UTF-8. Save it as UTF-8.
+- An unknown directive in a rule, such as ``%precPLUS``, which was read as ``%prec PLUS``.
+  Add the space.
 - ``%start`` given more than once. The last one was used, without a
   message. Keep only the ``%start`` you want.
 

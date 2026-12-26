@@ -51,8 +51,10 @@ precedence level. Groups with a type keep ``%left``, ``%right`` or
 ``%nonassoc``.
 
 :ref:`Readable token names <parser-token-names>` are written as strings after
-the tokens. This is bison syntax, which other versions of yacc may reject.
-Bison also rejects a name that two tokens share.
+the tokens. For ``%token``, this is bison syntax, which other versions of yacc may
+reject. In ``%left``, ``%right`` and ``%nonassoc``, bison reads the string as another
+token: the one with this name in ``%token``, or else a new one that no rule uses. Bison
+also rejects a name that two tokens share.
 
 Types
 ~~~~~

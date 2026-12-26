@@ -27,7 +27,8 @@ file as UTF-8 to fix it.
 
 Directives such as ``%token`` and ``%start`` can be indented, and several can be on
 one line. An unknown directive at the beginning of a line is ignored with a
-warning. Anywhere else, it is an error.
+warning, together with its arguments, up to the next directive or ``%%`` outside braces. Anywhere
+else, it is an error.
 
 ``%start`` can be given only once. A second ``%start``, even for the same
 symbol, is an error.
@@ -71,9 +72,9 @@ actions, is an error.
 Token names
 -----------
 
-As in bison, a string after a token in ``%token``, ``%left``, ``%right`` or
-``%nonassoc`` is its :ref:`readable name <parser-token-names>`, which syntax
-error messages show instead of the token:
+A string after a token in ``%token``, ``%left``, ``%right`` or ``%nonassoc`` is its
+:ref:`readable name <parser-token-names>`, which syntax error messages show instead
+of the token:
 
 .. code-block:: text
 
@@ -123,6 +124,9 @@ Strings are only names
 In bison, the string of a token can stand for it in the rules, and two tokens
 cannot have the same string. In CookCC, the rules use the token itself, and
 tokens can share a name.
+
+Bison only allows the string of a token in ``%token``. In ``%left``, ``%right`` and
+``%nonassoc``, bison reads it as another token.
 
 Each token is declared once
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

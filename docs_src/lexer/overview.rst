@@ -66,7 +66,8 @@ These methods of the generated class are available in lexer actions:
    * - ``yyLess (n)``
      - Keep the first ``n`` characters of the match and put the rest back
        into the input. ``yyLength ()`` is ``n`` then. With ``yyLess (0)``, change
-       the state too, or the lexer loops forever.
+       the state too, or the lexer loops forever. Call it before
+       ``setInput ()``, ``yyPushInput ()`` and ``yyPopInput ()``.
    * - ``setBOL (bol)``
      - Choose whether ``^`` matches at the next token. It is only generated if
        a pattern uses ``^`` or ``bol`` is on.

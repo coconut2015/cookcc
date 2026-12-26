@@ -313,6 +313,21 @@ public class LexerConstructionTest
         Assertions.assertTrue (ex.toString ().contains ("too large"), ex.toString ());
     }
 
+    /**
+     * The tables would have 2^31 states, so the error must come before all of
+     * them are built.
+     */
+    @Test
+    public void testTrailingContextTooManyStates () throws Exception
+    {
+        for (String pattern : new String[] { "[ab]*a[ab]{30}/c+", "c+/[ab]{30}a[ab]*" })
+        {
+            LexerException ex = Assertions.assertThrows (LexerException.class, () -> build (pattern));
+            Assertions.assertTrue (ex.toString ().contains ("too large"), ex.toString ());
+        }
+        Assertions.assertNotNull (build ("[ab]*a[ab]{5}/c+", ".|\\n"));
+    }
+
     @Test
     public void testFixedLengthTrailingContext () throws Exception
     {

@@ -6,13 +6,13 @@ files:
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar [options] file
+   java -jar cookcc-1.0.0.jar [options] file
 
 For example, to generate ``src/org/example/Calc.java`` from ``Calc.xcc``:
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -class org.example.Calc -d src Calc.xcc
+   java -jar cookcc-1.0.0.jar -class org.example.Calc -d src Calc.xcc
 
 Grammars written as Java annotations are processed by ``javac`` instead; see
 :doc:`javac`.
@@ -37,7 +37,7 @@ one with another language is an error. Put ``-lang`` before them:
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -lang yacc -o calc.y Calc.xcc
+   java -jar cookcc-1.0.0.jar -lang yacc -o calc.y Calc.xcc
 
 ``-help`` lists the options. Add ``-lang <language>`` to include those of that
 language.

@@ -17,7 +17,7 @@ The generated code does not need it at run time.
    <dependency>
        <groupId>org.yuanheng.cookcc</groupId>
        <artifactId>cookcc</artifactId>
-       <version>0.4.3</version>
+       <version>1.0.0</version>
        <scope>compile</scope>
    </dependency>
 

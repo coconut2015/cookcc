@@ -8,7 +8,7 @@ in UTF-8.
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -lang plain -o tables.txt Calc.xcc
+   java -jar cookcc-1.0.0.jar -lang plain -o tables.txt Calc.xcc
 
 Options
 -------

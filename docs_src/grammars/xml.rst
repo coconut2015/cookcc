@@ -15,7 +15,7 @@ or the :doc:`Ant task <../build/ant>`:
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -class org.example.Calc -d src Calc.xcc
+   java -jar cookcc-1.0.0.jar -class org.example.Calc -d src Calc.xcc
 
 The `test cases <https://github.com/coconut2015/cookcc/tree/master/tests/java>`__
 contain many examples.

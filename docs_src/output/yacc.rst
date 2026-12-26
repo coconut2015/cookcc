@@ -9,7 +9,7 @@ written in UTF-8.
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -lang yacc -o calc.y Calc.xcc
+   java -jar cookcc-1.0.0.jar -lang yacc -o calc.y Calc.xcc
 
 Options
 -------

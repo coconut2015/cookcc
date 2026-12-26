@@ -14,7 +14,7 @@ for example as an ``.xcc`` file or as Java annotations, or by hand.
 
 .. code-block:: bash
 
-   java -jar cookcc-0.4.3.jar -class org.example.Calc -d src calc.y
+   java -jar cookcc-1.0.0.jar -class org.example.Calc -d src calc.y
 
 To move a grammar to CookCC's own XML format, read it and write it back out
 with ``-lang xcc`` (see :doc:`../output/xcc`).

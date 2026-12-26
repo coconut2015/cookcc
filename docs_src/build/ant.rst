@@ -11,7 +11,7 @@ Defining the task
 
    <target name="initcookcc">
        <taskdef name="cookcc" classname="org.yuanheng.cookcc.ant.Task"
-                classpath="${basedir}/tool/cookcc-0.4.3.jar"/>
+                classpath="${basedir}/tool/cookcc-1.0.0.jar"/>
    </target>
 
 The jar can also be given to Ant itself, with ``ant -lib tool/cookcc.jar``.

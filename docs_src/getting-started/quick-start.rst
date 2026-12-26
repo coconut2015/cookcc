@@ -7,7 +7,7 @@ Java annotations in a single class, which is the most common way to use
 CookCC. The same grammar could also be written in :doc:`XML
 <../grammars/xml>` or :doc:`yacc <../grammars/yacc>` format.
 
-You need a JDK (8 or later) and ``cookcc-0.4.3.jar`` (see
+You need a JDK (8 or later) and ``cookcc-1.0.0.jar`` (see
 :doc:`installation`).
 
 How it fits together
@@ -196,17 +196,16 @@ Step 3: Generate the parser
 ---------------------------
 
 Run ``javac`` with only annotation processing enabled. CookCC's annotation
-processor writes the generated ``Parser.java`` into the directory given with
-``-s``:
+processor writes the generated ``Parser.java`` into the current directory:
 
 .. code-block:: bash
 
    javac -proc:only -implicit:none \
          -processor org.yuanheng.cookcc.input.ap.CookCCProcessor \
-         -cp cookcc-0.4.3.jar:. -s . Calculator.java
+         -cp cookcc-1.0.0.jar:. Calculator.java
 
 On Windows, use ``;`` instead of ``:`` in the class path, here and in step 4, and put
-the class path in quotes: ``-cp "cookcc-0.4.3.jar;."``. Without them, PowerShell takes the ``;`` as
+the class path in quotes: ``-cp "cookcc-1.0.0.jar;."``. Without them, PowerShell takes the ``;`` as
 the end of the command. Build tools do this step for you: see :doc:`../build/maven`
 and :doc:`../build/ant`.
 
@@ -215,7 +214,8 @@ Step 4: Compile and run
 
 .. code-block:: bash
 
-   javac -cp cookcc-0.4.3.jar:. -d classes Calculator.java Parser.java
+   mkdir classes
+   javac -cp cookcc-1.0.0.jar:. -d classes Calculator.java Parser.java
    printf '1 + 2 * 3\n(1 + 2) * 3\n' | java -cp classes Calculator
 
 The output is::

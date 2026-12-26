@@ -50,10 +50,22 @@ public class Names extends Parser
     {
     }
 
-    @Rule (lhs = "start", rhs = "names", args = "1")
-    void parseStart (List<String> names)
+    @Rule (lhs = "start", rhs = "first names", args = "1 2")
+    <T> void parseStart (T first, List<T> names)
     {
-        System.out.println (names.size () + " names: " + names);
+        System.out.println (names.size () + " names after " + first + ": " + names);
+    }
+
+    @Rule (lhs = "first", rhs = "NAME", args = "1")
+    <T extends CharSequence & Comparable<T>> T parseFirst (T name)
+    {
+        return name;
+    }
+
+    /** Not a rule: a cast to only one of the bounds would call this. */
+    Object parseFirst (Object name)
+    {
+        throw new IllegalStateException ();
     }
 
     @Rule (lhs = "names", rhs = "NAME", args = "1")
@@ -65,7 +77,7 @@ public class Names extends Parser
     }
 
     @Rule (lhs = "names", rhs = "names NAME", args = "1 2")
-    List<String> parseNames (List<String> names, String name)
+    <T> List<T> parseNames (List<T> names, T name)
     {
         names.add (name);
         return names;

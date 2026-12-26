@@ -492,6 +492,8 @@ in the order listed:
        return new AssignNode (var, expr);
    }
 
+The method can have type variables of its own, such as ``<T> void add (List<T> list, T item)``.
+
 The value of ``VARIABLE`` is passed as ``var`` and the value of ``expr`` as
 ``expr``. The positions can be in any order, so ``args = "3 1"`` with the
 parameters ``(Node expr, String var)`` is the same rule.

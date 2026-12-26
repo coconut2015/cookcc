@@ -243,8 +243,11 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
             }
             else
             {
-                map.put ("generated", "@" + map.get ("ccclass") + ".Generated");
-                map.put ("generateddecl", Boolean.TRUE);
+                // a nested class cannot have the name of its outer class.  JaCoCo
+                // looks for "Generated" anywhere in the name.
+                String name = "Generated".equals (map.get ("ccclass")) ? "YYGenerated" : "Generated";
+                map.put ("generated", "@" + map.get ("ccclass") + "." + name);
+                map.put ("generateddecl", name);
             }
         }
         setup (map, doc);
@@ -329,7 +332,7 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
      *
      * @param   annotationClass
      *          the fully qualified name of the annotation type, or {@code null} to declare a nested
-     *          {@code Generated} annotation.
+     *          {@code Generated} annotation ({@code YYGenerated} if the class is named {@code Generated}).
      */
     public void setGeneratedAnnotation (String annotationClass)
     {

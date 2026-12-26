@@ -265,6 +265,20 @@ public class CodeGenTest
 	}
 
 	@Test
+	public void testJavaClassNamedGenerated () throws Exception
+	{
+		File dir = newFolder ();
+		GeneratedCode parser = GeneratedCode.generate (parseXml (grammar ("calc.xcc")), dir, "Generated");
+		Assertions.assertTrue (new File (dir, "Generated$YYGenerated.class").isFile ());
+		String bytes = read (new File (dir, "Generated$YYLexerTables.class"), "ISO-8859-1");
+		Assertions.assertTrue (bytes.contains ("LGenerated$YYGenerated;"));
+		Assertions.assertEquals (0, parser.parse ("1 + 2"));
+		// only the name of the class itself matters
+		String source = generateJavaSource ("calc.xcc", "Generated.Parser");
+		Assertions.assertTrue (source.contains ("@interface Generated"));
+	}
+
+	@Test
 	public void testJavaNoGenerated () throws Exception
 	{
 		String source = generateJavaSource ("calc.xcc", "GenParser", "-nogenerated");

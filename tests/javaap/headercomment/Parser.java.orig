@@ -5,6 +5,10 @@
 import org.yuanheng.cookcc.CookCCByte;
 
 /**
+ * A line that starts with a slash does not end this comment.
+/
+/ like this one
+ *
  * @author  Heng Yuan
  */
 public class Parser extends CookCCByte

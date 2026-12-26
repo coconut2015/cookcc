@@ -129,7 +129,8 @@ CookCC marks the generated class and its nested classes with an annotation named
 them. Generated lexers and parsers then do not count against your coverage.
 
 The annotation is not needed at run time. For ``.xcc`` and yacc grammars, it is
-declared inside the generated class, so the class still needs no library. For
+declared inside the generated class, so the class still needs no library. (If the class
+itself is called ``Generated``, the annotation is ``YYGenerated``.) For
 grammars written with Java annotations, it is ``@org.yuanheng.cookcc.Generated`` from
 the CookCC jar, which is already on the compile class path.
 

@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
 import javax.lang.model.type.DeclaredType;
+import javax.lang.model.type.TypeMirror;
 
 import org.yuanheng.cookcc.*;
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
@@ -153,7 +154,16 @@ class ClassVisitor
         StringBuffer buffer = new StringBuffer ();
         buffer.append ("/**\n");
         for (String line : lines)
-            buffer.append (" *").append (line).append ("\n");
+        {
+            buffer.append (" *");
+            if (LEADING_SLASH.matcher (line).lookingAt ())
+            {
+                // it would end the comment
+                buffer.append (' ');
+            }
+            // the text can have a Unicode escape that is read as * or / only now
+            buffer.append (COMMENT_END.matcher (line).replaceAll ("$1 $2")).append ("\n");
+        }
         buffer.append (" */");
         return buffer.toString ();
     }
@@ -584,7 +594,14 @@ class ClassVisitor
             if (i > 0)
                 buffer.append (", ");
             int v = argv[i];
-            String cl = params[i].asType ().toString ();
+            TypeMirror type = params[i].asType ();
+            String cl = type.toString ();
+            if (TypeVariables.isUsed (type))
+            {
+                // the generated class does not have the type variable
+                getParser ().setProperty (PROP_SUPPRESSING_UNCHECK_WARNING, Boolean.TRUE);
+                cl = m_parent.getErasure (type);
+            }
             if (!"java.lang.Object".equals (cl))
             {
                 buffer.append ("(").append (cl).append (")");

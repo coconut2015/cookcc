@@ -73,6 +73,19 @@ public class ClassVisitorTest
         check ("/* a\n * " + slash + "\n */", "// a\n//" + slash + "\n");
     }
 
+    /**
+     * javac gives the text of a Javadoc comment without the stars.
+     */
+    @Test
+    public void testClassHeader ()
+    {
+        Assertions.assertEquals ("/**\n * Text.\n * /\n * // more\n */", ClassVisitor.generateClassHeader (" Text.\n/\n// more\n"));
+        Assertions.assertEquals ("/**\n * " + ESCAPE + "002f\n */", ClassVisitor.generateClassHeader (ESCAPE + "002f\n"));
+        Assertions.assertEquals ("/**\n * a / b\n *\n * c\n */", ClassVisitor.generateClassHeader (" a / b\n\n c\n"));
+        Assertions.assertEquals ("/**\n * a " + ESCAPE + "002a / b\n */", ClassVisitor.generateClassHeader (" a " + ESCAPE + "002a/ b\n"));
+        Assertions.assertEquals ("", ClassVisitor.generateClassHeader (null));
+    }
+
     @Test
     public void testOtherTextIsKept () throws IOException
     {

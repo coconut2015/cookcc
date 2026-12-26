@@ -23,7 +23,10 @@ import java.util.*;
 import javax.annotation.processing.*;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
+import javax.lang.model.type.IntersectionType;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.type.TypeVariable;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import javax.tools.*;
@@ -215,6 +218,35 @@ public class CookCCProcessor implements Processor
     public Element getElement (TypeMirror t)
     {
         return m_typeUtils.asElement (t);
+    }
+
+    /**
+     * Gets a type without its type arguments and type variables, for a cast.
+     *
+     * @param   t
+     *          the type.
+     * @return  the erasure of the type, such as <code>java.util.List</code> for
+     *          <code>java.util.List&lt;T&gt;</code>.  For a type variable with
+     *          several bounds, it has all of them, such as
+     *          <code>java.lang.Number &amp; java.lang.Runnable</code>.
+     */
+    String getErasure (TypeMirror t)
+    {
+        TypeMirror bound = t;
+        while (bound.getKind () == TypeKind.TYPEVAR)
+        {
+            bound = ((TypeVariable)bound).getUpperBound ();
+        }
+        if (bound.getKind () != TypeKind.INTERSECTION)
+        {
+            return m_typeUtils.erasure (t).toString ();
+        }
+        StringBuilder buffer = new StringBuilder ();
+        for (TypeMirror type : ((IntersectionType)bound).getBounds ())
+        {
+            buffer.append (buffer.length () == 0 ? "" : " & ").append (m_typeUtils.erasure (type));
+        }
+        return buffer.toString ();
     }
 
     public String getJavaDoc (Element e)

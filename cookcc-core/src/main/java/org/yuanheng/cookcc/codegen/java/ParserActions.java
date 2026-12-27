@@ -35,7 +35,7 @@ import org.yuanheng.cookcc.util.ActionUtils;
  * one, it keeps those that return a value, which ends the parser, and those that
  * can use local variables of parserprolog.  The others are in several methods.
  * <p>
- * Rules that only pass the value of their only symbol have no action at all.  The
+ * Rules that only pass the value of their only symbol need no code for it.  The
  * parser finds them in a table.
  *
  * @author  Heng Yuan

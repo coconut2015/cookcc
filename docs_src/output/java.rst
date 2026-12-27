@@ -124,17 +124,17 @@ Rules that pass a value
 
 .. versionadded:: 1.0
 
-Many grammars have rules such as ``expr : term { $$ = $1; }``. The parser reduces such a
-rule without running its action, which is faster. The generated class has no code for the
-action then, only an entry in the ``s_yyPass`` table. This is the case for each rule with
-one symbol
+Many grammars have rules such as ``expr : term { $$ = $1; }``. The parser does not need to
+copy the value for such a rule, since it is already in the right place on the stack. The
+generated class therefore has no code for the action, only an entry in the ``s_yyPass``
+table, which is faster. This is the case for each rule with one symbol
 
 - whose action is ``$$ = $1;`` and nothing else but comments, if ``$1`` has no type
 - that has no action, so its value is ``null``.
 
 If ``$1`` has a type, or the action has a cast of its own, such as ``$$ = (Node)$1;``, the
-action still runs, since the cast can fail. Leave the cast out if you do not need it. The
-actions also stay if all rules of the grammar are like this.
+generated class keeps the code of the action, since the cast can fail. Leave the cast out
+if you do not need it. The code also stays if all rules of the grammar are like this.
 
 The rules that CookCC adds for ``?`` and ``|`` with one symbol are handled in the same way.
 

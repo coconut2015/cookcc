@@ -99,7 +99,7 @@ public class ActionUtilsTest
     @Test
     public void testNoText ()
     {
-        for (String code : new String[] { "a \"b\"", " // a", "/ 2", "/", "/* a", "/*/", "\"a", "\"a\n\"", "'", "\"a\\" })
+        for (String code : new String[] { "a \"b\"", " // a", "/ 2", "/", "/* a", "/*/", "\"a", "\"a\n\"", "\"a\r\"", "'", "\"a\\" })
         {
             checkSkip (0, code);
         }

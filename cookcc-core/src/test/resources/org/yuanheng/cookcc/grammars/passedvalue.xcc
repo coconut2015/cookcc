@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	For rules with one symbol that only pass its value or have no value.  The test
+	also generates a parser that runs the actions of these rules, by changing the
+	text of the actions, and compares the two.
+-->
+<cookcc>
+	<tokens>ID NUM SPACE</tokens>
+	<lexer position="true">
+		<rule>
+			<pattern>[a-w]</pattern>
+			<action>_yyValue = yyText (); return ID;</action>
+		</rule>
+		<rule>
+			<pattern>[0-9]</pattern>
+			<action>_yyValue = yyText (); return NUM;</action>
+		</rule>
+		<rule>
+			<pattern>[ ]+</pattern>
+			<action>_yyValue = yyText (); return SPACE;</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action>_yyValue = "'" + yyText (); return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="program" parseerror="false">
+		<ignore list="SPACE" capture="SPACE"/>
+		<type format="((String){0})">ID atom</type>
+		<grammar rule="program">
+			<rhs>stmt</rhs>
+			<action></action>
+			<rhs>program stmt</rhs>
+			<action></action>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>expr ';'</rhs>
+			<action>add ($1, 1);</action>
+			<rhs>'[' NUM? (ID | '_') ']'</rhs>
+			<action>add ($2 + " " + $3, 3);</action>
+			<rhs>error ';'</rhs>
+			<action>add ("error " + $1, 1);</action>
+			<rhs>'?'</rhs>
+			<action>return 5;</action>
+		</grammar>
+		<grammar rule="expr">
+			<rhs>term</rhs>
+			<action>$$ = $1;</action>
+			<rhs>expr '+' term</rhs>
+			<action>$$ = "(" + $1 + captured (1) + "+" + $3 + captured (3) + ")";</action>
+		</grammar>
+		<grammar rule="term">
+			<rhs>factor</rhs>
+			<action>$$ = $1;</action>
+			<rhs>term '*' factor</rhs>
+			<action>$$ = "(" + $1 + captured (1) + "*" + $3 + captured (3) + ")";</action>
+		</grammar>
+		<grammar rule="factor">
+			<rhs>atom</rhs>
+			<action>$$ = $1;</action>
+			<rhs>none</rhs>
+			<action>$$ = $1;</action>
+			<rhs>'(' expr ')'</rhs>
+			<action>$$ = $2;</action>
+			<rhs>'(' error ')'</rhs>
+			<action>$$ = "error " + $2 + yyGetColumn (2) + "-" + yyGetEndColumn (2);</action>
+		</grammar>
+		<grammar rule="none">
+			<rhs>'_'</rhs>
+			<action></action>
+		</grammar>
+		<grammar rule="atom">
+			<rhs>ID</rhs>
+			<action>$$ = $1;</action>
+			<rhs>NUM</rhs>
+			<action>$$ = $1;</action>
+		</grammar>
+	</parser>
+	<code>
+		public final java.util.List&lt;String> out = new java.util.ArrayList&lt;String> ();
+
+		private void add (Object value, int arg)
+		{
+			out.add (value + "@" + yyGetLine (arg) + "." + yyGetColumn (arg) + "-" + yyGetEndColumn (arg) + captured (arg) + " " + yyGetStateString ());
+		}
+
+		private String captured (int arg)
+		{
+			return getCapturedTerminals (arg) == null ? "" : "~" + getCapturedTerminals (arg).size ();
+		}
+
+		/* the rule that was reduced last is still there */
+		protected boolean yyParseError (int terminal)
+		{
+			out.add (yyGetErrorMessage (terminal));
+			try
+			{
+				add ("last " + yyGetValue (1), 1);
+				add ("rule", 0);
+			}
+			catch (RuntimeException ex)
+			{
+				out.add (ex.getClass ().getName ());
+			}
+			return false;
+		}
+
+		public void addState ()
+		{
+			out.add (yyGetStateString () + " " + _yyValue);
+		}
+	</code>
+</cookcc>

@@ -15,6 +15,7 @@
  */
 package org.yuanheng.cookcc.codegen.java;
 
+import java.text.MessageFormat;
 import java.util.*;
 
 import freemarker.core.ActionCodeBI;
@@ -33,6 +34,9 @@ import org.yuanheng.cookcc.util.ActionUtils;
  * Thus, yyParse () has all the actions of a small grammar only.  For a larger
  * one, it keeps those that return a value, which ends the parser, and those that
  * can use local variables of parserprolog.  The others are in several methods.
+ * <p>
+ * Rules that only pass the value of their only symbol need no code for it.  The
+ * parser finds them in a table.
  *
  * @author  Heng Yuan
  * @since   1.0.0
@@ -51,6 +55,8 @@ public class ParserActions
 
     private final List<ActionCase> m_inline = new ArrayList<ActionCase> ();
     private final List<ActionGroup> m_groups = new ArrayList<ActionGroup> ();
+    private int[] m_passed;
+    private boolean m_passingNull;
 
     /**
      * Divides the actions of a grammar.
@@ -62,8 +68,16 @@ public class ParserActions
      *          local variables stay in yyParse ().
      * @param   types
      *          the types of the values, whose formats are a part of the actions.
+     * @param   sizes
+     *          the number of symbols of each rule, by the number of the rule.
+     * @param   formats
+     *          the formats of the types, by symbol.
      */
-    ParserActions (GrammarDoc[] grammars, String prolog, TypeDoc[] types)
+    ParserActions ( GrammarDoc[]                grammars,
+                    String                      prolog,
+                    TypeDoc[]                   types,
+                    int[]                       sizes,
+                    Map<Integer, MessageFormat> formats)
     {
         String code = prolog == null ? "" : prolog;
         for (GrammarDoc grammar : grammars)
@@ -74,23 +88,51 @@ public class ParserActions
                 m_inline.add (new ActionCase (grammar, list[i], i));
             }
         }
+        removePassed (sizes, formats);
         Set<String> names = ActionUtils.getDeclaredNames (code);
         if (names == null || estimate (code) + getSize (m_inline) <= MAX_INLINE)
         {
             return;
         }
-        boolean formats = hasName (types, names);
+        boolean hasFormats = hasName (types, names);
         List<ActionCase> using = new ArrayList<ActionCase> ();
         List<ActionCase> returning = new ArrayList<ActionCase> ();
         List<ActionCase> others = new ArrayList<ActionCase> ();
         for (ActionCase c : m_inline)
         {
-            (c.isUsing (names, formats) ? using : c.isReturningValue () ? returning : others).add (c);
+            (c.isUsing (names, hasFormats) ? using : c.isReturningValue () ? returning : others).add (c);
         }
         m_inline.clear ();
         m_inline.addAll (using);
         (estimate (code) + getSize (using) + getSize (returning) <= MAX_INLINE ? m_inline : others).addAll (returning);
         addGroups (others);
+    }
+
+    private void removePassed (int[] sizes, Map<Integer, MessageFormat> formats)
+    {
+        int[] passed = new int[sizes.length];
+        List<ActionCase> others = new ArrayList<ActionCase> ();
+        boolean passingNull = false;
+        for (ActionCase c : m_inline)
+        {
+            int number = c.getRhs ().getCaseValue ();
+            passed[number] = c.getPassed (sizes[number], formats);
+            passingNull |= passed[number] == ActionCase.PASS_NULL;
+            if (passed[number] == ActionCase.RUN)
+            {
+                others.add (c);
+            }
+        }
+        // if no action is left, the code after the switch in yyParse () cannot be
+        // reached, which javac rejects.
+        if (others.isEmpty () || others.size () == m_inline.size ())
+        {
+            return;
+        }
+        m_inline.clear ();
+        m_inline.addAll (others);
+        m_passed = passed;
+        m_passingNull = passingNull;
     }
 
     private static boolean hasName (TypeDoc[] types, Set<String> names)
@@ -141,6 +183,24 @@ public class ParserActions
             group.add (c);
             size += next;
         }
+    }
+
+    /**
+     * @return  for each rule number, 1 if the rule has one symbol and passes its
+     *          value, 2 if it has one symbol and no value, and 0 if it has an
+     *          action to run.  It is null if all rules have.
+     */
+    public int[] getPassed ()
+    {
+        return m_passed;
+    }
+
+    /**
+     * @return  whether there is a 2 in {@link #getPassed ()}.
+     */
+    public boolean isPassingNull ()
+    {
+        return m_passingNull;
     }
 
     /**

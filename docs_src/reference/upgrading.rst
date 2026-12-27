@@ -121,6 +121,14 @@ Actions
 
   If your actions have variables of their own that start with ``yy``, rename them.
   See :ref:`java-names`.
+- For a rule with one symbol whose action is just ``$$ = $1;``, where ``$1`` has no
+  type, the parser keeps the value on the stack instead of copying it with
+  ``yyGetValue (1)``. The value of the rule is the same. If a subclass overrides
+  ``yyGetValue`` to change values, write the change into the action. The same is true for the rules that
+  CookCC adds for ``?`` and ``|`` with one symbol; change the value in the action that
+  uses it. See :ref:`java-passed-values`.
+- A carriage return, such as ``&#13;`` in an ``.xcc`` file, ends a ``//`` comment in an
+  action, as in Java. Before, ``$1`` in the code after it was not replaced.
 - The parser actions of a large grammar are in methods of their own, not in
   ``yyParse ()``, unless they use a local variable or class of ``parserprolog``. An
   action there that used another local variable of ``yyParse ()`` or ``continue`` no

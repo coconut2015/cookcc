@@ -32,6 +32,8 @@ public class ActionUtils
     // the words before the name of a class
     private final static List<String> CLASS_WORDS = Arrays.asList ("class", "interface", "enum", "record");
 
+    private final static List<String> PASS_VALUE = Arrays.asList ("$$", "=", "$1", ";");
+
     private ActionUtils ()
     {
     }
@@ -55,6 +57,32 @@ public class ActionUtils
             }
         }
         return false;
+    }
+
+    /**
+     * Checks if an action does nothing.
+     *
+     * @param   input
+     *          the user action code.
+     * @return  true if there are only spaces and comments.  It is false if that
+     *          is not known, see {@link #isUnclear}.
+     */
+    public static boolean isEmpty (String input)
+    {
+        return !isUnclear (input) && getTokens (input).isEmpty ();
+    }
+
+    /**
+     * Checks if all that an action does is <code>$$ = $1;</code>.
+     *
+     * @param   input
+     *          the user action code.
+     * @return  true if there is nothing else but spaces and comments.  It is
+     *          false if that is not known, see {@link #isUnclear}.
+     */
+    public static boolean passesValue (String input)
+    {
+        return !isUnclear (input) && PASS_VALUE.equals (getTokens (input));
     }
 
     /**
@@ -168,7 +196,8 @@ public class ActionUtils
                 ++end;
             }
             end = Math.max (end, i + 1);
-            if (!Character.isWhitespace (ch))
+            // other characters that look like a space are errors in Java
+            if (" \t\f\r\n".indexOf (ch) < 0)
             {
                 tokens.add (input.substring (i, end));
             }
@@ -195,8 +224,12 @@ public class ActionUtils
         {
             if (input.startsWith ("//", start))
             {
-                int end = input.indexOf ('\n', start);
-                return end < 0 ? input.length () : end;
+                int end = start;
+                while (end < input.length () && input.charAt (end) != '\n' && input.charAt (end) != '\r')
+                {
+                    ++end;
+                }
+                return end;
             }
             if (input.startsWith ("/*", start))
             {
@@ -216,7 +249,7 @@ public class ActionUtils
             {
                 return i + 1;
             }
-            if (ch == '\n')
+            if (ch == '\n' || ch == '\r')
             {
                 break;
             }

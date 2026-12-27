@@ -68,7 +68,7 @@ usually not much larger than those of a byte lexer.
 For ``ecs`` and ``full`` tables, the Java lexer keeps the transition table in
 one flat array and stores each state as the offset of its row, so that each
 character takes a single table lookup. The Java parser does the same with its
-``ecs`` table.
+``ecs`` table. For generators in other languages, see :doc:`../output/fast-code`.
 
 A parser has two kinds of entries: what to do with the next token, and which
 state follows a reduction. The ``compressed`` table stores the second kind by

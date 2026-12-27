@@ -500,6 +500,10 @@ ${generated}
 		private final static char[] s_yyGotoDefault = <@intarray parser.dfa.gotoDefault/>;
 </#if>
 		private final static char[] s_yyLhs = <@intarray parser.lhs/>;
+<#if actions.passed??>
+		// 1 for a rule with one symbol that passes its value<#if actions.passingNull>, 2 for one without a value</#if>
+		private final static char[] s_yyPass = <@intarray actions.passed/>;
+</#if>
 	}
 
 <#if generated?has_content>
@@ -2765,6 +2769,9 @@ ${generated}
 <@cc_parserTables/>
 		char[] yyRule = YYParserTables.s_yyRule;
 		char[] yyLhs = YYParserTables.s_yyLhs;
+<#if actions.passed??>
+		char[] yyPass = YYParserTables.s_yyPass;
+</#if>
 
 		int[] yyStates = m_yyStates;
 		int[] yySymbols = m_yySymbols;
@@ -2934,6 +2941,33 @@ ${generated}
 			// now the reduce action
 			int yyRuleState = -yyToState;
 
+<#if actions.passed??>
+			if (yyPass[yyRuleState] != 0)
+			{
+				// The rule only passes the value of its symbol, or has no value.
+				// It replaces the symbol on top of the stack.
+				_yyArgStart = yyTop - 1;
+				yyFromState = yyStates[_yyArgStart];
+<@cc_parserGoto/>
+<#if positions>
+				yyFindRule ();
+</#if>
+				yyStates[yyTop] = yyToState;
+				yySymbols[yyTop] = -yyRuleState;
+<#if actions.passingNull>
+				if (yyPass[yyRuleState] == 2)
+				{
+					yyValues[yyTop] = null;
+				}
+</#if>
+<#if parser.captureList>
+				m_yyCaptures[yyTop] = null;
+</#if>
+				_yyValue = null;
+				continue;
+			}
+
+</#if>
 			_yyArgStart = yyTop - yyRule[yyRuleState];
 			//
 			// find the state that said need this non-terminal

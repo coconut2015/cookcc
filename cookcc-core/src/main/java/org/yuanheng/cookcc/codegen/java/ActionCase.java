@@ -15,11 +15,14 @@
  */
 package org.yuanheng.cookcc.codegen.java;
 
+import java.text.MessageFormat;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.yuanheng.cookcc.doc.GrammarDoc;
 import org.yuanheng.cookcc.doc.RhsDoc;
+import org.yuanheng.cookcc.parser.Production;
 import org.yuanheng.cookcc.util.ActionUtils;
 
 /**
@@ -32,6 +35,13 @@ public class ActionCase
 {
     // a value that has a format.  $$ has none.
     private final static Pattern VALUE = Pattern.compile ("\\$[0-9]");
+
+    /** The parser has to run the action. */
+    final static int RUN = 0;
+    /** The value of the rule is that of its only symbol. */
+    final static int PASS_VALUE = 1;
+    /** The rule has one symbol, and no value. */
+    final static int PASS_NULL = 2;
 
     private final GrammarDoc m_grammar;
     private final RhsDoc m_rhs;
@@ -69,6 +79,49 @@ public class ActionCase
         }
         String action = m_rhs.getAction ();
         return (formats && VALUE.matcher (action).find ()) || ActionUtils.hasName (action, names);
+    }
+
+    /**
+     * Finds out if the parser can replace the symbol of the rule without running
+     * the action.
+     *
+     * @param   size
+     *          the number of symbols of the rule.
+     * @param   formats
+     *          the formats for the values of the symbols.
+     * @return  {@link #PASS_VALUE}, {@link #PASS_NULL} or {@link #RUN}.
+     */
+    int getPassed (int size, Map<Integer, MessageFormat> formats)
+    {
+        if (size != 1)
+        {
+            return RUN;
+        }
+        switch (m_grammar.getType ())
+        {
+            case 'n':
+                if (ActionUtils.isEmpty (m_rhs.getAction ()))
+                {
+                    return PASS_NULL;
+                }
+                return ActionUtils.passesValue (m_rhs.getAction ()) && !hasFormat (formats) ? PASS_VALUE : RUN;
+            case '?':
+            case '|':
+                return PASS_VALUE;
+            default:
+                // the rules for * and + make a list
+                return RUN;
+        }
+    }
+
+    /**
+     * Checks if $1 has a format, which can change the value, or be a cast that
+     * fails.
+     */
+    private boolean hasFormat (Map<Integer, MessageFormat> formats)
+    {
+        Production production = (Production)m_rhs.getProperty ("Production");
+        return formats.containsKey (production.getProduction ()[0]);
     }
 
     public GrammarDoc getGrammar ()

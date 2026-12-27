@@ -42,6 +42,38 @@ public class ActionUtilsTest
         }
     }
 
+    @Test
+    public void testIsEmpty ()
+    {
+        for (String action : new String[] { "", " \t\r\n", "// a", "/* $$ = $1; */ // b\n" })
+        {
+            Assertions.assertTrue (ActionUtils.isEmpty (action), action);
+        }
+        // a Unicode escape can end a comment
+        for (String action : new String[] { ";", "{}", "/* a", "/", "\"\"",
+                                              "// \\u000a a ();", "// \u200b", "// a\ra ();", "\u2003", "\u001c" })
+        {
+            Assertions.assertFalse (ActionUtils.isEmpty (action), action);
+        }
+    }
+
+    @Test
+    public void testPassesValue ()
+    {
+        for (String action : new String[] { "$$ = $1;", "$$=$1;", " $$\n=\t$1 ; ", "/* a */ $$ = /* $2 */ $1; // b" })
+        {
+            Assertions.assertTrue (ActionUtils.passesValue (action), action);
+        }
+        String[] others = { "", "$$ = $1", "$$ = $2;", "$$ = $11;", "$$ == $1;", "$$ += $1;", "$1 = $$;", "$$ = ($1);", "$$ = $1.a;",
+                            "$$ = -$1;", "$$ = $1;;",
+                            "{ $$ = $1; }", "a = $$ = $1;", "return $1;", "// $$ = $1;",
+                            "\"$$ = $1;\"", "$$ = \"$1\";", "$$ = $1; // \\u000a a ();", "$$ = $1; // a\rb ();", "$$\u2003= $1;" };
+        for (String action : others)
+        {
+            Assertions.assertFalse (ActionUtils.passesValue (action), action);
+        }
+    }
+
     private static void checkSkip (int expected, String code)
     {
         Assertions.assertEquals (expected, ActionUtils.skipText (code, 0), code);
@@ -55,6 +87,8 @@ public class ActionUtilsTest
         checkSkip (4, "'\\''+");
         checkSkip (4, "// a\nb");
         checkSkip (4, "// a");
+        checkSkip (4, "// a\rb");
+        checkSkip (4, "// a\r\nb");
         checkSkip (7, "/* a */ b");
         Assertions.assertEquals (5, ActionUtils.skipText ("a \"b\" c", 2));
     }

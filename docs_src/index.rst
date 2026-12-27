@@ -138,6 +138,7 @@ the code that CookCC generates belongs to you.
    output/yacc
    output/xcc
    output/xtx
+   output/fast-code
    output/plain
 
 .. toctree::

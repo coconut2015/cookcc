@@ -15,7 +15,7 @@ tools. A tool that uses XTX works like this:
 #. It runs ``java -jar cookcc.jar -lang xtx -o grammar.xtx grammar.xcc``.
 #. It reads ``grammar.xtx``. On an error it shows the messages to its user.
    Otherwise it writes the lexer and parser from the tables, with the code
-   it kept for each ``id``.
+   it kept for each ``id``. :doc:`fast-code` explains how to make them fast.
 
 XTX holds no code: no actions, no ``<code>`` sections, no class names. Each
 case and rule has the ``id`` the ``.xcc`` gave it, and the tool supplies the

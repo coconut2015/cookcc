@@ -99,7 +99,7 @@ def cookcc ():
                 if rule[0] == left:
                     text += '<rhs%s>%s</rhs>' % (' precedence="%s"' % rule[2] if rule[2] else '', ' '.join (rule[1]))
                     if variant != 'none':
-                        value = code (rule, lambda n: '$%d' % n) or ('((Node)$1)' if rule[1] else 'null')
+                        value = code (rule, lambda n: '$%d' % n) or ('$1' if rule[1] else 'null')
                         text += '<action>$$ = %s;</action>' % value
                     text += '\n'
             text += '</grammar>\n'

@@ -43,7 +43,12 @@ public class LargeParserTest
 
     private static String getWord (int number)
     {
-        char[] word = new char[5];
+        return getWord (number, 5);
+    }
+
+    private static String getWord (int number, int length)
+    {
+        char[] word = new char[length];
         for (int i = word.length - 1; i >= 0; --i)
         {
             word[i] = (char)('a' + number % 4);
@@ -64,6 +69,15 @@ public class LargeParserTest
      */
     private GeneratedCode generate (int count, String action, String rest, String... options) throws Exception
     {
+        return generate (count, 5, action, rest, options);
+    }
+
+    private GeneratedCode generate (int count,
+                                    int length,
+                                    String action,
+                                    String rest,
+                                    String... options) throws Exception
+    {
         StringBuilder text = new StringBuilder ("<cookcc><tokens>A B C D X Y SPACE</tokens><lexer position=\"true\">");
         for (String token : new String[] { "A", "B", "C", "D", "X", "Y" })
         {
@@ -75,7 +89,7 @@ public class LargeParserTest
         text.append ("<parser start=\"s\"><ignore list=\"SPACE\" capture=\"SPACE\"/>\n<grammar rule=\"word\">\n");
         for (int i = 0; i < count; ++i)
         {
-            String word = getWord (i);
+            String word = getWord (i, length);
             text.append ("<rhs>").append (word.toUpperCase ().replaceAll ("(?<=.)(?=.)", " "));
             text.append ("</rhs><action><![CDATA[").append (action.replace ("@", word)).append ("]]></action>\n");
         }
@@ -131,6 +145,97 @@ public class LargeParserTest
         expected.add ("end");
         Assertions.assertEquals (0, code.parse (input.toString ()));
         Assertions.assertEquals (expected, code.getOut ());
+    }
+
+    /**
+     * With many rules, the numbers in the switch of a method count too, also if
+     * its actions are short.
+     */
+    @ParameterizedTest
+    @ValueSource (ints = { 1000, 1400, 2500 })
+    public void testManyRules (int count) throws Exception
+    {
+        for (String action : new String[] { "out.add (\"@\");", "$$ = \"@\";", "return 5;" })
+        {
+            GeneratedCode code = generate (count, 6, action, RULES);
+            Assertions.assertTrue (checkSizes () > 1);
+            int result = code.parse ("aaaaaa " + getWord (count - 1, 6));
+            Assertions.assertEquals (action.startsWith ("return") ? 5 : 0, result);
+            Assertions.assertEquals (action.startsWith ("return") ? 0 : action.startsWith ("$$") ? 3 : 5, code.getOut ().size ());
+        }
+    }
+
+    /**
+     * With numbers of other rules in between, the methods still are below the limit.
+     */
+    @Test
+    public void testSparseRules () throws Exception
+    {
+        StringBuilder rules = new StringBuilder ("<grammar rule=\"word\">");
+        for (int i = 0; i < 450; ++i)
+        {
+            rules.append ("<rhs>X ").append (getWord (i).toUpperCase ().replaceAll ("(?<=.)(?=.)", " "));
+            rules.append ("</rhs><action>").append (i % 3 == 0 ? "$$ = \"x\";" : "++count;").append ("</action>");
+        }
+        rules.append ("<rhs>Y</rhs><action>return count;</action></grammar>");
+        GeneratedCode code = generate (1, "$$ = \"@\";", rules + RULES + prolog ("int count = 6;"));
+        Assertions.assertTrue (checkSizes () > 0);
+        Assertions.assertEquals (8, code.parse ("xaaaaa xaaaab xaaaac x" + getWord (447) + " y"));
+        Assertions.assertEquals (list ("x", null, null, "x"), code.getOut ());
+    }
+
+    /**
+     * Most rules have one token and pass its value or have none, so the parser
+     * needs no code for them.  The others have actions, and gaps between their
+     * numbers, which count in yyParse () and in the other methods.
+     */
+    @ParameterizedTest
+    @ValueSource (strings = { "", "out.add (\"@\");", "out.size (); out.size (); out.add (\"@\");" })
+    public void testGaps (String action) throws Exception
+    {
+        for (int count = 400; count <= 1600; count += 300)
+        {
+            StringBuilder tokens = new StringBuilder ();
+            StringBuilder patterns = new StringBuilder ();
+            StringBuilder rules = new StringBuilder ();
+            for (int i = 0; i < count; ++i)
+            {
+                String token = "K" + i;
+                tokens.append (token).append (' ');
+                patterns.append ("<rule><pattern>").append (token).append (";</pattern><action>return ").append (token).append (";</action></rule>");
+                String rhs = i % 4 == 0 ? token + " " + token : token;
+                String code = i % 4 == 0 ? action.replace ("@", token) : i % 2 == 0 ? "" : "$$ = $1;";
+                rules.append ("<rhs>").append (rhs).append ("</rhs><action>").append (code).append ("</action>");
+            }
+            String text = "<cookcc><tokens>" + tokens + "</tokens><lexer><rule><pattern>[0-9]+</pattern></rule>" + patterns +
+                "<rule><pattern><![CDATA[<<EOF>>]]></pattern><action>return 0;</action></rule></lexer><parser start=\"s\">" +
+                "<grammar rule=\"s\"><rhs>words</rhs><action>return 7;</action></grammar><grammar rule=\"words\"><rhs></rhs><rhs>words word</rhs></grammar>" +
+                "<grammar rule=\"word\">" + rules + "</grammar></parser>" + CODE + "</cookcc>";
+            File file = new File (m_folder, "large.xcc");
+            Files.write (file.toPath (), text.getBytes ("UTF-8"));
+            GeneratedCode code = GeneratedCode.generate (GeneratedCode.parseXml (file), m_folder, "Large");
+            checkSizes ();
+            String last = "K" + (count - 4) / 4 * 4;
+            Assertions.assertEquals (7, code.parse ("K0;K0;K1;K2;K3;" + last + ";" + last + ";"));
+            Assertions.assertEquals (action.isEmpty () ? list () : list ("K0", last), code.getOut ());
+        }
+    }
+
+    /**
+     * A return that is written with a Unicode escape ends the parser too.
+     */
+    @Test
+    public void testEscapedReturn () throws Exception
+    {
+        String rules = "<grammar rule=\"word\"><rhs>X</rhs><action>ret\\u0075rn 17;</action></grammar>" + RULES;
+        // so many actions that return that they do not fit into yyParse ()
+        for (String action : new String[] { "$$ = \"@\";", "if ($1.equals (\"b\")) ret\\u0075rn 3; $$ = \"@\";" })
+        {
+            GeneratedCode code = generate (1000, action, rules);
+            Assertions.assertTrue (checkSizes () > 1);
+            Assertions.assertEquals (17, code.parse ("aaaaa x"));
+            Assertions.assertEquals (list ("aaaaa"), code.getOut ());
+        }
     }
 
     /**
@@ -357,6 +462,8 @@ public class LargeParserTest
     {
         "int a=1,b=2,c=3; String s=\"\"+a+b+c+a+b+c+a+b+c+a+b+c; $$ = s;",
         "Object[] a={1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}; $$ = \"\" + a.length;",
+        "for (String s : out) { out.size (); }",
+        "out.size (); out.size (); out.size (); out.size ();",
         "long a=1L,b=2L; a+=b; a*=b; a-=b; b=a/b%a; a<<=2; a^=b; $$ = String.valueOf (a>b&&a!=b||a==b?a:b);",
         "try { out.size (); } finally { out.size (); } for (int i=0;i<2;++i) { out.size (); } synchronized (this) { $$ = \"@\" + $2; }",
         "$$ = $1; $$ = $2; $$ = $3; $$ = $4; $$ = $5; $$ = $1; $$ = $2; $$ = $3; $$ = $4; $$ = \"@\";"

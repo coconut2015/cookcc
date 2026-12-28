@@ -74,15 +74,22 @@
 					yyAst.setPosition (yyGetInputName (0), yyGetLine (0), yyGetColumn (0), yyGetOffset (0),
 									 yyGetEndLine (0), yyGetEndColumn (0), yyGetEndOffset (0));
 </#macro>
-<#-- the action of a rule: the grammar i, its right side p, and the index of p in i -->
-<#macro cc_case i p index>
+<#-- the action of a rule: the grammar i, its right side p, and the index of p in i.  "single" cases have one label each, see ParserActions -->
+<#macro cc_case i p index single>
 <#if i.type == 'n'>
 				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
 <#if p.translatedTerms??>					// converted to ${i.rule} : ${cc_terms (p.translatedTerms)} </#if>
+<#if single>
+				if (true)
+</#if>
 				{
 					<#list p.action?actioncode() as a><#if a_index % 2 == 0>${a}<#else><#if a == "$">_yyValue<#else><@type p a parser.formats "yyGetValue (" + a + ")"/></#if></#if></#list>
 				}
+<#if single>
+				break;
+<#else>
 				case ${p.caseValue + parser.caseCount}: break;
+</#if>
 <#elseif i.type == '?'>
 				// internally generated optional rule
 				case ${p.caseValue}:	// ${i.rule} : ${cc_terms (p.terms)}
@@ -2996,7 +3003,7 @@ ${generated}
 				case 1:					// accept
 					return 0;
 <#list actions.inline as c>
-<@cc_case c.grammar c.rhs c.index/>
+<@cc_case c.grammar c.rhs c.index actions.divided/>
 </#list>
 				default:
 <#if actions.groups?has_content>
@@ -3076,7 +3083,7 @@ ${generated}
 			switch (yyRuleState)
 			{
 <#list g.cases as c>
-<@cc_case c.grammar c.rhs c.index/>
+<@cc_case c.grammar c.rhs c.index true/>
 </#list>
 				default:
 					throw new IOException ("Internal error in ${ccclass} parser.");

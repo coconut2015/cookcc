@@ -67,8 +67,9 @@ public class LexerCase
         if (!m_rule.getInternal ())
         {
             size = ParserActions.estimateCode (m_rule.getAction ());
-            size += m_pattern.isNewLine () || m_pattern.getTrailContext () != 0 ? NEW_LINE : 0;
-            size += m_pattern.getTrailContext () != 0 || m_pattern.getTrailHead () != null ? TRAIL : 0;
+            boolean trail = m_pattern.getTrailContext () != 0;
+            size += trail || m_pattern.isNewLine () ? NEW_LINE : 0;
+            size += trail ? TRAIL : 0;
             size += m_pattern.getGroups ().isEmpty () ? 0 : GROUPS;
         }
         return size;

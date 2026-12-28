@@ -244,20 +244,27 @@ This is what many programs do: scan the text, parse it and build a tree.
 
 .. image:: images/performance-parser-text.svg
    :alt: Bar chart of the time from text to tree for 8 MB in milliseconds.
-         Handwritten 49.3, CookCC ecs 77.4, BYACC/J 97.3, CookCC compressed 98.6,
-         Bison 104.9, JavaCC 110.8, ANTLR 4 203.5, CUP 344.1.
+         Handwritten 48.2, CookCC ecs 76.1, CookCC annotations ecs 84.7,
+         BYACC/J 94.7, CookCC compressed 98.0, Bison 101.2, CookCC
+         annotations compressed 101.9, JavaCC 109.8, ANTLR 4 194.1, CUP
+         331.2.
 
 CookCC with ``ecs`` tables is:
 
-- 1.3 times as fast as BYACC/J
-- 1.4 times as fast as Bison and JavaCC
+- 1.2 times as fast as BYACC/J
+- 1.3 times as fast as Bison
+- 1.4 times as fast as JavaCC
 - 2.6 times as fast as ANTLR 4
 - 4.4 times as fast as CUP
 
+These numbers are for a grammar in an XML file. The same grammar as Java annotations
+was 4 to 11% slower here. The parser calls a method for each rule there. With
+``ecs`` tables, it was still faster than the other generators.
+
 BYACC/J, Bison and CUP do not generate a lexer, so they use one made with JFlex.
 CUP puts all of the actions into one method, which is too large here for the JVM
-to compile. Without that limit of the JVM, CUP takes 160.6 milliseconds, and CookCC
-is 2.1 times as fast. CookCC divides the actions of a large grammar into several
+to compile. Without that limit of the JVM, CUP takes 154.8 milliseconds, and CookCC
+is 2.0 times as fast. CookCC divides the actions of a large grammar into several
 methods instead; see :ref:`java-large-parsers`.
 
 The parser alone
@@ -268,24 +275,29 @@ builds the tree.
 
 .. image:: images/performance-parser-tree.svg
    :alt: Bar chart of the time to parse and build the tree for 8 MB in
-         milliseconds. Handwritten 17.2, JavaCC 35.2, CookCC ecs 45.4, CookCC
-         compressed 49.0, BYACC/J 51.8, Bison 63.1, ANTLR 4 126.2, CUP 293.9.
+         milliseconds. Handwritten 16.7, JavaCC 32.6, CookCC ecs 43.9,
+         CookCC compressed 47.5, CookCC annotations compressed 48.6,
+         BYACC/J 49.8, CookCC annotations ecs 51.0, Bison 61.2, ANTLR 4
+         119.8, CUP 282.5.
 
-CookCC is faster than the other table-driven parsers: BYACC/J, Bison and CUP.
-JavaCC is faster than CookCC here. It generates a method for each rule instead of
-tables, much like a parser written by hand. Such a parser cannot use a grammar with
-left recursion, which is the usual way to write lists and operators for an LALR(1)
-parser.
+With an XML grammar, CookCC is faster than the other table-driven parsers: BYACC/J,
+Bison and CUP. With annotations, it is about as fast as BYACC/J. JavaCC is faster than
+CookCC here. It generates a method for each rule instead of tables, much like a parser
+written by hand. Such a parser cannot use a grammar with left recursion, which is the
+usual way to write lists and operators for an LALR(1) parser.
 
 Without actions, the parser only checks the syntax:
 
 .. image:: images/performance-parser-syntax.svg
-   :alt: Bar chart of the time to check the syntax of 8 MB in milliseconds.
-         Handwritten 10.8, JavaCC 21.3, BYACC/J 26.4, CookCC compressed 36.0,
-         CookCC ecs 36.8, Bison 50.4, CUP 90.9, ANTLR 4 110.6.
+   :alt: Bar chart of the time to check the syntax of 8 MB in
+         milliseconds. Handwritten 10.6, JavaCC 20.6, BYACC/J 25.5, CookCC
+         compressed 35.3, CookCC ecs 36.6, CookCC annotations compressed
+         39.6, CookCC annotations ecs 40.9, Bison 48.3, CUP 90.1, ANTLR 4
+         104.9.
 
-BYACC/J is faster than CookCC in this case, though on JDK 17 the difference is
-small. Most parsers have actions, and there CookCC is ahead.
+BYACC/J is faster than CookCC in this case, though on JDK 17 the difference to ``ecs``
+tables is small. Most parsers have actions, and there CookCC with an XML grammar is
+ahead.
 
 Memory, start-up and size
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -304,43 +316,53 @@ allocates for 8 MB without actions. The tree of this comparison takes another 64
      - Classes
    * - Handwritten
      - < 1 MB
-     - 0.29 µs
-     - 5.8 ms
+     - 0.28 µs
+     - 6.4 ms
      - 11 KB
    * - **CookCC (ecs)**
      - **< 1 MB**
-     - **2.39 µs**
-     - **8.1 ms**
+     - **2.18 µs**
+     - **9.3 ms**
      - **140 KB**
+   * - **CookCC annotations (ecs)**
+     - **< 1 MB**
+     - **2.28 µs**
+     - **9.9 ms**
+     - **159 KB**
    * - **CookCC (compressed)**
      - **< 1 MB**
-     - **2.67 µs**
-     - **7.0 ms**
+     - **2.48 µs**
+     - **7.8 ms**
      - **57 KB**
+   * - **CookCC annotations (compressed)**
+     - **< 1 MB**
+     - **2.51 µs**
+     - **8.6 ms**
+     - **77 KB**
    * - JavaCC
      - 56 MB
-     - 2.73 µs
-     - 9.1 ms
+     - 2.64 µs
+     - 9.7 ms
      - 64 KB
    * - Bison
      - < 1 MB
-     - 3.49 µs
-     - 8.2 ms
+     - 3.25 µs
+     - 9.2 ms
      - 70 KB
    * - BYACC/J
      - < 1 MB
-     - 3.87 µs
-     - 6.7 ms
+     - 3.58 µs
+     - 7.2 ms
      - 70 KB
    * - ANTLR 4
      - 205 MB
-     - 4.91 µs
-     - 66.3 ms
+     - 4.71 µs
+     - 68.0 ms
      - 437 KB
    * - CUP
      - 186 MB
-     - 6.87 µs
-     - 13.3 ms
+     - 6.83 µs
+     - 15.0 ms
      - 87 KB
 
 - *Short statement* is the time from text to tree for one statement of about 100
@@ -348,8 +370,8 @@ allocates for 8 MB without actions. The tree of this comparison takes another 64
 - *First statement* is the same in a new JVM, and includes loading the classes and
   the tables, but not the start of the JVM.
 - *Classes* include the lexer, and the runtime library of ANTLR 4 (319 KB) and CUP
-  (32 KB). The others need none. With ``compressed`` tables, the classes of CookCC are
-  the smallest of all the generators.
+  (32 KB). The others need none. With ``compressed`` tables and an XML
+  grammar, the classes of CookCC are the smallest of all the generators.
 
 ``ecs`` is the best choice for speed. It is not the default for Java annotations, so
 set both ``lexerTable = "ecs"`` and ``parserTable = "ecs"`` in ``@CookCCOption`` there.
@@ -361,13 +383,15 @@ JDK 17 for parsers
 ~~~~~~~~~~~~~~~~~~
 
 On JDK 17, CookCC with ``ecs`` tables is again the fastest generator from text to
-tree, but the lead over BYACC/J is small: 83 against 89 milliseconds, about as much
-as the times vary between JVMs. With ``compressed`` tables, CookCC is slower there than
-BYACC/J and Bison.
+tree: 77.5 milliseconds with an XML grammar and 82.5 with annotations, against 84.9 for
+BYACC/J and 87.2 for Bison. The lead of the annotations is about as much as the times
+vary between JVMs. With ``compressed`` tables, CookCC is slower there than BYACC/J and
+Bison, and about as fast as JavaCC.
 
-The parser alone gives the same order as on JDK 8 when it builds the tree. A short
-statement takes 1.78 microseconds with ``ecs`` tables, and CookCC is the fastest
-generator there as well.
+For the parser alone with a tree, JavaCC is the fastest generator, as on JDK 8, followed
+by CookCC with ``ecs`` tables and an XML grammar. BYACC/J is about as fast as the
+other CookCC parsers. A short statement takes 1.76 microseconds with ``ecs`` tables, and
+CookCC is the fastest generator there as well, also with annotations.
 
 All parser results
 ~~~~~~~~~~~~~~~~~~
@@ -383,41 +407,49 @@ average of five JVMs, and the ± is how far the JVM that differs most is from it
      - With the tree
      - Text to tree
    * - Handwritten
-     - 10.8 ± 0.3
-     - 17.2 ± 0.4
-     - 49.3 ± 1.6
+     - 10.6 ± 0.3
+     - 16.7 ± 0.3
+     - 48.2 ± 0.4
    * - **CookCC (ecs)**
-     - **36.8 ± 3.2**
-     - **45.4 ± 1.1**
-     - **77.4 ± 3.7**
+     - **36.6 ± 1.8**
+     - **43.9 ± 0.8**
+     - **76.1 ± 3.1**
+   * - **CookCC annotations (ecs)**
+     - **40.9 ± 0.3**
+     - **51.0 ± 2.5**
+     - **84.7 ± 2.2**
    * - BYACC/J
-     - 26.4 ± 0.4
-     - 51.8 ± 1.2
-     - 97.3 ± 1.8
+     - 25.5 ± 0.4
+     - 49.8 ± 0.7
+     - 94.7 ± 2.4
    * - **CookCC (compressed)**
-     - **36.0 ± 0.8**
-     - **49.0 ± 0.8**
-     - **98.6 ± 2.0**
+     - **35.3 ± 1.0**
+     - **47.5 ± 0.6**
+     - **98.0 ± 6.1**
    * - Bison
-     - 50.4 ± 1.9
-     - 63.1 ± 2.3
-     - 104.9 ± 3.4
+     - 48.3 ± 0.6
+     - 61.2 ± 0.6
+     - 101.2 ± 6.7
+   * - **CookCC annotations (compressed)**
+     - **39.6 ± 2.2**
+     - **48.6 ± 1.0**
+     - **101.9 ± 1.3**
    * - JavaCC
-     - 21.3 ± 0.4
-     - 35.2 ± 1.7
-     - 110.8 ± 2.4
+     - 20.6 ± 0.1
+     - 32.6 ± 0.6
+     - 109.8 ± 1.0
    * - ANTLR 4
-     - 110.6 ± 2.0
-     - 126.2 ± 1.7
-     - 203.5 ± 8.4
+     - 104.9 ± 3.7
+     - 119.8 ± 5.4
+     - 194.1 ± 12.5
    * - CUP
-     - 90.9 ± 3.5
-     - 293.9 ± 5.4
-     - 344.1 ± 8.3
+     - 90.1 ± 1.1
+     - 282.5 ± 8.8
+     - 331.2 ± 9.1
    * - CUP, without the size limit of the JVM
      -
-     - 114.1 ± 2.5
-     - 160.6 ± 4.2
+     - 109.7 ± 1.8
+     - 154.8 ± 2.2
 
 .. list-table:: JDK 17
    :header-rows: 1
@@ -427,41 +459,49 @@ average of five JVMs, and the ± is how far the JVM that differs most is from it
      - With the tree
      - Text to tree
    * - Handwritten
-     - 11.3 ± 0.4
-     - 18.2 ± 0.4
-     - 45.9 ± 1.3
+     - 11.0 ± 0.3
+     - 17.3 ± 0.2
+     - 45.4 ± 1.1
    * - **CookCC (ecs)**
-     - **28.8 ± 0.5**
-     - **45.9 ± 3.0**
-     - **83.2 ± 4.0**
+     - **28.3 ± 0.2**
+     - **43.9 ± 0.6**
+     - **77.5 ± 1.6**
+   * - **CookCC annotations (ecs)**
+     - **32.1 ± 0.9**
+     - **47.6 ± 0.7**
+     - **82.5 ± 1.1**
    * - BYACC/J
-     - 27.2 ± 0.3
-     - 50.8 ± 0.6
-     - 88.7 ± 5.5
-   * - **CookCC (compressed)**
-     - **33.2 ± 0.8**
-     - **49.4 ± 0.7**
-     - **95.8 ± 1.5**
+     - 26.2 ± 0.3
+     - 47.3 ± 0.6
+     - 84.9 ± 2.1
    * - Bison
-     - 42.9 ± 6.4
-     - 58.7 ± 1.7
-     - 91.7 ± 1.8
+     - 43.3 ± 0.8
+     - 55.0 ± 0.9
+     - 87.2 ± 1.5
+   * - **CookCC (compressed)**
+     - **32.8 ± 0.6**
+     - **47.6 ± 0.7**
+     - **93.8 ± 1.2**
    * - JavaCC
-     - 20.0 ± 0.4
-     - 31.2 ± 0.6
-     - 98.8 ± 9.1
+     - 19.2 ± 0.3
+     - 28.4 ± 0.4
+     - 96.8 ± 4.3
+   * - **CookCC annotations (compressed)**
+     - **37.1 ± 0.0**
+     - **50.3 ± 1.6**
+     - **99.9 ± 1.5**
    * - ANTLR 4
-     - 107.9 ± 4.4
-     - 123.5 ± 4.6
-     - 187.7 ± 5.2
+     - 105.8 ± 8.5
+     - 117.3 ± 4.4
+     - 177.7 ± 7.0
    * - CUP
-     - 264.8 ± 2.9
-     - 467.8 ± 7.6
-     - 494.5 ± 17.5
+     - 261.0 ± 1.8
+     - 465.9 ± 7.8
+     - 495.4 ± 7.7
    * - CUP, without the size limit of the JVM
      -
-     - 321.9 ± 4.6
-     - 346.8 ± 3.4
+     - 317.7 ± 1.4
+     - 342.2 ± 2.9
 
 How the parsers were measured
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -475,7 +515,9 @@ How the parsers were measured
 - CUP and BYACC/J had options that make them faster, and JavaCC did not keep track of
   lines and columns. ANTLR 4 always does. The other options were the defaults, such as
   the error recovery of CookCC.
-- The CookCC grammar was an XML file. Java annotations were not measured.
+- The grammar of CookCC was an XML file, and once more Java annotations with the same
+  patterns and rules. There, each rule with an action has its own method, and the rules
+  that only pass a value share one. Without actions, all rules share an empty method.
 - The SQL was generated, not collected from real programs.
 
 The grammars and scripts are in `tests/benchmark/compare-parsers

@@ -16,6 +16,8 @@ BASE = os.path.join (WORK, 'results', NAME)
 HUGE = 'cup, no size limit for the JIT compiler'
 # the classes for "text", and the runtime library
 CLASSES = {'cookcc-ecs': ['cookcctextecs/*'], 'cookcc-compressed': ['cookcctextcompressed/*'],
+           'cookcc-annotations-ecs': ['annotationstextecs/*'],
+           'cookcc-annotations-compressed': ['annotationstextcompressed/*'],
            'cup': ['cuptree/*', 'jflexsql/CupLexer*'], 'bison': ['bisontree/*', 'jflexsql/BisonLexer*'],
            'byacc': ['byacctree/*', 'jflexsql/ByaccLexer*'], 'antlr': ['antlrsql/SqlLexer*', 'antlrsql/SqlTree*'],
            'javacc': ['javacctext/*'], 'handwritten': ['handtree/*', 'bench/HandLexer*']}

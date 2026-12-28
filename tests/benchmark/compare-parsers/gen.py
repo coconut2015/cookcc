@@ -32,6 +32,8 @@ RULES = grammar.rules ()
 LEFTS = list (dict.fromkeys (rule[0] for rule in RULES))
 # the parser of each tool that gets its tokens from an array
 VARIANTS = ('none', 'tree')
+# the table formats of CookCC
+TABLES = ('ecs', 'compressed')
 
 
 def write (path, text):
@@ -105,13 +107,68 @@ def cookcc ():
             text += '</grammar>\n'
         text += '</parser>\n<code name="classheader">import bench.*;</code>\n</cookcc>\n'
         write ('grammars/cookcc%s.xcc' % variant, text)
-    for table in ('ecs', 'compressed'):
-        name = 'CookCC' + table.capitalize ()
-        files = [('', 'CookCC'), ('_text', 'CookCCText')] + [('_' + variant, 'CookCCTokens') for variant in VARIANTS]
-        for suffix, source in files:
-            text = read (source + '.java.in').replace ('@TABLE@', table).replace ('@NAME@', name)
-            text = text.replace ('@VARIANT@', suffix[1:]).replace ('@NUMBERS@', ', '.join (['0'] + NAMES))
-            write ('java/bench/%s%s.java' % (name, suffix), text)
+    for table in TABLES:
+        cookcc_classes ('CookCC', table, 'cookcc%s' + table + '.Sql')
+
+
+def cookcc_classes (name, table, parser):
+    """Writes the classes that run a parser of CookCC.  parser has %s for the variant."""
+    name += table.capitalize ()
+    files = [('', 'CookCC'), ('_text', 'CookCCText')] + [('_' + variant, 'CookCCTokens') for variant in VARIANTS]
+    for suffix, source in files:
+        text = read (source + '.java.in').replace ('@NAME@', name).replace ('@PARSER@', parser.replace ('%s', suffix[1:]))
+        text = text.replace ('@VARIANT@', suffix[1:]).replace ('@NUMBERS@', ', '.join (['0'] + NAMES))
+        write ('java/bench/%s%s.java' % (name, suffix), text)
+
+
+def annotations ():
+    """The same grammar as cookcc (), as Java annotations.  Each rule needs a method there."""
+    def lex (patterns, method):
+        return '    @Lexs (patterns = {\n        %s\n    })\n    %s\n\n' % (',\n        '.join (
+            '@Lex (pattern = "%s"%s)' % (pattern.replace ('\\', '\\\\').replace ('"', '\\"'), ', token = "%s"' % name if name else '')
+            for name, pattern in patterns), method)
+
+    def annotation (rule, args=''):
+        text = '@Rule (lhs = "%s", rhs = "%s"' % (rule[0], ' '.join (rule[1]))
+        return text + (', args = "%s"' % args if args else '') + (', precedence = "%s"' % rule[2] if rule[2] else '') + ')'
+
+    def shared (entries, method):
+        return '    @Rules (rules = {\n        %s\n    })\n    %s\n\n' % (',\n        '.join (entries), method)
+
+    first = [n for n in NAMES if n not in ' '.join (names for _, names in grammar.PRECEDENCE).split ()]
+    tokens = '    @CookCCToken\n    static enum Token\n    {\n        @TokenGroup\n        ' + ', '.join (first)
+    for kind, names in grammar.PRECEDENCE:
+        tokens += ',\n        @TokenGroup (type = TokenType.%s)\n        %s' % (kind.upper (), ', '.join (names.split ()))
+    tokens += '\n    }\n\n'
+    lexer = lex ([(token (word), '"%s"' % word) for word in KEYWORDS] + [(name, '"%s"' % text) for name, text in grammar.PUNCTUATION],
+                 'protected Object parseKeyword ()\n    {\n        return null;\n    }')
+    lexer += lex (PATTERNS, 'protected String parseText ()\n    {\n        return yyText ();\n    }')
+    lexer += lex ([(None, '"--"[^\\n]*'), (None, '[ \\t\\r\\n]+')], 'protected void ignore ()\n    {\n    }')
+    lexer += lex ([('OTHER', '.')], 'protected Object parseOther ()\n    {\n        return null;\n    }')
+    lexer += lex ([('$', '<<EOF>>')], 'protected void parseEOF ()\n    {\n    }')
+    start = '    @Rule (lhs = "start", rhs = "script")\n    protected int parseStart ()\n    {\n        return 0;\n    }\n\n'
+    # the rules without code share a method, and so do those that only pass a value
+    tree = ''
+    for i, rule in enumerate (RULES):
+        if rule[3]:
+            args = sorted (set (map (int, re.findall (r'\$(\d+)', rule[3]))))
+            parameters = ', '.join ('%s a%d' % ('String' if rule[1][n - 1] in grammar.VALUES else 'Node', n) for n in args)
+            tree += '    %s\n    protected Node rule%d (%s)\n    {\n        return %s;\n    }\n\n' % (
+                annotation (rule, ' '.join (map (str, args))), i + 1, parameters, re.sub (r'\$(\d+)', r'a\1', rule[3]))
+    tree += shared ([annotation (rule, '1') for rule in RULES if rule[1] and not rule[3]],
+                    'protected Node parsePassed (Node node)\n    {\n        return node;\n    }')
+    tree += shared ([annotation (rule) for rule in RULES if not rule[1] and not rule[3]], 'protected void parseEmpty ()\n    {\n    }')
+    none = shared ([annotation (rule) for rule in RULES], 'protected void parseRule ()\n    {\n    }')
+    for table in TABLES:
+        for variant in ('none', 'tree', 'text'):
+            package = 'annotations%s%s' % (variant, table)
+            # CookCC replaces this class
+            write ('java/%s/Sql.java' % package, 'package %s;\n\nimport org.yuanheng.cookcc.CookCCChar;\n\npublic class Sql extends CookCCChar\n{\n}\n' % package)
+            write ('java/%s/SqlGrammar.java' % package, 'package %s;\n\nimport org.yuanheng.cookcc.*;\n\nimport bench.*;\n\n'
+                   '@CookCCOption (unicode = true, lexerTable = "%s", parserTable = "%s", start = "start")\n'
+                   'public class SqlGrammar extends Sql\n{\n' % (package, table, table)
+                   + tokens + (lexer if variant == 'text' else '') + start + (none if variant == 'none' else tree) + '}\n')
+        cookcc_classes ('CookCCAnnotations', table, 'annotations%s' + table + '.SqlGrammar')
 
 
 def cup ():
@@ -250,5 +307,5 @@ def tokens ():
 
 
 print (len (NAMES), 'tokens,', len (RULES), 'rules')
-for step in (cookcc, cup, bison, byacc, jflex, antlr, javacc, handwritten, tokens):
+for step in (cookcc, annotations, cup, bison, byacc, jflex, antlr, javacc, handwritten, tokens):
     step ()

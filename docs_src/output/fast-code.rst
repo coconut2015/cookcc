@@ -163,13 +163,13 @@ In Java, this made an SQL parser that builds a tree up to about 12% faster.
 
 .. _fast-large:
 
-Large parsers
-~~~~~~~~~~~~~
+Large grammars
+~~~~~~~~~~~~~~
 
 By default, the Java VM does not compile a method with more than 8000 bytes of
-bytecode, so the actions of a large grammar are in several methods (see
-:ref:`java-large-parsers`). A parser with 259 rules took 41 instead of 261
-milliseconds. Other languages do not have this limit, but a very large function can
+bytecode, so the actions of a large lexer or parser are in several methods (see
+:ref:`java-method-size`). A parser with 259 rules took 41 instead of 261
+milliseconds, and a lexer with 300 keywords 8 instead of 42. Other languages do not have this limit, but a very large function can
 take long to compile or be optimized less, so look at this for a grammar with hundreds
 of rules.
 

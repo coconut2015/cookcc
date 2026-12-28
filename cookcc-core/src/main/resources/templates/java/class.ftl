@@ -180,6 +180,91 @@
 </#if>
 </#macro>
 <#-- local variables for the parser tables -->
+<#-- the actions of the lexer.  "single" cases have one label each, see LexerActions -->
+<#macro cc_lexerCase i p indent single>
+${indent}case ${p.caseValue}:	// ${cc_comment (p.pattern)}
+<#if single>
+${indent}if (true)
+</#if>
+${indent}{
+<#if !i.internal>
+	<#if p.trailWholeChars>
+${indent}	// the length is in characters, which can be one or two chars each
+${indent}	_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
+${indent}	_yyLength = _yyMatchStart - _yyTextStart;
+	<#elseif p.trailHead??>
+${indent}	_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
+${indent}	_yyMatchStart = _yyTextStart + _yyLength;
+	<#elseif p.trailContext != 0 && p.trailContext != 3>
+		<#if (p.trailContext % 2) == 1>
+${indent}	_yyLength = ${p.trailLength};
+${indent}	_yyMatchStart = _yyTextStart + ${p.trailLength};
+		<#else>
+${indent}	_yyLength -= ${p.trailLength};
+${indent}	_yyMatchStart -= ${p.trailLength};
+		</#if>
+	</#if>
+</#if>
+<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
+${indent}	yyCheckNewLine ();
+</#if>
+<#if lexer.position && p.newLine>
+${indent}	m_yyTokenNewLine = true;
+</#if>
+<#if i.internal>
+	<#if p.pattern == "<<EOF>>">
+${indent}	return 0;			// default EOF action
+	<#else>
+${indent}	echo ();			// default character action
+	</#if>
+<#else>
+	<#if p.groups?has_content>
+${indent}	m_yyGroupCase = ${p.caseValue};
+${indent}	m_yyGroupLength = _yyLength;
+	</#if>
+${indent}	${i.action}
+</#if>
+${indent}}
+<#if single>
+${indent}break;
+<#else>
+${indent}case ${p.caseValue + lexer.caseCount + 1}: break;
+</#if>
+</#macro>
+
+<#-- the actions in yyLex (), and the calls of the methods with the others -->
+<#macro cc_lexerActions indent>
+<#list lexerActions.inline as c>
+<@cc_lexerCase i=c.rule p=c.pattern indent=indent single=lexerActions.divided/>
+</#list>
+${indent}default:
+<#if lexerActions.divided>
+${indent}{
+${indent}	// The other actions are in methods of their own, since HotSpot
+${indent}	// does not compile a method that is too large.
+${indent}	int yyCase = yyAccept[yyMatchedState];
+${indent}	int yyResult;
+	<#list lexerActions.groups as g>
+		<#if g_has_next>
+${indent}	<#if g_index != 0>else </#if>if (yyCase <= ${g.last})
+		<#elseif g_index != 0>
+${indent}	else
+		</#if>
+${indent}	{
+${indent}		yyResult = yyLexActions${g_index + 1} (yyCase);
+${indent}	}
+	</#list>
+${indent}	if (!m_yyNoToken)
+${indent}	{
+${indent}		return yyResult;
+${indent}	}
+${indent}	m_yyNoToken = false;
+${indent}}
+<#else>
+${indent}	throw new IOException ("Internal error in ${ccclass} lexer.");
+</#if>
+</#macro>
+
 <#macro cc_parserTables>
 <#if parserPremul>
 		${parserType}[] yyNext = YYParserTables.s_yyNext;
@@ -2239,63 +2324,7 @@ ${generated}
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;
 					}
-<#list lexer.cases as i>
-		<#if !i.internal>
-			<#list i.patterns as p>
-					case ${p.caseValue}:	// ${cc_comment (p.pattern)}
-					{
-				<#if p.trailWholeChars>
-						// the length is in characters, which can be one or two chars each
-						_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
-						_yyLength = _yyMatchStart - _yyTextStart;
-				<#elseif p.trailHead??>
-						_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
-						_yyMatchStart = _yyTextStart + _yyLength;
-				<#elseif p.trailContext != 0 && p.trailContext != 3>
-					<#if (p.trailContext % 2) == 1>
-						_yyLength = ${p.trailLength};
-						_yyMatchStart = _yyTextStart + ${p.trailLength};
-					<#else>
-						_yyLength -= ${p.trailLength};
-						_yyMatchStart -= ${p.trailLength};
-					</#if>
-				</#if>
-				<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
-						yyCheckNewLine ();
-				</#if>
-				<#if lexer.position && p.newLine>
-						m_yyTokenNewLine = true;
-				</#if>
-				<#if p.groups?has_content>
-						m_yyGroupCase = ${p.caseValue};
-						m_yyGroupLength = _yyLength;
-				</#if>
-						${i.action}
-					}
-					case ${p.caseValue + lexer.caseCount + 1}: break;
-			</#list>
-		<#else>
-			<#list i.patterns as p>
-					case ${p.caseValue}:	// ${cc_comment (p.pattern)}
-					{
-				<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
-						yyCheckNewLine ();
-				</#if>
-				<#if lexer.position && p.newLine>
-						m_yyTokenNewLine = true;
-				</#if>
-				<#if p.pattern == "<<EOF>>">
-						return 0;			// default EOF action
-				<#else>
-						echo ();			// default character action
-				</#if>
-					}
-					case ${p.caseValue + lexer.caseCount + 1}: break;
-			</#list>
-		</#if>
-</#list>
-					default:
-						throw new IOException ("Internal error in ${ccclass} lexer.");
+<@cc_lexerActions indent="\t\t\t\t\t"/>
 				}
 				while (false);
 				break;
@@ -2560,68 +2589,40 @@ ${generated}
 </#if>
 			switch (yyAccept[yyMatchedState])
 			{
-<#list lexer.cases as i>
-	<#if !i.internal>
-		<#list i.patterns as p>
-				case ${p.caseValue}:	// ${cc_comment (p.pattern)}
-				{
-			<#if p.trailWholeChars>
-					// the length is in characters, which can be one or two chars each
-					_yyMatchStart = Character.offsetByCodePoints (_yyBuffer, _yyTextStart, _yyLength, <#if (p.trailContext % 2) == 1>_yyTextStart, <#else>_yyMatchStart, -</#if>${p.trailLength});
-					_yyLength = _yyMatchStart - _yyTextStart;
-			<#elseif p.trailHead??>
-					_yyLength = yyTrailSplit ("${p.trailHead?j_string}", "${p.trailTail?j_string}");
-					_yyMatchStart = _yyTextStart + _yyLength;
-			<#elseif p.trailContext != 0 && p.trailContext != 3>
-				<#if (p.trailContext % 2) == 1>
-					_yyLength = ${p.trailLength};
-					_yyMatchStart = _yyTextStart + ${p.trailLength};
-				<#else>
-					_yyLength -= ${p.trailLength};
-					_yyMatchStart -= ${p.trailLength};
-				</#if>
-			</#if>
-			<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
-					yyCheckNewLine ();
-			</#if>
-			<#if lexer.position && p.newLine>
-					m_yyTokenNewLine = true;
-			</#if>
-			<#if p.groups?has_content>
-					m_yyGroupCase = ${p.caseValue};
-					m_yyGroupLength = _yyLength;
-			</#if>
-					${i.action}
-				}
-				case ${p.caseValue + lexer.caseCount + 1}: break;
-		</#list>
-	<#else>
-		<#list i.patterns as p>
-				case ${p.caseValue}:	// ${cc_comment (p.pattern)}
-				{
-			<#if (lexer.bol || lexer.lineMode) && (p.newLine || p.trailContext != 0)>
-					yyCheckNewLine ();
-			</#if>
-			<#if lexer.position && p.newLine>
-					m_yyTokenNewLine = true;
-			</#if>
-			<#if p.pattern == "<<EOF>>">
-					return 0;			// default EOF action
-			<#else>
-					echo ();			// default character action
-			</#if>
-				}
-				case ${p.caseValue + lexer.caseCount + 1}: break;
-		</#list>
-	</#if>
-</#list>
-				default:
-					throw new IOException ("Internal error in ${ccclass} lexer.");
+<@cc_lexerActions indent="\t\t\t\t"/>
 			}
 
 </#if>
 		}
 	}
+<#if lexerActions.divided>
+
+	// set by yyLexActions1 () and so on if the action did not return a token
+	private boolean m_yyNoToken;
+</#if>
+<#list lexerActions.groups as g>
+
+	// The actions ${g.first} to ${g.last} that are not in yyLex ().  yyLex () returns the
+	// result, or goes on with the next token if m_yyNoToken is set.
+	private int yyLexActions${g_index + 1} (int yyCase) throws IOException
+	{
+		// "continue" in an action leaves this loop
+		do
+		{
+			switch (yyCase)
+			{
+	<#list g.cases as c>
+<@cc_lexerCase i=c.rule p=c.pattern indent="\t\t\t\t" single=true/>
+	</#list>
+				default:
+					throw new IOException ("Internal error in ${ccclass} lexer.");
+			}
+		}
+		while (false);
+		m_yyNoToken = true;
+		return 0;
+	}
+</#list>
 </#if>
 <#if !lexer?has_content>
 	/**

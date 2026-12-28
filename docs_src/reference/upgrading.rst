@@ -135,6 +135,10 @@ Actions
   longer compiles. ``return`` still ends the parse. If such an action moves too, since
   ``yyParse ()`` is still too large, cast a ``char``, ``short`` or ``byte`` value to
   ``int``. See :ref:`java-large-parsers`.
+- The lexer actions of a large grammar are in methods of their own too, not in
+  ``yyLex ()``, unless they use a local variable or class of ``lexerprolog``. An action
+  there that used another local variable or a label of ``yyLex ()`` no longer compiles.
+  ``return``, ``break`` and ``continue`` work as before. See :ref:`java-large-lexers`.
 - **The parser keeps its stack in arrays**, which makes it faster. The private fields
   ``_yyStateStack`` and ``_yyLookaheadStack`` are gone, so an action that uses one no
   longer compiles. They were never documented. Use ``yyGetStateString ()`` for

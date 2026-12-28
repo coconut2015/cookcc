@@ -241,6 +241,8 @@ The code to run when a pattern matches. ``return`` a token to send it to the
 parser. Use ``yyText ()`` and ``yyLength ()`` for the matched text, and
 ``begin (STATE)`` to switch states (see :ref:`lexer-states`).
 
+In a large lexer, CookCC puts the actions into several methods; see :ref:`java-large-lexers`.
+
 .. _xcc-ids:
 
 Ids

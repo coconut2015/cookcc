@@ -1,0 +1,1730 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc main="false">
+	<lexer>
+		<rule>
+			<pattern>aaaaa</pattern>
+			<action>return 1;</action>
+		</rule>
+		<rule>
+			<pattern>aaaab</pattern>
+			<action>m_text = yyText (); return 2;</action>
+		</rule>
+		<rule>
+			<pattern>aaaac</pattern>
+			<action>System.out.print ("aaaac "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aaaad</pattern>
+			<action>m_text = "aaaad"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aaaba</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>aaabb</pattern>
+			<action>return 6;</action>
+		</rule>
+		<rule>
+			<pattern>aaabc</pattern>
+			<action>m_text = yyText (); return 7;</action>
+		</rule>
+		<rule>
+			<pattern>aaabd</pattern>
+			<action>System.out.print ("aaabd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aaaca</pattern>
+			<action>m_text = "aaaca"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aaacb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>aaacc</pattern>
+			<action>return 11;</action>
+		</rule>
+		<rule>
+			<pattern>aaacd</pattern>
+			<action>m_text = yyText (); return 12;</action>
+		</rule>
+		<rule>
+			<pattern>aaada</pattern>
+			<action>System.out.print ("aaada "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aaadb</pattern>
+			<action>m_text = "aaadb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aaadc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>aaadd</pattern>
+			<action>return 16;</action>
+		</rule>
+		<rule>
+			<pattern>aabaa</pattern>
+			<action>m_text = yyText (); return 17;</action>
+		</rule>
+		<rule>
+			<pattern>aabab</pattern>
+			<action>System.out.print ("aabab "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aabac</pattern>
+			<action>m_text = "aabac"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aabad</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>aabba</pattern>
+			<action>return 21;</action>
+		</rule>
+		<rule>
+			<pattern>aabbb</pattern>
+			<action>m_text = yyText (); return 22;</action>
+		</rule>
+		<rule>
+			<pattern>aabbc</pattern>
+			<action>System.out.print ("aabbc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aabbd</pattern>
+			<action>m_text = "aabbd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aabca</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>aabcb</pattern>
+			<action>return 26;</action>
+		</rule>
+		<rule>
+			<pattern>aabcc</pattern>
+			<action>m_text = yyText (); return 27;</action>
+		</rule>
+		<rule>
+			<pattern>aabcd</pattern>
+			<action>System.out.print ("aabcd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aabda</pattern>
+			<action>m_text = "aabda"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aabdb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>aabdc</pattern>
+			<action>return 31;</action>
+		</rule>
+		<rule>
+			<pattern>aabdd</pattern>
+			<action>m_text = yyText (); return 32;</action>
+		</rule>
+		<rule>
+			<pattern>aacaa</pattern>
+			<action>System.out.print ("aacaa "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aacab</pattern>
+			<action>m_text = "aacab"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aacac</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>aacad</pattern>
+			<action>return 36;</action>
+		</rule>
+		<rule>
+			<pattern>aacba</pattern>
+			<action>m_text = yyText (); return 37;</action>
+		</rule>
+		<rule>
+			<pattern>aacbb</pattern>
+			<action>System.out.print ("aacbb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aacbc</pattern>
+			<action>m_text = "aacbc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aacbd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>aacca</pattern>
+			<action>return 41;</action>
+		</rule>
+		<rule>
+			<pattern>aaccb</pattern>
+			<action>m_text = yyText (); return 42;</action>
+		</rule>
+		<rule>
+			<pattern>aaccc</pattern>
+			<action>System.out.print ("aaccc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aaccd</pattern>
+			<action>m_text = "aaccd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aacda</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>aacdb</pattern>
+			<action>return 46;</action>
+		</rule>
+		<rule>
+			<pattern>aacdc</pattern>
+			<action>m_text = yyText (); return 47;</action>
+		</rule>
+		<rule>
+			<pattern>aacdd</pattern>
+			<action>System.out.print ("aacdd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aadaa</pattern>
+			<action>m_text = "aadaa"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aadab</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>aadac</pattern>
+			<action>return 51;</action>
+		</rule>
+		<rule>
+			<pattern>aadad</pattern>
+			<action>m_text = yyText (); return 52;</action>
+		</rule>
+		<rule>
+			<pattern>aadba</pattern>
+			<action>System.out.print ("aadba "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aadbb</pattern>
+			<action>m_text = "aadbb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aadbc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>aadbd</pattern>
+			<action>return 56;</action>
+		</rule>
+		<rule>
+			<pattern>aadca</pattern>
+			<action>m_text = yyText (); return 57;</action>
+		</rule>
+		<rule>
+			<pattern>aadcb</pattern>
+			<action>System.out.print ("aadcb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aadcc</pattern>
+			<action>m_text = "aadcc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>aadcd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>aadda</pattern>
+			<action>return 61;</action>
+		</rule>
+		<rule>
+			<pattern>aaddb</pattern>
+			<action>m_text = yyText (); return 62;</action>
+		</rule>
+		<rule>
+			<pattern>aaddc</pattern>
+			<action>System.out.print ("aaddc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>aaddd</pattern>
+			<action>m_text = "aaddd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abaaa</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>abaab</pattern>
+			<action>return 66;</action>
+		</rule>
+		<rule>
+			<pattern>abaac</pattern>
+			<action>m_text = yyText (); return 67;</action>
+		</rule>
+		<rule>
+			<pattern>abaad</pattern>
+			<action>System.out.print ("abaad "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>ababa</pattern>
+			<action>m_text = "ababa"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>ababb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>ababc</pattern>
+			<action>return 71;</action>
+		</rule>
+		<rule>
+			<pattern>ababd</pattern>
+			<action>m_text = yyText (); return 72;</action>
+		</rule>
+		<rule>
+			<pattern>abaca</pattern>
+			<action>System.out.print ("abaca "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abacb</pattern>
+			<action>m_text = "abacb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abacc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>abacd</pattern>
+			<action>return 76;</action>
+		</rule>
+		<rule>
+			<pattern>abada</pattern>
+			<action>m_text = yyText (); return 77;</action>
+		</rule>
+		<rule>
+			<pattern>abadb</pattern>
+			<action>System.out.print ("abadb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abadc</pattern>
+			<action>m_text = "abadc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abadd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>abbaa</pattern>
+			<action>return 81;</action>
+		</rule>
+		<rule>
+			<pattern>abbab</pattern>
+			<action>m_text = yyText (); return 82;</action>
+		</rule>
+		<rule>
+			<pattern>abbac</pattern>
+			<action>System.out.print ("abbac "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abbad</pattern>
+			<action>m_text = "abbad"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abbba</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>abbbb</pattern>
+			<action>return 86;</action>
+		</rule>
+		<rule>
+			<pattern>abbbc</pattern>
+			<action>m_text = yyText (); return 87;</action>
+		</rule>
+		<rule>
+			<pattern>abbbd</pattern>
+			<action>System.out.print ("abbbd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abbca</pattern>
+			<action>m_text = "abbca"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abbcb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>abbcc</pattern>
+			<action>return 91;</action>
+		</rule>
+		<rule>
+			<pattern>abbcd</pattern>
+			<action>m_text = yyText (); return 92;</action>
+		</rule>
+		<rule>
+			<pattern>abbda</pattern>
+			<action>System.out.print ("abbda "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abbdb</pattern>
+			<action>m_text = "abbdb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abbdc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>abbdd</pattern>
+			<action>return 96;</action>
+		</rule>
+		<rule>
+			<pattern>abcaa</pattern>
+			<action>m_text = yyText (); return 97;</action>
+		</rule>
+		<rule>
+			<pattern>abcab</pattern>
+			<action>System.out.print ("abcab "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abcac</pattern>
+			<action>m_text = "abcac"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abcad</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>abcba</pattern>
+			<action>return 101;</action>
+		</rule>
+		<rule>
+			<pattern>abcbb</pattern>
+			<action>m_text = yyText (); return 102;</action>
+		</rule>
+		<rule>
+			<pattern>abcbc</pattern>
+			<action>System.out.print ("abcbc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abcbd</pattern>
+			<action>m_text = "abcbd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abcca</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>abccb</pattern>
+			<action>return 106;</action>
+		</rule>
+		<rule>
+			<pattern>abccc</pattern>
+			<action>m_text = yyText (); return 107;</action>
+		</rule>
+		<rule>
+			<pattern>abccd</pattern>
+			<action>System.out.print ("abccd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abcda</pattern>
+			<action>m_text = "abcda"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abcdb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>abcdc</pattern>
+			<action>return 111;</action>
+		</rule>
+		<rule>
+			<pattern>abcdd</pattern>
+			<action>m_text = yyText (); return 112;</action>
+		</rule>
+		<rule>
+			<pattern>abdaa</pattern>
+			<action>System.out.print ("abdaa "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abdab</pattern>
+			<action>m_text = "abdab"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abdac</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>abdad</pattern>
+			<action>return 116;</action>
+		</rule>
+		<rule>
+			<pattern>abdba</pattern>
+			<action>m_text = yyText (); return 117;</action>
+		</rule>
+		<rule>
+			<pattern>abdbb</pattern>
+			<action>System.out.print ("abdbb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abdbc</pattern>
+			<action>m_text = "abdbc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abdbd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>abdca</pattern>
+			<action>return 121;</action>
+		</rule>
+		<rule>
+			<pattern>abdcb</pattern>
+			<action>m_text = yyText (); return 122;</action>
+		</rule>
+		<rule>
+			<pattern>abdcc</pattern>
+			<action>System.out.print ("abdcc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>abdcd</pattern>
+			<action>m_text = "abdcd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>abdda</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>abddb</pattern>
+			<action>return 126;</action>
+		</rule>
+		<rule>
+			<pattern>abddc</pattern>
+			<action>m_text = yyText (); return 127;</action>
+		</rule>
+		<rule>
+			<pattern>abddd</pattern>
+			<action>System.out.print ("abddd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acaaa</pattern>
+			<action>m_text = "acaaa"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acaab</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>acaac</pattern>
+			<action>return 131;</action>
+		</rule>
+		<rule>
+			<pattern>acaad</pattern>
+			<action>m_text = yyText (); return 132;</action>
+		</rule>
+		<rule>
+			<pattern>acaba</pattern>
+			<action>System.out.print ("acaba "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acabb</pattern>
+			<action>m_text = "acabb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acabc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>acabd</pattern>
+			<action>return 136;</action>
+		</rule>
+		<rule>
+			<pattern>acaca</pattern>
+			<action>m_text = yyText (); return 137;</action>
+		</rule>
+		<rule>
+			<pattern>acacb</pattern>
+			<action>System.out.print ("acacb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acacc</pattern>
+			<action>m_text = "acacc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acacd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>acada</pattern>
+			<action>return 141;</action>
+		</rule>
+		<rule>
+			<pattern>acadb</pattern>
+			<action>m_text = yyText (); return 142;</action>
+		</rule>
+		<rule>
+			<pattern>acadc</pattern>
+			<action>System.out.print ("acadc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acadd</pattern>
+			<action>m_text = "acadd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acbaa</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>acbab</pattern>
+			<action>return 146;</action>
+		</rule>
+		<rule>
+			<pattern>acbac</pattern>
+			<action>m_text = yyText (); return 147;</action>
+		</rule>
+		<rule>
+			<pattern>acbad</pattern>
+			<action>System.out.print ("acbad "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acbba</pattern>
+			<action>m_text = "acbba"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acbbb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>acbbc</pattern>
+			<action>return 151;</action>
+		</rule>
+		<rule>
+			<pattern>acbbd</pattern>
+			<action>m_text = yyText (); return 152;</action>
+		</rule>
+		<rule>
+			<pattern>acbca</pattern>
+			<action>System.out.print ("acbca "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acbcb</pattern>
+			<action>m_text = "acbcb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acbcc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>acbcd</pattern>
+			<action>return 156;</action>
+		</rule>
+		<rule>
+			<pattern>acbda</pattern>
+			<action>m_text = yyText (); return 157;</action>
+		</rule>
+		<rule>
+			<pattern>acbdb</pattern>
+			<action>System.out.print ("acbdb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acbdc</pattern>
+			<action>m_text = "acbdc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acbdd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>accaa</pattern>
+			<action>return 161;</action>
+		</rule>
+		<rule>
+			<pattern>accab</pattern>
+			<action>m_text = yyText (); return 162;</action>
+		</rule>
+		<rule>
+			<pattern>accac</pattern>
+			<action>System.out.print ("accac "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>accad</pattern>
+			<action>m_text = "accad"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>accba</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>accbb</pattern>
+			<action>return 166;</action>
+		</rule>
+		<rule>
+			<pattern>accbc</pattern>
+			<action>m_text = yyText (); return 167;</action>
+		</rule>
+		<rule>
+			<pattern>accbd</pattern>
+			<action>System.out.print ("accbd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>accca</pattern>
+			<action>m_text = "accca"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acccb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>acccc</pattern>
+			<action>return 171;</action>
+		</rule>
+		<rule>
+			<pattern>acccd</pattern>
+			<action>m_text = yyText (); return 172;</action>
+		</rule>
+		<rule>
+			<pattern>accda</pattern>
+			<action>System.out.print ("accda "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>accdb</pattern>
+			<action>m_text = "accdb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>accdc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>accdd</pattern>
+			<action>return 176;</action>
+		</rule>
+		<rule>
+			<pattern>acdaa</pattern>
+			<action>m_text = yyText (); return 177;</action>
+		</rule>
+		<rule>
+			<pattern>acdab</pattern>
+			<action>System.out.print ("acdab "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acdac</pattern>
+			<action>m_text = "acdac"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acdad</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>acdba</pattern>
+			<action>return 181;</action>
+		</rule>
+		<rule>
+			<pattern>acdbb</pattern>
+			<action>m_text = yyText (); return 182;</action>
+		</rule>
+		<rule>
+			<pattern>acdbc</pattern>
+			<action>System.out.print ("acdbc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acdbd</pattern>
+			<action>m_text = "acdbd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acdca</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>acdcb</pattern>
+			<action>return 186;</action>
+		</rule>
+		<rule>
+			<pattern>acdcc</pattern>
+			<action>m_text = yyText (); return 187;</action>
+		</rule>
+		<rule>
+			<pattern>acdcd</pattern>
+			<action>System.out.print ("acdcd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>acdda</pattern>
+			<action>m_text = "acdda"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>acddb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>acddc</pattern>
+			<action>return 191;</action>
+		</rule>
+		<rule>
+			<pattern>acddd</pattern>
+			<action>m_text = yyText (); return 192;</action>
+		</rule>
+		<rule>
+			<pattern>adaaa</pattern>
+			<action>System.out.print ("adaaa "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adaab</pattern>
+			<action>m_text = "adaab"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adaac</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>adaad</pattern>
+			<action>return 196;</action>
+		</rule>
+		<rule>
+			<pattern>adaba</pattern>
+			<action>m_text = yyText (); return 197;</action>
+		</rule>
+		<rule>
+			<pattern>adabb</pattern>
+			<action>System.out.print ("adabb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adabc</pattern>
+			<action>m_text = "adabc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adabd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>adaca</pattern>
+			<action>return 201;</action>
+		</rule>
+		<rule>
+			<pattern>adacb</pattern>
+			<action>m_text = yyText (); return 202;</action>
+		</rule>
+		<rule>
+			<pattern>adacc</pattern>
+			<action>System.out.print ("adacc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adacd</pattern>
+			<action>m_text = "adacd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adada</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>adadb</pattern>
+			<action>return 206;</action>
+		</rule>
+		<rule>
+			<pattern>adadc</pattern>
+			<action>m_text = yyText (); return 207;</action>
+		</rule>
+		<rule>
+			<pattern>adadd</pattern>
+			<action>System.out.print ("adadd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adbaa</pattern>
+			<action>m_text = "adbaa"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adbab</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>adbac</pattern>
+			<action>return 211;</action>
+		</rule>
+		<rule>
+			<pattern>x+/y</pattern>
+			<action>System.out.print ("[" + yyText () + "] ");</action>
+		</rule>
+		<rule>
+			<pattern>y+/"z"</pattern>
+			<action>++words; System.out.print ("[" + yyText () + "] ");</action>
+		</rule>
+		<rule>
+			<pattern>z</pattern>
+			<action>return -words;</action>
+		</rule>
+		<rule>
+			<pattern>adbad</pattern>
+			<action>m_text = yyText (); return 212;</action>
+		</rule>
+		<rule>
+			<pattern>adbba</pattern>
+			<action>System.out.print ("adbba "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adbbb</pattern>
+			<action>m_text = "adbbb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adbbc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>adbbd</pattern>
+			<action>return 216;</action>
+		</rule>
+		<rule>
+			<pattern>adbca</pattern>
+			<action>m_text = yyText (); return 217;</action>
+		</rule>
+		<rule>
+			<pattern>adbcb</pattern>
+			<action>System.out.print ("adbcb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adbcc</pattern>
+			<action>m_text = "adbcc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adbcd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>adbda</pattern>
+			<action>return 221;</action>
+		</rule>
+		<rule>
+			<pattern>adbdb</pattern>
+			<action>m_text = yyText (); return 222;</action>
+		</rule>
+		<rule>
+			<pattern>adbdc</pattern>
+			<action>System.out.print ("adbdc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adbdd</pattern>
+			<action>m_text = "adbdd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adcaa</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>adcab</pattern>
+			<action>return 226;</action>
+		</rule>
+		<rule>
+			<pattern>adcac</pattern>
+			<action>m_text = yyText (); return 227;</action>
+		</rule>
+		<rule>
+			<pattern>adcad</pattern>
+			<action>System.out.print ("adcad "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adcba</pattern>
+			<action>m_text = "adcba"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adcbb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>adcbc</pattern>
+			<action>return 231;</action>
+		</rule>
+		<rule>
+			<pattern>adcbd</pattern>
+			<action>m_text = yyText (); return 232;</action>
+		</rule>
+		<rule>
+			<pattern>adcca</pattern>
+			<action>System.out.print ("adcca "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adccb</pattern>
+			<action>m_text = "adccb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adccc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>adccd</pattern>
+			<action>return 236;</action>
+		</rule>
+		<rule>
+			<pattern>adcda</pattern>
+			<action>m_text = yyText (); return 237;</action>
+		</rule>
+		<rule>
+			<pattern>adcdb</pattern>
+			<action>System.out.print ("adcdb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adcdc</pattern>
+			<action>m_text = "adcdc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adcdd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>addaa</pattern>
+			<action>return 241;</action>
+		</rule>
+		<rule>
+			<pattern>addab</pattern>
+			<action>m_text = yyText (); return 242;</action>
+		</rule>
+		<rule>
+			<pattern>addac</pattern>
+			<action>System.out.print ("addac "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>addad</pattern>
+			<action>m_text = "addad"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>addba</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>addbb</pattern>
+			<action>return 246;</action>
+		</rule>
+		<rule>
+			<pattern>addbc</pattern>
+			<action>m_text = yyText (); return 247;</action>
+		</rule>
+		<rule>
+			<pattern>addbd</pattern>
+			<action>System.out.print ("addbd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>addca</pattern>
+			<action>m_text = "addca"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>addcb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>addcc</pattern>
+			<action>return 251;</action>
+		</rule>
+		<rule>
+			<pattern>addcd</pattern>
+			<action>m_text = yyText (); return 252;</action>
+		</rule>
+		<rule>
+			<pattern>addda</pattern>
+			<action>System.out.print ("addda "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>adddb</pattern>
+			<action>m_text = "adddb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>adddc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>adddd</pattern>
+			<action>return 256;</action>
+		</rule>
+		<rule>
+			<pattern>baaaa</pattern>
+			<action>m_text = yyText (); return 257;</action>
+		</rule>
+		<rule>
+			<pattern>baaab</pattern>
+			<action>System.out.print ("baaab "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>baaac</pattern>
+			<action>m_text = "baaac"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>baaad</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>baaba</pattern>
+			<action>return 261;</action>
+		</rule>
+		<rule>
+			<pattern>baabb</pattern>
+			<action>m_text = yyText (); return 262;</action>
+		</rule>
+		<rule>
+			<pattern>baabc</pattern>
+			<action>System.out.print ("baabc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>baabd</pattern>
+			<action>m_text = "baabd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>baaca</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>baacb</pattern>
+			<action>return 266;</action>
+		</rule>
+		<rule>
+			<pattern>baacc</pattern>
+			<action>m_text = yyText (); return 267;</action>
+		</rule>
+		<rule>
+			<pattern>baacd</pattern>
+			<action>System.out.print ("baacd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>baada</pattern>
+			<action>m_text = "baada"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>baadb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>baadc</pattern>
+			<action>return 271;</action>
+		</rule>
+		<rule>
+			<pattern>baadd</pattern>
+			<action>m_text = yyText (); return 272;</action>
+		</rule>
+		<rule>
+			<pattern>babaa</pattern>
+			<action>System.out.print ("babaa "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>babab</pattern>
+			<action>m_text = "babab"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>babac</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>babad</pattern>
+			<action>return 276;</action>
+		</rule>
+		<rule>
+			<pattern>babba</pattern>
+			<action>m_text = yyText (); return 277;</action>
+		</rule>
+		<rule>
+			<pattern>babbb</pattern>
+			<action>System.out.print ("babbb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>babbc</pattern>
+			<action>m_text = "babbc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>babbd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>babca</pattern>
+			<action>return 281;</action>
+		</rule>
+		<rule>
+			<pattern>babcb</pattern>
+			<action>m_text = yyText (); return 282;</action>
+		</rule>
+		<rule>
+			<pattern>babcc</pattern>
+			<action>System.out.print ("babcc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>babcd</pattern>
+			<action>m_text = "babcd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>babda</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>babdb</pattern>
+			<action>return 286;</action>
+		</rule>
+		<rule>
+			<pattern>babdc</pattern>
+			<action>m_text = yyText (); return 287;</action>
+		</rule>
+		<rule>
+			<pattern>babdd</pattern>
+			<action>System.out.print ("babdd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bacaa</pattern>
+			<action>m_text = "bacaa"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bacab</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>bacac</pattern>
+			<action>return 291;</action>
+		</rule>
+		<rule>
+			<pattern>bacad</pattern>
+			<action>m_text = yyText (); return 292;</action>
+		</rule>
+		<rule>
+			<pattern>bacba</pattern>
+			<action>System.out.print ("bacba "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bacbb</pattern>
+			<action>m_text = "bacbb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bacbc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>bacbd</pattern>
+			<action>return 296;</action>
+		</rule>
+		<rule>
+			<pattern>bacca</pattern>
+			<action>m_text = yyText (); return 297;</action>
+		</rule>
+		<rule>
+			<pattern>baccb</pattern>
+			<action>System.out.print ("baccb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>baccc</pattern>
+			<action>m_text = "baccc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>baccd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>bacda</pattern>
+			<action>return 301;</action>
+		</rule>
+		<rule>
+			<pattern>bacdb</pattern>
+			<action>m_text = yyText (); return 302;</action>
+		</rule>
+		<rule>
+			<pattern>bacdc</pattern>
+			<action>System.out.print ("bacdc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bacdd</pattern>
+			<action>m_text = "bacdd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>badaa</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>badab</pattern>
+			<action>return 306;</action>
+		</rule>
+		<rule>
+			<pattern>badac</pattern>
+			<action>m_text = yyText (); return 307;</action>
+		</rule>
+		<rule>
+			<pattern>badad</pattern>
+			<action>System.out.print ("badad "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>badba</pattern>
+			<action>m_text = "badba"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>badbb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>badbc</pattern>
+			<action>return 311;</action>
+		</rule>
+		<rule>
+			<pattern>badbd</pattern>
+			<action>m_text = yyText (); return 312;</action>
+		</rule>
+		<rule>
+			<pattern>badca</pattern>
+			<action>System.out.print ("badca "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>badcb</pattern>
+			<action>m_text = "badcb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>badcc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>badcd</pattern>
+			<action>return 316;</action>
+		</rule>
+		<rule>
+			<pattern>badda</pattern>
+			<action>m_text = yyText (); return 317;</action>
+		</rule>
+		<rule>
+			<pattern>baddb</pattern>
+			<action>System.out.print ("baddb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>baddc</pattern>
+			<action>m_text = "baddc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>baddd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>bbaaa</pattern>
+			<action>return 321;</action>
+		</rule>
+		<rule>
+			<pattern>bbaab</pattern>
+			<action>m_text = yyText (); return 322;</action>
+		</rule>
+		<rule>
+			<pattern>bbaac</pattern>
+			<action>System.out.print ("bbaac "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbaad</pattern>
+			<action>m_text = "bbaad"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbaba</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>bbabb</pattern>
+			<action>return 326;</action>
+		</rule>
+		<rule>
+			<pattern>bbabc</pattern>
+			<action>m_text = yyText (); return 327;</action>
+		</rule>
+		<rule>
+			<pattern>bbabd</pattern>
+			<action>System.out.print ("bbabd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbaca</pattern>
+			<action>m_text = "bbaca"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbacb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>bbacc</pattern>
+			<action>return 331;</action>
+		</rule>
+		<rule>
+			<pattern>bbacd</pattern>
+			<action>m_text = yyText (); return 332;</action>
+		</rule>
+		<rule>
+			<pattern>bbada</pattern>
+			<action>System.out.print ("bbada "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbadb</pattern>
+			<action>m_text = "bbadb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbadc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>bbadd</pattern>
+			<action>return 336;</action>
+		</rule>
+		<rule>
+			<pattern>bbbaa</pattern>
+			<action>m_text = yyText (); return 337;</action>
+		</rule>
+		<rule>
+			<pattern>bbbab</pattern>
+			<action>System.out.print ("bbbab "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbbac</pattern>
+			<action>m_text = "bbbac"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbbad</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>bbbba</pattern>
+			<action>return 341;</action>
+		</rule>
+		<rule>
+			<pattern>bbbbb</pattern>
+			<action>m_text = yyText (); return 342;</action>
+		</rule>
+		<rule>
+			<pattern>bbbbc</pattern>
+			<action>System.out.print ("bbbbc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbbbd</pattern>
+			<action>m_text = "bbbbd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbbca</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>bbbcb</pattern>
+			<action>return 346;</action>
+		</rule>
+		<rule>
+			<pattern>bbbcc</pattern>
+			<action>m_text = yyText (); return 347;</action>
+		</rule>
+		<rule>
+			<pattern>bbbcd</pattern>
+			<action>System.out.print ("bbbcd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbbda</pattern>
+			<action>m_text = "bbbda"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbbdb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>bbbdc</pattern>
+			<action>return 351;</action>
+		</rule>
+		<rule>
+			<pattern>bbbdd</pattern>
+			<action>m_text = yyText (); return 352;</action>
+		</rule>
+		<rule>
+			<pattern>bbcaa</pattern>
+			<action>System.out.print ("bbcaa "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbcab</pattern>
+			<action>m_text = "bbcab"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbcac</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>bbcad</pattern>
+			<action>return 356;</action>
+		</rule>
+		<rule>
+			<pattern>bbcba</pattern>
+			<action>m_text = yyText (); return 357;</action>
+		</rule>
+		<rule>
+			<pattern>bbcbb</pattern>
+			<action>System.out.print ("bbcbb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbcbc</pattern>
+			<action>m_text = "bbcbc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbcbd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>bbcca</pattern>
+			<action>return 361;</action>
+		</rule>
+		<rule>
+			<pattern>bbccb</pattern>
+			<action>m_text = yyText (); return 362;</action>
+		</rule>
+		<rule>
+			<pattern>bbccc</pattern>
+			<action>System.out.print ("bbccc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbccd</pattern>
+			<action>m_text = "bbccd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbcda</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>bbcdb</pattern>
+			<action>return 366;</action>
+		</rule>
+		<rule>
+			<pattern>bbcdc</pattern>
+			<action>m_text = yyText (); return 367;</action>
+		</rule>
+		<rule>
+			<pattern>bbcdd</pattern>
+			<action>System.out.print ("bbcdd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbdaa</pattern>
+			<action>m_text = "bbdaa"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbdab</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>bbdac</pattern>
+			<action>return 371;</action>
+		</rule>
+		<rule>
+			<pattern>bbdad</pattern>
+			<action>m_text = yyText (); return 372;</action>
+		</rule>
+		<rule>
+			<pattern>bbdba</pattern>
+			<action>System.out.print ("bbdba "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbdbb</pattern>
+			<action>m_text = "bbdbb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbdbc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>bbdbd</pattern>
+			<action>return 376;</action>
+		</rule>
+		<rule>
+			<pattern>bbdca</pattern>
+			<action>m_text = yyText (); return 377;</action>
+		</rule>
+		<rule>
+			<pattern>bbdcb</pattern>
+			<action>System.out.print ("bbdcb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbdcc</pattern>
+			<action>m_text = "bbdcc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bbdcd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>bbdda</pattern>
+			<action>return 381;</action>
+		</rule>
+		<rule>
+			<pattern>bbddb</pattern>
+			<action>m_text = yyText (); return 382;</action>
+		</rule>
+		<rule>
+			<pattern>bbddc</pattern>
+			<action>System.out.print ("bbddc "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bbddd</pattern>
+			<action>m_text = "bbddd"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcaaa</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>bcaab</pattern>
+			<action>return 386;</action>
+		</rule>
+		<rule>
+			<pattern>bcaac</pattern>
+			<action>m_text = yyText (); return 387;</action>
+		</rule>
+		<rule>
+			<pattern>bcaad</pattern>
+			<action>System.out.print ("bcaad "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bcaba</pattern>
+			<action>m_text = "bcaba"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcabb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>bcabc</pattern>
+			<action>return 391;</action>
+		</rule>
+		<rule>
+			<pattern>bcabd</pattern>
+			<action>m_text = yyText (); return 392;</action>
+		</rule>
+		<rule>
+			<pattern>bcaca</pattern>
+			<action>System.out.print ("bcaca "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bcacb</pattern>
+			<action>m_text = "bcacb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcacc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>bcacd</pattern>
+			<action>return 396;</action>
+		</rule>
+		<rule>
+			<pattern>bcada</pattern>
+			<action>m_text = yyText (); return 397;</action>
+		</rule>
+		<rule>
+			<pattern>bcadb</pattern>
+			<action>System.out.print ("bcadb "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bcadc</pattern>
+			<action>m_text = "bcadc"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcadd</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>bcbaa</pattern>
+			<action>return 401;</action>
+		</rule>
+		<rule>
+			<pattern>bcbab</pattern>
+			<action>m_text = yyText (); return 402;</action>
+		</rule>
+		<rule>
+			<pattern>bcbac</pattern>
+			<action>System.out.print ("bcbac "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bcbad</pattern>
+			<action>m_text = "bcbad"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcbba</pattern>
+			<action>return 'a';</action>
+		</rule>
+		<rule>
+			<pattern>bcbbb</pattern>
+			<action>return 406;</action>
+		</rule>
+		<rule>
+			<pattern>bcbbc</pattern>
+			<action>m_text = yyText (); return 407;</action>
+		</rule>
+		<rule>
+			<pattern>bcbbd</pattern>
+			<action>System.out.print ("bcbbd "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bcbca</pattern>
+			<action>m_text = "bcbca"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcbcb</pattern>
+			<action>return 'b';</action>
+		</rule>
+		<rule>
+			<pattern>bcbcc</pattern>
+			<action>return 411;</action>
+		</rule>
+		<rule>
+			<pattern>bcbcd</pattern>
+			<action>m_text = yyText (); return 412;</action>
+		</rule>
+		<rule>
+			<pattern>bcbda</pattern>
+			<action>System.out.print ("bcbda "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bcbdb</pattern>
+			<action>m_text = "bcbdb"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bcbdc</pattern>
+			<action>return 'c';</action>
+		</rule>
+		<rule>
+			<pattern>bcbdd</pattern>
+			<action>return 416;</action>
+		</rule>
+		<rule>
+			<pattern>bccaa</pattern>
+			<action>m_text = yyText (); return 417;</action>
+		</rule>
+		<rule>
+			<pattern>bccab</pattern>
+			<action>System.out.print ("bccab "); continue;</action>
+		</rule>
+		<rule>
+			<pattern>bccac</pattern>
+			<action>m_text = "bccac"; if (yyLength () &gt; 0) break;</action>
+		</rule>
+		<rule>
+			<pattern>bccad</pattern>
+			<action>return 'd';</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]+</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>System.out.println ("invalid character: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<code name="lexerprolog">
+		int words = 0;
+	</code>
+	<code>
+	<![CDATA[
+	private String m_text;
+
+	public static void main (String[] args) throws IOException
+	{
+		Lexer lexer = new Lexer ();
+		lexer.setInput (open (args[0]));
+		int token;
+		while ((token = lexer.yyLex ()) != 0)
+		{
+			System.out.println (token + " " + lexer.m_text);
+			lexer.m_text = null;
+		}
+	}
+	]]>
+	</code>
+</cookcc>

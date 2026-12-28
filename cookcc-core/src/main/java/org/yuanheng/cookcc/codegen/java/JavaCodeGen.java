@@ -25,9 +25,12 @@ import org.yuanheng.cookcc.codegen.TemplatedCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
 import org.yuanheng.cookcc.codegen.options.OutputDirectoryOption;
+import org.yuanheng.cookcc.codegen.xtx.XtxLexerInfo;
 import org.yuanheng.cookcc.codegen.xtx.XtxParserInfo;
+import org.yuanheng.cookcc.dfa.LexerDFAInfo;
 import org.yuanheng.cookcc.dfa.ParserDFAInfo;
 import org.yuanheng.cookcc.doc.Document;
+import org.yuanheng.cookcc.doc.RuleDoc;
 import org.yuanheng.cookcc.doc.TypeDoc;
 import org.yuanheng.cookcc.interfaces.CodeGen;
 import org.yuanheng.cookcc.interfaces.OptionHandler;
@@ -200,6 +203,15 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
         return new ParserActions (info.getCases (), prolog, types, info.getRules (), info.getFormats ());
     }
 
+    /**
+     * Prepares the actions of the lexer, in the same way.
+     */
+    private static LexerActions getLexerActions (Object lexer, String prolog)
+    {
+        RuleDoc[] rules = lexer instanceof XtxLexerInfo ? ((XtxLexerInfo)lexer).getCases () : ((LexerDFAInfo)lexer).getCases ();
+        return new LexerActions (rules, prolog);
+    }
+
     private void generateTemplateOutput (Document doc, File file) throws Exception
     {
         if (doc.getLexer () == null && doc.getParser () == null)
@@ -254,6 +266,10 @@ public class JavaCodeGen extends TemplatedCodeGen implements CodeGen
             }
         }
         setup (map, doc);
+        if (map.get ("lexer") != null)
+        {
+            map.put ("lexerActions", getLexerActions (map.get ("lexer"), doc.getCode ().get ("lexerprolog")));
+        }
         if (map.get ("parser") != null)
         {
             String prolog = doc.getCode ().get ("parserprolog");

@@ -1,0 +1,254 @@
+1 null
+2 aaaab
+aaaac 97 aaaad
+6 null
+7 aaabc
+aaabd 98 aaaca
+11 null
+12 aaacd
+aaada 99 aaadb
+16 null
+17 aabaa
+aabab 100 aabac
+21 null
+22 aabbb
+aabbc 97 aabbd
+26 null
+27 aabcc
+aabcd 98 aabda
+31 null
+32 aabdd
+aacaa 99 aacab
+36 null
+37 aacba
+aacbb 100 aacbc
+41 null
+42 aaccb
+aaccc 97 aaccd
+46 null
+47 aacdc
+aacdd 98 aadaa
+51 null
+52 aadad
+aadba 99 aadbb
+56 null
+57 aadca
+aadcb 100 aadcc
+61 null
+62 aaddb
+aaddc 97 aaddd
+66 null
+67 abaac
+abaad 98 ababa
+71 null
+72 ababd
+abaca 99 abacb
+76 null
+77 abada
+abadb 100 abadc
+81 null
+82 abbab
+abbac 97 abbad
+86 null
+87 abbbc
+abbbd 98 abbca
+91 null
+92 abbcd
+abbda 99 abbdb
+96 null
+97 abcaa
+abcab 100 abcac
+101 null
+102 abcbb
+abcbc 97 abcbd
+106 null
+107 abccc
+abccd 98 abcda
+111 null
+112 abcdd
+abdaa 99 abdab
+116 null
+117 abdba
+abdbb 100 abdbc
+121 null
+122 abdcb
+abdcc 97 abdcd
+126 null
+127 abddc
+abddd 98 acaaa
+131 null
+132 acaad
+acaba 99 acabb
+136 null
+137 acaca
+acacb 100 acacc
+141 null
+142 acadb
+acadc 97 acadd
+146 null
+147 acbac
+acbad 98 acbba
+151 null
+152 acbbd
+acbca 99 acbcb
+156 null
+157 acbda
+acbdb 100 acbdc
+161 null
+162 accab
+accac 97 accad
+166 null
+167 accbc
+accbd 98 accca
+171 null
+172 acccd
+accda 99 accdb
+176 null
+177 acdaa
+acdab 100 acdac
+181 null
+182 acdbb
+acdbc 97 acdbd
+186 null
+187 acdcc
+acdcd 98 acdda
+191 null
+192 acddd
+adaaa 99 adaab
+196 null
+197 adaba
+adabb 100 adabc
+201 null
+202 adacb
+adacc 97 adacd
+206 null
+207 adadc
+adadd 98 adbaa
+211 null
+212 adbad
+adbba 99 adbbb
+216 null
+217 adbca
+adbcb 100 adbcc
+221 null
+222 adbdb
+adbdc 97 adbdd
+226 null
+227 adcac
+adcad 98 adcba
+231 null
+232 adcbd
+adcca 99 adccb
+236 null
+237 adcda
+adcdb 100 adcdc
+241 null
+242 addab
+addac 97 addad
+246 null
+247 addbc
+addbd 98 addca
+251 null
+252 addcd
+addda 99 adddb
+256 null
+257 baaaa
+baaab 100 baaac
+261 null
+262 baabb
+baabc 97 baabd
+266 null
+267 baacc
+baacd 98 baada
+271 null
+272 baadd
+babaa 99 babab
+276 null
+277 babba
+babbb 100 babbc
+281 null
+282 babcb
+babcc 97 babcd
+286 null
+287 babdc
+babdd 98 bacaa
+291 null
+292 bacad
+bacba 99 bacbb
+296 null
+297 bacca
+baccb 100 baccc
+301 null
+302 bacdb
+bacdc 97 bacdd
+306 null
+307 badac
+badad 98 badba
+311 null
+312 badbd
+badca 99 badcb
+316 null
+317 badda
+baddb 100 baddc
+321 null
+322 bbaab
+bbaac 97 bbaad
+326 null
+327 bbabc
+bbabd 98 bbaca
+331 null
+332 bbacd
+bbada 99 bbadb
+336 null
+337 bbbaa
+bbbab 100 bbbac
+341 null
+342 bbbbb
+bbbbc 97 bbbbd
+346 null
+347 bbbcc
+bbbcd 98 bbbda
+351 null
+352 bbbdd
+bbcaa 99 bbcab
+356 null
+357 bbcba
+bbcbb 100 bbcbc
+361 null
+362 bbccb
+bbccc 97 bbccd
+366 null
+367 bbcdc
+bbcdd 98 bbdaa
+371 null
+372 bbdad
+bbdba 99 bbdbb
+376 null
+377 bbdca
+bbdcb 100 bbdcc
+381 null
+382 bbddb
+bbddc 97 bbddd
+386 null
+387 bcaac
+bcaad 98 bcaba
+391 null
+392 bcabd
+bcaca 99 bcacb
+396 null
+397 bcada
+bcadb 100 bcadc
+401 null
+402 bcbab
+bcbac 97 bcbad
+406 null
+407 bcbbc
+bcbbd 98 bcbca
+411 null
+412 bcbcd
+bcbda 99 bcbdb
+416 null
+417 bccaa
+bccab 100 bccac
+[xx] [yy] -1 null
+invalid character: -

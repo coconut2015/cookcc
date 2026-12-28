@@ -45,13 +45,9 @@ public class ParserActions
 {
     /** The largest estimated size of the actions in yyParse (), which has other code too. */
     final static int MAX_INLINE = 4500;
-    /** The largest estimated size of the actions in a method of their own. */
-    final static int MAX_GROUP = 5000;
 
     // In a parser that is not divided, each rule has two labels of up to 8 bytes.
     private final static int LABELS = 16;
-    // In one that is divided, it has one label, and a jump after the action.
-    private final static int JUMP = 3;
     // for the rules that the extended grammar operators add, with positions
     private final static int HELPER = 120;
 
@@ -175,8 +171,8 @@ public class ParserActions
         int size = 0;
         for (ActionCase c : cases)
         {
-            int next = getSize (c) - LABELS + JUMP;
-            if (group == null || size + next + getSwitchSize (group, c) > MAX_GROUP)
+            int next = getSize (c) - LABELS + CodeSize.JUMP;
+            if (group == null || size + next + getSwitchSize (group, c) > CodeSize.MAX_GROUP)
             {
                 group = new ActionGroup ();
                 m_groups.add (group);
@@ -192,15 +188,7 @@ public class ParserActions
     {
         int count = group.getCases ().size () + 1;
         int range = c.getRhs ().getCaseValue () - group.getFirst () + 1;
-        return getSwitchSize (count, range);
-    }
-
-    // the largest size of the labels of a switch
-    private static int getSwitchSize (int count, int range)
-    {
-        // Each label has 8 bytes, or each number in the range has 4.  javac never uses
-        // the range if it has more than 20 bytes for each label.
-        return Math.max (8 * count, Math.min (4 * range, 20 * count));
+        return CodeSize.getSwitchSize (count, range);
     }
 
     // what the numbers of the passed rules add to the switch in yyParse () if it has
@@ -208,7 +196,7 @@ public class ParserActions
     private int getGapSize ()
     {
         int count = 2 * m_inline.size ();
-        return m_passed == null ? 0 : getSwitchSize (count, 2 * m_passed.length) - 8 * count;
+        return m_passed == null ? 0 : CodeSize.getSwitchSize (count, 2 * m_passed.length) - 8 * count;
     }
 
     /**
@@ -277,49 +265,7 @@ public class ParserActions
         int size = parts.length / 2 * 12;
         for (int i = 0; i < parts.length; i += 2)
         {
-            size += estimateCode (parts[i]);
-        }
-        return size;
-    }
-
-    /**
-     * Estimates the size of the bytecode of a piece of Java code.
-     *
-     * @param   code
-     *          the code, without values such as $1.
-     * @return  the estimated number of bytes.
-     */
-    static int estimateCode (String code)
-    {
-        int size = 0;
-        int i = 0;
-        while (i < code.length ())
-        {
-            int end = ActionUtils.skipText (code, i);
-            char ch = code.charAt (i);
-            if (end > i)
-            {
-                // a comment has no code
-                size += ch == '/' ? 0 : 3;
-                i = end;
-            }
-            else if (Character.isJavaIdentifierPart (ch))
-            {
-                // loading a variable, reading a field and calling a method
-                // take 1 to 3 bytes
-                while (i < code.length () && Character.isJavaIdentifierPart (code.charAt (i)))
-                {
-                    ++i;
-                }
-                size += 3;
-            }
-            else
-            {
-                // + can append to a string, and a comma can store an element of
-                // an array
-                size += ch == '+' ? 10 : " \t\r\n.(){}[];".indexOf (ch) >= 0 ? 0 : 3;
-                ++i;
-            }
+            size += CodeSize.estimateCode (parts[i]);
         }
         return size;
     }

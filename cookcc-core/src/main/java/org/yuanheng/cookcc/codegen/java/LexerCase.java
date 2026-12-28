@@ -66,7 +66,7 @@ public class LexerCase
         int size = NEW_LINE;
         if (!m_rule.getInternal ())
         {
-            size = ParserActions.estimateCode (m_rule.getAction ());
+            size = CodeSize.estimateCode (m_rule.getAction ());
             boolean trail = m_pattern.getTrailContext () != 0;
             size += trail || m_pattern.isNewLine () ? NEW_LINE : 0;
             size += trail ? TRAIL : 0;

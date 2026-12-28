@@ -172,11 +172,12 @@ public class LargeLexerTest
      * more method, every lexer compiles and works.
      */
     @ParameterizedTest
-    @ValueSource (strings = { "return #;", "value = \"@\"; return #;", "value = yyText () + #; return #;" })
+    @ValueSource (strings = { "return #;", "value = \"@\"; return #;", "value = yyText () + #; return #;",
+                              "for (String s : out) { out.size (); } return #;" })
     public void testBoundaries (String action) throws Exception
     {
         TreeSet<Integer> methods = new TreeSet<Integer> ();
-        for (int count = 90; count <= 690; count += 40)
+        for (int count = 90; count <= 690; count += 20)
         {
             // with all that can make yyLex () larger
             GeneratedCode code = generate (count, action, SPACES + rule ("^x+/y", "return 2;"), "",

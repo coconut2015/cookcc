@@ -35,9 +35,9 @@ import org.yuanheng.cookcc.util.ActionUtils;
 public class LexerActions
 {
     /** The largest estimated size of the actions in yyLex (), which has other code too. */
-    final static int MAX_INLINE = 6500;
+    final static int MAX_INLINE = 5000;
     /** The largest estimated size of the actions in a method of their own. */
-    final static int MAX_GROUP = 6000;
+    final static int MAX_GROUP = 5000;
 
     // In a lexer that is not divided, each pattern has two labels of 4 bytes and
     // a jump.
@@ -120,8 +120,8 @@ public class LexerActions
     {
         int count = group.getCases ().size () + 1;
         int range = c.getPattern ().getCaseValue () - group.getFirst () + 1;
-        // Each label has 8 bytes, or each number in the range has 4.  javac chooses the
-        // range if it has at most 20 bytes for each label.
+        // Each label has 8 bytes, or each number in the range has 4.  javac never uses
+        // the range if it has more than 20 bytes for each label.
         return Math.max (8 * count, Math.min (4 * range, 20 * count));
     }
 

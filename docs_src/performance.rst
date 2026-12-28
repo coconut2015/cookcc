@@ -557,10 +557,10 @@ Large grammars and the JVM
 --------------------------
 
 By default, the HotSpot JVM never compiles a method with more than 8000 bytes of
-bytecode. It interprets the method each time, which is several times slower. This is
-the case for JDK 8 and 17, and the source code of JDK 21, 25 and the current development
-version has the same limit. The actions of a large grammar can exceed it, so a parser
-or lexer can become much slower because of a few more rules.
+bytecode. It interprets the method each time, which is several times slower. We measured
+this on JDK 8 and 17, and the source code of JDK 21 and 25 has the same limit. The actions
+of a large grammar can exceed it, so a parser or lexer can become much slower because of a
+few more rules.
 
 CookCC divides the actions of a large grammar into several methods to stay below the
 limit:

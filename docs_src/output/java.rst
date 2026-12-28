@@ -97,8 +97,8 @@ The size of methods
 ~~~~~~~~~~~~~~~~~~~
 
 By default, the HotSpot Java VM does not compile a method with more than 8000 bytes of
-bytecode and only interprets it, which is several times slower. This is still the case
-in current JDKs. ``javac`` also rejects a method with more than 64 KB.
+bytecode and only interprets it, which is several times slower. JDK 8, 17, 21 and 25 all
+have this limit. ``javac`` also rejects a method with more than 64 KB.
 
 ``javap -c -p`` shows the bytecode of each method: the number in front of its last
 instruction is about its size. The option ``-XX:-DontCompileHugeMethods`` of ``java``
@@ -136,7 +136,7 @@ CookCC does the same for the actions of a lexer. If they are too large for ``yyL
 they are in ``yyLexActions1 ()``, ``yyLexActions2 ()`` and so on. The number of patterns
 counts, since each one has its own copy of the action, even if several patterns share it
 in the grammar. With actions that call a method and return a token, which is also what the
-lexer does for Java annotations, this starts at about 220 to 250 patterns. ``return``,
+lexer does for Java annotations, this starts at about 170 to 190 patterns. ``return``,
 ``break`` and ``continue`` work as before.
 
 Again, there are exceptions:

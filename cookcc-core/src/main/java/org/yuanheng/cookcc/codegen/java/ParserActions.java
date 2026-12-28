@@ -248,7 +248,14 @@ public class ParserActions
         return size;
     }
 
-    private static int estimateCode (String code)
+    /**
+     * Estimates the size of the bytecode of a piece of Java code.
+     *
+     * @param   code
+     *          the code, without values such as $1.
+     * @return  the estimated number of bytes.
+     */
+    static int estimateCode (String code)
     {
         int size = 0;
         int i = 0;

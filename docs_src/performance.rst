@@ -295,9 +295,37 @@ Without actions, the parser only checks the syntax:
          39.6, CookCC annotations ecs 40.9, Bison 48.3, CUP 90.1, ANTLR 4
          104.9.
 
-BYACC/J is faster than CookCC in this case, though on JDK 17 the difference to ``ecs``
-tables is small. Most parsers have actions, and there CookCC with an XML grammar is
-ahead.
+BYACC/J is faster than CookCC in this case. With actions, it is the other way around.
+These are the times of BYACC/J and of CookCC with ``ecs`` tables and an XML grammar:
+
+.. list-table::
+   :header-rows: 1
+
+   * -
+     - BYACC/J, JDK 8
+     - CookCC, JDK 8
+     - BYACC/J, JDK 17
+     - CookCC, JDK 17
+   * - Without actions
+     - **25.5**
+     - 36.6
+     - **26.2**
+     - 28.3
+   * - With the tree
+     - 49.8
+     - **43.9**
+     - 47.3
+     - **43.9**
+   * - Text to tree
+     - 94.7
+     - **76.1**
+     - 84.9
+     - **77.5**
+
+Most parsers have actions. Both parsers call the same functions to build the tree, but
+the code around these calls costs less in CookCC. For example, BYACC/J runs an action
+for rules such as ``expr : term``, while CookCC leaves the value where it is (see
+:ref:`java-passed-values`). From text to tree, the faster lexer of CookCC adds to this.
 
 Memory, start-up and size
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -523,6 +551,30 @@ How the parsers were measured
 The grammars and scripts are in `tests/benchmark/compare-parsers
 <https://github.com/coconut2015/cookcc/tree/master/tests/benchmark/compare-parsers>`__.
 
+.. _performance-method-size:
+
+Large grammars and the JVM
+--------------------------
+
+By default, the HotSpot JVM never compiles a method with more than 8000 bytes of
+bytecode. It interprets the method each time, which is several times slower. This is
+the case for JDK 8 and 17, and the source code of JDK 21, 25 and the current development
+version has the same limit. The actions of a large grammar can exceed it, so a parser
+or lexer can become much slower because of a few more rules.
+
+CookCC divides the actions of a large grammar into several methods to stay below the
+limit:
+
+- **Parser:** the SQL grammar here is large enough for this. CUP does not do it, and takes
+  more than twice as long here on JDK 8 as without the limit.
+- **Lexer:** only the number of patterns and the size of their actions count. The tables do
+  not. In a test with ``ecs`` tables, lexers with 200, 300 and 600 keywords all took 7 to 9
+  milliseconds for the same text, on JDK 8 and on JDK 17. Without dividing the actions,
+  those with 300 and 600 keywords took 42 to 44. The action of each keyword called a method
+  and returned a token.
+
+See :ref:`java-method-size` for the details, and for how to check the size of a method.
+
 Why it is fast
 --------------
 
@@ -535,6 +587,6 @@ Why it is fast
   action ``$$ = $1;`` leave the value where it is. This does not apply to the rules of Java
   annotations, whose methods are always called. See :ref:`java-passed-values`.
 - **Methods that the JVM can compile.** The actions of a large grammar are in several
-  methods. See :ref:`java-large-parsers`.
+  methods. See :ref:`performance-method-size`.
 - **Only the code that a grammar needs.** Positions, backing up and other features add no
   code to a grammar that does not use them.

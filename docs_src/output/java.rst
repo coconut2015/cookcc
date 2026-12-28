@@ -91,14 +91,24 @@ by the lexer and parser actions. The `Java template
 <https://github.com/coconut2015/cookcc/blob/master/cookcc-core/src/main/resources/templates/java/class.ftl>`__
 shows the details.
 
+.. _java-method-size:
+
+The size of methods
+~~~~~~~~~~~~~~~~~~~
+
+By default, the HotSpot Java VM does not compile a method with more than 8000 bytes of
+bytecode and only interprets it, which is several times slower. This is still the case
+in current JDKs. ``javac`` also rejects a method with more than 64 KB.
+
+``javap -c -p`` shows the bytecode of each method: the number in front of its last
+instruction is about its size. The option ``-XX:-DontCompileHugeMethods`` of ``java``
+turns the limit of 8000 bytes off for the whole program, which also shows whether it
+makes a difference.
+
 .. _java-large-parsers:
 
 Large parsers
-~~~~~~~~~~~~~
-
-By default, the HotSpot Java VM does not compile a method with more than 8000 bytes of
-bytecode and only interprets it, which is much slower, and ``javac`` rejects one with
-more than 64 KB. ``javap -c`` shows the size of a method.
+^^^^^^^^^^^^^
 
 The actions of a small grammar are in ``yyParse ()``. If they are too large for it, CookCC
 puts them into private methods, ``yyActions1 ()``, ``yyActions2 ()`` and so on, each with
@@ -116,6 +126,27 @@ CookCC cannot do this in two cases:
   actions stay, use a field, declared in the ``default`` code, instead of the variable, or
   put the code of long actions into methods of your own.
 - One long action is not divided. Put its code into methods of your own.
+
+.. _java-large-lexers:
+
+Large lexers
+^^^^^^^^^^^^
+
+CookCC does the same for the actions of a lexer. If they are too large for ``yyLex ()``,
+they are in ``yyLexActions1 ()``, ``yyLexActions2 ()`` and so on. The number of patterns
+counts, since each one has its own copy of the action, even if several patterns share it
+in the grammar. With actions that call a method and return a token, which is also what the
+lexer does for Java annotations, this starts at about 220 to 250 patterns. ``return``,
+``break`` and ``continue`` work as before.
+
+Again, there are exceptions:
+
+- Actions that use a local variable or class of ``lexerprolog`` stay in ``yyLex ()``. If
+  the lexer has many of them, use fields of the class instead. If ``lexerprolog`` has a
+  Unicode escape, such as ``\u0061``, all actions stay there, since it can hide a name.
+- One long action is not divided. Put its code into methods of your own.
+- CookCC only estimates the sizes. ``javac`` writes much more bytecode than usual for a
+  ``try`` with resources, so put that into methods of your own too if many actions have it.
 
 .. _java-passed-values:
 

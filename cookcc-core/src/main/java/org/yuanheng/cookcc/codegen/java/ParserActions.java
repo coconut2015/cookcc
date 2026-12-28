@@ -46,10 +46,12 @@ public class ParserActions
     /** The largest estimated size of the actions in yyParse (), which has other code too. */
     final static int MAX_INLINE = 4500;
     /** The largest estimated size of the actions in a method of their own. */
-    final static int MAX_GROUP = 6000;
+    final static int MAX_GROUP = 5000;
 
-    // a switch has two labels of up to 8 bytes for each rule
+    // In a parser that is not divided, each rule has two labels of up to 8 bytes.
     private final static int LABELS = 16;
+    // In one that is divided, it has one label, and a jump after the action.
+    private final static int JUMP = 3;
     // for the rules that the extended grammar operators add, with positions
     private final static int HELPER = 120;
 
@@ -90,7 +92,7 @@ public class ParserActions
         }
         removePassed (sizes, formats);
         Set<String> names = ActionUtils.getDeclaredNames (code);
-        if (names == null || estimate (code) + getSize (m_inline) <= MAX_INLINE)
+        if (names == null || estimate (code) + getSize (m_inline) + getGapSize () <= MAX_INLINE)
         {
             return;
         }
@@ -173,8 +175,8 @@ public class ParserActions
         int size = 0;
         for (ActionCase c : cases)
         {
-            int next = getSize (c);
-            if (group == null || size + next > MAX_GROUP)
+            int next = getSize (c) - LABELS + JUMP;
+            if (group == null || size + next + getSwitchSize (group, c) > MAX_GROUP)
             {
                 group = new ActionGroup ();
                 m_groups.add (group);
@@ -183,6 +185,30 @@ public class ParserActions
             group.add (c);
             size += next;
         }
+    }
+
+    // the size of the labels if a method gets one more rule
+    private static int getSwitchSize (ActionGroup group, ActionCase c)
+    {
+        int count = group.getCases ().size () + 1;
+        int range = c.getRhs ().getCaseValue () - group.getFirst () + 1;
+        return getSwitchSize (count, range);
+    }
+
+    // the largest size of the labels of a switch
+    private static int getSwitchSize (int count, int range)
+    {
+        // Each label has 8 bytes, or each number in the range has 4.  javac never uses
+        // the range if it has more than 20 bytes for each label.
+        return Math.max (8 * count, Math.min (4 * range, 20 * count));
+    }
+
+    // what the numbers of the passed rules add to the switch in yyParse () if it has
+    // all other actions, with two labels each
+    private int getGapSize ()
+    {
+        int count = 2 * m_inline.size ();
+        return m_passed == null ? 0 : getSwitchSize (count, 2 * m_passed.length) - 8 * count;
     }
 
     /**
@@ -201,6 +227,14 @@ public class ParserActions
     public boolean isPassingNull ()
     {
         return m_passingNull;
+    }
+
+    /**
+     * @return  whether some of the actions are not in yyParse ().
+     */
+    public boolean isDivided ()
+    {
+        return !m_groups.isEmpty ();
     }
 
     /**

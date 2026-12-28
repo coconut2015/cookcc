@@ -44,10 +44,15 @@ public class ActionUtils
      *
      * @param   input
      *          the user action code.
-     * @return  true if there is a return that is not followed by a semicolon.
+     * @return  true if there is a return that is not followed by a semicolon, or
+     *          if that is not known, see {@link #isUnclear}.
      */
     public static boolean returnsValue (String input)
     {
+        if (isUnclear (input))
+        {
+            return true;
+        }
         List<String> tokens = getTokens (input);
         for (int i = 0; i + 1 < tokens.size (); ++i)
         {

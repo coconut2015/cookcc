@@ -29,7 +29,9 @@ public class ActionUtilsTest
     public void testReturnsValue ()
     {
         String[] values = { "return 0;", "return(0);", "a (); return\n1;", "if (a) return -1; b ();", "{return $1;}", "return /* ; */ 5;",
-                            "return // ;\n5;", "return \"a\";", "return 'a';", "return; return 1;", "return /5;" };
+                            "return // ;\n5;", "return \"a\";", "return 'a';", "return; return 1;", "return /5;",
+                            // a Unicode escape can hide the word
+                            "ret\\u0075rn 1;", "// \\u000a return 1;", "a (\"\\u00e9\");" };
         for (String action : values)
         {
             Assertions.assertTrue (ActionUtils.returnsValue (action), action);

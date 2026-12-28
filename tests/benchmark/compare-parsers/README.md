@@ -14,7 +14,7 @@ export JAVA11_HOME=<JDK 11 or later>
 
 `build.sh` needs Python 3, Maven (it downloads the versions in `pom.xml`), Bison
 3.8 or later and BYACC/J 1.15 (the package `byacc-j` in Debian and Ubuntu).
-`run.sh` measures with the JDK in `JAVA_HOME`, takes about half an hour, and
+`run.sh` measures with the JDK in `JAVA_HOME`, takes about 35 minutes, and
 prints the results as Markdown tables.  Leave the computer alone while it runs.
 
 ## What is compared
@@ -23,6 +23,10 @@ The language is a part of SQL: queries with joins, subqueries and expressions,
 `insert`, `update`, `delete` and `create table`.  `grammar.py` has the grammar for
 the LALR(1) tools, with 140 rules, and `gen.py` writes it in the format of each
 one.  ANTLR, JavaCC and the handwritten parser need another form of it.
+
+CookCC is measured with this grammar as an XML file (`cookcc-ecs` and
+`cookcc-compressed`) and as Java annotations (`cookcc-annotations-ecs` and
+`cookcc-annotations-compressed`).
 
 `run.sh` first checks that all of the parsers build the same trees for the whole
 input, and that they reject the same invalid statements.  It stops if they do
@@ -53,6 +57,9 @@ way each time.  A new parser reads each script.
   CUP is larger than that when they build the tree.  The last line of the results
   has the times of CUP without this limit (`-XX:-DontCompileHugeMethods`).  The
   other tools stay below it here.
+- With annotations, CookCC calls a method for each rule.  The rules that only pass
+  a value share one, and for `Syntax only`, all rules share an empty method.  With
+  the XML file, such rules need no code at all.
 - CookCC divides the actions into several methods if there are too many for
   `yyParse ()`, as in this grammar.  Thus, larger grammars do not exceed the
   limit either: 80 more rules do not change the time to build the tree.

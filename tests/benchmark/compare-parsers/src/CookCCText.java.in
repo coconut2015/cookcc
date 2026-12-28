@@ -16,7 +16,7 @@
 package bench;
 
 /** The parser of CookCC with its own lexer. */
-class @NAME@_text extends cookcctext@TABLE@.Sql
+class @NAME@_text extends @PARSER@
 {
     @Override
     protected boolean yyParseError (int terminal)

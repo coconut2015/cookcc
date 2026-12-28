@@ -19,7 +19,8 @@ public class Parsers
 {
     public final static String[] NAMES =
     {
-        "cookcc-ecs", "cookcc-compressed", "cup", "bison", "byacc", "antlr", "javacc", "handwritten"
+        "cookcc-ecs", "cookcc-compressed", "cookcc-annotations-ecs", "cookcc-annotations-compressed", "cup", "bison",
+        "byacc", "antlr", "javacc", "handwritten"
     };
 
     public static BenchParser create (String name)
@@ -30,6 +31,10 @@ public class Parsers
                 return new CookCCEcs ();
             case "cookcc-compressed":
                 return new CookCCCompressed ();
+            case "cookcc-annotations-ecs":
+                return new CookCCAnnotationsEcs ();
+            case "cookcc-annotations-compressed":
+                return new CookCCAnnotationsCompressed ();
             case "cup":
                 return new Cup ();
             case "bison":

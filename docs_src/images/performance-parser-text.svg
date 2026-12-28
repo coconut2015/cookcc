@@ -1,37 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" width="720" height="310" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919">
 <title>From text to tree (milliseconds for 8 MB)</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="0" y="18" font-size="15" font-weight="600">From text to tree<tspan font-weight="400" font-size="13" fill="#666666" dx="8">milliseconds for 8 MB, shorter is better</tspan></text>
-<line x1="170.0" x2="170.0" y1="44" y2="284" stroke="#c2c2c2"/>
-<text x="170.0" y="302" text-anchor="middle" font-size="12" fill="#666666">0</text>
-<line x1="312.4" x2="312.4" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="312.4" y="302" text-anchor="middle" font-size="12" fill="#666666">100</text>
-<line x1="454.8" x2="454.8" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="454.8" y="302" text-anchor="middle" font-size="12" fill="#666666">200</text>
-<line x1="597.2" x2="597.2" y1="44" y2="284" stroke="#e7e7e7"/>
-<text x="597.2" y="302" text-anchor="middle" font-size="12" fill="#666666">300</text>
-<text x="160" y="63.5" text-anchor="end">Handwritten</text>
-<path fill="#b4b4b4" d="M170 51h66.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-66.2z"/>
-<text x="247.2" y="63.5">49.3</text>
-<text x="160" y="93.5" text-anchor="end" font-weight="600">CookCC (ecs)</text>
-<path fill="#257de0" d="M170 81h106.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-106.2z"/>
-<text x="287.2" y="93.5" font-weight="600">77.4</text>
-<text x="160" y="123.5" text-anchor="end">BYACC/J</text>
-<path fill="#b4b4b4" d="M170 111h134.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-134.6z"/>
-<text x="315.6" y="123.5">97.3</text>
-<text x="160" y="153.5" text-anchor="end" font-weight="600">CookCC (compressed)</text>
-<path fill="#257de0" d="M170 141h136.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-136.4z"/>
-<text x="317.4" y="153.5" font-weight="600">98.6</text>
-<text x="160" y="183.5" text-anchor="end">Bison</text>
-<path fill="#b4b4b4" d="M170 171h145.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-145.4z"/>
-<text x="326.4" y="183.5">104.9</text>
-<text x="160" y="213.5" text-anchor="end">JavaCC</text>
-<path fill="#b4b4b4" d="M170 201h153.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-153.8z"/>
-<text x="334.8" y="213.5">110.8</text>
-<text x="160" y="243.5" text-anchor="end">ANTLR 4</text>
-<path fill="#b4b4b4" d="M170 231h285.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-285.8z"/>
-<text x="466.8" y="243.5">203.5</text>
-<text x="160" y="273.5" text-anchor="end">CUP</text>
-<path fill="#b4b4b4" d="M170 261h486.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-486.0z"/>
-<text x="667.0" y="273.5">344.1</text>
+<line x1="228.0" x2="228.0" y1="44" y2="344" stroke="#c2c2c2"/>
+<text x="228.0" y="362" text-anchor="middle" font-size="12" fill="#666666">0</text>
+<line x1="358.4" x2="358.4" y1="44" y2="344" stroke="#e7e7e7"/>
+<text x="358.4" y="362" text-anchor="middle" font-size="12" fill="#666666">100</text>
+<line x1="488.9" x2="488.9" y1="44" y2="344" stroke="#e7e7e7"/>
+<text x="488.9" y="362" text-anchor="middle" font-size="12" fill="#666666">200</text>
+<line x1="619.3" x2="619.3" y1="44" y2="344" stroke="#e7e7e7"/>
+<text x="619.3" y="362" text-anchor="middle" font-size="12" fill="#666666">300</text>
+<text x="218" y="63.5" text-anchor="end">Handwritten</text>
+<path fill="#b4b4b4" d="M228 51h58.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-58.9z"/>
+<text x="297.9" y="63.5">48.2</text>
+<text x="218" y="93.5" text-anchor="end" font-weight="600">CookCC (ecs)</text>
+<path fill="#257de0" d="M228 81h95.3q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-95.3z"/>
+<text x="334.3" y="93.5" font-weight="600">76.1</text>
+<text x="218" y="123.5" text-anchor="end" font-weight="600">CookCC annotations (ecs)</text>
+<path fill="#257de0" d="M228 111h106.5q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-106.5z"/>
+<text x="345.5" y="123.5" font-weight="600">84.7</text>
+<text x="218" y="153.5" text-anchor="end">BYACC/J</text>
+<path fill="#b4b4b4" d="M228 141h119.5q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-119.5z"/>
+<text x="358.5" y="153.5">94.7</text>
+<text x="218" y="183.5" text-anchor="end" font-weight="600">CookCC (compressed)</text>
+<path fill="#257de0" d="M228 171h123.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-123.8z"/>
+<text x="362.8" y="183.5" font-weight="600">98.0</text>
+<text x="218" y="213.5" text-anchor="end">Bison</text>
+<path fill="#b4b4b4" d="M228 201h128.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-128.0z"/>
+<text x="367.0" y="213.5">101.2</text>
+<text x="218" y="243.5" text-anchor="end" font-weight="600">CookCC annotations (compressed)</text>
+<path fill="#257de0" d="M228 231h128.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-128.9z"/>
+<text x="367.9" y="243.5" font-weight="600">101.9</text>
+<text x="218" y="273.5" text-anchor="end">JavaCC</text>
+<path fill="#b4b4b4" d="M228 261h139.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-139.2z"/>
+<text x="378.2" y="273.5">109.8</text>
+<text x="218" y="303.5" text-anchor="end">ANTLR 4</text>
+<path fill="#b4b4b4" d="M228 291h249.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-249.2z"/>
+<text x="488.2" y="303.5">194.1</text>
+<text x="218" y="333.5" text-anchor="end">CUP</text>
+<path fill="#b4b4b4" d="M228 321h428.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-428.0z"/>
+<text x="667.0" y="333.5">331.2</text>
 </svg>

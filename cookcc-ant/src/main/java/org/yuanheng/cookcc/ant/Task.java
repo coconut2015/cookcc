@@ -56,6 +56,7 @@ public class Task extends org.apache.tools.ant.Task
     private File m_destDir = null;
     private File m_srcDir = null;
     private Path m_classpath = null;
+    private String m_encoding;
 
     private final ArrayList<Option> m_options = new ArrayList<Option> ();
 
@@ -116,6 +117,18 @@ public class Task extends org.apache.tools.ant.Task
             m_classpath = new Path (getProject ());
         }
         return m_classpath.createPath ();
+    }
+
+    /**
+     * Sets the encoding of Java annotation grammars.  Without it, javac uses
+     * its default encoding.
+     *
+     * @param   encoding
+     *          the encoding, such as UTF-8.
+     */
+    public void setEncoding (String encoding)
+    {
+        m_encoding = encoding;
     }
 
     public void setLexerTable (String table)
@@ -331,6 +344,12 @@ public class Task extends org.apache.tools.ant.Task
         }
         cmd.createArgument ().setValue ("-cp");
         cmd.createArgument ().setValue (classpath);
+
+        if (m_encoding != null && m_encoding.length () > 0)
+        {
+            cmd.createArgument ().setValue ("-encoding");
+            cmd.createArgument ().setValue (m_encoding);
+        }
 
         cmd.createArgument ().setValue ("-s");
         cmd.createArgument ().setValue (m_srcDir.getPath ());

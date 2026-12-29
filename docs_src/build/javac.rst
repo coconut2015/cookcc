@@ -25,6 +25,8 @@ Running the processor
 - ``-Ad=src`` writes the generated classes below ``src``, in the directories of their
   packages. The directory must exist. Without this option, they are written below the
   current directory. CookCC does not use the ``-s`` option of ``javac``.
+- ``-encoding UTF-8`` gives the encoding of the grammar, as in a normal ``javac`` run. It
+  matters if a pattern has characters outside ASCII.
 - Several grammar files can be processed in one run.
 
 On Windows, separate class path entries with ``;`` instead of ``:``, and put the

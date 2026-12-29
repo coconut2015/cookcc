@@ -5,8 +5,8 @@
 	matches at its start; "<plain file>" pushes it without setBOL ().  At the
 	end of the file, yyWrap () pops it and calls setBOL (false) for the mode
 	"mid", setBOL (true) for "nl", and nothing for the others.
-	A number looks ahead for more text and can leave it.  LexerWrapBOLTest turns
-	line mode on and off.
+	A number looks ahead for more text and can leave it.  A word after "=" pushes
+	the file "next" without setBOL ().  LexerWrapBOLTest turns line mode on and off.
 -->
 <cookcc>
 	<lexer yywrap="true">
@@ -45,6 +45,14 @@
 			<action>out.add ("SETBOL"); setBOL (true);</action>
 		</rule>
 		<rule>
+			<pattern>"="[a-z]+</pattern>
+			<action>
+				out.add ("PUSH:" + yyText ().substring (1));
+				modes.push ("keep");
+				yyPushInput (open (next));
+			</action>
+		</rule>
+		<rule>
 			<pattern>"!"</pattern>
 			<action>out.add ("RESET"); yyResetBuffer ();</action>
 		</rule>
@@ -67,6 +75,7 @@
 	</lexer>
 	<code>
 		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+		public String next;
 		private final java.util.Stack&lt;String&gt; modes = new java.util.Stack&lt;String&gt; ();
 
 		protected boolean yyWrap () throws IOException

@@ -414,7 +414,7 @@ abstract class PatternScanner
 		if (_yyLexerStack == null)
 			_yyLexerStack = new Stack<Integer> ();
 
-		_yyLexerStack.push (new Integer (_yyBaseState));
+		_yyLexerStack.push (Integer.valueOf (_yyBaseState));
 		begin (newState);
 	}
 

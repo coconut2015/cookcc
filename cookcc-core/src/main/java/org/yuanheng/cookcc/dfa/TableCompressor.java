@@ -384,7 +384,7 @@ class TableCompressor
         //
         // then add the array iterator to the search set
         //
-        errorId = new Short ((short)(m_dfaCopy.size () + m_errors.size () - 1));
+        errorId = Short.valueOf ((short)(m_dfaCopy.size () + m_errors.size () - 1));
         m_errorMap.put (ev, errorId);
         return errorId.shortValue ();
     }
@@ -399,14 +399,14 @@ class TableCompressor
         // don't have to do fill for block size of 0
         if (blockSize > 0)
         {
-            Integer holes = new Integer (getHoleSize (thisState, min, max));
+            Integer holes = Integer.valueOf (getHoleSize (thisState, min, max));
             ArrayList<Short> v = m_fillMap.get (holes);
             if (v == null)
             {
                 v = new ArrayList<Short> ();
                 m_fillMap.put (holes, v);
             }
-            v.add (new Short (thisState));
+            v.add (Short.valueOf (thisState));
         }
     }
 
@@ -483,7 +483,7 @@ class TableCompressor
             // don't have to do fill for block size of 0
             if (blockSize > 0)
             {
-                Integer holes = new Integer (getHoleSize (stateNum, minMax[0], minMax[1]));
+                Integer holes = Integer.valueOf (getHoleSize (stateNum, minMax[0], minMax[1]));
 
                 ArrayList<Short> v = m_fillMap.get (holes);
                 if (v == null)
@@ -491,7 +491,7 @@ class TableCompressor
                     v = new ArrayList<Short> ();
                     m_fillMap.put (holes, v);
                 }
-                v.add (new Short ((short)stateNum));
+                v.add (Short.valueOf ((short)stateNum));
             }
         }
     }

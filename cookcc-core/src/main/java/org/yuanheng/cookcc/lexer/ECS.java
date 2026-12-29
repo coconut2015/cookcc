@@ -139,11 +139,11 @@ public class ECS
         m_groupCount = 0;
         for (int c = 0; c < m_groups.length; c++)
         {
-            Integer key = new Integer (m_groups[c]);
+            Integer key = Integer.valueOf (m_groups[c]);
             Integer value;
             if ((value = numberMap.get (key)) == null)
             {
-                numberMap.put (key, new Integer (m_groupCount));
+                numberMap.put (key, Integer.valueOf (m_groupCount));
                 m_groups[c] = m_groupCount++;
             }
             else

@@ -1638,7 +1638,7 @@ ${generated}
 		if (_yyLexerStack == null)
 			_yyLexerStack = new Stack<Integer> ();
 
-		_yyLexerStack.push (new Integer (_yyBaseState));
+		_yyLexerStack.push (Integer.valueOf (_yyBaseState));
 		begin (newState);
 	}
 
@@ -3766,9 +3766,9 @@ ${generated}
 		if (_yySymbolArray == null)
 			_yySymbolArray = new Integer[${parser.maxTerminal} + ${parser.nonTerminalCount} + 1];
 		if (symbol < 0 || symbol >= _yySymbolArray.length)
-			return new Integer (symbol);
+			return Integer.valueOf (symbol);
 		if (_yySymbolArray[symbol] == null)
-			_yySymbolArray[symbol] = new Integer (symbol);
+			_yySymbolArray[symbol] = Integer.valueOf (symbol);
 		return _yySymbolArray[symbol];
 	}
 </#if>

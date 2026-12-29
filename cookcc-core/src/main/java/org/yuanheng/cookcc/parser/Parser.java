@@ -662,7 +662,7 @@ public class Parser implements SymbolLibrary
         Integer value = m_nonTerminals.get (name);
         if (value == null)
         {
-            value = new Integer (m_maxTerminal + (++m_nonTerminalCount));
+            value = Integer.valueOf (m_maxTerminal + (++m_nonTerminalCount));
             m_nonTerminals.put (name, value);
             m_symbolMap.put (value, name);
         }

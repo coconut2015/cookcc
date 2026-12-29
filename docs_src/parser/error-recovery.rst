@@ -148,7 +148,8 @@ Two methods help inside error productions:
    Returns the token that caused the error. It is only accurate when no
    tokens follow ``error`` in the production.
 ``yyPopLookahead ()``
-   Removes the offending token. Call it at most once.
+   Removes the offending token. Call it at most once. The end of the input is
+   never removed.
 
 The `error recovery tests
 <https://github.com/coconut2015/cookcc/tree/master/tests/java/parser/error>`__

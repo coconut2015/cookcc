@@ -259,7 +259,10 @@ Syntax errors at run time
   called first, and the parser recovers as before.
 - **Error recovery always ends.** With a rule such as ``stmt : error``, a token
   that still cannot continue the input after the recovery made the parser repeat
-  the same steps forever. Now the parser skips the token. See
+  the same steps forever. Now the parser skips the token. The same happened at the
+  end of the input if the action or ``yyParseError`` called ``yyPopLookahead ()``. That
+  call no longer removes the end of the input, so ``yyParse ()`` returns ``1`` if the
+  input is not complete. To go on with another input there, use ``yyWrap ()``. See
   :doc:`../parser/error-recovery`.
 - **The error token is not an error itself.** If the parser could reduce a rule before
   the ``error`` token, but then not shift it, it also called ``yyParseError (1)``, where

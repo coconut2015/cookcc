@@ -55,6 +55,29 @@
 			<action>result = "x";</action>
 			<rhs>turn 'y'</rhs>
 			<action>result = "y";</action>
+			<rhs>stop ID</rhs>
+			<action>result = $2 + "@" + yyGetColumn (2) + "-" + yyGetEndColumn (2) + " " + spaces (2);</action>
+		</grammar>
+		<!-- the next token is already read when these actions leave the parser or drop it -->
+		<grammar rule="stop">
+			<rhs>'#'</rhs>
+			<action>
+				if (!m_stopped)
+				{
+					m_stopped = true;
+					return 6;
+				}
+			</action>
+			<rhs>'*'</rhs>
+			<action>
+				if (!m_stopped)
+				{
+					m_stopped = true;
+					throw new IOException ("stopped");
+				}
+			</action>
+			<rhs><![CDATA['&']]></rhs>
+			<action>yyPopLookahead ();</action>
 		</grammar>
 		<!-- changes the next token -->
 		<grammar rule="turn">
@@ -77,6 +100,7 @@
 	</parser>
 	<code>
 		public Object result;
+		private boolean m_stopped;
 
 		/* the name of a method of 0.4.3, but without a parameter */
 		private String getStateString ()

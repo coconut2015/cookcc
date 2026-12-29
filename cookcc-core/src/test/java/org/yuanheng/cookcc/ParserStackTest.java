@@ -151,6 +151,76 @@ public class ParserStackTest
     }
 
     /**
+     * The next token is already read when an action ends the parser.  Another
+     * call goes on with it, with its value, position and captured tokens.
+     */
+    @Test
+    public void testNextTokenAfterReturn () throws Exception
+    {
+        GeneratedCode parser = parser ();
+        Assertions.assertEquals (6, parser.parse ("#  a"));
+        Assertions.assertNull (parser.getField ("result"));
+        Assertions.assertEquals (0, parser.call ("yyParse"));
+        Assertions.assertEquals ("a@4-5 2", parser.getField ("result"));
+    }
+
+    @Test
+    public void testNextTokenAfterException () throws Exception
+    {
+        GeneratedCode parser = parser ();
+        Assertions.assertThrows (IOException.class, () -> parser.parse ("*  a"));
+        Assertions.assertNull (parser.getField ("result"));
+        Assertions.assertEquals (0, parser.call ("yyParse"));
+        Assertions.assertEquals ("a@4-5 2", parser.getField ("result"));
+    }
+
+    /**
+     * The tokens after the one that was already read are not lost either.
+     */
+    @Test
+    public void testMoreTokensAfterReturn () throws Exception
+    {
+        GeneratedCode parser = parser ();
+        Assertions.assertEquals (6, parser.parse ("#a b;"));
+        Assertions.assertEquals (0, parser.call ("yyParse"));
+        Assertions.assertEquals ("b@4-5", parser.getField ("result"));
+    }
+
+    /**
+     * An action can drop the next token.  The parser reads another one, which
+     * it shifts right away or finds to be an error.
+     */
+    @Test
+    public void testDroppedNextToken () throws Exception
+    {
+        GeneratedCode parser = parser ();
+        Assertions.assertEquals (0, parser.parse ("&a b"));
+        Assertions.assertEquals ("b@4-5 1", parser.getField ("result"));
+
+        GeneratedCode other = parser ();
+        Assertions.assertEquals (0, other.parse ("&a );"));
+        Assertions.assertEquals ("error@1-5 $ error ';'", other.getField ("result"));
+    }
+
+    /**
+     * debugParser () can be overridden, so it finds the next token too, and the
+     * parser can go on after it threw an exception.
+     */
+    @Test
+    public void testNextTokenInDebugParser () throws Exception
+    {
+        File folder = new File (s_folder, m_table + "debug");
+        Assertions.assertTrue (folder.mkdir ());
+        GeneratedCode parser = GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar ("debugparser.xcc")),
+                                                       folder, "DebugParser", "-debug", "-parsertable", m_table);
+        parser.call ("peek");
+        Assertions.assertEquals ("a b a@3 1 b@4", parser.getField ("m_result"));
+        GeneratedCode other = parser.newInstance ();
+        other.call ("stopOnce");
+        Assertions.assertEquals ("stopped 0 a b a@3 1 b@4", other.getField ("m_result"));
+    }
+
+    /**
      * After reset (), nothing is left of an input that ended in the middle.
      */
     @Test

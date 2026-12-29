@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	For debugParser () in a parser generated with -debug as the class DebugParser.
+	The subclass Watcher looks at the next token there, or throws an exception.
+-->
+<cookcc>
+	<tokens>ID SPACE</tokens>
+	<lexer position="true">
+		<rule>
+			<pattern>[a-z]</pattern>
+			<action>_yyValue = yyText (); return ID;</action>
+		</rule>
+		<rule>
+			<pattern>[ ]+</pattern>
+			<action>_yyValue = yyText (); return SPACE;</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="pair">
+		<ignore list="SPACE" capture="SPACE"/>
+		<grammar rule="pair">
+			<rhs>ID ID</rhs>
+			<action>m_result += $1 + "@" + yyGetColumn (1) + " " + getCapturedTerminals (1).size () + " " + $2 + "@" + yyGetColumn (2);</action>
+		</grammar>
+	</parser>
+	<code name="fileheader">import java.io.ByteArrayInputStream;</code>
+	<code><![CDATA[
+		public String m_result = "";
+
+		public void peek () throws IOException
+		{
+			Watcher watcher = new Watcher (false);
+			watcher.setInput (new ByteArrayInputStream ("  ab".getBytes ("UTF-8")));
+			watcher.yyParse ();
+			m_result = watcher.m_result;
+		}
+
+		public void stopOnce () throws IOException
+		{
+			Watcher watcher = new Watcher (true);
+			watcher.setInput (new ByteArrayInputStream ("  ab".getBytes ("UTF-8")));
+			try
+			{
+				watcher.yyParse ();
+			}
+			catch (IllegalStateException ex)
+			{
+				m_result = ex.getMessage () + " ";
+			}
+			m_result += watcher.yyParse () + " " + watcher.m_result;
+		}
+
+		private static class Watcher extends DebugParser
+		{
+			private boolean m_stop;
+
+			Watcher (boolean stop)
+			{
+				m_stop = stop;
+			}
+
+			@Override
+			protected boolean debugParser (int fromState, int toState, int reduceState, int symbol)
+			{
+				if (m_stop)
+				{
+					m_stop = false;
+					throw new IllegalStateException ("stopped");
+				}
+				if (symbol == ID)
+				{
+					YYParserState token = yyPeekLookahead ();
+					m_result += token.token == ID ? token.value + " " : "wrong token ";
+				}
+				return true;
+			}
+		}
+	]]></code>
+</cookcc>

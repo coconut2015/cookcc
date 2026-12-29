@@ -133,12 +133,29 @@ public class LexerWrapBOLTest
 
     private List<String> lex (String input, int bufferSize) throws Exception
     {
+        return lex (input, bufferSize, null);
+    }
+
+    /**
+     * Returns the tokens of the input.
+     *
+     * @param   input
+     *          the input.
+     * @param   bufferSize
+     *          the size of the buffer, or 0 for the default.
+     * @param   next
+     *          the file for a word after "=", or null.
+     * @return  the tokens.
+     */
+    private List<String> lex (String input, int bufferSize, String next) throws Exception
+    {
         GeneratedCode lexer = lexer ();
         Object instance = lexer.getInstance ();
         if (bufferSize > 0)
         {
             instance.getClass ().getMethod ("setBufferSize", int.class).invoke (instance, Integer.valueOf (bufferSize));
         }
+        instance.getClass ().getField ("next").set (instance, next);
         return lexer.lex (input);
     }
 
@@ -258,6 +275,49 @@ public class LexerWrapBOLTest
         checkModes (list ("NUM:1", "SETBOL", "MODE:two", "EOF"), "<MODE " + includeFile ("1@") + ">#two");
         // the token goes on after the file, so its action decides
         checkModes (list ("SETBOL", "BOL:two", "EOF"), "<MODE " + includeFile ("@a") + ">b#two");
+    }
+
+    /**
+     * "=ab" starts in the inner file and stops exactly at the end of the outer
+     * one, and its action pushes another file.
+     */
+    private void checkPushAfterTwoEnds (String in, String two, String innerMode, String outerMode) throws Exception
+    {
+        String inner = includeFile ("=a");
+        String outer = includeFile ("<" + innerMode + " " + inner + ">b");
+        String next = includeFile ("#in");
+        for (int bufferSize : new int[] { 0, 1, 2, 3, 7 })
+        {
+            Assertions.assertEquals (list ("PUSH:ab", in + ":in", two + ":two", "EOF"),
+                                     lex ("<" + outerMode + " " + outer + ">#two", bufferSize, next),
+                                     innerMode + ", " + outerMode + ", buffer " + bufferSize);
+        }
+    }
+
+    @Test
+    public void testPushAfterTwoEnds () throws Exception
+    {
+        // one setBOL (): the inner file ends in the token, so it is for the
+        // next token, and the outer one ends after it, so it is for "#two"
+        checkPushAfterTwoEnds ("BOL", "MID", "nl", "keep");
+        checkPushAfterTwoEnds ("MID", "MID", "mid", "keep");
+        checkPushAfterTwoEnds ("MID", "BOL", "keep", "nl");
+        checkPushAfterTwoEnds ("MID", "MID", "keep", "mid");
+    }
+
+    /**
+     * A known limit: with setBOL () for both files, only the last one is kept,
+     * so "#in" does not get the one of the inner file.  This test only records
+     * what the lexer does.  If that is ever changed, "nl" for the inner file
+     * should give "BOL:in".
+     */
+    @Test
+    public void testPushAfterTwoEndsWithSetBOL () throws Exception
+    {
+        checkPushAfterTwoEnds ("MID", "MID", "nl", "mid");
+        checkPushAfterTwoEnds ("MID", "BOL", "nl", "nl");
+        checkPushAfterTwoEnds ("MID", "BOL", "mid", "nl");
+        checkPushAfterTwoEnds ("MID", "MID", "mid", "mid");
     }
 
     @Test

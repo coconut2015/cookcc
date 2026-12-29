@@ -172,6 +172,11 @@ Actions
   nothing, so that the last token of the included file decided, or be used for text
   that was still left in that file. If your ``yyWrap ()``
   calls ``setBOL ()``, check that it gives the value you want there.
+- ``begin ()`` called in ``yyWrap ()`` is for the first token of the new input, or for
+  ``<<EOF>>`` if there is none. Before, if the lexer found the end of the old input
+  only at the start of that token, such as with an empty file, the token was still
+  matched in the old state. If your ``yyWrap ()`` calls ``begin ()``, check that the new
+  state has the patterns for that token. See :ref:`java-yywrap`.
 
 Grammars
 --------

@@ -740,12 +740,19 @@ abstract class YaccLexer
 					yyBuffer = _yyBuffer;
 					yyInternalBufferEnd = _yyBufferEnd;
 					yyLookahead = _yyMatchStart + yyLookPos;
-					java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
-					if (yyWrapBOL != null)
+					if (yyLookPos == 0)
 					{
-						// yyWrap () set the BOL status of this token, which has
-						// no characters yet
-						_yyBOL = yyWrapBOL.getValue ();
+						// The token has no characters yet, so it starts in the
+						// state that yyWrap () set.
+						java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+						if (yyWrapBOL != null)
+						{
+							// yyWrap () set the BOL status too.  _yyIsNextBOL is
+							// for when reading more input throws an exception and
+							// yyLex () is called again.
+							_yyBOL = yyWrapBOL.getValue ();
+							_yyIsNextBOL = _yyBOL;
+						}
 						yyMatchedState = (_yyBaseState + (_yyBOL ? 1 : 0)) * 42;
 						yyBackupMatchedState = yyMatchedState;
 					}
@@ -1661,17 +1668,22 @@ abstract class YaccLexer
 	}
 
 	/**
-	 * This function is used by the error handling grammars to pop an unwantted
-	 * token from the lookahead stack.
+	 * This function is used by the error handling grammars to pop an unwanted
+	 * token from the lookahead stack.  The end of the input stays, since the lexer
+	 * would only return it again and the error recovery would never end.
 	 */
 	protected void yyPopLookahead ()
 	{
 		if (m_yyHasToken)
 		{
+			if (m_yyToken == 0)
+			{
+				return;
+			}
 			m_yyHasToken = false;
 			m_yyTokenValue = null;
 		}
-		else
+		else if (m_yyLookaheads.get (m_yyLookaheads.size () - 1).token != 0)
 		{
 			m_yyLookaheads.remove (m_yyLookaheads.size () - 1);
 		}

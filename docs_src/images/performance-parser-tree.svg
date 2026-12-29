@@ -4,38 +4,38 @@
 <text x="0" y="18" font-size="15" font-weight="600">Parser with actions that build the tree<tspan font-weight="400" font-size="13" fill="#666666" dx="8">milliseconds for 8 MB, shorter is better</tspan></text>
 <line x1="228.0" x2="228.0" y1="44" y2="344" stroke="#c2c2c2"/>
 <text x="228.0" y="362" text-anchor="middle" font-size="12" fill="#666666">0</text>
-<line x1="380.9" x2="380.9" y1="44" y2="344" stroke="#e7e7e7"/>
-<text x="380.9" y="362" text-anchor="middle" font-size="12" fill="#666666">100</text>
-<line x1="533.8" x2="533.8" y1="44" y2="344" stroke="#e7e7e7"/>
-<text x="533.8" y="362" text-anchor="middle" font-size="12" fill="#666666">200</text>
+<line x1="378.0" x2="378.0" y1="44" y2="344" stroke="#e7e7e7"/>
+<text x="378.0" y="362" text-anchor="middle" font-size="12" fill="#666666">100</text>
+<line x1="528.1" x2="528.1" y1="44" y2="344" stroke="#e7e7e7"/>
+<text x="528.1" y="362" text-anchor="middle" font-size="12" fill="#666666">200</text>
 <text x="218" y="63.5" text-anchor="end">Handwritten</text>
-<path fill="#b4b4b4" d="M228 51h21.5q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-21.5z"/>
-<text x="260.5" y="63.5">16.7</text>
+<path fill="#b4b4b4" d="M228 51h21.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-21.2z"/>
+<text x="260.2" y="63.5">16.8</text>
 <text x="218" y="93.5" text-anchor="end">JavaCC</text>
-<path fill="#b4b4b4" d="M228 81h45.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-45.9z"/>
-<text x="284.9" y="93.5">32.6</text>
+<path fill="#b4b4b4" d="M228 81h45.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-45.2z"/>
+<text x="284.2" y="93.5">32.8</text>
 <text x="218" y="123.5" text-anchor="end" font-weight="600">CookCC (ecs)</text>
-<path fill="#257de0" d="M228 111h63.1q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-63.1z"/>
-<text x="302.1" y="123.5" font-weight="600">43.9</text>
+<path fill="#257de0" d="M228 111h60.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-60.0z"/>
+<text x="299.0" y="123.5" font-weight="600">42.7</text>
 <text x="218" y="153.5" text-anchor="end" font-weight="600">CookCC (compressed)</text>
-<path fill="#257de0" d="M228 141h68.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-68.6z"/>
-<text x="307.6" y="153.5" font-weight="600">47.5</text>
+<path fill="#257de0" d="M228 141h67.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-67.4z"/>
+<text x="306.4" y="153.5" font-weight="600">47.6</text>
 <text x="218" y="183.5" text-anchor="end" font-weight="600">CookCC annotations (compressed)</text>
-<path fill="#257de0" d="M228 171h70.3q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-70.3z"/>
-<text x="309.3" y="183.5" font-weight="600">48.6</text>
+<path fill="#257de0" d="M228 171h69.5q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-69.5z"/>
+<text x="308.5" y="183.5" font-weight="600">49.0</text>
 <text x="218" y="213.5" text-anchor="end">BYACC/J</text>
-<path fill="#b4b4b4" d="M228 201h72.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-72.2z"/>
-<text x="311.2" y="213.5">49.8</text>
+<path fill="#b4b4b4" d="M228 201h71.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-71.6z"/>
+<text x="310.6" y="213.5">50.4</text>
 <text x="218" y="243.5" text-anchor="end" font-weight="600">CookCC annotations (ecs)</text>
-<path fill="#257de0" d="M228 231h74.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-74.0z"/>
-<text x="313.0" y="243.5" font-weight="600">51.0</text>
+<path fill="#257de0" d="M228 231h72.1q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-72.1z"/>
+<text x="311.1" y="243.5" font-weight="600">50.7</text>
 <text x="218" y="273.5" text-anchor="end">Bison</text>
-<path fill="#b4b4b4" d="M228 261h89.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-89.6z"/>
-<text x="328.6" y="273.5">61.2</text>
+<path fill="#b4b4b4" d="M228 261h88.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-88.2z"/>
+<text x="327.2" y="273.5">61.5</text>
 <text x="218" y="303.5" text-anchor="end">ANTLR 4</text>
-<path fill="#b4b4b4" d="M228 291h179.2q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-179.2z"/>
-<text x="418.2" y="303.5">119.8</text>
+<path fill="#b4b4b4" d="M228 291h179.5q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-179.5z"/>
+<text x="418.5" y="303.5">122.3</text>
 <text x="218" y="333.5" text-anchor="end">CUP</text>
 <path fill="#b4b4b4" d="M228 321h428.0q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-428.0z"/>
-<text x="667.0" y="333.5">282.5</text>
+<text x="667.0" y="333.5">287.9</text>
 </svg>

@@ -98,7 +98,8 @@ The size of methods
 
 By default, the HotSpot Java VM does not compile a method with more than 8000 bytes of
 bytecode and only interprets it, which is several times slower. JDK 8, 17, 21 and 25 all
-have this limit. ``javac`` also rejects a method with more than 64 KB.
+have this limit. See :ref:`performance-method-size` for measurements. ``javac`` also
+rejects a method with more than 64 KB.
 
 ``javap -c -p`` shows the bytecode of each method: the number in front of its last
 instruction is about its size. The option ``-XX:-DontCompileHugeMethods`` of ``java``

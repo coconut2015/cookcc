@@ -63,8 +63,8 @@ once, but two different types, for example ``%token <Integer> NUM`` and then
 ``%type <String> NUM``, are an error.
 
 An action ends at the ``}`` that matches its opening ``{``. Braces inside
-Java comments, string literals and character literals are not counted, so an
-action such as ``{ s = "}"; c = '{'; }`` is read whole.
+Java comments, string literals, text blocks and character literals are not
+counted, so an action such as ``{ s = "}"; c = '{'; }`` is read whole.
 
 A character that the yacc reader does not understand, outside of code and
 actions, is an error.

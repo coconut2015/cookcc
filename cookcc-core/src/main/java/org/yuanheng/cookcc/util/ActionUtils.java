@@ -32,6 +32,9 @@ public class ActionUtils
     // the words before the name of a class
     private final static List<String> CLASS_WORDS = Arrays.asList ("class", "interface", "enum", "record");
 
+    // the start and the end of a text block of Java 15
+    private final static String TEXT_BLOCK = "\"\"\"";
+
     private final static List<String> PASS_VALUE = Arrays.asList ("$$", "=", "$1", ";");
 
     private ActionUtils ()
@@ -212,7 +215,8 @@ public class ActionUtils
     }
 
     /**
-     * Finds the end of a string literal, a character literal or a comment.
+     * Finds the end of a string literal, a text block, a character literal or a
+     * comment.
      *
      * @param   input
      *          the action code.
@@ -247,6 +251,11 @@ public class ActionUtils
         {
             return start;
         }
+        int blockEnd = skipTextBlock (input, start);
+        if (blockEnd > start)
+        {
+            return blockEnd;
+        }
         for (int i = start + 1; i < input.length (); ++i)
         {
             char ch = input.charAt (i);
@@ -259,6 +268,41 @@ public class ActionUtils
                 break;
             }
             if (ch == '\\')
+            {
+                ++i;
+            }
+        }
+        return start;
+    }
+
+    /**
+     * Finds the end of a text block.  Only spaces can be between its first three
+     * quotes and the end of their line.
+     *
+     * @return  the position after it, or start if there is none or it does not end.
+     */
+    private static int skipTextBlock (String input, int start)
+    {
+        if (!input.startsWith (TEXT_BLOCK, start))
+        {
+            return start;
+        }
+        int i = start + TEXT_BLOCK.length ();
+        while (i < input.length () && " \t\f".indexOf (input.charAt (i)) >= 0)
+        {
+            ++i;
+        }
+        if (i == input.length () || (input.charAt (i) != '\n' && input.charAt (i) != '\r'))
+        {
+            return start;
+        }
+        for (; i < input.length (); ++i)
+        {
+            if (input.startsWith (TEXT_BLOCK, i))
+            {
+                return i + TEXT_BLOCK.length ();
+            }
+            if (input.charAt (i) == '\\')
             {
                 ++i;
             }

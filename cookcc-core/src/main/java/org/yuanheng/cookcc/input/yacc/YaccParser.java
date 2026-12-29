@@ -235,7 +235,8 @@ public class YaccParser extends YaccLexer
 	 * String and character literals in an action are copied as they are,
 	 * so that a brace or a comment marker inside one does not end the
 	 * action or start a comment.  A literal that is not closed on the same
-	 * line is left to the patterns below, one character at a time.
+	 * line is left to the patterns below, one character at a time.  So is a
+	 * text block that is not closed.
 	 */
 	@Lexs (patterns = {
 		@Lex (pattern = "[\"]([^\"\\\\\\n]|[\\\\].)*[\"]", state = "ACTION"),
@@ -246,6 +247,20 @@ public class YaccParser extends YaccLexer
 	void actionContent ()
 	{
 		m_currentBuffer.append (yyText ());
+	}
+
+	/**
+	 * A text block of Java 15, which can have new lines and quotes.
+	 */
+	@Lex (pattern = "[\"]{3}[ \\t\\f]*\\r?\\n([\"]{0,2}([^\"\\\\]|[\\\\](.|\\n)))*[\"]{3}", state = "ACTION")
+	void actionTextBlock ()
+	{
+		String text = yyText ();
+		for (int i = text.indexOf ('\n'); i >= 0; i = text.indexOf ('\n', i + 1))
+		{
+			++m_lineNum;
+		}
+		m_currentBuffer.append (text);
 	}
 
 	@Lex (pattern = "<<EOF>>", state = "ACTION")

@@ -116,6 +116,7 @@ public class ActionCodeBITest
         checkCode ("// $1 \" '");
         checkCode ("/* $1\n * don't $$ */");
         checkCode ("/**/");
+        checkCode ("\"\"\"\n  cost $1 and $$ \"\n  $5.00 \\\"\"\" /* $2\n  \"\"\"");
     }
 
     @Test
@@ -136,6 +137,7 @@ public class ActionCodeBITest
     {
         Assertions.assertArrayEquals (new String[]{ "\" ", "1" }, ActionCodeBI.parseActionCode ("\" $1"));
         Assertions.assertArrayEquals (new String[]{ "' ", "1", "\n'" }, ActionCodeBI.parseActionCode ("' $1\n'"));
+        Assertions.assertArrayEquals (new String[]{ "\"\"\"\n ", "1" }, ActionCodeBI.parseActionCode ("\"\"\"\n $1"));
         Assertions.assertArrayEquals (new String[]{ "/* ", "1" }, ActionCodeBI.parseActionCode ("/* $1"));
         Assertions.assertArrayEquals (new String[]{ "\"\\" }, ActionCodeBI.parseActionCode ("\"\\"));
         Assertions.assertArrayEquals (new String[]{ "/" }, ActionCodeBI.parseActionCode ("/"));

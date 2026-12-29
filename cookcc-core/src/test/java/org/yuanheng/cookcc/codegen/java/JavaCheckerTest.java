@@ -91,7 +91,10 @@ public class JavaCheckerTest
         checkError ("Error on line 4: $1 is used in the action of a rule of s that has no symbols.", parser ("", "$$ = $1;"));
         checkError ("Error on line 4: $0 is used in the action of a rule of s that has only $1.", parser ("A", "$$ = $0;"));
         checkError ("Error on line 4: $99999999999 is used in the action of a rule of s that has only $1.", parser ("A", "$99999999999;"));
+        // the value after a text block, and a price in one
+        checkError ("Error on line 4: $2 is used in the action of a rule of s that has only $1.", parser ("A", "String s = \"\"\"\n  $5.00 /*\n  \"\"\" + $2; /* */"));
         run ("java", parser ("A (B A)", "$$ = $3;"));
+        run ("java", parser ("A", "String s = \"\"\"\n  $5.00 \\\"/* \n  \"\"\" + $1;"));
         // $$ and then a number
         run ("java", parser ("A", "String s = \"$$0$$2\";"));
         // an action of another language is not checked

@@ -123,6 +123,43 @@ public class YaccParserTest
     }
 
     /**
+     * Braces, quotes and comment markers in a text block do not count either, and
+     * its lines count for the messages after it.
+     */
+    @Test
+    public void testTextBlocks () throws Exception
+    {
+        String[] blocks = { "\"\"\"\n { \" /* '\n // \"\"} \"\"\"", "\"\"\" \t\r\n\\\"\"\"{\\\\\"\"\"", "\"\"\"\n}\"\\\"\"\\\n\"\"\"", "\"\"\"\n\"\"\"" };
+        for (String block : blocks)
+        {
+            String action = " s = " + block + " + \"}\"; if (a) { x (" + block + "); } ";
+            Document doc = YaccParser.parse (write ("block.y", "%token NUM\n%%\na : NUM {" + action + "} ;\nb : NUM ;\n%%\n"));
+            Assertions.assertEquals (action, getAction (doc, "a"));
+            int lines = 4 + action.length () - action.replace ("\n", "").length ();
+            Assertions.assertEquals (lines, doc.getParser ().getGrammar ("b").getRhs ()[0].getLineNumber (), block);
+        }
+    }
+
+    /**
+     * Three quotes with text after them are not a text block, and one that is not
+     * closed is copied one character at a time.
+     */
+    @Test
+    public void testNoTextBlocks () throws Exception
+    {
+        for (String action : new String[] { "\"\"\"a\n{ } ", "\"\"\"\n{ } ", "\"\"\"\n{ } \\\"\"\"", "\"\"\n\"{ }\"" })
+        {
+            Document doc = YaccParser.parse (write ("noblock.y", "%token NUM\n%%\na : NUM {" + action + "} ;\n%%\n"));
+            Assertions.assertEquals (action, getAction (doc, "a"));
+        }
+        for (String action : new String[] { "\"\"\"a\n { ", "\"\"\"\n { ", "'\n { '" })
+        {
+            File file = write ("noblock.y", "%token NUM\n%%\na : NUM {" + action + "} ;\n%%\n");
+            Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file), action);
+        }
+    }
+
+    /**
      * A quote that is not closed on its line is copied one character at a
      * time, as before, so the braces after it still count.
      */

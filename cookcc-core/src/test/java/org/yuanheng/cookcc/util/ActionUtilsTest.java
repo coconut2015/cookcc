@@ -107,6 +107,45 @@ public class ActionUtilsTest
         }
     }
 
+    @Test
+    public void testSkipTextBlock ()
+    {
+        for (String block : new String[] { "\"\"\"\na\"\"\"", "\"\"\" \t\f\r\n  a\n  \"\"\"", "\"\"\"\r\"\"\"", "\"\"\"\n$1 \"a\" \"\"b /* ' // {\n\"\"\"",
+                                           "\"\"\"\n\\\"\"\" \"\\\"\" \\\"\"\"\"", "\"\"\"\n\\\\\"\"\"", "\"\"\"\na \\\nb\"\"\"" })
+        {
+            checkSkip (block.length (), block);
+            checkSkip (block.length (), block + " + \"a\"; \"\"\"\n\"\"\"");
+            // a fourth quote is not a part of it
+            checkSkip (block.length (), block + "\"");
+        }
+    }
+
+    /**
+     * Three quotes that are not a text block are an empty string and one more quote.
+     */
+    @Test
+    public void testNoTextBlock ()
+    {
+        for (String code : new String[] { "\"\"\"", "\"\"\"\"\"\"", "\"\"\"a\n\"\"\"", "\"\"\" \"\n\"\"\"", "\"\"\"\n", "\"\"\"\na\"\"",
+                                          "\"\"\"\na\\\"\"\"", "\"\"\"\na\\" , "\"\"\n\"\"\"", "\"\"\"  " })
+        {
+            checkSkip (2, code);
+        }
+        checkSkip (2, "'''\na'''");
+    }
+
+    @Test
+    public void testTextBlockActions ()
+    {
+        String block = "s = \"\"\"\n  return 1; \" /* \n int a;\"\"\";";
+        Assertions.assertFalse (ActionUtils.returnsValue (block));
+        Assertions.assertTrue (ActionUtils.returnsValue (block + " return 5; /* */"));
+        Assertions.assertFalse (ActionUtils.hasName (block, Collections.singleton ("a")));
+        Assertions.assertTrue (ActionUtils.hasName (block + " a = 1; /* */", Collections.singleton ("a")));
+        checkNames (block);
+        checkNames (block + " int b; /* */", "b");
+    }
+
     private static void checkNames (String code, String... names)
     {
         Assertions.assertEquals (new TreeSet<String> (Arrays.asList (names)), new TreeSet<String> (ActionUtils.getDeclaredNames (code)), code);

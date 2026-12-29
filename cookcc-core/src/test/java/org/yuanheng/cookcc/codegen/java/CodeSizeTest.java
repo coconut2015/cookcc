@@ -37,4 +37,35 @@ public class CodeSizeTest
         Assertions.assertEquals (2000, CodeSize.getSwitchSize (100, 501));
         Assertions.assertEquals (2000, CodeSize.getSwitchSize (100, 100000));
     }
+
+    /**
+     * Each string that is a label of a switch has much more bytecode than other strings.
+     */
+    @Test
+    public void testStringLabels ()
+    {
+        Assertions.assertEquals (31, CodeSize.estimateCode ("case \"a\":"));
+        Assertions.assertEquals (31, CodeSize.estimateCode ("case /* : */ \"a:->\" // :\n :"));
+        Assertions.assertEquals (62, CodeSize.estimateCode ("case \"a\": case \"b\":"));
+        // case, two strings, the comma, - and >
+        Assertions.assertEquals (15 + 44 + 3, CodeSize.estimateCode ("case \"a\", \"b\" ->"));
+    }
+
+    @Test
+    public void testOtherLabels ()
+    {
+        Assertions.assertEquals (9, CodeSize.estimateCode ("case 1:"));
+        Assertions.assertEquals (9, CodeSize.estimateCode ("case 'a':"));
+        Assertions.assertEquals (9, CodeSize.estimateCode ("case A:"));
+        Assertions.assertEquals (12, CodeSize.estimateCode ("case -1:"));
+        // strings after the label
+        Assertions.assertEquals (15, CodeSize.estimateCode ("case 1: a (\"b\");"));
+        Assertions.assertEquals (18, CodeSize.estimateCode ("case 1 -> a (\"b\");"));
+        Assertions.assertEquals (9, CodeSize.estimateCode ("default: \"a\""));
+        // not the word case
+        Assertions.assertEquals (6, CodeSize.estimateCode ("cases (\"a\")"));
+        Assertions.assertEquals (6, CodeSize.estimateCode ("lowercase (\"a\")"));
+        Assertions.assertEquals (6, CodeSize.estimateCode ("\"case\" \"a\""));
+        Assertions.assertEquals (3, CodeSize.estimateCode ("/* case */ \"a\""));
+    }
 }

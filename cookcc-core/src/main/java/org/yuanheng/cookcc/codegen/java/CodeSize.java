@@ -31,6 +31,10 @@ class CodeSize
     final static int MAX_GROUP = 5000;
     /** The size of the jump after an action that is not in yyLex () or yyParse (). */
     final static int JUMP = 3;
+    // A string after case has up to 31 bytes: javac finds it by its hash code, calls
+    // equals () and then uses a second switch.  9 are for the word, the string and the
+    // colon.
+    private final static int CASE_STRING = 22;
 
     private CodeSize ()
     {
@@ -53,7 +57,8 @@ class CodeSize
     }
 
     /**
-     * Estimates the size of the bytecode of a piece of Java code.
+     * Estimates the size of the bytecode of a piece of Java code.  In a switch
+     * on a string, it only knows the labels that are literals.
      *
      * @param   code
      *          the code, without values such as $1.
@@ -62,6 +67,8 @@ class CodeSize
     static int estimateCode (String code)
     {
         int size = 0;
+        // between the word case and the : or -> after its labels
+        boolean isLabel = false;
         int i = 0;
         while (i < code.length ())
         {
@@ -70,17 +77,19 @@ class CodeSize
             if (end > i)
             {
                 // a comment has no code
-                size += ch == '/' ? 0 : 3;
+                size += ch == '/' ? 0 : isLabel && ch == '"' ? 3 + CASE_STRING : 3;
                 i = end;
             }
             else if (Character.isJavaIdentifierPart (ch))
             {
                 // loading a variable, reading a field and calling a method
                 // take 1 to 3 bytes
+                int start = i;
                 while (i < code.length () && Character.isJavaIdentifierPart (code.charAt (i)))
                 {
                     ++i;
                 }
+                isLabel |= "case".equals (code.substring (start, i));
                 size += 3;
             }
             else
@@ -88,6 +97,7 @@ class CodeSize
                 // + can append to a string, and a comma can store an element of
                 // an array
                 size += ch == '+' ? 10 : " \t\r\n.(){}[];".indexOf (ch) >= 0 ? 0 : 3;
+                isLabel &= ch != ':' && !code.startsWith ("->", i);
                 ++i;
             }
         }

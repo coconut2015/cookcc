@@ -37,6 +37,8 @@ public class ErrorRecoveryTest
     public File m_folder;
 
     private int m_count;
+    /** Code for yyParseError () in the parsers. */
+    private String m_parseError = "";
 
     /**
      * Generates a parser whose tokens are the characters of the input.
@@ -55,7 +57,7 @@ public class ErrorRecoveryTest
                       "<rule><pattern>&lt;&lt;EOF>></pattern><action>return 0;</action></rule></lexer><parser>" + grammars + "</parser>" +
                       "<code>public java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; (); " +
                       "private void add (String text) { out.add (text); } " +
-                      "protected boolean yyParseError (int token) { out.add (\"error \" + (char)(token == 0 ? '$' : token)); return false; }</code></cookcc>";
+                      "protected boolean yyParseError (int token) { out.add (\"error \" + (char)(token == 0 ? '$' : token)); " + m_parseError + "return false; }</code></cookcc>";
         Files.write (file.toPath (), text.replace ("<parser>", "<parser parseerror=\"false\">").getBytes ("UTF-8"));
         return GeneratedCode.generate (GeneratedCode.parseXml (file), dir, "RecoveryParser");
     }
@@ -104,6 +106,46 @@ public class ErrorRecoveryTest
         check (parser, "zy", 0, "error z", "bad", "error z", "bad", "y", "prog");
         check (parser, "", 1, "error $", "bad", "error $");
         check (parser, "xx", 1, "error x", "bad", "error x", "bad", "error $", "bad", "error $");
+    }
+
+    /**
+     * The end of the input cannot be dropped either, since the lexer would
+     * return it again and again.
+     */
+    @Test
+    public void testDropEndOfInput () throws Exception
+    {
+        for (String attributes : new String[]{ "", " position=\"true\"" })
+        {
+            String prog = "<grammar rule=\"prog\"><rhs>a 'y'</rhs><action>add (\"prog\");</action></grammar>";
+            GeneratedCode parser = parser (attributes, prog + "<grammar rule=\"a\"><rhs>'x'</rhs><action>add (\"x\");</action>" +
+                                           "<rhs>error</rhs><action>add (\"bad\"); yyPopLookahead ();</action></grammar>");
+            check (parser, "xy", 0, "x", "prog");
+            check (parser, "zy", 0, "error z", "bad", "prog");
+            check (parser, "zzy", 0, "error z", "bad", "error z", "bad", "prog");
+            check (parser, "z", 1, "error z", "bad", "error $", "bad", "error $");
+            check (parser, "", 1, "error $", "bad", "error $");
+            check (parser, "x", 1, "error $", "bad", "error $");
+            // the end can still be what comes after the error
+            parser = parser (attributes, "<grammar rule=\"list\"><rhs></rhs><action></action><rhs>list 'a' ';'</rhs><action>add (\"a\");</action>" +
+                                         "<rhs>list error</rhs><action>add (\"bad \" + yyPeekLookahead ().token); yyPopLookahead ();</action></grammar>");
+            check (parser, "a;a", 0, "a", "error $", "bad 0");
+            check (parser, "a;;a;", 0, "error ;", "a", "bad 59", "a");
+        }
+    }
+
+    /**
+     * yyParseError () can drop the token too, but not the end of the input.
+     */
+    @Test
+    public void testDropInParseError () throws Exception
+    {
+        m_parseError = "yyPopLookahead (); ";
+        GeneratedCode parser = parser ("", "<grammar rule=\"prog\"><rhs>a 'y'</rhs><action>add (\"prog\");</action></grammar>" +
+                                           "<grammar rule=\"a\"><rhs>'x'</rhs><action>add (\"x\");</action><rhs>error</rhs><action>add (\"bad\");</action></grammar>");
+        check (parser, "zy", 0, "error z", "bad", "prog");
+        check (parser, "z", 1, "error z", "bad", "error $", "bad", "error $");
+        check (parser, "", 1, "error $", "bad", "error $");
     }
 
     /**

@@ -3414,13 +3414,18 @@ ${generated}
 	}
 
 	/**
-	 * This function is used by the error handling grammars to pop an unwantted
-	 * token from the lookahead stack.
+	 * This function is used by the error handling grammars to pop an unwanted
+	 * token from the lookahead stack.  The end of the input stays, since the lexer
+	 * would only return it again and the error recovery would never end.
 	 */
 	protected void yyPopLookahead ()
 	{
 		if (m_yyHasToken)
 		{
+			if (m_yyToken == 0)
+			{
+				return;
+			}
 			m_yyHasToken = false;
 			m_yyTokenValue = null;
 <#if parser.captureList>
@@ -3431,7 +3436,7 @@ ${generated}
 			m_yyTokenEnd = null;
 </#if>
 		}
-		else
+		else if (m_yyLookaheads.get (m_yyLookaheads.size () - 1).token != 0)
 		{
 			m_yyLookaheads.remove (m_yyLookaheads.size () - 1);
 		}

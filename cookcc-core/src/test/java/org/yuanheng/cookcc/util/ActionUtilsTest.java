@@ -128,6 +128,42 @@ public class ActionUtilsTest
         checkNames ("char a = ';'; String b = \"int c = 0;\";", "a", "b");
     }
 
+    /**
+     * The variable of an instanceof can be used after its statement.
+     */
+    @Test
+    public void testPatternVariables ()
+    {
+        checkNames ("if (!(o instanceof String a)) { return 1; }", "a");
+        checkNames ("if (!(o instanceof final String a)) { return 1; }", "a");
+        checkNames ("if (!(o instanceof String a) || a.isEmpty ()) { return 1; }", "a");
+        checkNames ("if (!(o instanceof String a && b > 1)) { return 1; }", "a");
+        checkNames ("if (!(o instanceof String a & b)) { return 1; }", "a");
+        checkNames ("while (!(o instanceof int[] a /* ) */ )) { o = next (); }", "a");
+        checkNames ("if (!(o instanceof java.util.List<?> a)) return 1;", "a");
+        checkNames ("if (!(o instanceof Map<String, List<int[]>> a)) return 1;", "a");
+        checkNames ("if (!(o instanceof A a && p instanceof B b)) return 1;", "a", "b");
+        checkNames ("if (!(o instanceof A (int a, List<B> b, C (var c)))) return 1;", "a", "b", "c");
+    }
+
+    /**
+     * Fields in conditions and arguments are not variables, also with an instanceof
+     * before them.
+     */
+    @Test
+    public void testNoPatternVariables ()
+    {
+        for (String code : new String[] { "if (o instanceof String) a = 1;", "if (o instanceof List<?>) a (b);",
+                                          "if (o instanceof A && b > c) d = 1;", "if (o instanceof A || b > c || d) e = 1;",
+                                          "if (o instanceof A) a (b, c);", "if (o instanceof A && (b < c) && d > e) f = 1;",
+                                          "if (o instanceof A) return (a);",
+                                          "assert o instanceof A && b > c & d;", "assert o instanceof A && b > c || d;",
+                                          "if (a > b) c = 1;", "a (b, c);", "x (\"o instanceof A a)\");", "// o instanceof A a)" })
+        {
+            checkNames (code);
+        }
+    }
+
     @Test
     public void testNoDeclaredNames ()
     {

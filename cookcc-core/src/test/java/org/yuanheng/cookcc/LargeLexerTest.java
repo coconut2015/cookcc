@@ -28,6 +28,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
+
 /**
  * Tests lexers with so many actions that they do not fit into yyLex ().
  *
@@ -78,7 +80,7 @@ public class LargeLexerTest
      * @param   attributes
      *          the attributes of the lexer.
      */
-    private GeneratedCode generate (int count, String action, String rules, String code, String attributes, String... options) throws Exception
+    private static String getText (int count, String action, String rules, String code, String attributes)
     {
         StringBuilder text = new StringBuilder ("<cookcc><lexer " + attributes + ">");
         for (int i = 0; i < count; ++i)
@@ -87,8 +89,14 @@ public class LargeLexerTest
         }
         text.append (rules).append ("</lexer>\n<code>public final java.util.List&lt;String> out = new java.util.ArrayList&lt;String> ();")
             .append (" public int count = 100; Object value; protected boolean yyWrap () { return true; }</code>").append (code).append ("</cookcc>");
+        return text.toString ();
+    }
+
+    private GeneratedCode generate (int count, String action, String rules, String code, String attributes, String... options) throws Exception
+    {
+        String text = getText (count, action, rules, code, attributes);
         File file = new File (m_folder, "large.xcc");
-        Files.write (file.toPath (), text.toString ().getBytes ("UTF-8"));
+        Files.write (file.toPath (), text.getBytes ("UTF-8"));
         return GeneratedCode.generate (GeneratedCode.parseXml (file), m_folder, "Large", options);
     }
 
@@ -289,6 +297,27 @@ public class LargeLexerTest
         Assertions.assertTrue (getSource ().indexOf ("out.add (\"z\")") > start);
         Assertions.assertEquals (Arrays.asList (3, 10, 609, 2), getTokens (code, "yzxyxxy aaaaa xy " + getWord (599) + " xxyx"));
         Assertions.assertEquals (list ("z"), code.getOut ());
+    }
+
+    /**
+     * The variable of an instanceof in lexerprolog can be used in the actions too.
+     * The code needs Java 16, so this does not compile it.
+     */
+    @Test
+    public void testPrologPatternVariable () throws Exception
+    {
+        String text = getText (600, "return #;", rule ("x", "out.add (text); break;") + rule ("y", "out.add (\"y\"); break;"),
+                               prolog ("if (!(value instanceof String text)) { return 1; }"), "");
+        File file = new File (m_folder, "large.xcc");
+        Files.write (file.toPath (), text.getBytes ("UTF-8"));
+        JavaCodeGen codeGen = new JavaCodeGen ();
+        codeGen.getOptions ().addOption ("-d", m_folder.getPath ());
+        codeGen.getOptions ().addOption ("-class", "Large");
+        codeGen.generateOutput (GeneratedCode.parseXml (file));
+        int start = getSource ().indexOf (" yyLexActions1 (int yyCase)");
+        Assertions.assertTrue (start > 0);
+        Assertions.assertTrue (getSource ().indexOf ("out.add (text)") < start);
+        Assertions.assertTrue (getSource ().indexOf ("out.add (\"y\")") > start);
     }
 
     /**

@@ -70,7 +70,7 @@ class LineNumberDOMParser extends DOMParser
             ex.printStackTrace ();
         }
         if (node != null)
-            node.setUserData ("line", new Integer (m_locator.getLineNumber ()), null);
+            node.setUserData ("line", Integer.valueOf (m_locator.getLineNumber ()), null);
     }
 
     @Override
@@ -88,6 +88,6 @@ class LineNumberDOMParser extends DOMParser
         }
 
         if (node != null)
-            node.setUserData ("line", new Integer (locator.getLineNumber ()), null);
+            node.setUserData ("line", Integer.valueOf (locator.getLineNumber ()), null);
     }
 }

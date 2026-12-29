@@ -909,7 +909,7 @@ public class Lexer
                 if (value == null)
                 {
                     m_dfaStates.add (U);
-                    statesSet.put (U, new Integer (m_dfaStates.size () - 1));
+                    statesSet.put (U, Integer.valueOf (m_dfaStates.size () - 1));
                     if (m_dfaStates.size () > MAX_STATES)
                     {
                         throw getTooManyStates (U);

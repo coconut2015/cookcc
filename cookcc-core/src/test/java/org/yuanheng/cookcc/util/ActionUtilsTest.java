@@ -157,6 +157,7 @@ public class ActionUtilsTest
                                           "if (o instanceof A && b > c) d = 1;", "if (o instanceof A || b > c || d) e = 1;",
                                           "if (o instanceof A) a (b, c);", "if (o instanceof A && (b < c) && d > e) f = 1;",
                                           "if (o instanceof A) return (a);",
+                                          "assert o instanceof A && b > c & d;", "assert o instanceof A && b > c || d;",
                                           "if (a > b) c = 1;", "a (b, c);", "x (\"o instanceof A a)\");", "// o instanceof A a)" })
         {
             checkNames (code);

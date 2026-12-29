@@ -2320,13 +2320,45 @@ ${generated}
 						// this token is still to be matched, so keep its BOL status
 						_yyIsNextBOL = _yyBOL;
 </#if>
+<#if lexer.yywrap>
+						int yyTokenState = _yyBaseState;
+</#if>
 						if (yyAtEnd && yyRefreshBuffer ())
 						{
+<#if lexer.yywrap>
+							// A token without characters yet starts in the state
+							// that yyWrap () set.  Any other one keeps its state.
+							if (yyMatchedLength == 1 || _yyBaseState == yyTokenState)
+							{
+								continue yyToken;
+							}
+							yyAtEnd = false;
+<#else>
 							continue yyToken;
+</#if>
 						}
+<#if lexer.yywrap>
+						else if (yyAtEnd && yyMatchedLength == 1)
+						{
+							// so does <<EOF>>
+	<#if lexer.bol>
+							java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+							if (yyWrapBOL != null)
+							{
+								_yyBOL = yyWrapBOL.getValue ();
+							}
+	</#if>
+	<#if lexer.bolStates>
+							yyStartState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+	<#else>
+							yyStartState = <@cc_state "_yyBaseState"/>;
+	</#if>
+						}
+</#if>
 
-						// The rare cases, the end of the input and a \0 in the
-						// input, are matched outside of this method.
+						// The rare cases, the end of the input, a \0 in the
+						// input and a token that keeps its state, are matched
+						// outside of this method.
 						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;
@@ -2507,18 +2539,29 @@ ${generated}
 					yyBuffer = _yyBuffer;
 					yyInternalBufferEnd = _yyBufferEnd;
 					yyLookahead = _yyMatchStart + yyLookPos;
-<#if lexer.bol && lexer.yywrap>
-					java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
-					if (yyWrapBOL != null)
+<#if lexer.yywrap>
+					if (yyLookPos == 0)
 					{
-						// yyWrap () set the BOL status of this token, which has
-						// no characters yet
-						_yyBOL = yyWrapBOL.getValue ();
+						// The token has no characters yet, so it starts in the
+						// state that yyWrap () set.
+	<#if lexer.bol>
+						java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+						if (yyWrapBOL != null)
+						{
+							// yyWrap () set the BOL status too.  _yyIsNextBOL is
+							// for when reading more input throws an exception and
+							// yyLex () is called again.
+							_yyBOL = yyWrapBOL.getValue ();
+							_yyIsNextBOL = _yyBOL;
+						}
+	</#if>
 	<#if lexer.bolStates>
 						yyMatchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
-		<#if lexer.backup>
+	<#else>
+						yyMatchedState = <@cc_state "_yyBaseState"/>;
+	</#if>
+	<#if lexer.backup>
 						yyBackupMatchedState = yyMatchedState;
-		</#if>
 	</#if>
 					}
 </#if>

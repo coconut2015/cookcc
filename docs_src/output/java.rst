@@ -293,6 +293,12 @@ a grammar written with annotations, the lexer always calls it, so override it:
 Return ``true`` when there is no more input, and ``false`` after switching to
 a new input to continue reading from it.
 
+If ``yyWrap ()`` calls ``begin ()``, the first token of the new input is matched in the
+new state, or ``<<EOF>>`` if there is no new input. A token that began in the old
+input keeps its state, also if it goes on in the new input. The lexer may have to look past a token
+to see where it ends, so ``yyWrap ()`` can be called before the action of the last
+token in the old input.
+
 .. _java-input-stack:
 
 Input stack

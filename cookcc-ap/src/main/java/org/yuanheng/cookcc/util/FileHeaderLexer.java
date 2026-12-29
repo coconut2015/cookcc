@@ -634,12 +634,19 @@ abstract class FileHeaderLexer
 					yyBuffer = _yyBuffer;
 					yyInternalBufferEnd = _yyBufferEnd;
 					yyLookahead = _yyMatchStart + yyLookPos;
-					java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
-					if (yyWrapBOL != null)
+					if (yyLookPos == 0)
 					{
-						// yyWrap () set the BOL status of this token, which has
-						// no characters yet
-						_yyBOL = yyWrapBOL.getValue ();
+						// The token has no characters yet, so it starts in the
+						// state that yyWrap () set.
+						java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+						if (yyWrapBOL != null)
+						{
+							// yyWrap () set the BOL status too.  _yyIsNextBOL is
+							// for when reading more input throws an exception and
+							// yyLex () is called again.
+							_yyBOL = yyWrapBOL.getValue ();
+							_yyIsNextBOL = _yyBOL;
+						}
 						yyMatchedState = (_yyBaseState + (_yyBOL ? 1 : 0)) * 9;
 						yyBackupMatchedState = yyMatchedState;
 					}

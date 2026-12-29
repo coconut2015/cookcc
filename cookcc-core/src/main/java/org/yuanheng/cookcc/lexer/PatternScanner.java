@@ -877,13 +877,31 @@ abstract class PatternScanner
 						boolean yyAtEnd = (_yyTextStart + yyMatchedLength - 1 == _yyBufferEnd);
 						// this token is still to be matched, so keep its BOL status
 						_yyIsNextBOL = _yyBOL;
+						int yyTokenState = _yyBaseState;
 						if (yyAtEnd && yyRefreshBuffer ())
 						{
-							continue yyToken;
+							// A token without characters yet starts in the state
+							// that yyWrap () set.  Any other one keeps its state.
+							if (yyMatchedLength == 1 || _yyBaseState == yyTokenState)
+							{
+								continue yyToken;
+							}
+							yyAtEnd = false;
+						}
+						else if (yyAtEnd && yyMatchedLength == 1)
+						{
+							// so does <<EOF>>
+							java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+							if (yyWrapBOL != null)
+							{
+								_yyBOL = yyWrapBOL.getValue ();
+							}
+							yyStartState = _yyBaseState + (_yyBOL ? 1 : 0);
 						}
 
-						// The rare cases, the end of the input and a \0 in the
-						// input, are matched outside of this method.
+						// The rare cases, the end of the input, a \0 in the
+						// input and a token that keeps its state, are matched
+						// outside of this method.
 						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;
@@ -1725,17 +1743,22 @@ abstract class PatternScanner
 	}
 
 	/**
-	 * This function is used by the error handling grammars to pop an unwantted
-	 * token from the lookahead stack.
+	 * This function is used by the error handling grammars to pop an unwanted
+	 * token from the lookahead stack.  The end of the input stays, since the lexer
+	 * would only return it again and the error recovery would never end.
 	 */
 	protected void yyPopLookahead ()
 	{
 		if (m_yyHasToken)
 		{
+			if (m_yyToken == 0)
+			{
+				return;
+			}
 			m_yyHasToken = false;
 			m_yyTokenValue = null;
 		}
-		else
+		else if (m_yyLookaheads.get (m_yyLookaheads.size () - 1).token != 0)
 		{
 			m_yyLookaheads.remove (m_yyLookaheads.size () - 1);
 		}

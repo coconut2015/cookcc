@@ -793,13 +793,31 @@ abstract class CCLScanner
 						boolean yyAtEnd = (_yyTextStart + yyMatchedLength - 1 == _yyBufferEnd);
 						// this token is still to be matched, so keep its BOL status
 						_yyIsNextBOL = _yyBOL;
+						int yyTokenState = _yyBaseState;
 						if (yyAtEnd && yyRefreshBuffer ())
 						{
-							continue yyToken;
+							// A token without characters yet starts in the state
+							// that yyWrap () set.  Any other one keeps its state.
+							if (yyMatchedLength == 1 || _yyBaseState == yyTokenState)
+							{
+								continue yyToken;
+							}
+							yyAtEnd = false;
+						}
+						else if (yyAtEnd && yyMatchedLength == 1)
+						{
+							// so does <<EOF>>
+							java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
+							if (yyWrapBOL != null)
+							{
+								_yyBOL = yyWrapBOL.getValue ();
+							}
+							yyStartState = _yyBaseState + (_yyBOL ? 1 : 0);
 						}
 
-						// The rare cases, the end of the input and a \0 in the
-						// input, are matched outside of this method.
+						// The rare cases, the end of the input, a \0 in the
+						// input and a token that keeps its state, are matched
+						// outside of this method.
 						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;

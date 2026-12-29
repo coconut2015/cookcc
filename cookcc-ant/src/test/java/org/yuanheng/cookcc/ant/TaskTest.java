@@ -340,6 +340,37 @@ public class TaskTest
                              task.commands.get (0));
     }
 
+    /**
+     * The encoding is an option of javac, not of CookCC, so an empty one is
+     * left out and .xcc files, which name their own encoding, don't get it.
+     */
+    @Test
+    public void testEncodingArgument () throws Exception
+    {
+        File srcDir = newFolder ("src");
+        for (String encoding : new String[]{ "UTF-8", "" })
+        {
+            RecordingTask task = new RecordingTask ();
+            task.setSrcDir (srcDir);
+            task.setEncoding (encoding);
+            task.setSrc ("a.xcc A.java");
+            task.execute ();
+
+            Assertions.assertEquals (2, task.commands.size ());
+            Assertions.assertFalse (task.commands.get (0).contains ("-encoding"));
+            List<String> args = task.commands.get (1);
+            int index = args.indexOf ("-encoding");
+            if (encoding.length () == 0)
+            {
+                Assertions.assertEquals (-1, index);
+            }
+            else
+            {
+                Assertions.assertEquals (encoding, args.get (index + 1));
+            }
+        }
+    }
+
     @Test
     public void testJavaNonJavaLangHasNoOutputDir () throws Exception
     {
@@ -540,6 +571,68 @@ public class TaskTest
 
         String lexer = new String (Files.readAllBytes (new File (srcDir, "pkg/WordLexer.java").toPath ()), StandardCharsets.UTF_8);
         Assertions.assertTrue (lexer.contains ("yyLex"), "WordLexer.java was not generated");
+    }
+
+    /**
+     * Generates a lexer from a grammar with the pattern &eacute;+ in the
+     * encoding IBM850, which is not the default one of any platform.
+     *
+     * @param   encoding
+     *          the encoding attribute.
+     * @return  the generated lexer.
+     */
+    private String generateIBM850 (String encoding) throws IOException
+    {
+        File srcDir = newFolder ("src");
+        write (new File (srcDir, "WordLexer.java"), "abstract class WordLexer\n{\n}\n");
+        String grammar = "import org.yuanheng.cookcc.*;\n" +
+                         "@CookCCOption\n" +
+                         "class WordScanner extends WordLexer\n" +
+                         "{\n" +
+                         "    @Lex (pattern = \"\u00e9+\")\n" +
+                         "    void word ()\n" +
+                         "    {\n" +
+                         "    }\n" +
+                         "    @Lex (pattern = \"<<EOF>>\")\n" +
+                         "    int eof ()\n" +
+                         "    {\n" +
+                         "        return 0;\n" +
+                         "    }\n" +
+                         "}\n";
+        Files.write (new File (srcDir, "WordScanner.java").toPath (), grammar.getBytes ("IBM850"));
+
+        JavacTask task = new JavacTask ();
+        task.setProject (new Project ());
+        task.setSrcDir (srcDir);
+        task.setEncoding (encoding);
+        task.setSrc ("WordScanner.java");
+        task.execute ();
+        return new String (Files.readAllBytes (new File (srcDir, "WordLexer.java").toPath ()), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void testJavaEncoding () throws Exception
+    {
+        // the comment of the rule has the pattern
+        String lexer = generateIBM850 ("IBM850");
+        Assertions.assertTrue (lexer.contains ("// \\u00e9+"), lexer);
+    }
+
+    /**
+     * With another encoding, the pattern has another character.
+     */
+    @Test
+    public void testJavaWrongEncoding () throws Exception
+    {
+        String lexer = generateIBM850 ("ISO-8859-1");
+        Assertions.assertTrue (lexer.contains ("yyLex"));
+        Assertions.assertFalse (lexer.contains ("\\u00e9"), lexer);
+    }
+
+    @Test
+    public void testJavaUnknownEncoding ()
+    {
+        Assertions.assertThrows (BuildException.class, () -> generateIBM850 ("no-such-encoding"));
     }
 
     /**

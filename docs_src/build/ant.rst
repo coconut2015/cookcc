@@ -67,7 +67,7 @@ as in Ant's own ``<javac>`` task:
    </target>
 
 .. versionadded:: 1.0
-   ``classpath``, ``classpathref`` and ``<classpath>``.
+   ``classpath``, ``classpathref``, ``<classpath>`` and ``encoding``.
 
 Attributes
 ----------
@@ -89,6 +89,10 @@ Attributes
        import. CookCC and ``srcdir`` are always on it.
    * - ``classpathref``
      - The same as ``classpath``, as a reference to a path defined elsewhere.
+   * - ``encoding``
+     - The encoding of Java annotation grammars, such as ``UTF-8``. The default is the
+       default encoding of ``javac``. Set it if a pattern has characters outside ASCII:
+       with a wrong encoding, the lexer does not match them.
    * - ``destdir``
      - The output directory of the generated Java files. It is the same as
        ``-d`` for other grammars, which then write to the current directory

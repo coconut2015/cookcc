@@ -62,6 +62,19 @@ the ``provided`` dependencies.
    the project's class output directory, so an import from any other
    dependency fails with ``package ... does not exist``.
 
+It can also import classes from the project's other source directories, such as one
+that ``build-helper-maven-plugin`` adds for generated sources. Its ``add-source`` goal
+must run before CookCC, so put that plugin first in the ``pom.xml``.
+
+A project can have a ``module-info.java``. To compile the annotations, it needs
+``requires static cookcc;`` there.
+
+.. note::
+
+   Versions of the plugin up to 1.0.2 find only the classes of the main source
+   directory, and fail with ``module not found: cookcc`` if the project has a
+   ``module-info.java``.
+
 A complete example project is in `cookcc-maven-test
 <https://github.com/coconut2015/cookcc-maven-test>`__.
 
@@ -87,10 +100,19 @@ Plugin configuration
      - Java target level used when compiling annotation grammars. Default:
        ``maven.compiler.release``, else ``maven.compiler.target``, else ``1.8``.
 
+   * - ``<encoding>``
+     - the project's encoding
+     - Encoding of annotation grammars. Default: ``project.build.sourceEncoding``, else
+       the default encoding of ``javac``.
+
 .. note::
 
    In versions of the plugin up to 1.0.2, ``<source>`` and ``<target>`` are
-   ``1.8`` by default, whatever the project's level is.
+   ``1.8`` by default, whatever the project's level is. These versions have no
+   ``<encoding>`` and always use the default encoding of ``javac``. Before JDK 18, that is
+   the encoding of the platform, so a lexer built on Windows may not match the
+   characters outside ASCII in its patterns. Write them as escapes, such as
+   ``\u00e9``, there.
 
 ``<task>`` attributes
 ~~~~~~~~~~~~~~~~~~~~~

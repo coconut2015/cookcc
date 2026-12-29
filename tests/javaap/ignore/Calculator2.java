@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -102,10 +102,10 @@ public class Calculator2 extends Parser
      * <p>
      * The return value is the token value because
      * 1) the token attribute of Lex annotation is not specified AND
-     * 2) the return type is int or a {@link CookCCToken} marked Enum.
+     * 2) the return type is int.
      * <p>
      * If token attribute is not specified and the return type of the
-     * function is not int (or Enum), an error would be generated
+     * function is not int, an error would be generated
      * by CookCC.
      *
      * @return  the symbol

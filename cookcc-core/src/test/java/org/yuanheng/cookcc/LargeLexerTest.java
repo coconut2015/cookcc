@@ -196,6 +196,48 @@ public class LargeLexerTest
         Assertions.assertTrue (methods.contains (0) && methods.contains (2), methods.toString ());
     }
 
+    private static String getStringSwitch (int count)
+    {
+        StringBuilder text = new StringBuilder ("switch (yyText ()) {");
+        for (int i = 0; i < count; ++i)
+        {
+            text.append (" case \"w").append (i).append ("\": return ").append (i + 2000).append (";");
+        }
+        return text.append (" default: return 1; }").toString ();
+    }
+
+    /**
+     * One action finds the keywords with a switch on the text.  It has a method of its
+     * own if it is too large for yyLex () together with the other actions.
+     */
+    @Test
+    public void testStringSwitch () throws Exception
+    {
+        GeneratedCode code = generate (100, "return #;", SPACES + rule ("[u-w][0-9]+", getStringSwitch (200)), "");
+        Assertions.assertTrue (checkSizes () > 0);
+        Assertions.assertEquals (Arrays.asList (2000, 10, 2199, 1, 1, 109), getTokens (code, "w0 aaaaa w199 w200 v1 " + getWord (99)));
+
+        // a small one stays
+        code = generate (50, "return #;", SPACES + rule ("[u-w][0-9]+", getStringSwitch (20)), "");
+        Assertions.assertEquals (0, checkSizes ());
+        Assertions.assertEquals (Arrays.asList (2019, 1), getTokens (code, "w19 w20"));
+    }
+
+    /**
+     * Many actions have a small switch on a string.
+     */
+    @Test
+    public void testManyStringSwitches () throws Exception
+    {
+        String action = "switch (yyText ()) { case \"@\": count = 1; break; case \"b\": count = 2; break; case \"c\": count = 3; } return #;";
+        for (int count = 20; count <= 260; count += 40)
+        {
+            GeneratedCode code = generate (count, action, SPACES, "");
+            checkSizes ();
+            Assertions.assertEquals (Arrays.asList (10, count + 9), getTokens (code, "aaaaa " + getWord (count - 1)));
+        }
+    }
+
     /**
      * An action can return a char, leave with break or continue, or do neither.
      * Then the lexer goes on with the next token.

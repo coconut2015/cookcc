@@ -106,17 +106,21 @@ public class ActionUtils
         }
         Set<String> names = new HashSet<String> ();
         List<String> tokens = getTokens (input);
+        boolean hasPattern = false;
         for (int i = 1; i + 1 < tokens.size (); ++i)
         {
             String name = tokens.get (i);
+            hasPattern |= "instanceof".equals (name);
             if (!Character.isJavaIdentifierStart (name.charAt (0)))
             {
                 continue;
             }
             String before = tokens.get (i - 1);
+            String after = tokens.get (i + 1);
             // a variable is after its type or another variable, and before its
             // value, the next variable, or the end
-            if (CLASS_WORDS.contains (before) || (canEndType (before) && "=;,[:".contains (tokens.get (i + 1))))
+            if (CLASS_WORDS.contains (before) || (canEndType (before) && "=;,[:".contains (after)) ||
+                (hasPattern && ")&|".contains (after) && isAfterType (tokens, i)))
             {
                 names.add (name);
             }
@@ -131,6 +135,42 @@ public class ActionUtils
             return !SourceVersion.isKeyword (token) || PRIMITIVE_TYPES.contains (token);
         }
         return ">],".contains (token);
+    }
+
+    /**
+     * Checks for a type before a variable that has no value of its own, such as
+     * that of <code>a instanceof B b</code>.  Unlike in {@link #canEndType}, a
+     * comma does not count, and neither does the &gt; of <code>a &gt; b</code>.
+     */
+    private static boolean isAfterType (List<String> tokens, int index)
+    {
+        int i = index - 1;
+        if (!">".equals (tokens.get (i)))
+        {
+            return !",".equals (tokens.get (i)) && canEndType (tokens.get (i));
+        }
+        // find the < of the type arguments
+        int depth = 0;
+        for (; i >= 0; --i)
+        {
+            String token = tokens.get (i);
+            if (">".equals (token))
+            {
+                ++depth;
+            }
+            else if ("<".equals (token))
+            {
+                if (--depth == 0)
+                {
+                    return true;
+                }
+            }
+            else if ("(){};=".contains (token))
+            {
+                return false;
+            }
+        }
+        return false;
     }
 
     /**

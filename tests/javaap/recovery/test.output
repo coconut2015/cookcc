@@ -1,0 +1,14 @@
+word one
+add 5
+skip NUMBER 2
+stack $ -4 error
+word three
+add 6
+skip NUMBER 7
+stack $ -4 error
+word four
+skip ADD null
+stack $ -3 error
+skip NUMBER 8
+stack $ -5 error
+0

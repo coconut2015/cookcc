@@ -28,13 +28,30 @@ import java.util.Collection;
 public abstract class CookCCChar
 {
     /**
+     * A token that the error recovery works on.
+     *
+     * @since   1.0.0
+     */
+    protected final static class YYParserState
+    {
+        /** the token type */
+        public int token;
+        /** the value associated with the token */
+        public Object value;
+
+        private YYParserState ()
+        {
+        }
+    }
+
+    /**
      * Check whether or not the current token at the beginning of the line.  This
      * function is not accurate if the user does multi-line pattern matching or
      * have trail contexts at the end of the line.
      *
      * @return  whether or not the current token is at the beginning of the line.
      */
-    protected boolean isBOL ()
+    public boolean isBOL ()
     {
         return false;
     }
@@ -79,7 +96,7 @@ public abstract class CookCCChar
         return true;
     }
 
-    protected boolean debugParser (int fromState, int toState, int reduceState, String reduceStateName, int symbol)
+    protected boolean debugParser (int fromState, int toState, int reduceState, int symbol)
     {
         return true;
     }
@@ -590,14 +607,70 @@ public abstract class CookCCChar
     }
 
     /**
+     * Return the object associated with the token.  A parser without a lexer
+     * overrides it.
+     * <p>
+     * This function is not available in a class with both a lexer and a parser.
+     *
+     * @return  the object associated with the token.
+     * @since   1.0.0
+     */
+    protected Object yyValue ()
+    {
+        return null;
+    }
+
+    /**
+     * This function is used by the error handling grammars to check the immediate
+     * lookahead token on the stack.
+     * <p>
+     * This function is only available if the parser has error recovery, which is the
+     * default.
+     *
+     * @return  the top of lookahead stack.
+     * @since   1.0.0
+     */
+    protected YYParserState yyPeekLookahead ()
+    {
+        return null;
+    }
+
+    /**
+     * This function is used by the error handling grammars to pop an unwanted
+     * token from the lookahead stack.  The end of the input stays, since the lexer
+     * would only return it again and the error recovery would never end.
+     * <p>
+     * This function is only available if the parser has error recovery, which is the
+     * default.
+     *
+     * @since   1.0.0
+     */
+    protected void yyPopLookahead ()
+    {
+    }
+
+    /**
+     * Open a file to read as UTF-8.
+     *
+     * @param   file
+     *          the file name.
+     * @return  the input for the file.
+     * @throws  IOException
+     *          if the file cannot be opened.
+     * @since   1.0.0
+     */
+    protected static Reader open (String file) throws IOException
+    {
+        return null;
+    }
+
+    /**
      * Get the debugging string that represent the current parsing stack.
      *
-     * @param   states
-     *          the current stack
      * @return  a string representation of the parsing stack.
-     * @since   0.4
+     * @since   1.0.0
      */
-    protected String getStateString (Collection<?> states)
+    protected String yyGetStateString ()
     {
         return "";
     }

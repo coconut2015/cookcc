@@ -614,10 +614,10 @@ ${generated}
 	${generated}
 </#if>
 <#if parser.recovery>
-	private final static class YYParserState	// a token that the error recovery works on
+	protected final static class YYParserState	// a token that the error recovery works on
 	{
-		int token;			// the token type
-		Object value;		// the value associated with the token
+		public int token;	// the token type
+		public Object value;	// the value associated with the token
 		boolean reserved;	// a token of the input with a value that the parser uses itself
 <#if parser.captureList>
 		ArrayList<Object[]>	captureList;	// for storing captured terminals

@@ -66,6 +66,9 @@ public class UtilsTest
         Assertions.assertEquals ("[ \t\\x0c\\x0b]", Utils.translatePattern ("[ \t\f\u000b]"));
         Assertions.assertEquals ("a\\x01b\\x00\\x1f", Utils.translatePattern ("a\u0001b\0\u001f"));
         Assertions.assertEquals ("\\uffff\\ud800x\\udc00", Utils.translatePattern ("\uffff\ud800x\udc00"));
+        // half of a pair at the end and at the start
+        Assertions.assertEquals ("a\\ud800", Utils.translatePattern ("a\ud800"));
+        Assertions.assertEquals ("\\udc00a", Utils.translatePattern ("\udc00a"));
         // a backslash before the character is the start of the escape, but not
         // one that is escaped itself
         Assertions.assertEquals ("\\x0c", Utils.translatePattern ("\\\f"));

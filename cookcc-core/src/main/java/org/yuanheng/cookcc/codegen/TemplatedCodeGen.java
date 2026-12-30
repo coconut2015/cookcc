@@ -20,6 +20,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.net.URL;
+import java.util.Locale;
 import java.util.Map;
 
 import org.yuanheng.cookcc.Main;
@@ -89,6 +90,8 @@ public abstract class TemplatedCodeGen implements CodeGen
             }
         });
         cfg.setObjectWrapper (ObjectWrapper.BEANS_WRAPPER);
+        // some languages write numbers with other digits
+        cfg.setLocale (Locale.ENGLISH);
         if (TemplateCoverage.getDirectory () != null)
         {
             cfg.setSharedVariable (TemplateCoverage.MARK_FUNCTION, TemplateCoverage.getMarkFunction ());

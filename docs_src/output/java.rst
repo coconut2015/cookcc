@@ -269,6 +269,20 @@ difference, so the default ``-eob auto`` uses it for ``compressed`` only. Use
 ``-eob on`` or ``-eob off`` to choose. The trade-off may differ for lexers
 generated in other languages.
 
+.. _java-eob-binary:
+
+**For binary input, turn the marker off** with ``-eob off``. The marker is made for text:
+
+- Binary input often has many ``\0``. The lexer has to match each token with a ``\0`` a second
+  time, more slowly.
+- Binary input can have very long tokens. Each time the lexer reads more input, it matches the
+  token from its start again. If the input returns small pieces, as a gzip stream does,
+  the time grows with the square of the length of the token: one of 1 MB took about 3
+  seconds with the marker and 0.02 seconds without it. This is also true for text with
+  such tokens.
+
+The tokens are the same with and without the marker.
+
 .. versionadded:: 1.0
    The end-of-buffer marker and the ``-eob`` option.
 

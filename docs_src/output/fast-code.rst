@@ -101,6 +101,8 @@ In Java, this made lexers with ``compressed`` tables about 17% faster. There was
 clear gain with ``ecs`` tables. Java also checks each array access itself, so this can
 be different in a language that does not. Try both.
 
+The marker is made for text. For binary input, leave it out; :ref:`java-eob` says why.
+
 .. _fast-scan:
 
 Scanning

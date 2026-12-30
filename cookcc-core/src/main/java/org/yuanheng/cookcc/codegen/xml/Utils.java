@@ -16,6 +16,8 @@
 package org.yuanheng.cookcc.codegen.xml;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Helpers that escape text for the XML output.
@@ -24,6 +26,9 @@ import java.util.Locale;
  */
 class Utils
 {
+    /** A character in quotes, with the same escapes as TokenParser and YaccParser. */
+    private final static Pattern s_quoted = Pattern.compile ("'([^\\\\']|\\\\(.|u[0-9a-fA-F]{4}|[0-9]{1,3}|x[0-9a-fA-F]{1,2}))'", Pattern.DOTALL);
+
     /**
      * Converts text to XML element content.  Text that has characters with
      * special meaning in XML is wrapped in a CDATA section, and any
@@ -40,7 +45,7 @@ class Utils
         {
             return "";
         }
-        inputStr = inputStr.replace ('\f', ' ').replace ('\u000b', ' ');
+        inputStr = spaces (inputStr);
         if (inputStr.indexOf ('<') >= 0 ||
             inputStr.indexOf ("--") >= 0 ||
             inputStr.indexOf ('&') >= 0 ||
@@ -74,16 +79,52 @@ class Utils
     }
 
     /**
-     * Converts the symbols of a rule to XML element content.  A form feed or a
-     * vertical tab in quotes is a token, and not a space.
+     * Converts code to a line of text for an attribute.  Like in {@link
+     * #translate}, form feeds and vertical tabs become spaces.
      *
-     * @param   inputStr
-     *          the symbols.  It can be null.
-     * @return  the symbols, ready to be put in an XML element.
+     * @param   code
+     *          the code.  It can be null.
+     * @return  the code, which still has to be escaped for XML.
      */
-    public static String translateTerms (String inputStr)
+    public static String spaces (String code)
     {
-        return inputStr == null ? "" : translate (inputStr.replace ("'\f'", "'\\x0c'").replace ("'\u000b'", "'\\x0b'"));
+        return code == null ? null : code.replace ('\f', ' ').replace ('\u000b', ' ');
+    }
+
+    /**
+     * Converts a list of symbols.  A character in quotes is a token, so one that
+     * XML cannot have, or that an XML parser changes, is written as an escape.
+     * Between the symbols, form feeds and vertical tabs become spaces.
+     *
+     * @param   symbols
+     *          the symbols.  It can be null.
+     * @return  the symbols, which still have to be escaped for XML.
+     */
+    public static String symbols (String symbols)
+    {
+        if (symbols == null)
+        {
+            return null;
+        }
+        StringBuilder builder = new StringBuilder (symbols.length ());
+        Matcher matcher = s_quoted.matcher (symbols);
+        int end = 0;
+        while (matcher.find ())
+        {
+            builder.append (spaces (symbols.substring (end, matcher.start ())));
+            end = matcher.end ();
+            String token = matcher.group ();
+            char ch = token.charAt (token.length () - 2);
+            if (ch == '\r' || findInvalid (token) >= 0)
+            {
+                builder.append (String.format (Locale.ROOT, ch < 0x20 ? "'\\x%02x'" : "'\\u%04x'", (int)ch));
+            }
+            else
+            {
+                builder.append (token);
+            }
+        }
+        return builder.append (spaces (symbols.substring (end))).toString ();
     }
 
     private static String escapePattern (String pattern)
@@ -92,6 +133,7 @@ class Utils
         {
             return pattern;
         }
+        // the form with braces, since two escapes with four digits can be a pair
         StringBuilder builder = new StringBuilder (pattern.length () + 16);
         // whether there is a backslash that belongs to the next character
         boolean escaped = false;
@@ -100,7 +142,7 @@ class Utils
             char ch = pattern.charAt (i);
             if (isInvalid (pattern, i))
             {
-                builder.append (escaped ? "" : "\\").append (String.format (Locale.ROOT, ch < 0x20 ? "x%02x" : "u%04x", (int)ch));
+                builder.append (escaped ? "" : "\\").append (String.format (Locale.ROOT, ch < 0x20 ? "x%02x" : "u{%x}", (int)ch));
             }
             else
             {

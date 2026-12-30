@@ -26,7 +26,7 @@ class XmlParserOutput
 {
     private void printRhs (RhsDoc rhs, PrintWriter p)
     {
-        p.println ("\t\t\t<rhs" + Utils.id (rhs.getCallerId ()) + Utils.attribute ("precedence", rhs.getPrecedence ()) + ">" + Utils.translateTerms (rhs.getTerms ()) + "</rhs>");
+        p.println ("\t\t\t<rhs" + Utils.id (rhs.getCallerId ()) + Utils.attribute ("precedence", Utils.symbols (rhs.getPrecedence ())) + ">" + Utils.translate (Utils.symbols (rhs.getTerms ())) + "</rhs>");
         String action = rhs.getAction ();
         if (action != null && action.length () > 0)
             p.println ("\t\t\t<action>" + Utils.translate (rhs.getAction ()) + "</action>");
@@ -70,9 +70,9 @@ class XmlParserOutput
 
     private void printType (TypeDoc type, PrintWriter p)
     {
-        p.print ("\t\t<type format=\"" + Utils.attr (type.getFormat ().toPattern ()) + "\"" + Utils.id (type.getCallerId ()) + "><![CDATA[");
+        p.print ("\t\t<type format=\"" + Utils.attr (Utils.spaces (type.getFormat ().toPattern ())) + "\"" + Utils.id (type.getCallerId ()) + "><![CDATA[");
         for (String t : type.getSymbols ())
-            p.print (" " + t);
+            p.print (" " + Utils.symbols (t));
         p.println (" ]]></type>");
     }
 
@@ -91,8 +91,8 @@ class XmlParserOutput
         IgnoreDoc ignore = doc.getIgnore ();
         if (ignore != null)
         {
-            p.println ("\t\t<ignore" + Utils.attribute ("list", String.join (" ", ignore.getList ())) +
-                (ignore.getCapture () == null ? "" : Utils.attribute ("capture", String.join (" ", ignore.getCapture ()))) + "/>");
+            p.println ("\t\t<ignore" + Utils.attribute ("list", Utils.symbols (String.join (" ", ignore.getList ()))) +
+                (ignore.getCapture () == null ? "" : Utils.attribute ("capture", Utils.symbols (String.join (" ", ignore.getCapture ())))) + "/>");
         }
 
         for (TypeDoc type : doc.getTypes ())

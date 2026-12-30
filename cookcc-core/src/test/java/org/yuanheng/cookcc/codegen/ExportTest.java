@@ -119,11 +119,42 @@ public class ExportTest
         String text = export ("xcc", file, "copy.xcc");
         Assertions.assertTrue (text.contains ("a (); b (); // c d\n"), text);
         Assertions.assertTrue (text.contains ("int b;\n \nint c;"), text);
-        File token = write ("token.y", "%token A\n%%\ns : A '\f' | A '\u000b' | A ' ' ;\n");
-        export ("xcc", token, "token.xcc");
-        Assertions.assertEquals (getTables (token).replace ("'\ufffd'", ""), getTables (new File (m_folder, "token.xcc")).replaceAll ("'.x0[bc]'", ""));
         // it can be read
         Assertions.assertEquals (text, export ("xcc", new File (m_folder, "copy.xcc"), "copy2.xcc"));
+    }
+
+    /**
+     * Characters in quotes are tokens, wherever they are.
+     */
+    @Test
+    public void testControlTokens () throws Exception
+    {
+        for (String ch : new String[]{ "\f", "\u000b", "\u0007", "\r", "\\\f", "\\\r" })
+        {
+            // a rule can only have a carriage return as an escape
+            String text = "%token <String\fx> A\n%left '#'\n%left 'e'\n%type <Object\u000b> s '#'\n%%\n"
+                + "s : s '@' s | s 'e' s | '-' s %prec '#' | A ;\n";
+            File file = write ("token.y", text.replace ("#", ch).replace ("@", "\r".equals (ch) ? "\\r" : ch));
+            String copy = export ("xcc", file, "token.xcc");
+            Assertions.assertTrue (copy.contains ("(String x)"), copy);
+            int code = ch.charAt (ch.length () - 1);
+            // the tokens are written in another way, so compare only the numbers
+            String names = "'[^']*(\\\\')?'";
+            String tables = getTables (new File (m_folder, "token.xcc"));
+            Assertions.assertTrue (tables.contains (" " + code + " "), tables);
+            Assertions.assertEquals (getTables (file).replaceAll (names, "").replace ("\ufffd", " "), tables.replaceAll (names, ""));
+
+            file = write ("ignore.y", "%ignore ' ' '#'\n%capture '#'\n%%\ns : 'a' 'b' ;\n".replace ("#", ch));
+            copy = export ("xcc", file, "ignore.xcc");
+            String token = String.format ("'\\x%02x'", code);
+            Assertions.assertTrue (copy.contains (token + " ' '\" capture=\"" + token + "\"/>") || copy.contains ("' ' " + token + "\" capture=\"" + token + "\"/>"), copy);
+            tables = getTables (new File (m_folder, "ignore.xcc"));
+            Assertions.assertEquals (getTables (file).replaceAll (names, ""), tables.replaceAll (names, ""));
+        }
+        // a space between two tokens
+        File spaces = write ("spaces.y", "%token A\n%%\ns : 'a'\f'b'\u000b'c' A ;\n");
+        Assertions.assertTrue (export ("xcc", spaces, "spaces.xcc").contains ("<rhs>'a' 'b' 'c' A</rhs>"));
+        Assertions.assertEquals (getTables (spaces), getTables (new File (m_folder, "spaces.xcc")));
     }
 
     /**

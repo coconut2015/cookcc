@@ -299,6 +299,13 @@ input keeps its state, also if it goes on in the new input. The lexer may have t
 to see where it ends, so ``yyWrap ()`` can be called before the action of the last
 token in the old input.
 
+``setInput ()`` leaves the text of such a token in the buffer. If ``yyWrap ()`` takes it out
+of there, the lexer starts again with the new text:
+
+- With ``yyPushInput ()``, the token is matched after ``yyPopInput ()`` brings its text back,
+  so the pushed input comes before it.
+- With ``yyResetBuffer ()``, the text is dropped.
+
 .. _java-input-stack:
 
 Input stack

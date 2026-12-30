@@ -1,0 +1,43 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!-- yyWrap () pushes an input while the "ab" at the end of the first one may
+	     still become "abcd".  It is matched after the pushed input. -->
+	<lexer yywrap="true">
+		<rule>
+			<pattern>abcd</pattern>
+			<action>System.out.println ("long: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>System.out.println (yyText () + " " + yyInputStackSize ());</action>
+		</rule>
+		<rule>
+			<pattern>\n</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>System.out.println ("end"); return 0;</action>
+		</rule>
+	</lexer>
+	<code><![CDATA[
+	private boolean m_pushed;
+
+	protected boolean yyWrap () throws IOException
+	{
+		if (!m_pushed)
+		{
+			m_pushed = true;
+			yyPushInput (new java.io.ByteArrayInputStream ("cdabcd".getBytes ()));
+			return false;
+		}
+		if (yyInputStackSize () > 0)
+		{
+			yyPopInput ();
+			return false;
+		}
+		return true;
+	}
+	]]></code>
+</cookcc>

@@ -465,6 +465,50 @@ public class YaccParserTest
      * Character tokens can be written as escapes in every directive that
      * lists tokens.
      */
+    /**
+     * Form feeds and vertical tabs between the words are spaces, as in yacc.
+     */
+    @Test
+    public void testFormFeed () throws Exception
+    {
+        String text = "\f%token\fA\u000bB\f\n\f\n\f%left C\n"
+            + "\f%bogus\fx\fy\n\f%start s\n%%\f\n"
+            + "s\f:\fA\u000bB\f|\fA\f%prec\fC\f;\f\n\f\n"
+            + "t : A { a ();\fb (); } ;\n%%\n";
+        Document doc = YaccParser.parse (write ("feed.y", text));
+        Assertions.assertArrayEquals (new String[]{ "A", "B" }, doc.getTokens ()[0].getTokens ());
+        Assertions.assertArrayEquals (new String[]{ "C" }, doc.getTokens ()[1].getTokens ());
+        Assertions.assertEquals ("s", doc.getParser ().getStart ());
+        GrammarDoc grammar = doc.getParser ().getGrammars ()[0];
+        Assertions.assertEquals (2, grammar.getRhs ().length);
+        Assertions.assertEquals ("C", grammar.getRhs ()[1].getPrecedence ());
+        // an action keeps them, and they do not count as lines
+        Assertions.assertEquals (" a ();\fb (); ", getAction (doc, "t"));
+        Assertions.assertEquals (9, doc.getParser ().getGrammars ()[1].getRhs ()[0].getLineNumber ());
+    }
+
+    /**
+     * Other characters that are not visible are still errors.
+     */
+    @Test
+    public void testInvalidCharacters () throws Exception
+    {
+        for (String ch : new String[]{ "\u0001", "\b", "\u001b", "\u00a0" })
+        {
+            for (String text : new String[]{ "%token A" + ch + "\n%%\ns : A ;\n", "%token A\n%%\ns : A" + ch + " ;\n" })
+            {
+                File file = write ("invalid.y", text);
+                FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (file));
+                Assertions.assertTrue (ex.getMessage ().contains ("invalid character"), ex.getMessage ());
+            }
+        }
+        // a form feed is not a part of a name or of a directive
+        File file = write ("name.y", "%token AB\n%%\ns : A\fB ;\n");
+        Assertions.assertEquals ("A B", YaccParser.parse (file).getParser ().getGrammars ()[0].getRhs ()[0].getTerms ().trim ());
+        File directive = write ("directive.y", "%token A\n%%\ns : A %pr\fec A ;\n");
+        Assertions.assertThrows (FatalErrorException.class, () -> YaccParser.parse (directive));
+    }
+
     @Test
     public void testEscapedCharacters () throws Exception
     {

@@ -18,6 +18,10 @@ parser. Comments are not kept, and a rule that belongs to several lexer states
 is written once for each state. Options of the command line, such as
 ``-unicode``, are not added to the grammar.
 
+XML cannot have most control characters. Form feeds and vertical tabs in code become spaces,
+and control characters in a pattern become escapes, such as ``\x0c``. Any other place with
+such a character is an error.
+
 .. versionchanged:: 1.0
    Earlier versions leave out ``precedence``, ``<ignore>``, and the attributes of
    ``<cookcc>`` and ``<lexer>``, as well as ``table`` and ``defaultreduce`` of ``<parser>``.

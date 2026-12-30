@@ -15,6 +15,8 @@
  */
 package org.yuanheng.cookcc.codegen.xml;
 
+import java.util.Locale;
+
 /**
  * Helpers that escape text for the XML output.
  *
@@ -25,7 +27,8 @@ class Utils
     /**
      * Converts text to XML element content.  Text that has characters with
      * special meaning in XML is wrapped in a CDATA section, and any
-     * <code>]]&gt;</code> inside it is split across two sections.
+     * <code>]]&gt;</code> inside it is split across two sections.  XML cannot
+     * have form feeds and vertical tabs, so they are written as spaces.
      *
      * @param   inputStr
      *          the text.  It can be null.
@@ -37,6 +40,7 @@ class Utils
         {
             return "";
         }
+        inputStr = inputStr.replace ('\f', ' ').replace ('\u000b', ' ');
         if (inputStr.indexOf ('<') >= 0 ||
             inputStr.indexOf ("--") >= 0 ||
             inputStr.indexOf ('&') >= 0 ||
@@ -50,7 +54,7 @@ class Utils
     /**
      * Converts a pattern to XML element content.  An XML parser reads a
      * carriage return as a new line, so it is written as a character
-     * reference.
+     * reference.  Characters that XML cannot have are written as escapes.
      *
      * @param   inputStr
      *          the pattern.  It can be null.
@@ -58,7 +62,7 @@ class Utils
      */
     public static String translatePattern (String inputStr)
     {
-        String text = translate (inputStr);
+        String text = translate (escapePattern (inputStr));
         if (text.startsWith ("<![CDATA["))
         {
             // A CDATA section cannot have a character reference.  There must be
@@ -67,6 +71,77 @@ class Utils
             text = text.replaceAll ("\r+", "]]>$0<![CDATA[");
         }
         return text.replace ("\r", "&#13;");
+    }
+
+    /**
+     * Converts the symbols of a rule to XML element content.  A form feed or a
+     * vertical tab in quotes is a token, and not a space.
+     *
+     * @param   inputStr
+     *          the symbols.  It can be null.
+     * @return  the symbols, ready to be put in an XML element.
+     */
+    public static String translateTerms (String inputStr)
+    {
+        return inputStr == null ? "" : translate (inputStr.replace ("'\f'", "'\\x0c'").replace ("'\u000b'", "'\\x0b'"));
+    }
+
+    private static String escapePattern (String pattern)
+    {
+        if (pattern == null || findInvalid (pattern) < 0)
+        {
+            return pattern;
+        }
+        StringBuilder builder = new StringBuilder (pattern.length () + 16);
+        // whether there is a backslash that belongs to the next character
+        boolean escaped = false;
+        for (int i = 0; i < pattern.length (); ++i)
+        {
+            char ch = pattern.charAt (i);
+            if (isInvalid (pattern, i))
+            {
+                builder.append (escaped ? "" : "\\").append (String.format (Locale.ROOT, ch < 0x20 ? "x%02x" : "u%04x", (int)ch));
+            }
+            else
+            {
+                builder.append (ch);
+            }
+            escaped = ch == '\\' && !escaped;
+        }
+        return builder.toString ();
+    }
+
+    /**
+     * Finds a character that XML cannot have, not even as a character reference.
+     *
+     * @param   text
+     *          the text.
+     * @return  the index of the first one, or -1.
+     */
+    static int findInvalid (String text)
+    {
+        for (int i = 0; i < text.length (); ++i)
+        {
+            if (isInvalid (text, i))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isInvalid (String text, int index)
+    {
+        char ch = text.charAt (index);
+        if (Character.isHighSurrogate (ch))
+        {
+            return index + 1 == text.length () || !Character.isLowSurrogate (text.charAt (index + 1));
+        }
+        if (Character.isLowSurrogate (ch))
+        {
+            return index == 0 || !Character.isHighSurrogate (text.charAt (index - 1));
+        }
+        return (ch < 0x20 && ch != '\t' && ch != '\n' && ch != '\r') || ch >= 0xfffe;
     }
 
     /**

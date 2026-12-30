@@ -314,7 +314,8 @@ XML comments inside a tag, and entities, also change the grammar now, without an
 In yacc files
 ~~~~~~~~~~~~~
 
-- A character that is not allowed in the declarations or rules.
+- A character that is not allowed in the declarations or rules. Before, it was ignored with a
+  warning. Form feeds and vertical tabs are allowed now, without a warning.
 - A file that is not UTF-8. Save it as UTF-8.
 - An unknown directive in a rule, such as ``%precPLUS``, which was read as ``%prec PLUS``.
   Add the space.
@@ -451,6 +452,9 @@ Command line and builds
   exported grammar could use another rule in the conflict than CookCC.
 - ``-lang xcc`` writes the settings that it left out before, such as ``precedence`` and
   ``<ignore>``.
+- ``-lang xcc`` writes a form feed or a vertical tab in code as a space, and gives an error for
+  other control characters in code. Before, it wrote a file that CookCC could not read. In
+  a pattern, control characters become escapes.
 - ``-lang xcc`` keeps a carriage return in a pattern that has the character itself, such as
   ``"&#13;"``. Before, the exported pattern matched a new line instead. Export the
   grammar again from the original.

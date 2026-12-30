@@ -109,6 +109,37 @@ public class ExportTest
         Assertions.assertEquals (tables, getTables (new File (m_folder, "copy.xcc")));
     }
 
+    /**
+     * XML cannot have form feeds and vertical tabs, which are often in yacc files.
+     */
+    @Test
+    public void testFormFeed () throws Exception
+    {
+        File file = write ("feed.y", "%{\nint a;\n\f\n%}\n%token A\n\f\n%%\ns : A { a ();\u000bb (); // c\fd\n } ;\n%%\nint b;\n\f\nint c;\n");
+        String text = export ("xcc", file, "copy.xcc");
+        Assertions.assertTrue (text.contains ("a (); b (); // c d\n"), text);
+        Assertions.assertTrue (text.contains ("int b;\n \nint c;"), text);
+        File token = write ("token.y", "%token A\n%%\ns : A '\f' | A '\u000b' | A ' ' ;\n");
+        export ("xcc", token, "token.xcc");
+        Assertions.assertEquals (getTables (token).replace ("'\ufffd'", ""), getTables (new File (m_folder, "token.xcc")).replaceAll ("'.x0[bc]'", ""));
+        // it can be read
+        Assertions.assertEquals (text, export ("xcc", new File (m_folder, "copy.xcc"), "copy2.xcc"));
+    }
+
+    /**
+     * An error is better than a file that CookCC cannot read.
+     */
+    @Test
+    public void testInvalidCharacters () throws Exception
+    {
+        File file = write ("control.y", "%token A\n%%\ns : A { a ();\u0001 } ;\n");
+        FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> export ("xcc", file, "none.xcc"));
+        Assertions.assertEquals ("XML cannot have the character U+0001, which is after: <action> a ();", ex.getMessage ());
+        Assertions.assertFalse (new File (m_folder, "none.xcc").exists ());
+        // yacc output can have it
+        Assertions.assertTrue (export ("yacc", file, "copy.y").contains ("a ();\u0001 "));
+    }
+
     @Test
     public void testAttributes () throws Exception
     {

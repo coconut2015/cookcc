@@ -17,6 +17,7 @@ package org.yuanheng.cookcc.codegen.xml;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.Locale;
 import java.util.Map;
 
 import org.yuanheng.cookcc.OptionMap;
@@ -97,7 +98,14 @@ public class XmlCodeGen implements CodeGen
         PrintWriter p = new PrintWriter (writer);
         printDocument (doc, p);
         p.flush ();
-        m_outputOption.write (writer.toString ());
+        String text = writer.toString ();
+        int invalid = Utils.findInvalid (text);
+        if (invalid >= 0)
+        {
+            String line = text.substring (text.lastIndexOf ('\n', invalid) + 1, invalid).trim ();
+            throw new IllegalArgumentException (String.format (Locale.ROOT, "XML cannot have the character U+%04X, which is after: %s", (int)text.charAt (invalid), line));
+        }
+        m_outputOption.write (text);
     }
 
     public OptionMap getOptions ()

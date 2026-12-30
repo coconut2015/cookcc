@@ -32,3 +32,5 @@ E16.y :
 error: Error on line 7: the start symbol list can never be finished: each of its rules needs list, so the parser cannot accept any input.
 E17.y :
 warning: x can never be finished: each of its rules needs x  (line 10)
+E18.y :
+error: [5]: invalid character: 

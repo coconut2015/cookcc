@@ -66,7 +66,8 @@ An action ends at the ``}`` that matches its opening ``{``. Braces inside
 Java comments, string literals, text blocks and character literals are not
 counted, so an action such as ``{ s = "}"; c = '{'; }`` is read whole.
 
-A character that the yacc reader does not understand, outside of code and
+A form feed or a vertical tab, which older files often have between their parts, is a
+space. Any other character that the yacc reader does not understand, outside of code and
 actions, is an error.
 
 Token names

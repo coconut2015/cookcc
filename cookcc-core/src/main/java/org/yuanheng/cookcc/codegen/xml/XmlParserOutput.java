@@ -26,7 +26,7 @@ class XmlParserOutput
 {
     private void printRhs (RhsDoc rhs, PrintWriter p)
     {
-        p.println ("\t\t\t<rhs" + Utils.id (rhs.getCallerId ()) + Utils.attribute ("precedence", rhs.getPrecedence ()) + ">" + Utils.translate (rhs.getTerms ()) + "</rhs>");
+        p.println ("\t\t\t<rhs" + Utils.id (rhs.getCallerId ()) + Utils.attribute ("precedence", rhs.getPrecedence ()) + ">" + Utils.translateTerms (rhs.getTerms ()) + "</rhs>");
         String action = rhs.getAction ();
         if (action != null && action.length () > 0)
             p.println ("\t\t\t<action>" + Utils.translate (rhs.getAction ()) + "</action>");

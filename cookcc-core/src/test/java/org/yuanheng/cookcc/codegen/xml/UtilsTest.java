@@ -56,6 +56,33 @@ public class UtilsTest
         Assertions.assertEquals ("a;\r\nb;", Utils.translate ("a;\r\nb;"));
     }
 
+    /**
+     * XML cannot have most control characters.
+     */
+    @Test
+    public void testInvalidCharacters ()
+    {
+        Assertions.assertEquals ("a; \n b;", Utils.translate ("a;\f\n\u000bb;"));
+        Assertions.assertEquals ("[ \t\\x0c\\x0b]", Utils.translatePattern ("[ \t\f\u000b]"));
+        Assertions.assertEquals ("a\\x01b\\x00\\x1f", Utils.translatePattern ("a\u0001b\0\u001f"));
+        Assertions.assertEquals ("\\uffff\\ud800x\\udc00", Utils.translatePattern ("\uffff\ud800x\udc00"));
+        // half of a pair at the end and at the start
+        Assertions.assertEquals ("a\\ud800", Utils.translatePattern ("a\ud800"));
+        Assertions.assertEquals ("\\udc00a", Utils.translatePattern ("\udc00a"));
+        // a backslash before the character is the start of the escape, but not
+        // one that is escaped itself
+        Assertions.assertEquals ("\\x0c", Utils.translatePattern ("\\\f"));
+        Assertions.assertEquals ("\\\\\\x0c", Utils.translatePattern ("\\\\\f"));
+        // a token in quotes is not a space
+        Assertions.assertEquals ("", Utils.translateTerms (null));
+        Assertions.assertEquals ("A '\\x0c' '\\x0b' B", Utils.translateTerms ("A\f'\f' '\u000b'\u000bB"));
+        // these are valid
+        Assertions.assertEquals ("\ud83d\ude00\u007f\\f\ufffd", Utils.translatePattern ("\ud83d\ude00\u007f\\f\ufffd"));
+        Assertions.assertEquals (-1, Utils.findInvalid ("\t\n\r\ud83d\ude00\ufffd"));
+        Assertions.assertEquals (-1, Utils.findInvalid (""));
+        Assertions.assertEquals (2, Utils.findInvalid ("ab\0"));
+    }
+
     @Test
     public void testAttr ()
     {

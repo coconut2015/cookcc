@@ -90,8 +90,8 @@ public class YaccParser extends YaccLexer
 	////////////////////////////////////////////////////////////////
 
 	@Shortcuts (shortcuts = {
-		@Shortcut (name = "WS", pattern = "[ \\t]+"),
-		@Shortcut (name = "OPTWS", pattern = "[ \\t]*"),
+		@Shortcut (name = "WS", pattern = "[ \\t\\f\\v]+"),
+		@Shortcut (name = "OPTWS", pattern = "[ \\t\\f\\v]*"),
 		@Shortcut (name = "NL", pattern = "\\r?\\n"),
 		@Shortcut (name = "NAME", pattern = "[a-zA-Z_][a-zA-Z_0-9]*"),
 		@Shortcut (name = "ESC", pattern = "[\\\\](.|(u[a-fA-F0-9]{4})|([0-9]{1,3})|(x[a-fA-F0-9]{1,2}))")

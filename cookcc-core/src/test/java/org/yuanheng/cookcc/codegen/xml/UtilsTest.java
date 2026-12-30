@@ -91,14 +91,20 @@ public class UtilsTest
     {
         Assertions.assertNull (Utils.symbols (null));
         Assertions.assertEquals ("", Utils.symbols (""));
-        Assertions.assertEquals ("A '\\x0c' '\\x0b' B", Utils.symbols ("A\f'\f' '\u000b'\u000bB"));
-        Assertions.assertEquals ("'\\x0c' '\\x0b' '\\x0d'", Utils.symbols ("'\\\f' '\\\u000b' '\\\r'"));
-        Assertions.assertEquals ("'\\x07' '\\x0d' '\\uffff'", Utils.symbols ("'\u0007' '\r' '\uffff'"));
-        // between two tokens
-        Assertions.assertEquals ("'a' 'b' '\\'' ' '", Utils.symbols ("'a'\f'b'\u000b'\\''\f' '"));
+        Assertions.assertEquals ("A 'a' B ", Utils.symbols ("A\f'a'\fB\f"));
         // these stay the same
-        String valid = "A '\\f' '\\'' '\\\\' '\\12' '\\x0c' '\\u000c' '\n' '\t' '\\\n' \r\n B";
+        String valid = "A '\\f' '\\'' '\\\\' '\\12' '\\x0c' '\\u000c' '\n' '\t' '\\\n' 'a'\r\n'b'\r\n";
         Assertions.assertEquals (valid, Utils.symbols (valid));
+
+        for (String token : new String[]{ "\f", "\u000b", "\r", "\u0007", "\0", "\\\f", "\\\r" })
+        {
+            String escape = String.format ("'\\x%02x'", (int)token.charAt (token.length () - 1));
+            IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> Utils.symbols ("A '" + token + "'"));
+            Assertions.assertTrue (ex.getMessage ().endsWith ("Write it as " + escape + " in the grammar."), ex.getMessage ());
+            Assertions.assertEquals ("A " + escape, Utils.symbols ("A " + escape));
+        }
+        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> Utils.symbols ("'\uffff' A"));
+        Assertions.assertEquals ("The xcc output cannot have a token with the character U+FFFF.  Write it as '\\uffff' in the grammar.", ex.getMessage ());
     }
 
     @Test

@@ -124,37 +124,54 @@ public class ExportTest
     }
 
     /**
-     * Characters in quotes are tokens, wherever they are.
+     * A control character in quotes is a token.  It has to be an escape,
+     * wherever it is.
      */
     @Test
     public void testControlTokens () throws Exception
     {
-        for (String ch : new String[]{ "\f", "\u000b", "\u0007", "\r", "\\\f", "\\\r" })
+        String rule = "\n%%\ns : 'a' 'b' ;\n";
+        String[] grammars = { "%token '#'" + rule,
+                              "%left '#'" + rule,
+                              "%type <Object> '#'\n%%\ns : 'a' '\\x@' ;\n",
+                              "%ignore '#'" + rule,
+                              "%ignore '\\x@'\n%capture '#'" + rule,
+                              "%left '\\x@'\n%%\ns : 'a' 'b' %prec '#' ;\n",
+                              "%%\ns : 'a' '#' ;\n" };
+        for (String ch : new String[]{ "\f", "\u000b", "\u0007", "\r" })
         {
-            // a rule can only have a carriage return as an escape
-            String text = "%token <String\fx> A\n%left '#'\n%left 'e'\n%type <Object\u000b> s '#'\n%%\n"
-                + "s : s '@' s | s 'e' s | '-' s %prec '#' | A ;\n";
-            File file = write ("token.y", text.replace ("#", ch).replace ("@", "\r".equals (ch) ? "\\r" : ch));
-            String copy = export ("xcc", file, "token.xcc");
-            Assertions.assertTrue (copy.contains ("(String x)"), copy);
-            int code = ch.charAt (ch.length () - 1);
-            // the tokens are written in another way, so compare only the numbers
-            String names = "'[^']*(\\\\')?'";
-            String tables = getTables (new File (m_folder, "token.xcc"));
-            Assertions.assertTrue (tables.contains (" " + code + " "), tables);
-            Assertions.assertEquals (getTables (file).replaceAll (names, "").replace ("\ufffd", " "), tables.replaceAll (names, ""));
+            String code = String.format ("%02x", (int)ch.charAt (0));
+            for (String grammar : grammars)
+            {
+                if ("\r".equals (ch) && grammar.startsWith ("%%"))
+                {
+                    // a rule can only have a carriage return as an escape
+                    continue;
+                }
+                String text = grammar.replace ("@", code);
+                File file = write ("token.y", text.replace ("#", ch));
+                FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> export ("xcc", file, "none.xcc"), text);
+                Assertions.assertTrue (ex.getMessage ().endsWith ("Write it as '\\x" + code + "' in the grammar."), ex.getMessage ());
+                Assertions.assertFalse (new File (m_folder, "none.xcc").exists ());
 
-            file = write ("ignore.y", "%ignore ' ' '#'\n%capture '#'\n%%\ns : 'a' 'b' ;\n".replace ("#", ch));
-            copy = export ("xcc", file, "ignore.xcc");
-            String token = String.format ("'\\x%02x'", code);
-            Assertions.assertTrue (copy.contains (token + " ' '\" capture=\"" + token + "\"/>") || copy.contains ("' ' " + token + "\" capture=\"" + token + "\"/>"), copy);
-            tables = getTables (new File (m_folder, "ignore.xcc"));
-            Assertions.assertEquals (getTables (file).replaceAll (names, ""), tables.replaceAll (names, ""));
+                File escaped = write ("escaped.y", text.replace ("#", "\\x" + code));
+                export ("xcc", escaped, "escaped.xcc");
+                Assertions.assertEquals (getTables (escaped), getTables (new File (m_folder, "escaped.xcc")), text);
+            }
         }
-        // a space between two tokens
-        File spaces = write ("spaces.y", "%token A\n%%\ns : 'a'\f'b'\u000b'c' A ;\n");
-        Assertions.assertTrue (export ("xcc", spaces, "spaces.xcc").contains ("<rhs>'a' 'b' 'c' A</rhs>"));
-        Assertions.assertEquals (getTables (spaces), getTables (new File (m_folder, "spaces.xcc")));
+    }
+
+    /**
+     * Form feeds and vertical tabs that are spaces.
+     */
+    @Test
+    public void testFormFeedInDeclarations () throws Exception
+    {
+        File file = write ("spaces.y", "%token <String\fx> A\n%type <Object\u000b> s\n%%\ns : 'a'\f'b'\u000b'c' A ;\n");
+        String text = export ("xcc", file, "spaces.xcc");
+        Assertions.assertTrue (text.contains ("(String x)"), text);
+        Assertions.assertTrue (text.contains ("<rhs>'a' 'b' 'c' A</rhs>"), text);
+        Assertions.assertEquals (text, export ("xcc", new File (m_folder, "spaces.xcc"), "copy.xcc"));
     }
 
     /**

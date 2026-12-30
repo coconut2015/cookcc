@@ -16,8 +16,6 @@
 package org.yuanheng.cookcc.codegen.xml;
 
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Helpers that escape text for the XML output.
@@ -26,9 +24,6 @@ import java.util.regex.Pattern;
  */
 class Utils
 {
-    /** A character in quotes, with the same escapes as TokenParser and YaccParser. */
-    private final static Pattern s_quoted = Pattern.compile ("'([^\\\\']|\\\\(.|u[0-9a-fA-F]{4}|[0-9]{1,3}|x[0-9a-fA-F]{1,2}))'", Pattern.DOTALL);
-
     /**
      * Converts text to XML element content.  Text that has characters with
      * special meaning in XML is wrapped in a CDATA section, and any
@@ -92,9 +87,9 @@ class Utils
     }
 
     /**
-     * Converts a list of symbols.  A character in quotes is a token, so one that
-     * XML cannot have, or that an XML parser changes, is written as an escape.
-     * Between the symbols, form feeds and vertical tabs become spaces.
+     * Converts a list of symbols.  A character in quotes is a token, so it
+     * cannot become a space.  If XML cannot have it, or if an XML parser changes
+     * it, it is an error.  Between the symbols, form feeds become spaces.
      *
      * @param   symbols
      *          the symbols.  It can be null.
@@ -106,25 +101,17 @@ class Utils
         {
             return null;
         }
-        StringBuilder builder = new StringBuilder (symbols.length ());
-        Matcher matcher = s_quoted.matcher (symbols);
-        int end = 0;
-        while (matcher.find ())
+        for (int i = 1; i < symbols.length () - 1; ++i)
         {
-            builder.append (spaces (symbols.substring (end, matcher.start ())));
-            end = matcher.end ();
-            String token = matcher.group ();
-            char ch = token.charAt (token.length () - 2);
-            if (ch == '\r' || findInvalid (token) >= 0)
+            char ch = symbols.charAt (i);
+            char before = symbols.charAt (i - 1);
+            if ((ch == '\r' || isInvalid (symbols, i)) && (before == '\'' || before == '\\') && symbols.charAt (i + 1) == '\'')
             {
-                builder.append (String.format (Locale.ROOT, ch < 0x20 ? "'\\x%02x'" : "'\\u%04x'", (int)ch));
-            }
-            else
-            {
-                builder.append (token);
+                String escape = String.format (Locale.ROOT, ch < 0x20 ? "\\x%02x" : "\\u%04x", (int)ch);
+                throw new IllegalArgumentException (String.format (Locale.ROOT, "The xcc output cannot have a token with the character U+%04X.  Write it as '%s' in the grammar.", (int)ch, escape));
             }
         }
-        return builder.append (spaces (symbols.substring (end))).toString ();
+        return spaces (symbols);
     }
 
     private static String escapePattern (String pattern)

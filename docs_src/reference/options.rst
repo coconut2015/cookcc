@@ -54,7 +54,9 @@ General options
    * - ``-eob <choice>``
      - Use ``\0`` to mark the end of the lexer buffer: ``auto`` (default),
        ``on`` or ``off``. ``auto`` turns it on for the ``compressed`` lexer
-       table only. See :ref:`java-eob`. *New in 1.0.*
+       table only. Use ``off`` for :ref:`very long tokens from an input that
+       returns small pieces <java-eob-long-tokens>`. See :ref:`java-eob`. *New in
+       1.0.*
      -
      -
    * - ``-defaultreduce``

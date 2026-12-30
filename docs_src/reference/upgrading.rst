@@ -466,6 +466,10 @@ Command line and builds
   a tool looks for the old text, look for both. See :ref:`lexer-warnings-eof`.
 - **Ant:** ``destdir`` is now used for ``.xcc`` and ``.y`` files as well, and relative paths
   in ``src`` start at the base directory of the project. See :doc:`../build/ant`.
+- **A lexer with a** ``compressed`` **table can be much slower for very long tokens**, such as 1 MB,
+  if the input returns small pieces, as a gzip stream does. Such a lexer uses an
+  end-of-buffer marker now, which makes it faster otherwise. Use ``-eob off`` for these
+  inputs. See :ref:`java-eob`.
 - ``-lang plain`` **writes different compressed lexer tables**, with an end-of-buffer
   state that ``-eob off`` leaves out. The ``ecs`` and ``full`` tables are the same. See :doc:`../output/plain`.
 - ``-lang plain`` **writes different compressed parser tables.** The states after a

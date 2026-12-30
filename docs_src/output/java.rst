@@ -269,6 +269,15 @@ difference, so the default ``-eob auto`` uses it for ``compressed`` only. Use
 ``-eob on`` or ``-eob off`` to choose. The trade-off may differ for lexers
 generated in other languages.
 
+.. _java-eob-long-tokens:
+
+**Use** ``-eob off`` **with** ``compressed`` **tables if a token can be very long and the
+input returns it in small pieces**, such as a gzip stream or a network connection. With the
+marker, the lexer matches the token from its start again each time it reads more input, so
+the time grows with the square of the length of the token. A token of 1 MB from a
+``GZIPInputStream`` took about 3 seconds with the marker and 0.02 seconds without it. Files are
+not affected, since each read fills the buffer, and neither are tokens of a normal length.
+
 .. versionadded:: 1.0
    The end-of-buffer marker and the ``-eob`` option.
 

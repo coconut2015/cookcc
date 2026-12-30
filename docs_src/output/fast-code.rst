@@ -101,6 +101,10 @@ In Java, this made lexers with ``compressed`` tables about 17% faster. There was
 clear gain with ``ecs`` tables. Java also checks each array access itself, so this can
 be different in a language that does not. Try both.
 
+If the lexer matches a token from its start again after it reads more input, as in Java, a very
+long token takes much more time when each read returns only a small piece. See
+:ref:`java-eob`.
+
 .. _fast-scan:
 
 Scanning

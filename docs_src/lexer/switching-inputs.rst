@@ -125,7 +125,9 @@ If a state other than ``INITIAL`` can be active at the end of a file, such as on
 comments, its ``<<EOF>>`` rule has to deal with that too; see :ref:`lexer-states`.
 ``yyPushInput ()`` and ``yyPopInput ()`` do not change the state. If the old file has to go
 on in the state that it was in, call ``yyPushLexerState (INITIAL)`` with ``yyPushInput ()``,
-and ``yyPopLexerState ()`` with ``yyPopInput ()``.
+and ``yyPopLexerState ()`` with ``yyPopInput ()``. Each other ``yyPushLexerState ()`` in the
+included file then needs its own ``yyPopLexerState ()``. Otherwise the wrong state comes back at
+the end of the file.
 
 With annotations
 ~~~~~~~~~~~~~~~~

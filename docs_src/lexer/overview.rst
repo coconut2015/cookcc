@@ -5,7 +5,8 @@ The lexer (scanner) splits its input into tokens. It is described by a list
 of rules, each a :doc:`pattern <patterns>` with an action, and CookCC turns
 the rules into a minimized DFA. The lexer works the way flex does, so flex
 experience carries over. A few escapes in patterns differ; see
-:ref:`lexer-escape-differences`.
+:ref:`lexer-escape-differences`. ``yyWrap ()`` is called earlier than in flex; see
+:doc:`switching-inputs`.
 
 How matching works
 ------------------
@@ -74,13 +75,13 @@ These methods of the generated class are available in lexer actions:
    * - ``begin (state)``, ``yyPushLexerState (state)``, ``yyPopLexerState ()``
      - Change the lexer state; see `States`_.
    * - ``yyPushInput (stream)``, ``yyPopInput ()``, ``yyInputStackSize ()``
-     - Switch to another input and back; see :ref:`java-input-stack`.
+     - Switch to another input and back; see :doc:`switching-inputs`.
    * - ``yyLine ()``, ``yyColumn ()``, ``yyOffset ()``
      - Where the token starts, with the ``position`` option; see
        :ref:`lexer-positions`.
    * - ``yyWrap ()``
      - Called at the end of each input, always in annotation grammars and with
-       ``yywrap="true"`` in XML; see :ref:`java-yywrap`.
+       ``yywrap="true"`` in XML; see :doc:`switching-inputs`.
    * - ``getLineNumber ()``
      - The line of the token, only in `Line mode`_.
    * - ``echo ()``

@@ -117,6 +117,7 @@ the code that CookCC generates belongs to you.
 
    lexer/overview
    lexer/patterns
+   lexer/switching-inputs
    lexer/warnings
 
 .. toctree::

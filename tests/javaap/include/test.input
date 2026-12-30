@@ -1,0 +1,5 @@
+one
+#include outer.txt
+two
+#include empty.txt
+three

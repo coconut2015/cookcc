@@ -180,8 +180,8 @@ Actions
 - If ``yyWrap ()`` calls ``yyPushInput ()`` or ``yyResetBuffer ()`` while a token is being
   matched, the lexer starts again with the new text. Before, it went on in the middle of
   the pattern, so that a token could have a text that its pattern does not match. If
-  your ``yyWrap ()`` calls one of these, check the order of the tokens around the end of
-  the input. See :ref:`java-yywrap`.
+  your ``yyWrap ()`` calls one of these, it is better to switch in an action; see
+  :doc:`../lexer/switching-inputs`.
 - If ``yyWrap ()`` brings back text with ``yyPopInput ()`` and returns ``true``, the text is
   matched before ``<<EOF>>``, and ``yyWrap ()`` is called again after it. Before, the lexer
   could match ``<<EOF>>`` first.

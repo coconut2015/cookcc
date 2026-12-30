@@ -269,14 +269,19 @@ difference, so the default ``-eob auto`` uses it for ``compressed`` only. Use
 ``-eob on`` or ``-eob off`` to choose. The trade-off may differ for lexers
 generated in other languages.
 
-.. _java-eob-long-tokens:
+.. _java-eob-binary:
 
-**Use** ``-eob off`` **with** ``compressed`` **tables if a token can be very long and the
-input returns it in small pieces**, such as a gzip stream or a network connection. With the
-marker, the lexer matches the token from its start again each time it reads more input, so
-the time grows with the square of the length of the token. A token of 1 MB from a
-``GZIPInputStream`` took about 3 seconds with the marker and 0.02 seconds without it. Files are
-not affected, since each read fills the buffer, and neither are tokens of a normal length.
+**For binary input, turn the marker off** with ``-eob off``. The marker is made for text:
+
+- Binary input often has many ``\0``. The lexer has to match each token with a ``\0`` a second
+  time, more slowly.
+- Binary input can have very long tokens. Each time the lexer reads more input, it matches the
+  token from its start again. If the input returns small pieces, as a gzip stream does,
+  the time grows with the square of the length of the token: one of 1 MB took about 3
+  seconds with the marker and 0.02 seconds without it. This is also true for text with
+  such tokens.
+
+The tokens are the same with and without the marker.
 
 .. versionadded:: 1.0
    The end-of-buffer marker and the ``-eob`` option.

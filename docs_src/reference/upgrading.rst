@@ -429,6 +429,9 @@ it, which can matter for characters that are not ASCII:
 Command line and builds
 -----------------------
 
+- The output does not depend on the language of the system. Before, numbers had other digits
+  with some languages, such as Arabic, Persian and Hindi, depending on the country and the
+  Java version, and the generated code did not compile.
 - Arguments after the input file are an error. Before, they were ignored, so in
   ``cookcc Calc.xcc -public`` the option had no effect. Put the options first.
 - A ``-class`` name that Java does not allow, such as ``1x`` or ``a..b``, is an error.

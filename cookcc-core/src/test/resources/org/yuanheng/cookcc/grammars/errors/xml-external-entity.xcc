@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-external-entity.xcc:5:16: The entity "rules" is in another file, which is not supported. -->
+<!DOCTYPE cookcc [<!ENTITY rules SYSTEM "rules.xml">]>
+<cookcc>
+	<lexer>&rules;</lexer>
+</cookcc>

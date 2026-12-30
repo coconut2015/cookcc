@@ -276,6 +276,49 @@ public class LexerWrapTextTest
     }
 
     /**
+     * setBOL () with an empty input is for the text that comes back, and yyWrap ()
+     * returns true.  The token is matched again without another yyWrap () call,
+     * which could go on forever.
+     */
+    @Test
+    public void testSetBOLAtTheEnd () throws Exception
+    {
+        String[] patterns = { "^", "^b", "nul^", "^\\0a", "nul=", "\\0ac?" };
+        for (String value : new String[] { "true", "false" })
+        {
+            boolean bol = value.equals ("true");
+            GeneratedCode lexer = lexer (patterns, "if (m_wraps > 20) throw new IllegalStateException (); if (yyInputStackSize () == 0 && m_wraps < 4) { yyPushInput (text (\"\")); setBOL (" + value + "); return false; } " +
+                                                   "if (yyInputStackSize () > 0) yyPopInput (); return true;");
+            check (lexer, "xb", 4, ".x@0", bol ? "^b@1" : ".b@1", "end");
+            check (lexer, "b", 4, bol ? "^b@0" : ".b@0", "end");
+            check (lexer, "x\0a", 4, ".x@0", bol ? "nul^0a@1" : "nul=0a@1", "end");
+        }
+    }
+
+    /**
+     * The token matched again after setBOL () keeps its state.
+     */
+    @Test
+    public void testSetBOLAndBegin () throws Exception
+    {
+        String[] patterns = { "ac=", "ac", "^", "^a", "nul^", "^\\0a", "nul=", "\\0ac?" };
+        for (String wrap : new String[] {
+                 "if (m_wraps == 1) { yyPushInput (text (\"\")); setBOL (true); return false; } if (m_wraps == 2) { yyPopInput (); begin (S); } return true;",
+                 "if (m_wraps == 1) { yyPushInput (text (\"\")); setBOL (true); begin (S); return false; } if (m_wraps == 2) yyPopInput (); return true;",
+                 "if (m_wraps == 1) { yyPushInput (text (\"\")); setBOL (true); begin (S); return false; } if (m_wraps == 2) { yyPopInput (); return false; } return true;" })
+        {
+            GeneratedCode lexer = lexer (patterns, wrap);
+            int wraps = wrap.endsWith ("return false; } return true;") ? 4 : 3;
+            check (lexer, "xa", wraps, ".x@0", "^a@1", "S end");
+            check (lexer, "x\0a", wraps, ".x@0", "nul^0a@1", "S end");
+        }
+        // the token goes on in the input after the one that comes back
+        GeneratedCode lexer = lexer (patterns, "if (m_wraps == 1) { setInput (text (\"c\")); yyPushInput (text (\"\")); setBOL (false); begin (S); return false; } if (m_wraps == 2) { yyPopInput (); return false; } return true;");
+        check (lexer, "a", 4, "ac=ac@0", "S end");
+        check (lexer, "\0a", 4, "nul=0ac@0", "S end");
+    }
+
+    /**
      * After reset (), the next input is at the beginning of a line.
      */
     @Test

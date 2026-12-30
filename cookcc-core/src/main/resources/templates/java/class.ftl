@@ -770,8 +770,14 @@ ${generated}
 	private int m_yyMatchInput = -2;
 	// the length of that text
 	private int m_yyMatchLength;
-	// whether the token has to be matched from its start again
+	// whether yyWrap () took that text from the start of the buffer, so that the
+	// token is matched from there again, in the state that yyWrap () set
 	private boolean m_yyMatchAgain;
+	<#if lexer.bol>
+	// whether the text is there, but setBOL () in yyWrap () was for it, so that
+	// the token is matched again, in the state that it began in
+	private boolean m_yyMatchBOL;
+	</#if>
 </#if>
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
@@ -1812,36 +1818,29 @@ ${generated}
 
 <#if lexer.yywrap>
 	// Reads more input for the token that is being matched, and sets
-	// m_yyMatchAgain if yyWrap () took the text matched so far from the start of
-	// the buffer.
+	// m_yyMatchAgain<#if lexer.bol> and m_yyMatchBOL</#if>.
 	private boolean yyReadMore () throws IOException
 	{
 		m_yyMatchInput = yyInputStackSize ();
 		m_yyMatchLength = _yyBufferEnd - _yyMatchStart;
-		boolean more;
 		try
 		{
-			more = yyRefreshBuffer ();
+			return yyRefreshBuffer ();
 		}
 		finally
 		{
 			m_yyMatchAgain = m_yyMatchInput != yyInputStackSize ();
 			m_yyMatchInput = -2;
-		}
 <#if lexer.bol>
-		if (!m_yyMatchAgain && m_yyMatchLength > 0 && !m_yyWrapBOLs.isEmpty () && m_yyWrapBOLs.firstKey () <= _yyMatchStart)
-		{
-			// The text is back after an input without tokens, so the setBOL ()
-			// call for that input is for this token.
-			m_yyMatchAgain = true;
-			more = true;
-		}
+			// the text can be back after an input without tokens, which the
+			// setBOL () call was for
+			m_yyMatchBOL = !m_yyMatchAgain && m_yyMatchLength > 0 && !m_yyWrapBOLs.isEmpty () && m_yyWrapBOLs.firstKey () <= _yyMatchStart;
 </#if>
-		return more;
+		}
 	}
 
 <#if lexer.bol || lexer.lineMode>
-	// Applies what yyWrap () did to a token that has no characters yet.
+	// Applies what yyWrap () did to a token that starts after it.
 	private void yyStartAfterWrap ()
 	{
 	<#if lexer.bol>
@@ -2148,13 +2147,17 @@ ${generated}
 	 *
 	 * @param	startState
 	 *			the start state of the token.
+<#if lexer.yywrap>
+	 * @param	baseState
+	 *			the lexer state of the token.
+</#if>
 	 * @param	atEof
 	 *			whether the input is already at its end.
 	 * @return	the length of the match.  The final state is in m_yySlowState.
 	 * @throws	IOException
 	 *			in case of I/O error.
 	 */
-	private int yyLexSlow (int startState, boolean atEof) throws IOException
+	private int yyLexSlow (int startState, <#if lexer.yywrap>int baseState, </#if>boolean atEof) throws IOException
 	{
 <#if lexer.table == "ecs" || lexer.table == "compressed">
 		char[] yyEcs = YYLexerTables.s_yyEcs;
@@ -2196,22 +2199,39 @@ ${generated}
 			{
 				int lookPos = lookahead - _yyMatchStart;
 <#if lexer.yywrap>
-				boolean refresh = !atEof && yyReadMore ();
-				if (!atEof && m_yyMatchAgain)
+				boolean refresh = false;
+				if (!atEof)
 				{
-					// match from the start, in the state that yyWrap () set
-					lookPos = 0;
-					matchedLength = 0;
-					yyBackupMatchedLength = 0;
+					refresh = yyReadMore ();
+					if (m_yyMatchAgain)
+					{
+						lookPos = 0;
+						baseState = _yyBaseState;
+					}
+	<#if lexer.bol>
+					else if (m_yyMatchBOL)
+					{
+						lookPos = 0;
+						// without more input, match what is in the buffer
+						atEof = !refresh;
+						refresh = true;
+					}
+	</#if>
+					if (lookPos == 0)
+					{
+						// match from the start
+						matchedLength = 0;
+						yyBackupMatchedLength = 0;
 	<#if lexer.bol || lexer.lineMode>
-					yyStartAfterWrap ();
+						yyStartAfterWrap ();
 	</#if>
 	<#if lexer.bolStates>
-					yyMatchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+						yyMatchedState = <@cc_state "baseState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
-					yyMatchedState = <@cc_state "_yyBaseState"/>;
+						yyMatchedState = <@cc_state "baseState"/>;
 	</#if>
-					yyBackupMatchedState = yyMatchedState;
+						yyBackupMatchedState = yyMatchedState;
+					}
 				}
 				if (refresh)
 <#else>
@@ -2480,7 +2500,15 @@ ${generated}
 <#if lexer.yywrap>
 						int yyTokenState = _yyBaseState;
 </#if>
-						if (yyAtEnd && <#if lexer.yywrap>yyReadMore<#else>yyRefreshBuffer</#if> ())
+<#if lexer.yywrap>
+	<#if lexer.bol>
+						boolean yyRead = yyAtEnd;
+	</#if>
+						boolean yyRefresh = yyAtEnd && yyReadMore ();
+						if (yyRefresh)
+<#else>
+						if (yyAtEnd && yyRefreshBuffer ())
+</#if>
 						{
 <#if lexer.yywrap>
 							// A token without characters yet, or whose characters
@@ -2499,21 +2527,32 @@ ${generated}
 						else if (yyAtEnd && (yyMatchedLength == 1 || m_yyMatchAgain))
 						{
 							// so does <<EOF>>
+							yyTokenState = _yyBaseState;
 	<#if lexer.bol || lexer.lineMode>
 							yyStartAfterWrap ();
 	</#if>
 	<#if lexer.bolStates>
-							yyStartState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
+							yyStartState = <@cc_state "yyTokenState + (_yyBOL ? 1 : 0)"/>;
 	<#else>
-							yyStartState = <@cc_state "_yyBaseState"/>;
+							yyStartState = <@cc_state "yyTokenState"/>;
 	</#if>
 						}
+	<#if lexer.bol>
+						if (yyRead && m_yyMatchBOL)
+						{
+							// the token keeps its state, but not its BOL status
+							yyStartAfterWrap ();
+		<#if lexer.bolStates>
+							yyStartState = <@cc_state "yyTokenState + (_yyBOL ? 1 : 0)"/>;
+		</#if>
+						}
+	</#if>
 </#if>
 
 						// The rare cases, the end of the input, a \0 in the
 						// input and a token that keeps its state, are matched
 						// outside of this method.
-						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
+						yyMatchedLength = yyLexSlow (yyStartState, <#if lexer.yywrap>yyTokenState, </#if>yyAtEnd);
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;
 					}
@@ -2599,6 +2638,13 @@ ${generated}
 
 			int yyInternalBufferEnd = _yyBufferEnd;
 			int yyLookahead = _yyMatchStart;
+<#if lexer.yywrap>
+			// the state that the token began in
+			int yyTokenState = _yyBaseState;
+	<#if lexer.bol>
+			boolean yyAtEof = false;
+	</#if>
+</#if>
 
 <#if lexer.backup>
 			int yyBackupMatchedState = yyMatchedState;
@@ -2690,15 +2736,46 @@ ${generated}
 				{
 					int yyLookPos = yyLookahead - _yyMatchStart;
 <#if lexer.yywrap>
-					boolean yyRefresh = yyReadMore ();
-					if (m_yyMatchAgain)
-					{
-						// match from the start
-						yyLookPos = 0;
-						yyMatchedLength = 0;
-	<#if lexer.backup>
-						yyBackupMatchedLength = 0;
+					boolean yyRefresh = false;
+	<#if lexer.bol>
+					if (!yyAtEof)
 	</#if>
+					{
+						yyRefresh = yyReadMore ();
+						if (yyLookPos == 0 || m_yyMatchAgain)
+						{
+							// The token has no characters yet, or yyWrap () took
+							// them out of the buffer, so it starts in the state
+							// that yyWrap () set.
+							yyLookPos = 0;
+							yyTokenState = _yyBaseState;
+						}
+	<#if lexer.bol>
+						else if (m_yyMatchBOL)
+						{
+							yyLookPos = 0;
+							// without more input, match what is in the buffer
+							yyAtEof = !yyRefresh;
+							yyRefresh = true;
+						}
+	</#if>
+						if (yyLookPos == 0)
+						{
+							// match from the start
+							yyMatchedLength = 0;
+	<#if lexer.bol || lexer.lineMode>
+							yyStartAfterWrap ();
+	</#if>
+	<#if lexer.bolStates>
+							yyMatchedState = <@cc_state "yyTokenState + (_yyBOL ? 1 : 0)"/>;
+	<#else>
+							yyMatchedState = <@cc_state "yyTokenState"/>;
+	</#if>
+	<#if lexer.backup>
+							yyBackupMatchedState = yyMatchedState;
+							yyBackupMatchedLength = 0;
+	</#if>
+						}
 					}
 <#else>
 					boolean yyRefresh = yyRefreshBuffer ();
@@ -2706,24 +2783,6 @@ ${generated}
 					yyBuffer = _yyBuffer;
 					yyInternalBufferEnd = _yyBufferEnd;
 					yyLookahead = _yyMatchStart + yyLookPos;
-<#if lexer.yywrap>
-					if (yyLookPos == 0)
-					{
-						// The token has no characters yet, so it starts in the
-						// state that yyWrap () set.
-	<#if lexer.bol || lexer.lineMode>
-						yyStartAfterWrap ();
-	</#if>
-	<#if lexer.bolStates>
-						yyMatchedState = <@cc_state "_yyBaseState + (_yyBOL ? 1 : 0)"/>;
-	<#else>
-						yyMatchedState = <@cc_state "_yyBaseState"/>;
-	</#if>
-	<#if lexer.backup>
-						yyBackupMatchedState = yyMatchedState;
-	</#if>
-					}
-</#if>
 					if (! yyRefresh)
 					{
 						// <<EOF>>

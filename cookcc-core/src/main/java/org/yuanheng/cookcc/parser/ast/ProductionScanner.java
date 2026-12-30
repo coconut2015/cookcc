@@ -153,6 +153,15 @@ abstract class ProductionScanner
 	private int _yyTextStart;
 	private int _yyLength;
 
+	// while more input is read for a token: the number of inputs below the one
+	// with the text matched so far, -1 if yyWrap () dropped the text, or -2 if
+	// no token is being matched
+	private int m_yyMatchInput = -2;
+	// the length of that text
+	private int m_yyMatchLength;
+	// whether yyWrap () took that text from the start of the buffer, so that the
+	// token is matched from there again, in the state that yyWrap () set
+	private boolean m_yyMatchAgain;
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
 
@@ -220,6 +229,11 @@ abstract class ProductionScanner
 	public void yyPopInput ()
 	{
 		Object[] states = _yyInputStack.pop ();
+		if (m_yyMatchInput > _yyInputStack.size ())
+		{
+			// the text matched so far comes before that of the old input
+			m_yyMatchInput = _yyInputStack.size ();
+		}
 		_yyIs = (Reader)states[0];
 		char[] leftOver = (char[])states[1];
 
@@ -404,15 +418,40 @@ abstract class ProductionScanner
 			_yyBufferEnd += readSize;
 			_yyBuffer[_yyBufferEnd] = 0;
 		}
-		else if (readSize < 0 && !yyCallWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
+		else if (readSize < 0)
 		{
+			// at the end of the input, yyWrap () can switch to another one
+			boolean end = yyCallWrap ();
 			// yyWrap () may have restored characters into the buffer, such as
 			// the ones yyPopInput () brings back after an include.  Use them
 			// first: the restored input can be at EOF too, and reading it now
 			// would call yyWrap () before they are matched.
-			return (_yyBufferEnd - _yyMatchStart) > pending || yyRefreshBuffer ();
+			int old = pending;
+			if (m_yyMatchInput != -2)
+			{
+				// the text matched so far may be gone, or back again
+				old = m_yyMatchInput == yyInputStackSize () ? m_yyMatchLength : 0;
+			}
+			return (_yyBufferEnd - _yyMatchStart) > old || (!end && yyRefreshBuffer ());
 		}
 		return readSize >= 0;
+	}
+
+	// Reads more input for the token that is being matched, and sets
+	// m_yyMatchAgain.
+	private boolean yyReadMore () throws IOException
+	{
+		m_yyMatchInput = yyInputStackSize ();
+		m_yyMatchLength = _yyBufferEnd - _yyMatchStart;
+		try
+		{
+			return yyRefreshBuffer ();
+		}
+		finally
+		{
+			m_yyMatchAgain = m_yyMatchInput != yyInputStackSize ();
+			m_yyMatchInput = -2;
+		}
 	}
 
 	// Calls yyWrap ().  A setBOL () call in it is for the first token after the
@@ -427,6 +466,10 @@ abstract class ProductionScanner
 	 */
 	public void yyResetBuffer ()
 	{
+		if (m_yyMatchInput == yyInputStackSize ())
+		{
+			m_yyMatchInput = -1;
+		}
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
 		if (_yyBuffer != null)
@@ -486,6 +529,10 @@ abstract class ProductionScanner
 		m_yyFailedToken = null;
 
 		// reset lexer state
+		if (m_yyMatchInput >= 0)
+		{
+			m_yyMatchInput = -1;
+		}
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
 		if (_yyBuffer != null)
@@ -514,13 +561,15 @@ abstract class ProductionScanner
 	 *
 	 * @param	startState
 	 *			the start state of the token.
+	 * @param	baseState
+	 *			the lexer state of the token.
 	 * @param	atEof
 	 *			whether the input is already at its end.
 	 * @return	the length of the match.  The final state is in m_yySlowState.
 	 * @throws	IOException
 	 *			in case of I/O error.
 	 */
-	private int yyLexSlow (int startState, boolean atEof) throws IOException
+	private int yyLexSlow (int startState, int baseState, boolean atEof) throws IOException
 	{
 		char[] yyEcs = YYLexerTables.s_yyEcs;
 		char[] yyNext = YYLexerTables.s_yyNext;
@@ -544,7 +593,25 @@ abstract class ProductionScanner
 			if (lookahead == _yyBufferEnd)
 			{
 				int lookPos = lookahead - _yyMatchStart;
-				if (!atEof && yyRefreshBuffer ())
+				boolean refresh = false;
+				if (!atEof)
+				{
+					refresh = yyReadMore ();
+					if (m_yyMatchAgain)
+					{
+						lookPos = 0;
+						baseState = _yyBaseState;
+					}
+					if (lookPos == 0)
+					{
+						// match from the start
+						matchedLength = 0;
+						yyBackupMatchedLength = 0;
+						yyMatchedState = baseState;
+						yyBackupMatchedState = yyMatchedState;
+					}
+				}
+				if (refresh)
 				{
 					lookahead = _yyMatchStart + lookPos;
 					continue;
@@ -711,26 +778,29 @@ abstract class ProductionScanner
 						// input and match the token again from its start.
 						boolean yyAtEnd = (_yyTextStart + yyMatchedLength - 1 == _yyBufferEnd);
 						int yyTokenState = _yyBaseState;
-						if (yyAtEnd && yyRefreshBuffer ())
+						boolean yyRefresh = yyAtEnd && yyReadMore ();
+						if (yyRefresh)
 						{
-							// A token without characters yet starts in the state
+							// A token without characters yet, or whose characters
+							// yyWrap () took out of the buffer, starts in the state
 							// that yyWrap () set.  Any other one keeps its state.
-							if (yyMatchedLength == 1 || _yyBaseState == yyTokenState)
+							if (yyMatchedLength == 1 || m_yyMatchAgain || _yyBaseState == yyTokenState)
 							{
 								continue yyToken;
 							}
 							yyAtEnd = false;
 						}
-						else if (yyAtEnd && yyMatchedLength == 1)
+						else if (yyAtEnd && (yyMatchedLength == 1 || m_yyMatchAgain))
 						{
 							// so does <<EOF>>
-							yyStartState = _yyBaseState;
+							yyTokenState = _yyBaseState;
+							yyStartState = yyTokenState;
 						}
 
 						// The rare cases, the end of the input, a \0 in the
 						// input and a token that keeps its state, are matched
 						// outside of this method.
-						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
+						yyMatchedLength = yyLexSlow (yyStartState, yyTokenState, yyAtEnd);
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;
 					}

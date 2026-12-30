@@ -201,6 +201,18 @@ abstract class YaccLexer
 	private int _yyTextStart;
 	private int _yyLength;
 
+	// while more input is read for a token: the number of inputs below the one
+	// with the text matched so far, -1 if yyWrap () dropped the text, or -2 if
+	// no token is being matched
+	private int m_yyMatchInput = -2;
+	// the length of that text
+	private int m_yyMatchLength;
+	// whether yyWrap () took that text from the start of the buffer, so that the
+	// token is matched from there again, in the state that yyWrap () set
+	private boolean m_yyMatchAgain;
+	// whether the text is there, but setBOL () in yyWrap () was for it, so that
+	// the token is matched again, in the state that it began in
+	private boolean m_yyMatchBOL;
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
 
@@ -215,6 +227,10 @@ abstract class YaccLexer
 	// character after the switch, which can come after characters that are still
 	// to be matched, and the value for the token that starts there
 	private final java.util.TreeMap<Integer, Boolean> m_yyWrapBOLs = new java.util.TreeMap<Integer, Boolean> ();
+	// while yyWrap () runs: the one for the end of the buffer, from an input that
+	// ended there before, or null, and its place
+	private Boolean m_yyEndBOL;
+	private int m_yyEndPlace;
 
 	/**
 	 * Set the current input.
@@ -259,6 +275,15 @@ abstract class YaccLexer
 		states[1] = leftOver;
 
 		java.util.TreeMap<Integer, Boolean> wrapBOLs = yyCutWrapBOLs ();
+		if (m_yyEndBOL != null && m_yyEndPlace > 0)
+		{
+			// it is for what comes after the text matched so far
+			if (!wrapBOLs.containsKey (m_yyEndPlace))
+			{
+				wrapBOLs.put (m_yyEndPlace, m_yyEndBOL);
+			}
+			m_yyEndBOL = null;
+		}
 		Boolean wrapBOL = m_yyWrapBOLs.remove (0);
 		if (wrapBOL != null)
 		{
@@ -283,6 +308,11 @@ abstract class YaccLexer
 	public void yyPopInput ()
 	{
 		Object[] states = _yyInputStack.pop ();
+		if (m_yyMatchInput > _yyInputStack.size ())
+		{
+			// the text matched so far comes before that of the old input
+			m_yyMatchInput = _yyInputStack.size ();
+		}
 		_yyIs = (Reader)states[0];
 		char[] leftOver = (char[])states[1];
 
@@ -503,15 +533,56 @@ abstract class YaccLexer
 		{
 			_yyBufferEnd += readSize;
 		}
-		else if (readSize < 0 && !yyCallWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
+		else if (readSize < 0)
 		{
+			// at the end of the input, yyWrap () can switch to another one
+			boolean end = yyCallWrap ();
 			// yyWrap () may have restored characters into the buffer, such as
 			// the ones yyPopInput () brings back after an include.  Use them
 			// first: the restored input can be at EOF too, and reading it now
 			// would call yyWrap () before they are matched.
-			return (_yyBufferEnd - _yyMatchStart) > pending || yyRefreshBuffer ();
+			int old = pending;
+			if (m_yyMatchInput != -2)
+			{
+				// the text matched so far may be gone, or back again
+				old = m_yyMatchInput == yyInputStackSize () ? m_yyMatchLength : 0;
+			}
+			return (_yyBufferEnd - _yyMatchStart) > old || (!end && yyRefreshBuffer ());
 		}
 		return readSize >= 0;
+	}
+
+	// Reads more input for the token that is being matched, and sets
+	// m_yyMatchAgain and m_yyMatchBOL.
+	private boolean yyReadMore () throws IOException
+	{
+		m_yyMatchInput = yyInputStackSize ();
+		m_yyMatchLength = _yyBufferEnd - _yyMatchStart;
+		try
+		{
+			return yyRefreshBuffer ();
+		}
+		finally
+		{
+			m_yyMatchAgain = m_yyMatchInput != yyInputStackSize ();
+			m_yyMatchInput = -2;
+			// the text can be back after an input without tokens, which the
+			// setBOL () call was for
+			m_yyMatchBOL = !m_yyMatchAgain && m_yyMatchLength > 0 && !m_yyWrapBOLs.isEmpty () && m_yyWrapBOLs.firstKey () <= _yyMatchStart;
+		}
+	}
+
+	// Applies what yyWrap () did to a token that starts after it.
+	private void yyStartAfterWrap ()
+	{
+		java.util.Map.Entry<Integer, Boolean> wrapBOL = yyReachWrapBOL ();
+		if (wrapBOL != null)
+		{
+			// _yyIsNextBOL is for when reading more input throws an exception
+			// and yyLex () is called again
+			_yyBOL = wrapBOL.getValue ();
+			_yyIsNextBOL = _yyBOL;
+		}
 	}
 
 	// Calls yyWrap ().  A setBOL () call in it is for the first token after the
@@ -521,7 +592,8 @@ abstract class YaccLexer
 		boolean nextBOL = _yyIsNextBOL;
 		boolean bolSet = m_yyBOLSet;
 		int end = _yyBufferEnd;
-		Boolean wrapBOL = m_yyWrapBOLs.remove (end);
+		m_yyEndBOL = m_yyWrapBOLs.remove (end);
+		m_yyEndPlace = end;
 		m_yyBOLCalled = false;
 		try
 		{
@@ -531,16 +603,24 @@ abstract class YaccLexer
 		{
 			// also done if yyWrap () throws an exception, since yyLex () can be
 			// called again
+			if (m_yyMatchInput != -2 && m_yyMatchInput != yyInputStackSize ())
+			{
+				// the next input starts right here, and not after the text
+				// matched so far
+				end = 0;
+			}
 			if (m_yyBOLCalled)
 			{
-				wrapBOL = _yyIsNextBOL;
+				m_yyEndBOL = _yyIsNextBOL;
+				m_yyEndPlace = end;
 			}
 			// yyPopInput () may have brought back the one of an input that ends
 			// here too, which comes later
-			if (wrapBOL != null && !m_yyWrapBOLs.containsKey (end))
+			if (m_yyEndBOL != null && !m_yyWrapBOLs.containsKey (m_yyEndPlace))
 			{
-				m_yyWrapBOLs.put (end, wrapBOL);
+				m_yyWrapBOLs.put (m_yyEndPlace, m_yyEndBOL);
 			}
+			m_yyEndBOL = null;
 			_yyIsNextBOL = nextBOL;
 			m_yyBOLSet = bolSet;
 		}
@@ -591,6 +671,14 @@ abstract class YaccLexer
 	 */
 	public void yyResetBuffer ()
 	{
+		if (m_yyMatchInput == yyInputStackSize ())
+		{
+			m_yyMatchInput = -1;
+			if (m_yyEndPlace > 0)
+			{
+				m_yyEndBOL = null;
+			}
+		}
 		yyCutWrapBOLs ();
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
@@ -642,6 +730,10 @@ abstract class YaccLexer
 		m_yyFailedToken = null;
 
 		// reset lexer state
+		if (m_yyMatchInput >= 0)
+		{
+			m_yyMatchInput = -1;
+		}
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
 		_yyBaseState = 0;
@@ -656,6 +748,8 @@ abstract class YaccLexer
 		_yyIsNextBOL = true;
 		_yyBOL = true;
 		m_yyBOLSet = false;
+		// in yyWrap (), this replaces an earlier setBOL () call
+		m_yyBOLCalled = true;
 		m_yyWrapBOLs.clear ();
 	}
 
@@ -702,6 +796,9 @@ abstract class YaccLexer
 
 			int yyInternalBufferEnd = _yyBufferEnd;
 			int yyLookahead = _yyMatchStart;
+			// the state that the token began in
+			int yyTokenState = _yyBaseState;
+			boolean yyAtEof = false;
 
 			int yyBackupMatchedState = yyMatchedState;
 			int yyBackupMatchedLength = 0;
@@ -736,26 +833,38 @@ abstract class YaccLexer
 				else
 				{
 					int yyLookPos = yyLookahead - _yyMatchStart;
-					boolean yyRefresh = yyRefreshBuffer ();
+					boolean yyRefresh = false;
+					if (!yyAtEof)
+					{
+						yyRefresh = yyReadMore ();
+						if (yyLookPos == 0 || m_yyMatchAgain)
+						{
+							// The token has no characters yet, or yyWrap () took
+							// them out of the buffer, so it starts in the state
+							// that yyWrap () set.
+							yyLookPos = 0;
+							yyTokenState = _yyBaseState;
+						}
+						else if (m_yyMatchBOL)
+						{
+							yyLookPos = 0;
+							// without more input, match what is in the buffer
+							yyAtEof = !yyRefresh;
+							yyRefresh = true;
+						}
+						if (yyLookPos == 0)
+						{
+							// match from the start
+							yyMatchedLength = 0;
+							yyStartAfterWrap ();
+							yyMatchedState = (yyTokenState + (_yyBOL ? 1 : 0)) * 42;
+							yyBackupMatchedState = yyMatchedState;
+							yyBackupMatchedLength = 0;
+						}
+					}
 					yyBuffer = _yyBuffer;
 					yyInternalBufferEnd = _yyBufferEnd;
 					yyLookahead = _yyMatchStart + yyLookPos;
-					if (yyLookPos == 0)
-					{
-						// The token has no characters yet, so it starts in the
-						// state that yyWrap () set.
-						java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
-						if (yyWrapBOL != null)
-						{
-							// yyWrap () set the BOL status too.  _yyIsNextBOL is
-							// for when reading more input throws an exception and
-							// yyLex () is called again.
-							_yyBOL = yyWrapBOL.getValue ();
-							_yyIsNextBOL = _yyBOL;
-						}
-						yyMatchedState = (_yyBaseState + (_yyBOL ? 1 : 0)) * 42;
-						yyBackupMatchedState = yyMatchedState;
-					}
 					if (! yyRefresh)
 					{
 						// <<EOF>>

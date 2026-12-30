@@ -48,7 +48,8 @@ public class CookCCException extends RuntimeException
             // the error is not on a particular line, such as a missing production
             return "Error: " + m_msg + ".";
         }
-        Object[] objs = new Object[]{Long.valueOf (m_lineNumber), m_msg};
+        // as a string, since MessageFormat writes the number 1234 as 1,234
+        Object[] objs = new Object[]{Long.toString (m_lineNumber), m_msg};
         return ERROR_MSG.format (objs);
     }
 }

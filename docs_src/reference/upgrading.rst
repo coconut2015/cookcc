@@ -429,6 +429,9 @@ it, which can matter for characters that are not ASCII:
 Command line and builds
 -----------------------
 
+- Line numbers above 999 in error messages have no separator: ``Error on line 1503``. Before,
+  it was ``1,503`` or ``1.503``, depending on the language of the system. A build or tool that
+  reads the line number no longer needs to remove the separator.
 - The output does not depend on the language of the system. Before, numbers had other digits
   with some languages, such as Arabic, Persian and Hindi, depending on the country and the
   Java version, and the generated code did not compile.

@@ -145,7 +145,8 @@ How recovery works in Java
 Two methods help inside error productions:
 
 ``yyPeekLookahead ()``
-   Returns the token that caused the error. It is only accurate when no
+   Returns the token that caused the error, a ``YYParserState`` whose ``token`` is the
+   type of the token and whose ``value`` is its value. It is only accurate when no
    tokens follow ``error`` in the production.
 ``yyPopLookahead ()``
    Removes the offending token. Call it at most once. The end of the input is

@@ -468,8 +468,8 @@ Command line and builds
   in ``src`` start at the base directory of the project. See :doc:`../build/ant`.
 - **For binary input, use** ``-eob off`` **with a** ``compressed`` **lexer table.** Such a lexer
   uses an end-of-buffer marker now. It makes the lexer faster for text, but slower for input
-  with many ``\0``, and much slower for tokens of about 1 MB from an input that returns small
-  pieces, such as a gzip stream. See :ref:`java-eob`.
+  with many ``\0``, and can be much slower for tokens of about 1 MB from an input that returns
+  small pieces, such as a gzip stream. See :ref:`java-eob`.
 - ``-lang plain`` **writes different compressed lexer tables**, with an end-of-buffer
   state that ``-eob off`` leaves out. The ``ecs`` and ``full`` tables are the same. See :doc:`../output/plain`.
 - ``-lang plain`` **writes different compressed parser tables.** The states after a

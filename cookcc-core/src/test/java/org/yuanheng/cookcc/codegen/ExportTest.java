@@ -119,11 +119,59 @@ public class ExportTest
         String text = export ("xcc", file, "copy.xcc");
         Assertions.assertTrue (text.contains ("a (); b (); // c d\n"), text);
         Assertions.assertTrue (text.contains ("int b;\n \nint c;"), text);
-        File token = write ("token.y", "%token A\n%%\ns : A '\f' | A '\u000b' | A ' ' ;\n");
-        export ("xcc", token, "token.xcc");
-        Assertions.assertEquals (getTables (token).replace ("'\ufffd'", ""), getTables (new File (m_folder, "token.xcc")).replaceAll ("'.x0[bc]'", ""));
         // it can be read
         Assertions.assertEquals (text, export ("xcc", new File (m_folder, "copy.xcc"), "copy2.xcc"));
+    }
+
+    /**
+     * A control character in quotes is a token.  It has to be an escape,
+     * wherever it is.
+     */
+    @Test
+    public void testControlTokens () throws Exception
+    {
+        String rule = "\n%%\ns : 'a' 'b' ;\n";
+        String[] grammars = { "%token '#'" + rule,
+                              "%left '#'" + rule,
+                              "%type <Object> '#'\n%%\ns : 'a' '\\x@' ;\n",
+                              "%ignore '#'" + rule,
+                              "%ignore '\\x@'\n%capture '#'" + rule,
+                              "%left '\\x@'\n%%\ns : 'a' 'b' %prec '#' ;\n",
+                              "%%\ns : 'a' '#' ;\n" };
+        for (String ch : new String[]{ "\f", "\u000b", "\u0007", "\r" })
+        {
+            String code = String.format ("%02x", (int)ch.charAt (0));
+            for (String grammar : grammars)
+            {
+                if ("\r".equals (ch) && grammar.startsWith ("%%"))
+                {
+                    // a rule can only have a carriage return as an escape
+                    continue;
+                }
+                String text = grammar.replace ("@", code);
+                File file = write ("token.y", text.replace ("#", ch));
+                FatalErrorException ex = Assertions.assertThrows (FatalErrorException.class, () -> export ("xcc", file, "none.xcc"), text);
+                Assertions.assertTrue (ex.getMessage ().endsWith ("Write it as '\\x" + code + "' in the grammar."), ex.getMessage ());
+                Assertions.assertFalse (new File (m_folder, "none.xcc").exists ());
+
+                File escaped = write ("escaped.y", text.replace ("#", "\\x" + code));
+                export ("xcc", escaped, "escaped.xcc");
+                Assertions.assertEquals (getTables (escaped), getTables (new File (m_folder, "escaped.xcc")), text);
+            }
+        }
+    }
+
+    /**
+     * Form feeds and vertical tabs that are spaces.
+     */
+    @Test
+    public void testFormFeedInDeclarations () throws Exception
+    {
+        File file = write ("spaces.y", "%token <String\fx> A\n%type <Object\u000b> s\n%%\ns : 'a'\f'b'\u000b'c' A ;\n");
+        String text = export ("xcc", file, "spaces.xcc");
+        Assertions.assertTrue (text.contains ("(String x)"), text);
+        Assertions.assertTrue (text.contains ("<rhs>'a' 'b' 'c' A</rhs>"), text);
+        Assertions.assertEquals (text, export ("xcc", new File (m_folder, "spaces.xcc"), "copy.xcc"));
     }
 
     /**

@@ -65,22 +65,46 @@ public class UtilsTest
         Assertions.assertEquals ("a; \n b;", Utils.translate ("a;\f\n\u000bb;"));
         Assertions.assertEquals ("[ \t\\x0c\\x0b]", Utils.translatePattern ("[ \t\f\u000b]"));
         Assertions.assertEquals ("a\\x01b\\x00\\x1f", Utils.translatePattern ("a\u0001b\0\u001f"));
-        Assertions.assertEquals ("\\uffff\\ud800x\\udc00", Utils.translatePattern ("\uffff\ud800x\udc00"));
+        Assertions.assertEquals ("\\u{ffff}\\u{d800}x\\u{dc00}", Utils.translatePattern ("\uffff\ud800x\udc00"));
         // half of a pair at the end and at the start
-        Assertions.assertEquals ("a\\ud800", Utils.translatePattern ("a\ud800"));
-        Assertions.assertEquals ("\\udc00a", Utils.translatePattern ("\udc00a"));
+        Assertions.assertEquals ("a\\u{d800}", Utils.translatePattern ("a\ud800"));
+        Assertions.assertEquals ("\\u{dc00}a", Utils.translatePattern ("\udc00a"));
         // a backslash before the character is the start of the escape, but not
         // one that is escaped itself
         Assertions.assertEquals ("\\x0c", Utils.translatePattern ("\\\f"));
         Assertions.assertEquals ("\\\\\\x0c", Utils.translatePattern ("\\\\\f"));
-        // a token in quotes is not a space
-        Assertions.assertEquals ("", Utils.translateTerms (null));
-        Assertions.assertEquals ("A '\\x0c' '\\x0b' B", Utils.translateTerms ("A\f'\f' '\u000b'\u000bB"));
+        // not a pair with the escape next to it
+        Assertions.assertEquals ("\\ud800\\u{dc00}{2}", Utils.translatePattern ("\\ud800\udc00{2}"));
+        Assertions.assertEquals ("\\u{d800}\\udc00{2}", Utils.translatePattern ("\ud800\\udc00{2}"));
         // these are valid
         Assertions.assertEquals ("\ud83d\ude00\u007f\\f\ufffd", Utils.translatePattern ("\ud83d\ude00\u007f\\f\ufffd"));
         Assertions.assertEquals (-1, Utils.findInvalid ("\t\n\r\ud83d\ude00\ufffd"));
         Assertions.assertEquals (-1, Utils.findInvalid (""));
         Assertions.assertEquals (2, Utils.findInvalid ("ab\0"));
+    }
+
+    /**
+     * A token in quotes is not a space, but there can be spaces between tokens.
+     */
+    @Test
+    public void testSymbols ()
+    {
+        Assertions.assertNull (Utils.symbols (null));
+        Assertions.assertEquals ("", Utils.symbols (""));
+        Assertions.assertEquals ("A 'a' B ", Utils.symbols ("A\f'a'\fB\f"));
+        // these stay the same
+        String valid = "A '\\f' '\\'' '\\\\' '\\12' '\\x0c' '\\u000c' '\n' '\t' '\\\n' 'a'\r\n'b'\r\n";
+        Assertions.assertEquals (valid, Utils.symbols (valid));
+
+        for (String token : new String[]{ "\f", "\u000b", "\r", "\u0007", "\0", "\\\f", "\\\r" })
+        {
+            String escape = String.format ("'\\x%02x'", (int)token.charAt (token.length () - 1));
+            IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> Utils.symbols ("A '" + token + "'"));
+            Assertions.assertTrue (ex.getMessage ().endsWith ("Write it as " + escape + " in the grammar."), ex.getMessage ());
+            Assertions.assertEquals ("A " + escape, Utils.symbols ("A " + escape));
+        }
+        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class, () -> Utils.symbols ("'\uffff' A"));
+        Assertions.assertEquals ("The xcc output cannot have a token with the character U+FFFF.  Write it as '\\uffff' in the grammar.", ex.getMessage ());
     }
 
     @Test

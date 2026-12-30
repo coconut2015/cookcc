@@ -454,7 +454,9 @@ Command line and builds
   ``<ignore>``.
 - ``-lang xcc`` writes a form feed or a vertical tab in code as a space, and gives an error for
   other control characters in code. Before, it wrote a file that CookCC could not read. In
-  a pattern, control characters become escapes.
+  a pattern, control characters become escapes. A token in quotes with a control character,
+  such as a form feed or a carriage return, is an error; write it as an escape, such as
+  ``'\x0c'``.
 - ``-lang xcc`` keeps a carriage return in a pattern that has the character itself, such as
   ``"&#13;"``. Before, the exported pattern matched a new line instead. Export the
   grammar again from the original.

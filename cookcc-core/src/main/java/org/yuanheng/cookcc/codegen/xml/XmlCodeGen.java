@@ -47,7 +47,7 @@ public class XmlCodeGen implements CodeGen
             String[] ts = tokens.getTokens ();
             if (ts == null)
                 continue;
-            p.print ("\t<tokens" + (tokens.getType () == null ? "" : " type=\"" + Utils.attr (tokens.getType ()) + "\"") + Utils.id (tokens.getCallerId ()) + "><![CDATA[");
+            p.print ("\t<tokens" + (tokens.getType () == null ? "" : " type=\"" + Utils.attr (Utils.spaces (tokens.getType ())) + "\"") + Utils.id (tokens.getCallerId ()) + "><![CDATA[");
             for (int i = 0; i < ts.length; ++i)
             {
                 if ((i % 5) > 0)
@@ -57,7 +57,7 @@ public class XmlCodeGen implements CodeGen
                     p.println ();
                     p.print ("\t\t");
                 }
-                p.print (ts[i]);
+                p.print (Utils.symbols (ts[i]));
                 String name = tokens.getName (ts[i]);
                 if (name != null)
                 {

@@ -20,7 +20,8 @@ is written once for each state. Options of the command line, such as
 
 XML cannot have most control characters. Form feeds and vertical tabs in code become spaces,
 and control characters in a pattern become escapes, such as ``\x0c``. Any other place with
-such a character is an error.
+such a character is an error. This includes a token in quotes, which the grammar must have
+as an escape, such as ``'\x0c'``. A carriage return in a token must be an escape too.
 
 .. versionchanged:: 1.0
    Earlier versions leave out ``precedence``, ``<ignore>``, and the attributes of

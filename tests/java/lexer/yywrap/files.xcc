@@ -1,0 +1,40 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<!-- Separate texts, switched in the <<EOF>> action: a word ends with its text. -->
+	<lexer>
+		<rule>
+			<pattern>^[a-z]+</pattern>
+			<action>System.out.println ("first word: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>System.out.println ("word: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]</pattern>
+			<action>/* ignore */</action>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>System.out.println ("other: " + yyText ());</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>
+				if (m_next == m_files.length)
+				{
+					System.out.println ("end");
+					return 0;
+				}
+				setInput (new java.io.ByteArrayInputStream (m_files[m_next++].getBytes ()));
+				setBOL (true);
+			</action>
+		</rule>
+	</lexer>
+	<code><![CDATA[
+	// they come after the text of test.input
+	private final String[] m_files = { "\none t", "", "w", "o\nth", "ree\n", "four", "" };
+	private int m_next;
+	]]></code>
+</cookcc>

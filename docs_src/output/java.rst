@@ -280,7 +280,8 @@ generated in other languages.
 At the end of the input the lexer normally matches ``<<EOF>>``. It can call
 ``yyWrap ()`` first, so that you can go on with another input. In an ``.xcc``
 file, set ``yywrap="true"`` on ``<lexer>`` and define the method in ``<code>``. In
-a grammar written with annotations, the lexer always calls it, so override it:
+a grammar written with annotations, the lexer always calls it, so override it. If you do
+not, it calls ``yyPopInput ()`` as long as there is a saved input:
 
 .. code-block:: java
 
@@ -291,7 +292,8 @@ a grammar written with annotations, the lexer always calls it, so override it:
    }
 
 Return ``true`` when there is no more input, and ``false`` after switching to
-a new input to continue reading from it.
+a new input to continue reading from it. :doc:`../lexer/switching-inputs` shows when to
+use it, and :ref:`what it can do <lexer-yywrap-rules>`.
 
 If ``yyWrap ()`` calls ``begin ()``, the first token of the new input is matched in the
 new state, or ``<<EOF>>`` if there is no new input. A token that began in the old
@@ -299,8 +301,8 @@ input keeps its state, also if it goes on in the new input. The lexer may have t
 to see where it ends, so ``yyWrap ()`` can be called before the action of the last
 token in the old input.
 
-``setInput ()`` leaves the text of such a token in the buffer. If ``yyWrap ()`` takes it out
-of there, the lexer starts again with the new text:
+``setInput ()`` leaves the text of such a token in the buffer. Do not take it out of there in
+``yyWrap ()``. If you do, the lexer starts again with the new text:
 
 - With ``yyPushInput ()``, the token is matched after ``yyPopInput ()`` brings its text back,
   so the pushed input comes before it.
@@ -314,8 +316,8 @@ Input stack
 To read from another input for a while, such as a file named in an
 ``#include``, call ``yyPushInput (InputStream)``. ``yyPopInput ()`` returns to
 the previous input, and ``yyInputStackSize ()`` tells how many inputs are
-saved. With the ``position`` option, inputs can have names; see
-:ref:`lexer-positions`.
+saved. :ref:`lexer-included-files` has a complete example. With the ``position`` option,
+inputs can have names; see :ref:`lexer-positions`.
 
 In an action, call ``yyText ()`` and ``echo ()`` before ``yyPushInput ()`` or
 ``yyPopInput ()``. After the switch, the text of the token is no longer there. If the

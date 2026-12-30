@@ -243,6 +243,13 @@ with ``|``.
 
 A regular expression; see :doc:`../lexer/patterns`.
 
+For backward compatibility, all white space in the element is part of the pattern, also at
+the start and at the end: ``<pattern> a </pattern>`` matches a space, an ``a`` and another
+space. Existing grammars may depend on this, but new ones should not. To make spaces easy to
+see, and to keep an XML editor from changing them, write them in quotes, such as ``"  "``,
+or as ``[ ]{2}``. Do not put a pattern on a line of its own, since it then only matches
+together with the new lines and the indentation around it.
+
 .. list-table::
    :header-rows: 1
    :widths: 20 15 65

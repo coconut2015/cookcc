@@ -1,0 +1,52 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc main="false">
+	<!-- The action changes the input, the buffer and the length of the token.
+	     The "ess" that yyLess () gives back goes on in the new input. -->
+	<lexer position="true">
+		<rule>
+			<pattern>less</pattern>
+			<action>setInput (text ("x\ny"), "new"); yyLess (1); print ();</action>
+		</rule>
+		<rule>
+			<pattern>drop</pattern>
+			<action>yyResetBuffer (); print ();</action>
+		</rule>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>print ();</action>
+		</rule>
+		<rule>
+			<pattern>.|\n</pattern>
+			<action></action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>print (); return 0;</action>
+		</rule>
+	</lexer>
+	<code><![CDATA[
+	private static java.io.InputStream text (String text)
+	{
+		return new java.io.ByteArrayInputStream (text.getBytes ());
+	}
+
+	private void print ()
+	{
+		System.out.println (yyInputName () + " " + yyLine () + ":" + yyColumn () + "@" + yyOffset () +
+							" - " + yyEndLine () + ":" + yyEndColumn () + "@" + yyEndOffset ());
+	}
+
+	public static void main (String[] args) throws Exception
+	{
+		Lexer lexer = new Lexer ();
+		lexer.setInput (open (args[0]), "old");
+		lexer.yyLex ();
+
+		// what comes after the token is dropped
+		lexer = new Lexer ();
+		lexer.setInput (text ("a\ndrop b\nc"), "drop");
+		lexer.yyLex ();
+	}
+	]]></code>
+</cookcc>

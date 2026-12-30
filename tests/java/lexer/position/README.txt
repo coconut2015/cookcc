@@ -10,3 +10,5 @@ linemode.xcc	positions together with line mode, where getLineNumber () counts
 reset.xcc	reset (), yyResetBuffer (), setBufferSize (int), yyPushInput ()
 		without a name and the default rule, all of which have to keep the
 		positions right.
+change.xcc	actions that change the input, the buffer and the length of the token:
+		setInput () before yyLess (), and yyResetBuffer ().

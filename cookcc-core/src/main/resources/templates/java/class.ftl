@@ -528,7 +528,6 @@ ${generated}
 		{
 			this.name = name;
 		}
-<#if positions>
 
 		YYPosition copy ()
 		{
@@ -536,7 +535,6 @@ ${generated}
 			position.set (this);
 			return position;
 		}
-</#if>
 
 		void set (YYPosition position)
 		{
@@ -785,8 +783,9 @@ ${generated}
 
 	// where the current token starts
 	private final YYPosition m_yyStart = new YYPosition (null);
-	// where the current token ends, which is where the next one starts.  It
-	// is out of date while m_yyTokenOpen is true.
+	// where the current token ends.  The next one starts there too, unless
+	// m_yyNextInput has another place for it.  It is out of date while
+	// m_yyTokenOpen is true.
 	private final YYPosition m_yyEnd = new YYPosition (null);
 	// the inputs that start within the buffered characters, or null
 	private YYPosition m_yyNextInput;
@@ -860,7 +859,8 @@ ${generated}
 	 */
 	public void setInput (Reader reader, String name)
 	{
-		yyEndToken ();
+		// the text of the current token stays in the buffer, so yyLess () can
+		// still change where it ends
 		yyAddInput (new YYPosition (name));
 </#if>
 		_yyIs = reader;
@@ -1049,7 +1049,8 @@ ${generated}
 	 */
 	public void setInput (InputStream is, String name)
 	{
-		yyEndToken ();
+		// the text of the current token stays in the buffer, so yyLess () can
+		// still change where it ends
 		yyAddInput (new YYPosition (name));
 </#if>
 		_yyIs = is;
@@ -1331,7 +1332,7 @@ ${generated}
 	// Where the next token starts.
 	private YYPosition yyNextStart ()
 	{
-		yyFindEnd ();
+		yyEndToken ();
 		YYPosition position = m_yyEnd;
 		for (YYPosition input = m_yyNextInput; input != null && input.distance == 0; input = input.next)
 		{
@@ -1405,7 +1406,9 @@ ${generated}
 	// Continues at the position after the characters that are still in the buffer.
 	private void yyAddInput (YYPosition position)
 	{
-		int distance = _yyBufferEnd - _yyMatchStart;
+		// the distances count from the start of the current token while its end
+		// can still change
+		int distance = _yyBufferEnd - (m_yyTokenOpen ? _yyTextStart : _yyMatchStart);
 		YYPosition last = null;
 		for (YYPosition input = m_yyNextInput; input != null; input = input.next)
 		{
@@ -1421,7 +1424,6 @@ ${generated}
 		{
 			last.next = position;
 		}
-		yyEnterInputs (0);
 	}
 </#if>
 
@@ -1976,10 +1978,16 @@ ${generated}
 		}
 </#if>
 <#if lexer.position>
-		// the characters dropped still count
+		// the characters dropped are not a part of the current token, but the
+		// next one starts after them
 		yyEndToken ();
+		YYPosition end = m_yyEnd.copy ();
 		yyAdvance (_yyMatchStart, _yyBufferEnd, true);
 		yyEnterInputs (_yyBufferEnd - _yyMatchStart);
+		YYPosition start = m_yyEnd.copy ();
+		start.next = m_yyNextInput;
+		m_yyNextInput = start;
+		m_yyEnd.set (end);
 </#if>
 <#if lexer.bol && lexer.yywrap>
 		yyCutWrapBOLs ();

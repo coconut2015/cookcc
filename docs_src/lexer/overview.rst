@@ -178,9 +178,10 @@ For example, an error message with the position of an unexpected character:
 Each input has its own positions, starting from line ``1``. To tell the inputs
 apart, name them with ``setInput (stream, name)`` and
 ``yyPushInput (stream, name)``. ``yyPopInput ()`` goes back to the name and
-position of the previous input. In an action that calls one of these, read the
-end of the token first. ``getLineNumber ()``, which is part of `Line mode`_,
-counts the lines of all inputs together instead.
+position of the previous input. The position of the current token stays the same
+when its action calls one of these or ``yyResetBuffer ()``.
+``getLineNumber ()``, which is part of `Line mode`_, counts the lines of all
+inputs together instead.
 
 A parser also keeps the position of each grammar symbol; see
 :ref:`parser-positions`.

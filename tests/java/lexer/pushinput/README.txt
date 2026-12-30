@@ -17,3 +17,5 @@ setbol.xcc	(also with setbol2.txt, where the lexer looks past the end of the
 eofpop.xcc	yyPopInput () in the <<EOF>> action: the last token of the included
 		file decides whether ^ matches after it (eofpop.input, eofpop.txt,
 		which ends with a new line, and eofpop2.txt, which does not).
+wrappush.xcc	yyPushInput () in yyWrap () while a token is being matched, which is
+		matched after the pushed input (wrappush.input).

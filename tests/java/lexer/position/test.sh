@@ -25,3 +25,5 @@ testposition linemode.xcc -eob off
 testposition reset.xcc -eob off
 testposition reset.xcc -eob on
 testposition reset.xcc -eob on -lexertable full
+testposition change.xcc -eob off
+testposition change.xcc -eob on -lexertable compressed

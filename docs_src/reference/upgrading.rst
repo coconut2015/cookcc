@@ -301,6 +301,15 @@ In ``.xcc`` files
 - An ``<action>`` before the first ``<rhs>``, a ``<shortcut>`` or ``<state>`` without a name,
   a ``<grammar>`` without a ``rule``, a ``<tokens>`` or ``<type>`` that is empty, a
   ``<type>`` without a ``format``, and an ``<ignore>`` without a list.
+- An XML entity whose text is in another file. Before, CookCC read its own DTD instead of
+  the file, which gave another error.
+
+XML comments inside a tag, and entities, also change the grammar now, without an error:
+
+- **A comment inside a tag is left out**, such as in ``<pattern>a<!-- x -->b</pattern>`` or in
+  an ``<action>``. Before, the text of the comment was part of the pattern or the code.
+  Code that you commented out this way ran. If it has to run, remove the ``<!--`` and ``-->``.
+- **An entity is replaced by its text**. Before, it was left out without a message.
 
 In yacc files
 ~~~~~~~~~~~~~

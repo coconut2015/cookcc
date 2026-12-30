@@ -30,6 +30,32 @@ encoding plays no part, so a file gives the same result on every machine.
 Characters that the file's encoding cannot hold can be written as character
 references, such as ``&#x3b1;``.
 
+Comments and entities
+---------------------
+
+XML comments can be anywhere between and inside the tags, and are left out. To comment
+out a part of an action, you can use them or the comments of Java. In a ``CDATA`` section,
+``<!-- -->`` is not a comment but part of the text.
+
+Entities that the file declares are replaced by their text:
+
+.. code-block:: xml
+
+   <!DOCTYPE cookcc [
+       <!ENTITY digits "[0-9]+">
+   ]>
+   <cookcc>
+       <lexer>
+           <rule>
+               <pattern>&digits;\.&digits;</pattern>
+               <action>// a number</action>
+           </rule>
+       </lexer>
+   </cookcc>
+
+For patterns, a ``<shortcut>`` is usually better. An entity whose text is
+in another file (``SYSTEM`` or ``PUBLIC``) is an error.
+
 File structure
 --------------
 

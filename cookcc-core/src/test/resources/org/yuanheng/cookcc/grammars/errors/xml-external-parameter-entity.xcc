@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- expect: FatalErrorException: xml-external-parameter-entity.xcc:3:59: The entity "%more" is in another file, which is not supported. -->
+<!DOCTYPE cookcc [<!ENTITY % more SYSTEM "more.dtd">%more;]>
+<cookcc>
+	<lexer>
+		<rule>
+			<pattern>a</pattern>
+			<action>return 1;</action>
+		</rule>
+	</lexer>
+</cookcc>

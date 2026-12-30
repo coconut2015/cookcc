@@ -88,6 +88,18 @@ abstract class CCLScanner
 	private int _yyTextStart;
 	private int _yyLength;
 
+	// while more input is read for a token: the number of inputs below the one
+	// with the text matched so far, -1 if yyWrap () dropped the text, or -2 if
+	// no token is being matched
+	private int m_yyMatchInput = -2;
+	// the length of that text
+	private int m_yyMatchLength;
+	// whether yyWrap () took that text from the start of the buffer, so that the
+	// token is matched from there again, in the state that yyWrap () set
+	private boolean m_yyMatchAgain;
+	// whether the text is there, but setBOL () in yyWrap () was for it, so that
+	// the token is matched again, in the state that it began in
+	private boolean m_yyMatchBOL;
 	private Stack<Integer> _yyLexerStack;
 	private Stack<Object[]> _yyInputStack;
 
@@ -102,6 +114,10 @@ abstract class CCLScanner
 	// character after the switch, which can come after characters that are still
 	// to be matched, and the value for the token that starts there
 	private final java.util.TreeMap<Integer, Boolean> m_yyWrapBOLs = new java.util.TreeMap<Integer, Boolean> ();
+	// while yyWrap () runs: the one for the end of the buffer, from an input that
+	// ended there before, or null, and its place
+	private Boolean m_yyEndBOL;
+	private int m_yyEndPlace;
 
 	/**
 	 * Return the object associate with the token.  This function is only generated
@@ -156,6 +172,15 @@ abstract class CCLScanner
 		states[1] = leftOver;
 
 		java.util.TreeMap<Integer, Boolean> wrapBOLs = yyCutWrapBOLs ();
+		if (m_yyEndBOL != null && m_yyEndPlace > 0)
+		{
+			// it is for what comes after the text matched so far
+			if (!wrapBOLs.containsKey (m_yyEndPlace))
+			{
+				wrapBOLs.put (m_yyEndPlace, m_yyEndBOL);
+			}
+			m_yyEndBOL = null;
+		}
 		Boolean wrapBOL = m_yyWrapBOLs.remove (0);
 		if (wrapBOL != null)
 		{
@@ -184,6 +209,11 @@ abstract class CCLScanner
 	public void yyPopInput ()
 	{
 		Object[] states = _yyInputStack.pop ();
+		if (m_yyMatchInput > _yyInputStack.size ())
+		{
+			// the text matched so far comes before that of the old input
+			m_yyMatchInput = _yyInputStack.size ();
+		}
 		_yyIs = (Reader)states[0];
 		char[] leftOver = (char[])states[1];
 
@@ -412,15 +442,56 @@ abstract class CCLScanner
 			_yyBufferEnd += readSize;
 			_yyBuffer[_yyBufferEnd] = 0;
 		}
-		else if (readSize < 0 && !yyCallWrap ())		// since we are at EOF, call yyWrap ().  If the return value of yyWrap is false, refresh buffer again
+		else if (readSize < 0)
 		{
+			// at the end of the input, yyWrap () can switch to another one
+			boolean end = yyCallWrap ();
 			// yyWrap () may have restored characters into the buffer, such as
 			// the ones yyPopInput () brings back after an include.  Use them
 			// first: the restored input can be at EOF too, and reading it now
 			// would call yyWrap () before they are matched.
-			return (_yyBufferEnd - _yyMatchStart) > pending || yyRefreshBuffer ();
+			int old = pending;
+			if (m_yyMatchInput != -2)
+			{
+				// the text matched so far may be gone, or back again
+				old = m_yyMatchInput == yyInputStackSize () ? m_yyMatchLength : 0;
+			}
+			return (_yyBufferEnd - _yyMatchStart) > old || (!end && yyRefreshBuffer ());
 		}
 		return readSize >= 0;
+	}
+
+	// Reads more input for the token that is being matched, and sets
+	// m_yyMatchAgain and m_yyMatchBOL.
+	private boolean yyReadMore () throws IOException
+	{
+		m_yyMatchInput = yyInputStackSize ();
+		m_yyMatchLength = _yyBufferEnd - _yyMatchStart;
+		try
+		{
+			return yyRefreshBuffer ();
+		}
+		finally
+		{
+			m_yyMatchAgain = m_yyMatchInput != yyInputStackSize ();
+			m_yyMatchInput = -2;
+			// the text can be back after an input without tokens, which the
+			// setBOL () call was for
+			m_yyMatchBOL = !m_yyMatchAgain && m_yyMatchLength > 0 && !m_yyWrapBOLs.isEmpty () && m_yyWrapBOLs.firstKey () <= _yyMatchStart;
+		}
+	}
+
+	// Applies what yyWrap () did to a token that starts after it.
+	private void yyStartAfterWrap ()
+	{
+		java.util.Map.Entry<Integer, Boolean> wrapBOL = yyReachWrapBOL ();
+		if (wrapBOL != null)
+		{
+			// _yyIsNextBOL is for when reading more input throws an exception
+			// and yyLex () is called again
+			_yyBOL = wrapBOL.getValue ();
+			_yyIsNextBOL = _yyBOL;
+		}
 	}
 
 	// Calls yyWrap ().  A setBOL () call in it is for the first token after the
@@ -430,7 +501,8 @@ abstract class CCLScanner
 		boolean nextBOL = _yyIsNextBOL;
 		boolean bolSet = m_yyBOLSet;
 		int end = _yyBufferEnd;
-		Boolean wrapBOL = m_yyWrapBOLs.remove (end);
+		m_yyEndBOL = m_yyWrapBOLs.remove (end);
+		m_yyEndPlace = end;
 		m_yyBOLCalled = false;
 		try
 		{
@@ -440,16 +512,24 @@ abstract class CCLScanner
 		{
 			// also done if yyWrap () throws an exception, since yyLex () can be
 			// called again
+			if (m_yyMatchInput != -2 && m_yyMatchInput != yyInputStackSize ())
+			{
+				// the next input starts right here, and not after the text
+				// matched so far
+				end = 0;
+			}
 			if (m_yyBOLCalled)
 			{
-				wrapBOL = _yyIsNextBOL;
+				m_yyEndBOL = _yyIsNextBOL;
+				m_yyEndPlace = end;
 			}
 			// yyPopInput () may have brought back the one of an input that ends
 			// here too, which comes later
-			if (wrapBOL != null && !m_yyWrapBOLs.containsKey (end))
+			if (m_yyEndBOL != null && !m_yyWrapBOLs.containsKey (m_yyEndPlace))
 			{
-				m_yyWrapBOLs.put (end, wrapBOL);
+				m_yyWrapBOLs.put (m_yyEndPlace, m_yyEndBOL);
 			}
+			m_yyEndBOL = null;
 			_yyIsNextBOL = nextBOL;
 			m_yyBOLSet = bolSet;
 		}
@@ -500,6 +580,14 @@ abstract class CCLScanner
 	 */
 	public void yyResetBuffer ()
 	{
+		if (m_yyMatchInput == yyInputStackSize ())
+		{
+			m_yyMatchInput = -1;
+			if (m_yyEndPlace > 0)
+			{
+				m_yyEndBOL = null;
+			}
+		}
 		yyCutWrapBOLs ();
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
@@ -547,6 +635,10 @@ abstract class CCLScanner
 	{
 
 		// reset lexer state
+		if (m_yyMatchInput >= 0)
+		{
+			m_yyMatchInput = -1;
+		}
 		_yyMatchStart = 0;
 		_yyBufferEnd = 0;
 		if (_yyBuffer != null)
@@ -565,6 +657,8 @@ abstract class CCLScanner
 		_yyIsNextBOL = true;
 		_yyBOL = true;
 		m_yyBOLSet = false;
+		// in yyWrap (), this replaces an earlier setBOL () call
+		m_yyBOLCalled = true;
 		m_yyWrapBOLs.clear ();
 	}
 
@@ -579,13 +673,15 @@ abstract class CCLScanner
 	 *
 	 * @param	startState
 	 *			the start state of the token.
+	 * @param	baseState
+	 *			the lexer state of the token.
 	 * @param	atEof
 	 *			whether the input is already at its end.
 	 * @return	the length of the match.  The final state is in m_yySlowState.
 	 * @throws	IOException
 	 *			in case of I/O error.
 	 */
-	private int yyLexSlow (int startState, boolean atEof) throws IOException
+	private int yyLexSlow (int startState, int baseState, boolean atEof) throws IOException
 	{
 		char[] yyEcs = YYLexerTables.s_yyEcs;
 		char[] yyNext = YYLexerTables.s_yyNext;
@@ -609,7 +705,33 @@ abstract class CCLScanner
 			if (lookahead == _yyBufferEnd)
 			{
 				int lookPos = lookahead - _yyMatchStart;
-				if (!atEof && yyRefreshBuffer ())
+				boolean refresh = false;
+				if (!atEof)
+				{
+					refresh = yyReadMore ();
+					if (m_yyMatchAgain)
+					{
+						lookPos = 0;
+						baseState = _yyBaseState;
+					}
+					else if (m_yyMatchBOL)
+					{
+						lookPos = 0;
+						// without more input, match what is in the buffer
+						atEof = !refresh;
+						refresh = true;
+					}
+					if (lookPos == 0)
+					{
+						// match from the start
+						matchedLength = 0;
+						yyBackupMatchedLength = 0;
+						yyStartAfterWrap ();
+						yyMatchedState = baseState + (_yyBOL ? 1 : 0);
+						yyBackupMatchedState = yyMatchedState;
+					}
+				}
+				if (refresh)
 				{
 					lookahead = _yyMatchStart + lookPos;
 					continue;
@@ -794,31 +916,37 @@ abstract class CCLScanner
 						// this token is still to be matched, so keep its BOL status
 						_yyIsNextBOL = _yyBOL;
 						int yyTokenState = _yyBaseState;
-						if (yyAtEnd && yyRefreshBuffer ())
+						boolean yyRead = yyAtEnd;
+						boolean yyRefresh = yyAtEnd && yyReadMore ();
+						if (yyRefresh)
 						{
-							// A token without characters yet starts in the state
+							// A token without characters yet, or whose characters
+							// yyWrap () took out of the buffer, starts in the state
 							// that yyWrap () set.  Any other one keeps its state.
-							if (yyMatchedLength == 1 || _yyBaseState == yyTokenState)
+							if (yyMatchedLength == 1 || m_yyMatchAgain || _yyBaseState == yyTokenState)
 							{
 								continue yyToken;
 							}
 							yyAtEnd = false;
 						}
-						else if (yyAtEnd && yyMatchedLength == 1)
+						else if (yyAtEnd && (yyMatchedLength == 1 || m_yyMatchAgain))
 						{
 							// so does <<EOF>>
-							java.util.Map.Entry<Integer, Boolean> yyWrapBOL = yyReachWrapBOL ();
-							if (yyWrapBOL != null)
-							{
-								_yyBOL = yyWrapBOL.getValue ();
-							}
-							yyStartState = _yyBaseState + (_yyBOL ? 1 : 0);
+							yyTokenState = _yyBaseState;
+							yyStartAfterWrap ();
+							yyStartState = yyTokenState + (_yyBOL ? 1 : 0);
+						}
+						if (yyRead && m_yyMatchBOL)
+						{
+							// the token keeps its state, but not its BOL status
+							yyStartAfterWrap ();
+							yyStartState = yyTokenState + (_yyBOL ? 1 : 0);
 						}
 
 						// The rare cases, the end of the input, a \0 in the
 						// input and a token that keeps its state, are matched
 						// outside of this method.
-						yyMatchedLength = yyLexSlow (yyStartState, yyAtEnd);
+						yyMatchedLength = yyLexSlow (yyStartState, yyTokenState, yyAtEnd);
 						yyMatchedState = m_yySlowState;
 						continue yyMatch;
 					}

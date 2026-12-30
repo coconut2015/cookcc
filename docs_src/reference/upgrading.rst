@@ -301,6 +301,15 @@ In ``.xcc`` files
 - An ``<action>`` before the first ``<rhs>``, a ``<shortcut>`` or ``<state>`` without a name,
   a ``<grammar>`` without a ``rule``, a ``<tokens>`` or ``<type>`` that is empty, a
   ``<type>`` without a ``format``, and an ``<ignore>`` without a list.
+- An XML entity whose text is in another file. Before, CookCC read its own DTD instead of
+  the file, which gave another error.
+
+XML comments inside a tag, and entities, also change the grammar now, without an error:
+
+- **A comment inside a tag is left out**, such as in ``<pattern>a<!-- x -->b</pattern>`` or in
+  an ``<action>``. Before, the text of the comment was part of the pattern or the code.
+  Code that you commented out this way ran. If it has to run, remove the ``<!--`` and ``-->``.
+- **An entity is replaced by its text**. Before, it was left out without a message.
 
 In yacc files
 ~~~~~~~~~~~~~
@@ -423,6 +432,9 @@ Command line and builds
 - Line numbers above 999 in error messages have no separator: ``Error on line 1503``. Before,
   it was ``1,503`` or ``1.503``, depending on the language of the system. A build or tool that
   reads the line number no longer needs to remove the separator.
+- The output does not depend on the language of the system. Before, numbers had other digits
+  with some languages, such as Arabic, Persian and Hindi, depending on the country and the
+  Java version, and the generated code did not compile.
 - Arguments after the input file are an error. Before, they were ignored, so in
   ``cookcc Calc.xcc -public`` the option had no effect. Put the options first.
 - A ``-class`` name that Java does not allow, such as ``1x`` or ``a..b``, is an error.

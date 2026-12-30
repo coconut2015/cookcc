@@ -59,7 +59,9 @@ lexer calls ``yyWrap ()`` again.
 Often you do not need ``yyWrap ()`` for this: an ``InputStream`` or ``Reader`` whose
 ``read ()`` waits for the next chunk does the same, for example that of a socket. With the
 ``unicode`` option, use one ``Reader`` for all chunks. With a new one for each chunk, a
-character whose bytes are in two chunks is not decoded correctly.
+character whose bytes are in two chunks is not decoded correctly. One input for all chunks
+also keeps the :ref:`positions <lexer-positions>` going: each ``setInput ()`` starts again
+at line 1, column 1. Only ``getLineNumber ()`` goes on counting.
 
 Separate files
 --------------
@@ -121,6 +123,9 @@ If your pattern leaves the rest of the line, call ``setBOL (false)`` after
 
 If a state other than ``INITIAL`` can be active at the end of a file, such as one for
 comments, its ``<<EOF>>`` rule has to deal with that too; see :ref:`lexer-states`.
+``yyPushInput ()`` and ``yyPopInput ()`` do not change the state. If the old file has to go
+on in the state that it was in, call ``yyPushLexerState (INITIAL)`` with ``yyPushInput ()``,
+and ``yyPopLexerState ()`` with ``yyPopInput ()``.
 
 With annotations
 ~~~~~~~~~~~~~~~~
@@ -175,7 +180,9 @@ Supported in one call of ``yyWrap ()``:
 
 - Switch the input once, with ``setInput ()`` or ``yyPopInput ()``, and return ``false``.
 - After the switch, call ``begin ()`` or ``setBOL ()`` if the first token of the new input
-  needs it. A token that has already started keeps its state.
+  needs it. A token that has already started keeps its state. If its action calls
+  ``begin ()`` too, that call comes later and wins. The rest of the old text can also be
+  matched in the new state, if the lexer looked past the end of the token.
 - Return ``true`` without a switch if there is no more input.
 
 Not supported in ``yyWrap ()``, although some of it may work:
@@ -188,14 +195,17 @@ Not supported in ``yyWrap ()``, although some of it may work:
 - Depending on what the action of the last token does, such as a variable that it sets.
 
 If you need any of these, switch in the ``<<EOF>>`` action. No token is half matched there,
-and the actions of all tokens before it have run.
+and the actions of all tokens before it have run. The exception is ``reset ()`` in a lexer
+with a parser: it also clears the stack of the parser, so do not call it before
+``yyParse ()`` has returned.
 
 Lexers with a parser
 --------------------
 
 Switch inputs in lexer actions, not in parser actions. The parser often has to read the
 next token before it runs the action of a rule. That token then still comes from the old
-input, and a switch only affects the tokens after it.
+input. After ``setInput ()``, more tokens can come from it, since the lexer first matches
+the text that it has already read into its buffer.
 
 Check your lexer
 ----------------

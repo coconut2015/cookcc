@@ -204,8 +204,8 @@ These escapes are character classes. They also work inside ``[]``, as in
        match ``\n`` too. (Since 1.0.)
 
 They hold ASCII characters only, in Unicode lexers too, as in Java's regular
-expressions. With ``nocase``, ``\w`` also has the characters that match an ASCII letter,
-such as the Kelvin sign U+212A for ``k``.
+expressions. With ``nocase``, ``\w`` in a Unicode lexer also has the characters that
+match an ASCII letter, such as the Kelvin sign U+212A for ``k``.
 
 For example, ``\d+`` matches a number, ``\s+`` any white space between tokens, new
 lines included, and ``"<"[^\s>]+">"`` a tag without white space. For white space

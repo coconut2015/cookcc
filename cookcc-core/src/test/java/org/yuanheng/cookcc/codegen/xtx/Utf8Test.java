@@ -171,6 +171,20 @@ public class Utf8Test
         compare (9, "[ab\u00e9]+/[\u00e9\ud83d\ude00]+b", "\u044f*x/\u4e2d*", "[k\u212a]+/(?i:k+)x", "a.*$");
     }
 
+    /**
+     * A class without characters matches nothing, and the rest of a pattern
+     * only matches without it.
+     */
+    @Test
+    public void testEmptyClass () throws Exception
+    {
+        String empty = "[^\\x00-\\u{10ffff}]";
+        compare (10, "a" + empty, "\u00e9" + empty + "?x", "b" + empty + "*/\u4e2d", empty);
+        XtxLexer lexer = lexer ("-utf8", TABLES[0], "a" + empty, "\u00e9" + empty + "?x", "b" + empty + "*/\u4e2d", empty);
+        Assertions.assertEquals (Arrays.asList ("default:a", "p1:\u00e9x", "p2:b", "default:\u4e2d", "default:b"),
+                                 scan (lexer, "a\u00e9xb\u4e2db"));
+    }
+
     @Test
     public void testLengths () throws Exception
     {

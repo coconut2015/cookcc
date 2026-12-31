@@ -108,6 +108,10 @@ The document root.
    * - ``unicode``
      - ``false``
      - Generate a lexer for 16-bit characters instead of bytes.
+   * - ``utf8``
+     - ``false``
+     - Match characters in the bytes of UTF-8 text. Only for ``-lang xtx``. See
+       :ref:`lexer-utf8`. (Since 1.0.)
    * - ``main``
      - ``true``
      - Generate a small ``main ()`` method that runs the lexer or parser on

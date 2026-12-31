@@ -296,6 +296,45 @@ them anyway, add a rule with the pattern ``[\ud800-\udfff]``; otherwise the
 default rule prints them. Patterns that spell out the halves, such as
 ``[\ud800-\udbff][\udc00-\udfff]``, still work.
 
+.. _lexer-utf8:
+
+UTF-8 bytes
+-----------
+
+(Since 1.0.) With ``utf8="true"`` on ``<cookcc>`` or the ``-utf8`` option, the
+lexer reads the bytes of UTF-8 text, but the patterns still match characters.
+This is only for :doc:`../output/xtx`, for languages that keep text as UTF-8.
+Java text is UTF-16, so Java code uses ``unicode`` instead. The two cannot be used
+together.
+
+A UTF-8 lexer matches the same text as a Unicode lexer:
+
+- ``.``, classes, negated classes and ``nocase`` work on whole characters. ``.``
+  matches ``é`` (2 bytes), ``中`` (3 bytes) and an emoji (4 bytes).
+- ``\xe9`` is the character ``é``, not a byte.
+- ``nocase`` can match a character with a different number of bytes. For example,
+  ``k`` also matches the Kelvin sign U+212A, which has 3 bytes.
+
+These are different:
+
+- Half of a surrogate pair is not a character in UTF-8, so ``\ud800`` or
+  ``[\ud800-\udfff]`` is an error. A pair such as ``\ud83d\ude00`` is one
+  character, as usual. A range over the halves, such as ``[\u0000-\uffff]``,
+  leaves them out.
+- No pattern matches a byte that is not part of a character, such as ``C3`` before
+  a space, or ``C0 80``, which is a form that UTF-8 does not allow. The default
+  rule takes these bytes one at a time.
+- A named group is found by the first byte that can follow the text before it.
+  Two different letters can start with the same byte, so CookCC reports an
+  error for some groups that work in a Unicode lexer.
+- The lexer nearly always needs :ref:`backup <lexer-backup>`, because a character can
+  be cut off after its second byte. ``warnbackup`` does not warn about this.
+
+A class with many separate ranges, such as all letters of Unicode, makes the
+tables large, and they can be too large for the ``compressed`` format. A class with
+everything outside ASCII, ``[\x80-\u{10ffff}]``, stays small. The action can then
+check the characters.
+
 Not supported
 -------------
 

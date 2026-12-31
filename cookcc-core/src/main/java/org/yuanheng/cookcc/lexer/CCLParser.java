@@ -115,10 +115,7 @@ class CCLParser extends CCLScanner
 
 	private void updateToChar (int ch)
 	{
-		if (ch >= m_ccl.CHAR_COUNT)
-		{
-			throw new LexerException (m_lineNumber, m_input, "Character " + yyText () + " is out of range");
-		}
+		m_ccl.checkChar (ch, yyText (), m_lineNumber, m_input);
 		if (m_hasRange)
 		{
 			checkRange (m_rangeStart >= 0);
@@ -129,8 +126,8 @@ class CCLParser extends CCLScanner
 			for (int i = m_rangeStart; i <= ch; ++i)
 			{
 				// a range of whole characters that goes above U+FFFF does not
-				// have the halves of surrogate pairs
-				if (ch <= Character.MAX_VALUE || !CCL.isSurrogate (i))
+				// have the halves of surrogate pairs, and UTF-8 never has them
+				if ((ch <= Character.MAX_VALUE && !m_ccl.isUtf8 ()) || !CCL.isSurrogate (i))
 				{
 					m_cclSet[i] = true;
 				}

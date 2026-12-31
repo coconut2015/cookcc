@@ -514,3 +514,5 @@ None of these change an existing grammar:
   tables
 - Smaller classes for Unicode lexers (:doc:`table-formats`)
 - :doc:`../output/xtx`, the tables as XML for code generators of other languages
+- Lexers that match :ref:`characters in UTF-8 bytes <lexer-utf8>`, for the same code
+  generators

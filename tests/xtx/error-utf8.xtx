@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xtx version="1">
+	<messages>
+		<error section="lexer" type="pattern" id="half" offset="1" line="4">Error on line 4: pattern: [\ud800-\udfff], \ud800 is half of a surrogate pair, which is not a character in UTF-8.</error>
+	</messages>
+</xtx>

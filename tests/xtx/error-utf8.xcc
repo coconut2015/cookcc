@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cookcc utf8="true">
+	<lexer>
+		<rule id="half"><pattern>a[\ud800-\udfff]</pattern></rule>
+	</lexer>
+</cookcc>

@@ -115,7 +115,7 @@ public class XtxLexerInfo
             {
                 if (internal == null)
                 {
-                    internal = RuleDoc.createInternalRule (lexerDoc, unicode);
+                    internal = RuleDoc.createInternalRule (lexerDoc, unicode, false);
                     cases.add (internal);
                 }
                 pattern = null;

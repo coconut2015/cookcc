@@ -27,6 +27,11 @@ public class RuleDoc extends TreeDoc
 {
     /** The internal pattern for surrogates that are not part of a pair. */
     public final static String SURROGATE_PATTERN = "[\\ud800-\\udfff]";
+    /**
+     * The internal pattern for bytes that are not part of a UTF-8 character.
+     * It stands for these bytes, not for the characters from U+0080 to U+00FF.
+     */
+    public final static String MALFORMED_PATTERN = "[\\x80-\\xff]";
     /** The internal pattern for the end of the input. */
     public final static String EOF_PATTERN = "<<EOF>>";
 
@@ -38,14 +43,17 @@ public class RuleDoc extends TreeDoc
      * that covers all characters.  This two internal rules ensures that
      * all inputs have some meaningful action.  In a Unicode lexer, they also
      * cover the surrogates that are not part of a pair, which .|\n does not.
+     * In a UTF-8 lexer, they cover the bytes that are not part of a character.
      *
      * @param   lexer
      *          the parent LexerDoc
      * @param   unicode
      *          whether the lexer reads Unicode characters
+     * @param   utf8
+     *          whether the lexer matches UTF-8 bytes
      * @return  a rule that covers the internal patterns.
      */
-    public static RuleDoc createInternalRule (LexerDoc lexer, boolean unicode)
+    public static RuleDoc createInternalRule (LexerDoc lexer, boolean unicode, boolean utf8)
     {
         RuleDoc rule = new RuleDoc (lexer);
         rule.setInternal ();
@@ -53,6 +61,10 @@ public class RuleDoc extends TreeDoc
         if (unicode)
         {
             rule.addInternalPattern (SURROGATE_PATTERN);
+        }
+        if (utf8)
+        {
+            rule.addInternalPattern (MALFORMED_PATTERN);
         }
         rule.addInternalPattern (EOF_PATTERN);
         return rule;

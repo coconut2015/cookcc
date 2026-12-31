@@ -25,7 +25,7 @@ class EOFPattern implements Pattern
         return false;
     }
 
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
         // the end of the input adds nothing to the matched text
         return 0;

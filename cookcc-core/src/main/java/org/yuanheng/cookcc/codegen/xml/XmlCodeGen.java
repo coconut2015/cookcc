@@ -75,7 +75,7 @@ public class XmlCodeGen implements CodeGen
         p.println ("<?xml version = \"1.0\" encoding=\"UTF-8\"?>");
         p.println ("<!DOCTYPE cookcc PUBLIC \"-//CookCC//1.0\" \"https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd\">");
         p.println ("<cookcc" + (doc.getMain () == null ? "" : " main=\"" + doc.getMain () + "\"") +
-            Utils.flag ("unicode", doc.isUnicode ()) + ">");
+            Utils.flag ("unicode", doc.isUnicode ()) + Utils.flag ("utf8", doc.isUtf8 ()) + ">");
 
         Map<String, String> codeMap = doc.getCode ();
 

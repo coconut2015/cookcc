@@ -35,10 +35,20 @@ class CCLParts
     final boolean hasSingle;
     /** The first and second halves of each group of surrogate pairs. */
     final List<boolean[][]> pairs = new ArrayList<boolean[][]> ();
+    /** The bytes of all the characters in a UTF-8 lexer, which has no other parts, or null. */
+    final Utf8Node utf8;
 
     CCLParts (boolean[] single, boolean hasSingle)
     {
         this.single = single;
         this.hasSingle = hasSingle;
+        this.utf8 = null;
+    }
+
+    CCLParts (Utf8Node utf8)
+    {
+        this.single = null;
+        this.hasSingle = false;
+        this.utf8 = utf8;
     }
 }

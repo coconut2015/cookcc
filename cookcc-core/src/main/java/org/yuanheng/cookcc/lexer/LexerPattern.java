@@ -25,6 +25,9 @@ class LexerPattern
     private final boolean m_bol;
     private final ChainPattern m_pattern;
     private final ChainPattern m_trailPattern;
+    // the lengths of the two parts, once setCharacters () has worked them out
+    private int m_length;
+    private int m_trailLength;
     private int m_precedence;
     private List<PatternGroup> m_groups = Collections.emptyList ();
 
@@ -46,6 +49,20 @@ class LexerPattern
         m_trailPattern = trailPattern;
     }
 
+    /**
+     * Sets how the pattern reads characters, which its lengths depend on.
+     *
+     * @param   ccl
+     *          the character set of the lexer.
+     * @param   nocase
+     *          whether the pattern ignores case.
+     */
+    void setCharacters (CCL ccl, boolean nocase)
+    {
+        m_length = m_pattern.getLength (ccl, nocase);
+        m_trailLength = m_trailPattern == null ? 0 : m_trailPattern.getLength (ccl, nocase);
+    }
+
     public boolean requiresPreprocessing ()
     {
         return m_trailPattern != null || m_pattern.hasSubExpression ();
@@ -60,12 +77,12 @@ class LexerPattern
             return NFA.TRAIL_VAR;
         }
         // a pattern such as a{0} has the length 0
-        if (m_pattern.getLength () > 0 || m_pattern.getLength () == 0 && m_trailPattern.getLength () < 0)
+        if (m_length > 0 || m_length == 0 && m_trailLength < 0)
         {
-            return NFA.getTrailContext (m_pattern.getLength (), true, false);
+            return NFA.getTrailContext (m_length, true, false);
         }
         if (!isTrailWholeChars ())
-            return NFA.getTrailContext (m_trailPattern.getLength (), false, true);
+            return NFA.getTrailContext (m_trailLength, false, true);
         if (m_pattern.getCharCount () > 0)
             return NFA.getTrailContext (m_pattern.getCharCount (), true, false);
         return NFA.getTrailContext (m_trailPattern.getCharCount (), false, true);
@@ -82,8 +99,8 @@ class LexerPattern
     public boolean isVariableTrail ()
     {
         return m_trailPattern != null &&
-               m_pattern.getLength () < 0 && m_pattern.getCharCount () < 0 &&
-               m_trailPattern.getLength () < 0 && m_trailPattern.getCharCount () < 0;
+               m_length < 0 && m_pattern.getCharCount () < 0 &&
+               m_trailLength < 0 && m_trailPattern.getCharCount () < 0;
     }
 
     /**
@@ -100,7 +117,7 @@ class LexerPattern
      */
     public boolean isHeadEmpty (CCL ccl, boolean nocase)
     {
-        if (m_trailPattern == null || m_pattern.getLength () > 0)
+        if (m_trailPattern == null || m_length > 0)
         {
             return false;
         }
@@ -131,14 +148,14 @@ class LexerPattern
 
     /**
      * Checks if the length in the trailing context is in whole characters,
-     * which can be one or two <code>char</code>s each.
+     * which can be one or two <code>char</code>s, or one to four bytes, each.
      *
      * @return  true if neither part has a fixed number of <code>char</code>s,
      *          but one has a fixed number of characters.
      */
     public boolean isTrailWholeChars ()
     {
-        return m_trailPattern != null && m_pattern.getLength () < 0 && m_trailPattern.getLength () < 0 &&
+        return m_trailPattern != null && m_length < 0 && m_trailLength < 0 &&
                (m_pattern.getCharCount () > 0 || m_trailPattern.getCharCount () >= 0);
     }
 
@@ -182,7 +199,7 @@ class LexerPattern
         if (m_trailPattern != null)
         {
             boolean isEol = false;
-            if (m_trailPattern.getLength () == 1)
+            if (m_trailPattern.size () == 1)
             {
                 Pattern pattern = m_trailPattern.getFirstPattern ();
                 if (pattern instanceof CharPattern)
@@ -202,7 +219,7 @@ class LexerPattern
 
     public int getLength ()
     {
-        return m_pattern.getLength ();
+        return m_length;
     }
 
     public boolean hasSubExpression ()

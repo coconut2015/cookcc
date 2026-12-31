@@ -69,6 +69,16 @@ public class LexerDFAInfo
         return m_lexerDoc.isYywrap ();
     }
 
+    /**
+     * Checks if the lexer matches the bytes of UTF-8 text.
+     *
+     * @return  true if the input is UTF-8.
+     */
+    public boolean isUtf8 ()
+    {
+        return m_lexer.isUtf8 ();
+    }
+
     public int getMaxSymbol ()
     {
         return m_lexer.getCCL ().MAX_SYMBOL;

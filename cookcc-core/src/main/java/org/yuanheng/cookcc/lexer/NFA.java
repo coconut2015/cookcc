@@ -50,6 +50,8 @@ class NFA implements Comparable<NFA>
     int precedence = Integer.MAX_VALUE;
     long lineNumber = Long.MAX_VALUE;
     boolean nocase;
+    /** true between two bytes of a UTF-8 character */
+    boolean partial;
 
     final int id;
 

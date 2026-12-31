@@ -53,7 +53,7 @@ Options
        fetches the DTD from the web when it reads one.
 
 The options for all languages, such as ``-lexertable``, ``-parsertable``,
-``-unicode``, ``-defaultreduce`` and ``-quiet``, work as usual.
+``-unicode``, ``-utf8``, ``-defaultreduce`` and ``-quiet``, work as usual.
 
 An example
 ----------
@@ -123,7 +123,8 @@ The lexer
 Attributes of ``<lexer>``: ``table`` (``full``, ``ecs`` or ``compressed``;
 ``full`` also works with ``unicode``, unlike in Java code),
 ``unicode``, ``eob``, ``backup``, ``bol``, ``bolstates``, ``linemode``,
-``yywrap`` and ``position``.
+``yywrap`` and ``position``. ``utf8="true"`` is there only if the lexer matches
+UTF-8 bytes; see `UTF-8 lexers`_.
 
 * ``<stats states classes cases maxsymbol eof eobcase?>``: the number of DFA
   states, of character classes (with ``full``, of symbols), and of cases; the
@@ -133,8 +134,9 @@ Attributes of ``<lexer>``: ``table`` (``full``, ``ecs`` or ``compressed``;
 * ``<case value id? internal? newline>``: one per pattern, so a rule with two
   patterns gives two cases with the same ``id`` unless the patterns have ids
   of their own. ``internal`` marks a case CookCC adds: ``default`` (input no
-  pattern matches), ``surrogate`` (a lone surrogate half in Unicode lexers)
-  or ``eof`` (the end of the input). ``newline`` says whether the pattern,
+  pattern matches), ``surrogate`` (a lone surrogate half in Unicode lexers),
+  ``malformed`` (a byte that is not part of a character in UTF-8 lexers) or
+  ``eof`` (the end of the input). ``newline`` says whether the pattern,
   with its trailing context, can match ``\n``. If it cannot, the generated code
   does not have to look for ``\n`` in the text to count lines, and the next
   token is not at the beginning of a line. An empty match, from trailing context
@@ -172,6 +174,22 @@ base[s]] : 0``; with ``default``, while the check fails, ``s`` becomes
 ``default[s]`` and, past the last state, ``c`` becomes ``meta[c]``, or 0
 without ``meta``.
 :doc:`../reference/table-formats` explains the formats.
+
+UTF-8 lexers
+~~~~~~~~~~~~
+
+With ``utf8="true"``, which :ref:`-utf8 <lexer-utf8>` gives, the patterns match
+characters and the tables read their UTF-8 bytes. ``unicode`` is then ``false``.
+
+* The symbols are the 256 bytes and the end of the input, as in a byte lexer.
+* The case ``malformed`` takes one byte that is not part of a character. A reader
+  should treat it like ``default``.
+* ``length``, ``offset`` and ``skip`` count bytes, or UTF-8 characters with
+  ``wholechars="true"``. The matched text only has complete characters, so going
+  over a character means going to the next byte that is not from ``80`` to ``BF``.
+* ``chars`` of ``<scan>`` and the ranges of ``<trailsplit>`` are bytes. Nothing has
+  to be decoded. ``tail`` reads each character from its last byte.
+* ``backup`` is nearly always ``true``.
 
 The parser
 ----------

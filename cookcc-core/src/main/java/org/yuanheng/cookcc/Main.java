@@ -55,6 +55,8 @@ public class Main
     public static String OPTION_ANALYSIS_DIR = "-analysisdir";
     /** @since 1.0.0 */
     public static String OPTION_EOB = "-eob";
+    /** @since 1.0.0 */
+    public static String OPTION_UTF8 = "-utf8";
 
     /** the lexer table choices */
     public final static String[] LEXER_TABLES = { "ecs", "full", "compressed" };
@@ -404,6 +406,32 @@ public class Main
         }
     };
 
+    private final OptionHandler m_utf8Option = new OptionHandler ()
+    {
+        @Override
+        public String getOption ()
+        {
+            return OPTION_UTF8;
+        }
+
+        @Override
+        public boolean requireArguments ()
+        {
+            return false;
+        }
+
+        @Override
+        public void handleOption (String value) throws Exception
+        {
+        }
+
+        @Override
+        public String toString ()
+        {
+            return OPTION_UTF8 + "\t\t\t\tMatch characters in UTF-8 bytes (only for -lang xtx).";
+        }
+    };
+
     private final OptionHandler m_analysisDirOption = new OptionHandler ()
     {
         @Override
@@ -446,6 +474,7 @@ public class Main
         m_options.registerOptionHandler (m_eobOption);
         m_options.registerOptionHandler (m_debugOption);
         m_options.registerOptionHandler (m_unicodeOption);
+        m_options.registerOptionHandler (m_utf8Option);
     }
 
     private Main ()
@@ -1142,6 +1171,19 @@ public class Main
     public static boolean isUnicode (OptionMap options)
     {
         return current ().m_options.hasOption (OPTION_UNICODE) || options.hasOption (OPTION_UNICODE);
+    }
+
+    /**
+     * Checks if the <code>-utf8</code> option is set.
+     *
+     * @param   options
+     *          the options of the code generator.
+     * @return  true if the lexer matches the bytes of UTF-8 text.
+     * @since   1.0.0
+     */
+    public static boolean isUtf8 (OptionMap options)
+    {
+        return current ().m_options.hasOption (OPTION_UTF8) || options.hasOption (OPTION_UTF8);
     }
 
     public static File getLexerAnalysisFile (OptionMap options)

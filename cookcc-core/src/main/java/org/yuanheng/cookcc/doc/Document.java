@@ -31,6 +31,7 @@ public class Document extends TreeDoc
 {
     private Boolean m_main;
     private boolean m_unicode;
+    private boolean m_utf8;
     private boolean m_rt;
     private final Map<String, String> m_code = new HashMap<String, String> ();
     private final Collection<TokensDoc> m_tokens = new LinkedList<TokensDoc> ();
@@ -60,6 +61,29 @@ public class Document extends TreeDoc
     public void setUnicode (boolean unicode)
     {
         m_unicode = unicode;
+    }
+
+    /**
+     * Checks if the lexer matches the bytes of UTF-8 text.
+     *
+     * @return  true if the input is UTF-8.
+     * @since   1.0.0
+     */
+    public boolean isUtf8 ()
+    {
+        return m_utf8;
+    }
+
+    /**
+     * Sets whether the lexer matches the bytes of UTF-8 text.
+     *
+     * @param   utf8
+     *          true if the input is UTF-8.
+     * @since   1.0.0
+     */
+    public void setUtf8 (boolean utf8)
+    {
+        m_utf8 = utf8;
     }
 
     public void setLexer (LexerDoc lexerDoc)

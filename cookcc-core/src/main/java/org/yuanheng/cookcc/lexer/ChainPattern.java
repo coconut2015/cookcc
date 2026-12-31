@@ -25,13 +25,11 @@ class ChainPattern implements Pattern
 {
     private final ArrayList<Pattern> m_patterns = new ArrayList<Pattern> ();
 
-    private int m_length;
     private int m_charCount;
 
     public ChainPattern (Pattern pattern)
     {
         m_patterns.add (pattern);
-        m_length = pattern.getLength ();
         m_charCount = pattern.getCharCount ();
     }
 
@@ -53,7 +51,6 @@ class ChainPattern implements Pattern
     public void addPattern (Pattern pattern)
     {
         m_patterns.add (pattern);
-        m_length = add (m_length, pattern.getLength ());
         m_charCount = add (m_charCount, pattern.getCharCount ());
     }
 
@@ -62,9 +59,14 @@ class ChainPattern implements Pattern
         return length1 == -1 || length2 == -1 ? -1 : length1 + length2;
     }
 
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
-        return m_length;
+        int length = 0;
+        for (Pattern pattern : m_patterns)
+        {
+            length = add (length, pattern.getLength (ccl, nocase));
+        }
+        return length;
     }
 
     public int getCharCount ()

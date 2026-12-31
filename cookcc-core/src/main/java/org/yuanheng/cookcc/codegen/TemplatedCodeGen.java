@@ -149,9 +149,37 @@ public abstract class TemplatedCodeGen implements CodeGen
     {
     }
 
+    /**
+     * Checks if this code generator can write a lexer that matches the bytes
+     * of UTF-8 text.  None can by default.
+     *
+     * @return  true if it can.
+     */
+    protected boolean isUtf8Supported ()
+    {
+        return false;
+    }
+
+    private void checkUtf8 (boolean unicode)
+    {
+        if (unicode)
+        {
+            throw new IllegalArgumentException ("utf8 and unicode cannot be used together.");
+        }
+        if (!isUtf8Supported ())
+        {
+            throw new IllegalArgumentException ("utf8 can only be used with -lang xtx.  For other output, use unicode instead.");
+        }
+    }
+
     public void setup (Map<String, Object> map, Document doc) throws IOException
     {
         OptionMap options = getOptions ();
+        boolean unicode = doc.isUnicode () || Main.isUnicode (options);
+        if (doc.isUtf8 () || Main.isUtf8 (options))
+        {
+            checkUtf8 (unicode);
+        }
 
         LexerDoc lexer = doc.getLexer ();
         ParserDoc parser = doc.getParser ();
@@ -167,7 +195,7 @@ public abstract class TemplatedCodeGen implements CodeGen
                 table = lexer.getTable ();
             }
             lexer.setTable (Main.checkTable ("lexer", table, Main.LEXER_TABLES));
-            checkLexerTable (lexer.getTable (), doc.isUnicode () || Main.isUnicode (options));
+            checkLexerTable (lexer.getTable (), unicode);
         }
         if (parser != null)
         {
@@ -186,7 +214,7 @@ public abstract class TemplatedCodeGen implements CodeGen
         map.put ("debug", Main.isDebug (options));
         map.put ("tokens", doc.getTokens ());
         map.put ("code", doc.getCode ());
-        map.put ("unicode", Boolean.valueOf (doc.isUnicode () || Main.isUnicode (options)));
+        map.put ("unicode", Boolean.valueOf (unicode));
 
         if (lexer != null)
             map.put ("lexer", LexerDFAInfo.getLexerDFAInfo (doc, options));

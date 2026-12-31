@@ -129,11 +129,12 @@ public class Lexer
         m_options = options;
         m_eob = Main.isEob (options, doc.getLexer ().getTable ());
         boolean unicode = doc.isUnicode () || Main.isUnicode (options);
-        CCL ccl = unicode ? CCL.getCharacterCCL () : CCL.getByteCCL ();
+        boolean utf8 = doc.isUtf8 () || Main.isUtf8 (options);
+        CCL ccl = utf8 ? CCL.getUtf8CCL () : unicode ? CCL.getCharacterCCL () : CCL.getByteCCL ();
         m_nfaFactory = new NFAFactory (ccl, m_eob);
         m_patternParser = new PatternParser (this, getCCL ());
 
-        m_defaultRule = RuleDoc.createInternalRule (doc.getLexer (), unicode);
+        m_defaultRule = RuleDoc.createInternalRule (doc.getLexer (), unicode, utf8);
     }
 
     public Document getDocument ()
@@ -154,6 +155,11 @@ public class Lexer
     public ECS getECS ()
     {
         return m_nfaFactory.getECS ();
+    }
+
+    public boolean isUtf8 ()
+    {
+        return getCCL ().isUtf8 ();
     }
 
     public CCL getCCL ()
@@ -319,6 +325,19 @@ public class Lexer
         Main.warn (msg);
     }
 
+    private LexerPattern parsePattern (PatternDoc pattern) throws IOException
+    {
+        if (pattern.isInternal () && RuleDoc.MALFORMED_PATTERN.equals (pattern.getPattern ()))
+        {
+            // bytes, which cannot be written as a pattern
+            LexerPattern lp = new LexerPattern (new ChainPattern (new MalformedPattern ()), null, false, false);
+            lp.setPrecedence (pattern.getPrecedence ());
+            lp.setCharacters (getCCL (), false);
+            return lp;
+        }
+        return m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern (), pattern.isNocase ());
+    }
+
     public void parse () throws IOException
     {
         LexerDoc lexer = m_doc.getLexer ();
@@ -374,7 +393,7 @@ public class Lexer
                             LexerPattern lp = null;
                             try
                             {
-                                lp = m_patternParser.parse (pattern.getPrecedence (), pattern.getLineNumber (), pattern.getPattern (), pattern.isNocase ());
+                                lp = parsePattern (pattern);
                                 int nfaCount = m_nfaFactory.getTotalNFACount ();
                                 nfa = lp.constructNFA (m_nfaFactory, caseValue, pattern.getLineNumber (), pattern.isNocase ());
                                 m_caseSizes.put (caseValue, m_nfaFactory.getTotalNFACount () - nfaCount);
@@ -514,8 +533,10 @@ public class Lexer
                                 m_noEofStates.add (lexerStates[i]);
                             }
                             // patterns do not have to cover surrogates that
-                            // are not part of a pair
-                            else if (a < accepts.length && !RuleDoc.SURROGATE_PATTERN.equals (pattern.getPattern ()))
+                            // are not part of a pair, and cannot cover bytes
+                            // that are not part of a UTF-8 character
+                            else if (a < accepts.length && !RuleDoc.SURROGATE_PATTERN.equals (pattern.getPattern ()) &&
+                                     !RuleDoc.MALFORMED_PATTERN.equals (pattern.getPattern ()))
                             {
                                 if (m_incompleteStates == null)
                                 {
@@ -566,6 +587,10 @@ public class Lexer
                             }
                         }
                     }
+                }
+                if (m_backupPatterns.isEmpty ())
+                {
+                    m_backupPatterns = null;
                 }
             }
         }
@@ -881,6 +906,12 @@ public class Lexer
 
                         for (NFA nfa : T.getSet ())
                         {
+                            if (nfa.partial)
+                            {
+                                // any longer UTF-8 character needs this, so
+                                // it is no use to warn about the pattern
+                                continue;
+                            }
                             NFA s = nfa.last ();
                             m_backupCases[s.caseValue] = true;
                         }

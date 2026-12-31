@@ -66,6 +66,7 @@
 	<!ELEMENT lexer     (stats, state*, case*, array*)>
 	<!ATTLIST lexer     table (full|ecs|compressed) #REQUIRED>
 	<!ATTLIST lexer     unicode (true|false) #REQUIRED>
+	<!ATTLIST lexer     utf8 (true|false) #IMPLIED>
 	<!ATTLIST lexer     eob (true|false) #REQUIRED>
 	<!ATTLIST lexer     backup (true|false) #REQUIRED>
 	<!ATTLIST lexer     bol (true|false) #REQUIRED>
@@ -84,11 +85,11 @@
 	<!ATTLIST state     name CDATA #REQUIRED>
 	<!ATTLIST state     begin CDATA #REQUIRED>
 
-	<!-- one per pattern; internal: default, surrogate or eof -->
+	<!-- one per pattern; internal: default, surrogate, malformed or eof -->
 	<!ELEMENT case      ((trail | trailsplit)?, group*)>
 	<!ATTLIST case      value CDATA #REQUIRED>
 	<!ATTLIST case      id CDATA #IMPLIED>
-	<!ATTLIST case      internal (default|surrogate|eof) #IMPLIED>
+	<!ATTLIST case      internal (default|surrogate|malformed|eof) #IMPLIED>
 	<!ATTLIST case      newline (true|false) #REQUIRED>
 
 	<!ELEMENT trail     EMPTY>

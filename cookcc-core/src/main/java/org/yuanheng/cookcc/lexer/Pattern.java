@@ -25,15 +25,20 @@ interface Pattern
     /**
      * Gets the length of the text that this pattern matches.
      *
+     * @param   ccl
+     *          the character set of the lexer.
+     * @param   nocase
+     *          whether the pattern ignores case.  In UTF-8, the other case of a
+     *          character can have a different number of bytes.
      * @return  the number of bytes or <code>char</code>s, or -1 if it is not
      *          fixed.
      */
-    public int getLength ();
+    public int getLength (CCL ccl, boolean nocase);
 
     /**
      * Gets the number of whole characters in the text that this pattern
      * matches.  In a Unicode lexer, a character above U+FFFF is one character
-     * but two <code>char</code>s.
+     * but two <code>char</code>s.  In a UTF-8 lexer, a character has 1 to 4 bytes.
      *
      * @return  the number of characters, or -1 if it is not fixed or if the
      *          pattern can match half of a surrogate pair.

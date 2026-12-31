@@ -219,7 +219,7 @@ public class XtxWriter
     private void writeLexer (LexerDFAInfo lexer, boolean unicode)
     {
         String table = lexer.getTable ();
-        line ("\t<lexer table=\"" + table + "\" unicode=\"" + unicode + "\" eob=\"" + lexer.getEob () +
+        line ("\t<lexer table=\"" + table + "\" unicode=\"" + unicode + (lexer.isUtf8 () ? "\" utf8=\"true" : "") + "\" eob=\"" + lexer.getEob () +
               "\" backup=\"" + lexer.getBackup () + "\" bol=\"" + lexer.getBol () + "\" bolstates=\"" +
               lexer.getBolStates () + "\" linemode=\"" + lexer.isLineMode () + "\" yywrap=\"" +
               lexer.getYywrap () + "\" position=\"" + lexer.isPosition () + "\">");
@@ -356,7 +356,7 @@ public class XtxWriter
      *
      * @param   pattern
      *          the pattern of the internal rule.
-     * @return  default, surrogate or eof.
+     * @return  default, surrogate, malformed or eof.
      */
     static String getInternalKind (PatternDoc pattern)
     {
@@ -367,6 +367,10 @@ public class XtxWriter
         if (RuleDoc.SURROGATE_PATTERN.equals (pattern.getPattern ()))
         {
             return "surrogate";
+        }
+        if (RuleDoc.MALFORMED_PATTERN.equals (pattern.getPattern ()))
+        {
+            return "malformed";
         }
         return "default";
     }

@@ -27,7 +27,7 @@ class QuestionPattern implements Pattern
         m_pattern = pattern;
     }
 
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
         return -1;
     }

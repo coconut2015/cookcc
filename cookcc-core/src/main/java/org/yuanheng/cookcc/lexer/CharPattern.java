@@ -32,9 +32,9 @@ class CharPattern implements Pattern
         return m_char;
     }
 
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
-        return Character.charCount (m_char);
+        return ccl.getLength (m_char, nocase);
     }
 
     public int getCharCount ()

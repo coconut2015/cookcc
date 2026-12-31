@@ -45,9 +45,9 @@ class GroupPattern implements Pattern
     }
 
     @Override
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
-        return m_pattern.getLength ();
+        return m_pattern.getLength (ccl, nocase);
     }
 
     @Override

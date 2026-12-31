@@ -124,10 +124,7 @@ class PatternParser extends PatternScanner
 	 */
 	private Integer checkChar (int ch, String text)
 	{
-		if (ch >= m_ccl.CHAR_COUNT)
-		{
-			throw new LexerException (m_lineNumber, m_input, "Character " + text + " is out of range");
-		}
+		m_ccl.checkChar (ch, text, m_lineNumber, m_input);
 		return ch;
 	}
 
@@ -259,6 +256,7 @@ class PatternParser extends PatternScanner
 		m_tokenStart = -1;
 		LexerPattern p = m_pattern;
 		p.setPrecedence (precedence);
+		p.setCharacters (m_ccl, nocase);
 		p.setGroups (new GroupLocator (m_ccl, lineNumber, text, nocase).locate (p.getPattern ()));
 		reset ();
 		return p;

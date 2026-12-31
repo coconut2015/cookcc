@@ -27,6 +27,7 @@ xtx calc-ecs.xtx 0 -lexertable ecs -parsertable compressed $calc
 xtx calc-compressed.xtx 0 -lexertable compressed -parsertable compressed -eob off $calc
 xtx calc-unicode.xtx 0 -unicode -doctype $calc
 xtx features.xtx 0 features.xcc
+xtx utf8.xtx 0 utf8.xcc
 xtx parser.xtx 0 parser.xcc
 xtx parser-quiet.xtx 0 -quiet parser.xcc
 xtx unfinished.xtx 0 unfinished.xcc
@@ -38,6 +39,7 @@ xtx error-xml.xtx 1 error-xml.xcc
 xtx error-unfinished.xtx 1 error-unfinished.xcc
 xtx error-states.xtx 1 error-states.xcc
 xtx error-nfa.xtx 1 error-nfa.xcc
+xtx error-utf8.xtx 1 error-utf8.xcc
 
 # with -o, the XTX goes to the file, also on an error
 echo "testing -o"

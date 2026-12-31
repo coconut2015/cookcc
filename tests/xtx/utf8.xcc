@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A lexer that matches characters in UTF-8 bytes: characters of 1 to 4
+	 bytes, nocase with partners of different lengths, trailing context of
+	 each kind, and named groups. -->
+<cookcc utf8="true">
+	<lexer table="compressed">
+		<rule id="cyrillic"><pattern>[а-я]+</pattern></rule>
+		<rule id="nocase"><pattern><![CDATA[(?i:task)/[a-z]+]]></pattern></rule>
+		<rule id="bytes"><pattern>é中/x+</pattern></rule>
+		<rule id="split"><pattern>[é中]+/[中😀]+x</pattern></rule>
+		<rule id="group"><pattern><![CDATA[(?<name>é.*)=(?<value>[^=])]]></pattern></rule>
+		<rule id="any"><pattern>.|\n</pattern></rule>
+	</lexer>
+</cookcc>

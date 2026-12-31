@@ -40,6 +40,11 @@ General options
      - Lexer for 16-bit characters.
      -
      -
+   * - ``-utf8``
+     - Lexer that matches characters in UTF-8 bytes. Only for ``-lang xtx``. See
+       :ref:`lexer-utf8`.
+     -
+     -
    * - ``-lexertable <format>``
      - Lexer table format: ``ecs`` (default), ``full`` or ``compressed``, in
        any letter case. Java code for a Unicode lexer cannot use ``full``.
@@ -151,6 +156,10 @@ format as well, the option takes precedence.
      - ``<cookcc unicode>``
      - ``@CookCCOption (unicode)``
      - ``-unicode``
+   * - UTF-8 lexer
+     - ``<cookcc utf8>``
+     -
+     - ``-utf8``
    * - Lexer table format
      - ``<lexer table>``
      - ``@CookCCOption (lexerTable)``

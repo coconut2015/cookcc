@@ -38,6 +38,23 @@ public class CCL
         return CharacterCCL.s_instance;
     }
 
+    /**
+     * Gets the character sets of a lexer that matches UTF-8 bytes.  Its
+     * symbols are the bytes, and its sets have whole characters, which
+     * {@link NFAFactory} turns into bytes.
+     *
+     * @return  the character sets.
+     */
+    public static CCL getUtf8CCL ()
+    {
+        return Utf8CCL.s_instance;
+    }
+
+    /** The number of characters with one byte in UTF-8. */
+    final static int UTF8_SINGLE = 0x80;
+    /** The number of characters with up to two bytes in UTF-8. */
+    final static int UTF8_DOUBLE = 0x800;
+
     /* 0 to max, then add <<EOF>> as a token */
     public final int MAX_SYMBOL;
     public final int EOF;
@@ -46,7 +63,7 @@ public class CCL
      * The number of characters.  A Unicode lexer reads <code>char</code>s, so
      * its symbols end at U+FFFF, but the sets have the characters up to
      * U+10FFFF.  {@link NFAFactory} turns the ones above U+FFFF into surrogate
-     * pairs.
+     * pairs.  A UTF-8 lexer has the same characters, and its symbols are bytes.
      */
     public final int CHAR_COUNT;
 
@@ -591,6 +608,122 @@ public class CCL
             }
         }
         return folded;
+    }
+
+    /**
+     * Checks if the lexer matches UTF-8 bytes.
+     *
+     * @return  true if the symbols are bytes and the sets have all characters.
+     */
+    boolean isUtf8 ()
+    {
+        return MAX_SYMBOL < CHAR_COUNT && MAX_SYMBOL <= Character.MAX_VALUE;
+    }
+
+    /**
+     * Gets the length of a character in the input.
+     *
+     * @param   ch
+     *          the character.
+     * @param   nocase
+     *          whether the pattern ignores case.
+     * @return  the number of bytes or <code>char</code>s, or -1 if the character and its case partners
+     *          have different lengths, which only happens in UTF-8.
+     */
+    int getLength (int ch, boolean nocase)
+    {
+        if (!isUtf8 ())
+        {
+            return Character.charCount (ch);
+        }
+        int length = getUtf8Length (ch);
+        if (nocase)
+        {
+            int[] partners = getFoldGroups ().get (getFoldKey (ch));
+            if (partners != null)
+            {
+                for (int partner : partners)
+                {
+                    if (getUtf8Length (partner) != length)
+                    {
+                        return -1;
+                    }
+                }
+            }
+        }
+        return length;
+    }
+
+    private static int getUtf8Length (int ch)
+    {
+        return ch < UTF8_SINGLE ? 1 : ch < UTF8_DOUBLE ? 2 : ch < Character.MIN_SUPPLEMENTARY_CODE_POINT ? 3 : 4;
+    }
+
+    /**
+     * Gets the length of the characters of a set in UTF-8.
+     *
+     * @param   ccl
+     *          the character set.
+     * @param   nocase
+     *          whether the pattern ignores case.
+     * @return  the number of bytes, or -1 if it is not the same for all of them.
+     */
+    int getUtf8Length (boolean[] ccl, boolean nocase)
+    {
+        int length = 0;
+        for (int i = 0; i < CHAR_COUNT; ++i)
+        {
+            if (ccl[i])
+            {
+                int len = getLength (i, nocase);
+                if (len < 0 || (length != 0 && len != length))
+                {
+                    return -1;
+                }
+                length = len;
+            }
+        }
+        // an empty set matches nothing, so its length does not matter
+        return length == 0 ? 1 : length;
+    }
+
+    /**
+     * Gets the partners of a character, itself included.
+     *
+     * @param   ch
+     *          a character that has case partners.
+     * @return  the characters with the same case folding key.
+     */
+    int[] getCasePartners (int ch)
+    {
+        return getFoldGroups ().get (getFoldKey (ch));
+    }
+
+    /**
+     * Checks that a pattern can have a character.
+     *
+     * @param   ch
+     *          the character.
+     * @param   text
+     *          the text the character came from, for the error message.
+     * @param   lineNumber
+     *          the line number of the pattern, for the error message.
+     * @param   pattern
+     *          the pattern, for the error message.
+     * @throws  LexerException
+     *          if the character is outside the character set.
+     */
+    void checkChar (int ch, String text, long lineNumber, String pattern)
+    {
+        if (ch >= CHAR_COUNT)
+        {
+            throw new LexerException (lineNumber, pattern, "Character " + text + " is out of range");
+        }
+        if (isUtf8 () && isSurrogate (ch))
+        {
+            throw new LexerException (lineNumber, pattern, "\\u" + Integer.toHexString (ch) +
+                                      " is half of a surrogate pair, which is not a character in UTF-8");
+        }
     }
 
     /**

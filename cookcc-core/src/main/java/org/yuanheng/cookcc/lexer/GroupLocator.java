@@ -58,6 +58,8 @@ class GroupLocator
     private final List<Pattern> m_items = new ArrayList<Pattern> ();
     /** whether each item ignores case */
     private final BitSet m_nocaseItems = new BitSet ();
+    /** the length of each item in bytes or chars */
+    private final List<Integer> m_lengths = new ArrayList<Integer> ();
 
     /**
      * @param   ccl
@@ -166,6 +168,7 @@ class GroupLocator
         {
             m_nocaseItems.set (m_items.size (), nocase);
             m_items.add (pattern);
+            m_lengths.add (pattern.getLength (m_ccl, nocase));
         }
     }
 
@@ -187,7 +190,7 @@ class GroupLocator
         {
             if (i < size)
             {
-                length = add (length, m_items.get (i).getLength ());
+                length = add (length, m_lengths.get (i));
                 count = add (count, m_items.get (i).getCharCount ());
             }
             if (length != VARIABLE || count != VARIABLE)
@@ -201,7 +204,7 @@ class GroupLocator
         {
             if (i > 0)
             {
-                length = add (length, m_items.get (i - 1).getLength ());
+                length = add (length, m_lengths.get (i - 1));
                 count = add (count, m_items.get (i - 1).getCharCount ());
             }
             // a distance in chars is simpler, even if it is from the end
@@ -256,7 +259,7 @@ class GroupLocator
             BitSet between = new BitSet ();
             for (int j = i - 1; j >= 0; --j)
             {
-                length = add (m_items.get (j).getLength (), length);
+                length = add (m_lengths.get (j), length);
                 count = add (m_items.get (j).getCharCount (), count);
                 between.or (chars[j]);
                 if (positions[j] == null)

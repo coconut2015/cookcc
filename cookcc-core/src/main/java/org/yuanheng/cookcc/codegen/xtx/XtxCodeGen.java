@@ -122,6 +122,12 @@ public class XtxCodeGen extends TemplatedCodeGen implements CodeGen
     }
 
     @Override
+    protected boolean isUtf8Supported ()
+    {
+        return true;
+    }
+
+    @Override
     public void generateOutput (Document doc) throws Exception
     {
         List<XtxMessage> messages = Main.getMessages ();

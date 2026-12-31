@@ -15,11 +15,7 @@
  */
 package org.yuanheng.cookcc.lexer;
 
-import java.util.BitSet;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author  Heng Yuan
@@ -44,6 +40,9 @@ class NFAFactory
     // ignored.  The sets of the patterns are not changed, so they can be the keys.
     private final IdentityHashMap<boolean[], CCLParts> m_parts = new IdentityHashMap<boolean[], CCLParts> ();
     private final IdentityHashMap<boolean[], CCLParts> m_nocaseParts = new IdentityHashMap<boolean[], CCLParts> ();
+    // the bytes of single characters in a UTF-8 lexer, without and with nocase
+    private final HashMap<Integer, Utf8Node> m_utf8Chars = new HashMap<Integer, Utf8Node> ();
+    private final HashMap<Integer, Utf8Node> m_utf8NocaseChars = new HashMap<Integer, Utf8Node> ();
     // the sets of single characters that have case partners, so that their
     // parts are worked out once
     private final HashMap<Integer, boolean[]> m_charSets = new HashMap<Integer, boolean[]> ();
@@ -103,6 +102,10 @@ class NFAFactory
     public NFA constructChar (NFA start, int ch)
     {
         boolean hasPartners = start.nocase && m_ccl.hasCasePartners (ch);
+        if (m_ccl.isUtf8 ())
+        {
+            return constructUtf8 (start, getUtf8Char (ch, hasPartners));
+        }
         if (!hasPartners && ch < m_ccl.MAX_SYMBOL)
         {
             setNFA (start, ch, null);
@@ -121,7 +124,8 @@ class NFAFactory
 
     /**
      * Adds the states that match any character in a set.  The characters above
-     * U+FFFF become surrogate pairs.
+     * U+FFFF become surrogate pairs.  In a UTF-8 lexer, all characters become
+     * their bytes.
      *
      * @param   start
      *          the state to start from.
@@ -132,6 +136,10 @@ class NFAFactory
     public NFA constructSet (NFA start, boolean[] chars)
     {
         CCLParts parts = getParts (chars, start.nocase);
+        if (parts.utf8 != null)
+        {
+            return constructUtf8 (start, parts.utf8);
+        }
         if (parts.pairs.isEmpty ())
         {
             setSet (start, parts.single);
@@ -170,6 +178,132 @@ class NFAFactory
     }
 
     /**
+     * Gets the bytes of a character in a UTF-8 lexer.
+     *
+     * @param   ch
+     *          the character.
+     * @param   nocase
+     *          true to add its case partners.
+     * @return  the bytes.
+     */
+    private Utf8Node getUtf8Char (int ch, boolean nocase)
+    {
+        HashMap<Integer, Utf8Node> map = nocase ? m_utf8NocaseChars : m_utf8Chars;
+        Utf8Node node = map.get (ch);
+        if (node == null)
+        {
+            BitSet chars = new BitSet ();
+            chars.set (ch);
+            if (nocase)
+            {
+                for (int partner : m_ccl.getCasePartners (ch))
+                {
+                    chars.set (partner);
+                }
+            }
+            node = Utf8Node.build (chars);
+            addGroups (node);
+            map.put (ch, node);
+        }
+        return node;
+    }
+
+    /**
+     * Adds the bytes of characters to the equivalence classes.
+     *
+     * @param   first
+     *          the node before the first byte.
+     */
+    private void addGroups (Utf8Node first)
+    {
+        IdentityHashMap<Utf8Node, Utf8Node> visited = new IdentityHashMap<Utf8Node, Utf8Node> ();
+        ArrayDeque<Utf8Node> todo = new ArrayDeque<Utf8Node> ();
+        todo.add (first);
+        while (!todo.isEmpty ())
+        {
+            Utf8Node node = todo.remove ();
+            if (visited.put (node, node) != null)
+            {
+                continue;
+            }
+            for (int i = 0; i < node.bytes.size (); ++i)
+            {
+                m_ecs.add (node.bytes.get (i));
+                if (node.next.get (i) != null)
+                {
+                    todo.add (node.next.get (i));
+                }
+            }
+        }
+    }
+
+    /**
+     * Adds the states that match the UTF-8 bytes of characters.
+     *
+     * @param   start
+     *          the state to start from.
+     * @param   node
+     *          the bytes.
+     * @return  the end state.
+     */
+    private NFA constructUtf8 (NFA start, Utf8Node node)
+    {
+        NFA end = createNFA (start);
+        if (node.bytes.isEmpty ())
+        {
+            // no characters: nothing can be matched
+            setSet (start, new boolean[m_ccl.MAX_SYMBOL + 1]);
+            start.next = end;
+        }
+        else
+        {
+            addUtf8 (start, node, end, new IdentityHashMap<Utf8Node, NFA> ());
+        }
+        return end;
+    }
+
+    /**
+     * Adds the states for the bytes that lead out of a node.
+     *
+     * @param   start
+     *          the state for the node.
+     * @param   node
+     *          the node.
+     * @param   end
+     *          the state at the end of the character.
+     * @param   states
+     *          the states of the nodes that are done, so that each is only made once.
+     */
+    private void addUtf8 (NFA start, Utf8Node node, NFA end, IdentityHashMap<Utf8Node, NFA> states)
+    {
+        boolean partial = start.partial;
+        for (int i = 0; i < node.bytes.size (); ++i)
+        {
+            NFA from = start;
+            if (i < node.bytes.size () - 1)
+            {
+                start.next = createNFA (start);
+                start.next2 = createNFA (start);
+                start.next.partial = partial;
+                start.next2.partial = partial;
+                from = start.next;
+                start = start.next2;
+            }
+            setSet (from, node.bytes.get (i));
+            Utf8Node next = node.next.get (i);
+            NFA to = next == null ? end : states.get (next);
+            if (to == null)
+            {
+                to = createNFA (from);
+                to.partial = true;
+                states.put (next, to);
+                addUtf8 (to, next, end, states);
+            }
+            from.next = to;
+        }
+    }
+
+    /**
      * Gets the parts of a character set, working them out and adding them to
      * the equivalence classes the first time.
      *
@@ -188,6 +322,21 @@ class NFAFactory
             return parts;
         }
         boolean[] set = nocase ? m_ccl.foldCase (chars) : chars;
+        if (m_ccl.isUtf8 ())
+        {
+            BitSet bits = new BitSet ();
+            for (int i = 0; i < m_ccl.CHAR_COUNT; ++i)
+            {
+                if (set[i])
+                {
+                    bits.set (i);
+                }
+            }
+            parts = new CCLParts (Utf8Node.build (bits));
+            addGroups (parts.utf8);
+            map.put (chars, parts);
+            return parts;
+        }
 
         // the characters that are one byte or char
         boolean[] single = new boolean[m_ccl.MAX_SYMBOL + 1];

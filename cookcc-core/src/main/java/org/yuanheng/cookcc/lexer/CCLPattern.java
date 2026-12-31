@@ -23,6 +23,8 @@ public class CCLPattern implements Pattern
     private final boolean[] m_charSet;
     private final int m_length;
     private final int m_charCount;
+    /** the number of UTF-8 bytes without and with nocase, or 0 if not known yet */
+    private final int[] m_utf8Lengths = new int[2];
 
     public CCLPattern (boolean[] ccl)
     {
@@ -45,9 +47,18 @@ public class CCLPattern implements Pattern
         m_charCount = surrogate ? -1 : 1;
     }
 
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
-        return m_length;
+        if (!ccl.isUtf8 ())
+        {
+            return m_length;
+        }
+        int index = nocase ? 1 : 0;
+        if (m_utf8Lengths[index] == 0)
+        {
+            m_utf8Lengths[index] = ccl.getUtf8Length (m_charSet, nocase);
+        }
+        return m_utf8Lengths[index];
     }
 
     public int getCharCount ()

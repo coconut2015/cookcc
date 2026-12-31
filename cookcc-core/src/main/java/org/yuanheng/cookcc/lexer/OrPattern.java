@@ -62,7 +62,6 @@ class OrPattern implements Pattern
     private final ChainPattern m_left;
     private final ChainPattern m_right;
 
-    private final int m_length;
     private final int m_charCount;
 
     private OrPattern (ChainPattern left, ChainPattern right)
@@ -70,13 +69,13 @@ class OrPattern implements Pattern
         m_left = left;
         m_right = right;
 
-        m_length = m_left.getLength () == m_right.getLength () ? m_left.getLength () : -1;
         m_charCount = m_left.getCharCount () == m_right.getCharCount () ? m_left.getCharCount () : -1;
     }
 
-    public int getLength ()
+    public int getLength (CCL ccl, boolean nocase)
     {
-        return m_length;
+        int length = m_left.getLength (ccl, nocase);
+        return length == m_right.getLength (ccl, nocase) ? length : -1;
     }
 
     public int getCharCount ()

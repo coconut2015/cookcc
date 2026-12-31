@@ -56,9 +56,40 @@
 							<finalName>cookcc-${project.version}</finalName>
 							<shadedArtifactAttached>true</shadedArtifactAttached>
 							<createSourcesJar>true</createSourcesJar>
+							<!-- CookXml has its license in /LICENSE, where it looks like the one of
+								 CookCC.  Our notice has the text of the other ones. -->
+							<filters>
+								<filter>
+									<artifact>org.yuanheng.cookxml:cookxml</artifact>
+									<excludes>
+										<exclude>LICENSE</exclude>
+									</excludes>
+								</filter>
+								<filter>
+									<artifact>*:*</artifact>
+									<excludes>
+										<exclude>META-INF/NOTICE</exclude>
+									</excludes>
+								</filter>
+							</filters>
 							<transformers>
 								<transformer
 									implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer">
+								</transformer>
+								<transformer
+									implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+									<resource>META-INF/LICENSE</resource>
+									<file>${project.basedir}/../LICENSE</file>
+								</transformer>
+								<transformer
+									implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+									<resource>META-INF/NOTICE</resource>
+									<file>${project.basedir}/src/main/license/NOTICE</file>
+								</transformer>
+								<transformer
+									implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+									<resource>license/LICENSE.cookxml.txt</resource>
+									<file>${project.basedir}/src/main/license/LICENSE.cookxml.txt</file>
 								</transformer>
 								<transformer
 									implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer">

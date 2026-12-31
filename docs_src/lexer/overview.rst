@@ -347,9 +347,9 @@ Unicode and UTF-8 lexers support:
   of lexer does with it.
 - ``nocase`` and ``(?i:r)`` for the letters of all scripts, not only ASCII.
 
-``nocase`` compares one character with one character. A letter matches every
-character with the same upper and lower case forms. It never matches one character with
-two or more, even where Unicode has such a rule:
+``nocase`` compares one character with one character. Two characters match
+if they become the same character when each is changed to upper case and then to lower
+case. One character never matches two or more, even where Unicode has such a rule:
 
 .. list-table::
    :header-rows: 1

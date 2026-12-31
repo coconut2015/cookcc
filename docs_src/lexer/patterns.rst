@@ -204,7 +204,8 @@ These escapes are character classes. They also work inside ``[]``, as in
        match ``\n`` too. (Since 1.0.)
 
 They hold ASCII characters only, in Unicode lexers too, as in Java's regular
-expressions.
+expressions. With ``nocase``, ``\w`` in a Unicode lexer also has the characters that
+match an ASCII letter, such as the Kelvin sign U+212A for ``k``.
 
 For example, ``\d+`` matches a number, ``\s+`` any white space between tokens, new
 lines included, and ``"<"[^\s>]+">"`` a tag without white space. For white space
@@ -403,7 +404,9 @@ CookCC's own and do not work in flex.
      - CookCC; the same as ``\w``
 
 The classes hold ASCII characters only, in Unicode lexers too: ``[:alpha:]``
-does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``.
+does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``. With
+``nocase``, a class in a Unicode lexer also has the characters that match one of its
+letters, such as the Kelvin sign U+212A for ``k``.
 
 .. versionchanged:: 1.0
    ``[:print:]`` includes the space, as in POSIX; before, it was the same as

@@ -284,10 +284,9 @@ yourself, use only one of the forms.
      - The token to send to the parser when the pattern matches.
    * - ``nocase``
      - ``false``
-     - Match the pattern case-insensitively. Case folding follows Unicode: a letter matches every
-       character with the same upper and lower case forms, as in Java's
-       ``Pattern.UNICODE_CASE``. For example, ``k`` also matches the Kelvin
-       sign U+212A, and ``[é]`` also matches ``É``.
+     - Match the pattern case-insensitively. This follows Unicode: in a Unicode lexer,
+       ``[é]`` also matches ``É``, and ``k`` also matches the Kelvin sign U+212A.
+       ``ß`` does not match ``ss``; see :ref:`lexer-unicode-support`.
 
 .. note::
 

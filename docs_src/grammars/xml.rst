@@ -266,10 +266,9 @@ together with the new lines and the indentation around it.
      - Match only at the beginning of a line, like a leading ``^``.
    * - ``nocase``
      - ``false``
-     - Match case-insensitively. Case folding follows Unicode: a letter matches every
-       character with the same upper and lower case forms, as in Java's
-       ``Pattern.UNICODE_CASE``. For example, ``k`` also matches the Kelvin
-       sign U+212A, and ``[é]`` also matches ``É``.
+     - Match case-insensitively. This follows Unicode: in a Unicode lexer,
+       ``[é]`` also matches ``É``, and ``k`` also matches the Kelvin sign U+212A.
+       ``ß`` does not match ``ss``; see :ref:`lexer-unicode-support`.
 
 ``<action>``
 ~~~~~~~~~~~~

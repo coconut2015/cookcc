@@ -34,6 +34,19 @@
 				<pattern nocase="true">stra(ß|ss)e</pattern>
 				<action>out.add ("STREET:" + yyText ());</action>
 			</rule>
+			<!-- no other rule can take the text after the first character -->
+			<rule>
+				<pattern nocase="true">=ss</pattern>
+				<action>out.add ("ONLYSS:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">\+[[:alpha:]]</pattern>
+				<action>out.add ("CLASS:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern>-[[:alpha:]]</pattern>
+				<action>out.add ("CASECLASS:" + yyText ());</action>
+			</rule>
 			<rule>
 				<pattern>.|\n</pattern>
 				<action>out.add ("CHAR:" + yyText ());</action>

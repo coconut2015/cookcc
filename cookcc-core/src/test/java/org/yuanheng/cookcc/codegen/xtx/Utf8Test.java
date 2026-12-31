@@ -161,9 +161,10 @@ public class Utf8Test
         Assertions.assertEquals (Arrays.asList ("p0:k", "p0:K", "p0:\u212a", "p1:\u023a", "p1:\u2c65", "p2:sa", "p2:\u017fa", "p2:Sa", "default:s"),
                                  scan (lexer, "kK\u212a\u023a\u2c65sa\u017faSas"));
         // one character never matches two
-        lexer = lexer ("-utf8", TABLES[0], "(?i:\u00df)", "(?i:ss)", "(?i:\ufb01)");
-        Assertions.assertEquals (Arrays.asList ("p0:\u00df", "p0:\u1e9e", "p1:SS", "p1:\u017fs", "p2:\ufb01", "default:f", "default:i"),
-                                 scan (lexer, "\u00df\u1e9eSS\u017fs\ufb01fi"));
+        lexer = lexer ("-utf8", TABLES[0], "(?i:\u00df)", "(?i:=ss)", "(?i:\ufb01)", "(?i:\u03c3)");
+        Assertions.assertEquals (Arrays.asList ("p0:\u00df", "p0:\u1e9e", "p1:=SS", "p1:=\u017fs", "default:=", "p0:\u00df", "p2:\ufb01", "default:f", "default:i",
+                                                "p3:\u03c3", "p3:\u03a3", "p3:\u03c2"),
+                                 scan (lexer, "\u00df\u1e9e=SS=\u017fs=\u00df\ufb01fi\u03c3\u03a3\u03c2"));
     }
 
     @Test

@@ -343,13 +343,13 @@ What Unicode support covers
 Unicode and UTF-8 lexers support:
 
 - Every character from U+0000 to U+10FFFF, in text, classes, ranges and negated
-  classes.
+  classes. Half of a surrogate pair is not a character; see above for what each kind
+  of lexer does with it.
 - ``nocase`` and ``(?i:r)`` for the letters of all scripts, not only ASCII.
 
 ``nocase`` compares one character with one character. A letter matches every
-character with the same upper and lower case forms, as in Java's
-``Pattern.UNICODE_CASE``. It never matches one character with two or more, even where
-Unicode has such a rule:
+character with the same upper and lower case forms. It never matches one character with
+two or more, even where Unicode has such a rule:
 
 .. list-table::
    :header-rows: 1
@@ -372,7 +372,7 @@ Unicode has such a rule:
      -
    * - ``i``
      - ``i``, ``I``, ``İ`` (U+0130), ``ı`` (U+0131)
-     - ``i`` followed by U+0307
+     - ``i`` and U+0307 (a dot above) as one letter; it matches only the ``i``
 
 Few patterns need more. Write both forms in those that do: ``stra(ß|ss)e`` with
 ``nocase`` matches ``Straße``, ``STRAẞE`` and ``STRASSE``.
@@ -382,17 +382,19 @@ These are not supported:
 - **Equivalent forms.** ``é`` can be one character (U+00E9) or an ``e`` followed by
   U+0301. They look the same, but a pattern matches only the form that it is
   written in, and ``.`` matches one character, not a letter with its accents.
-  Convert the input with ``java.text.Normalizer`` first, or write both forms.
+  Write both forms, or convert the input with ``java.text.Normalizer`` first and
+  write the patterns in the form that it gives.
 - **Rules of one language.** ``nocase`` is the same everywhere. ``i`` and ``I`` match
   each other in Turkish text too.
 - **Unicode properties**, such as ``\p{L}``. The named classes, such as
-  ``[:alpha:]``, have only ASCII characters. Write the ranges, or match a larger class
-  and check the text in the action, for example with ``Character.isLetter``.
+  ``[:alpha:]``, have only ASCII characters, and with ``nocase`` also the characters
+  that match one of them, such as the Kelvin sign U+212A for ``k``. Write the
+  ranges, or match a larger class and check the text in the action, for example with ``Character.isLetter``.
 
 The case forms come from the Java version that runs CookCC, not from the one that
 runs the lexer. Java 8 has those of Unicode 6.2, so ``nocase`` does not know letters
-that got a second case later, such as the Georgian capital letters from
-Unicode 11. Generate the lexer with a newer Java if you need them. A newer Java
+that got a second case later, such as Georgian: ``ა`` (U+10D0) got the
+capital ``Ა`` (U+1C90) in Unicode 11. Generate the lexer with a newer Java if you need them. A newer Java
 does not change the rest of this section: ``ß`` does not match ``ss`` with any version.
 
 Not supported

@@ -86,6 +86,12 @@ public class NocaseTest
             // sharp s, small and capital, and ss, also with the long s
             Assertions.assertEquals (GeneratedCode.list ("SHARP:\u00df", "SHARP:\u1e9e", "SS:ss", "SS:SS", "SS:sS", "SS:\u017fs", "CHAR:s"),
                                      lexer.newInstance ().lex ("\u00df\u1e9essSSsS\u017fss"), table);
+            // ss does not match a sharp s, also if no other rule does
+            Assertions.assertEquals (GeneratedCode.list ("ONLYSS:=sS", "CHAR:=", "SHARP:\u00df", "CHAR:=", "SHARP:\u1e9e"),
+                                     lexer.newInstance ().lex ("=sS=\u00df=\u1e9e"), table);
+            // a named class has ASCII letters, and with nocase what matches them
+            Assertions.assertEquals (GeneratedCode.list ("CLASS:+k", "CLASS:+\u212a", "CHAR:+", "ACUTE:\u00e9", "CASECLASS:-k", "CHAR:-", "CHAR:\u212a"),
+                                     lexer.newInstance ().lex ("+k+\u212a+\u00e9-k-\u212a"), table);
             // the ligature fi is not the two letters
             Assertions.assertEquals (GeneratedCode.list ("LIGATURE:\ufb01", "CHAR:f", "I:i", "CHAR:F", "I:I"),
                                      lexer.newInstance ().lex ("\ufb01fiFI"), table);

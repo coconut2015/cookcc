@@ -403,7 +403,9 @@ CookCC's own and do not work in flex.
      - CookCC; the same as ``\w``
 
 The classes hold ASCII characters only, in Unicode lexers too: ``[:alpha:]``
-does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``.
+does not match ``é``. Add such characters yourself, as in ``[[:alpha:]é]``. With
+``nocase``, a class also has the characters that match one of its letters, such as the
+Kelvin sign U+212A for ``k``.
 
 .. versionchanged:: 1.0
    ``[:print:]`` includes the space, as in POSIX; before, it was the same as

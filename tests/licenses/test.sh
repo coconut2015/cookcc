@@ -24,7 +24,9 @@ function check_cookcc ()
 	check "$1" META-INF/LICENSE ../../LICENSE
 	check "$1" META-INF/NOTICE $licenses/NOTICE
 	check "$1" META-INF/LICENSE.cookxml.txt $licenses/LICENSE.cookxml.txt
-	"${JAVA_HOME}/bin/jar" tf "$(native_path "$1")" > files || error cannot read "$1"
+	"${JAVA_HOME}/bin/jar" tf "$(native_path "$1")" > jar.list || error cannot read "$1"
+	# a JDK for Windows ends the lines with \r\n
+	tr -d '\r' < jar.list > files
 	if grep -qix "license" files && grep -qi "^license/" files; then
 		testerror "LICENSE and license/ in $1"
 	fi
@@ -52,5 +54,5 @@ if [ -f "$runtime" ]; then
 	check "$runtime" META-INF/LICENSE ../../LICENSE
 fi
 
-rm -rf jar files
+rm -rf jar jar.list files
 exit 0

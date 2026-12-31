@@ -2,26 +2,55 @@
 
 source ../bin/settings.sh
 
+licenses=../../cookcc-build/src/main/license
+
+# Prints a file of the jar.
+function show ()
+{
+	(rm -rf jar && mkdir jar && cd jar && "${JAVA_HOME}/bin/jar" xf "$(native_path "$1")" "$2" && cat "$2")
+}
+
+# Checks that a file of the jar is the same as a file of the sources.
+function check ()
+{
+	show "$1" "$2" | diff --strip-trailing-cr "$3" - > /dev/null || testerror "$2 in $1"
+}
+
+# Checks the files that are the same in the CookCC jar and its sources jar.
+# On Windows, the file LICENSE and the folder license have the same name, so a
+# jar with both cannot be extracted.
+function check_cookcc ()
+{
+	check "$1" META-INF/LICENSE ../../LICENSE
+	check "$1" META-INF/NOTICE $licenses/NOTICE
+	check "$1" META-INF/LICENSE.cookxml.txt $licenses/LICENSE.cookxml.txt
+	"${JAVA_HOME}/bin/jar" tf "$(native_path "$1")" > files || error cannot read "$1"
+	if grep -qix "license" files && grep -qi "^license/" files; then
+		testerror "LICENSE and license/ in $1"
+	fi
+	show "$1" "$2LICENSE.dom-software.txt" | grep -aq "SOFTWARE NOTICE AND LICENSE" || testerror "DOM license in $1"
+	show "$1" "$2LICENSE.dom-documentation.txt" | grep -aq "DOCUMENT LICENSE" || testerror "DOM documentation license in $1"
+	show "$1" "$2LICENSE.sax.txt" | grep -q "SAX2 is Free" || testerror "SAX license in $1"
+}
+
 echo testing the license files
 
-# A file LICENSE next to the folder license cannot be extracted on Windows, and
-# it would look like the license of CookCC.
-"${JAVA_HOME}/bin/jar" tf "$(native_path "$COOKCC")" > files || error cannot read the jar
-grep -q "^LICENSE" files && testerror LICENSE
-
-rm -rf jar
-mkdir jar
-(cd jar && "${JAVA_HOME}/bin/jar" xf "$(native_path "$COOKCC")" META-INF/LICENSE META-INF/NOTICE license) || error cannot read the jar
-
-diff --strip-trailing-cr ../../LICENSE jar/META-INF/LICENSE > /dev/null || testerror META-INF/LICENSE
+check_cookcc "$COOKCC" license/
+grep -qx "LICENSE" files && testerror "LICENSE in $COOKCC"
 
 for name in "CookCC" "Apache FreeMarker" "Apache Xerces Java" "Apache XML Commons XML APIs" "CookXml"; do
-	grep -q "^ *$name" jar/META-INF/NOTICE || testerror "$name in META-INF/NOTICE"
+	grep -q "^ *$name" $licenses/NOTICE || testerror "$name in NOTICE"
 done
-grep -q "Permission is hereby granted, free of charge" jar/license/LICENSE.cookxml.txt || testerror license/LICENSE.cookxml.txt
-for name in LICENSE.dom-software.txt LICENSE.sax.txt; do
-	test -s jar/license/$name || testerror license/$name
-done
+
+# the jars next to it, which are released too
+sources="${COOKCC%.jar}-sources.jar"
+if [ -f "$sources" ]; then
+	check_cookcc "$sources" ""
+fi
+runtime=$(dirname "$COOKCC")/cookcc-rt-$(basename "$COOKCC" | sed 's/^cookcc-//')
+if [ -f "$runtime" ]; then
+	check "$runtime" META-INF/LICENSE ../../LICENSE
+fi
 
 rm -rf jar files
 exit 0

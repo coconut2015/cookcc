@@ -49,7 +49,7 @@
                   <file>${project.basedir}/src/main/license/NOTICE</file>
                 </transformer>
                 <transformer>
-                  <resource>license/LICENSE.cookxml.txt</resource>
+                  <resource>META-INF/LICENSE.cookxml.txt</resource>
                   <file>${project.basedir}/src/main/license/LICENSE.cookxml.txt</file>
                 </transformer>
                 <transformer />

@@ -24,8 +24,34 @@
               <finalName>cookcc-${project.version}</finalName>
               <shadedArtifactAttached>true</shadedArtifactAttached>
               <createSourcesJar>true</createSourcesJar>
+              <filters>
+                <filter>
+                  <artifact>org.yuanheng.cookxml:cookxml</artifact>
+                  <excludes>
+                    <exclude>LICENSE</exclude>
+                  </excludes>
+                </filter>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/NOTICE</exclude>
+                  </excludes>
+                </filter>
+              </filters>
               <transformers>
                 <transformer />
+                <transformer>
+                  <resource>META-INF/LICENSE</resource>
+                  <file>${project.basedir}/../LICENSE</file>
+                </transformer>
+                <transformer>
+                  <resource>META-INF/NOTICE</resource>
+                  <file>${project.basedir}/src/main/license/NOTICE</file>
+                </transformer>
+                <transformer>
+                  <resource>META-INF/LICENSE.cookxml.txt</resource>
+                  <file>${project.basedir}/src/main/license/LICENSE.cookxml.txt</file>
+                </transformer>
                 <transformer />
                 <transformer>
                   <manifestEntries>

@@ -101,7 +101,8 @@ For example, an error message with the position of the operator:
 - A symbol that matched nothing is an empty spot right after the symbol before
   it. A rule starts at its first symbol that is not empty.
 - The :ref:`error token <parser-error-token>` covers the text that the parser
-  gave up on: the symbols it removed and the tokens it skipped.
+  gave up on: the symbols it removed and the tokens it skipped. If they have no
+  text, it is an empty spot at the start of the unexpected token.
 - If a symbol starts in one input and ends in another, its end is a position in
   the second one.
 - Use these methods instead of ``yyLine ()`` and the others of the lexer, which

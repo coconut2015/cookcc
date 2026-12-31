@@ -160,6 +160,10 @@ public class Utf8Test
         // partners with 1 and 3 bytes, 2 and 3, and 1 and 2
         Assertions.assertEquals (Arrays.asList ("p0:k", "p0:K", "p0:\u212a", "p1:\u023a", "p1:\u2c65", "p2:sa", "p2:\u017fa", "p2:Sa", "default:s"),
                                  scan (lexer, "kK\u212a\u023a\u2c65sa\u017faSas"));
+        // one character never matches two
+        lexer = lexer ("-utf8", TABLES[0], "(?i:\u00df)", "(?i:ss)", "(?i:\ufb01)");
+        Assertions.assertEquals (Arrays.asList ("p0:\u00df", "p0:\u1e9e", "p1:SS", "p1:\u017fs", "p2:\ufb01", "default:f", "default:i"),
+                                 scan (lexer, "\u00df\u1e9eSS\u017fs\ufb01fi"));
     }
 
     @Test

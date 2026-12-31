@@ -27,7 +27,8 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Tests nocase patterns with characters whose lower case does not map back
  * to them, and with non-ASCII letters in character classes
- * (grammars/nocase.xcc), and character sets that are negated
+ * (grammars/nocase.xcc), characters whose other case has more than one
+ * character (grammars/nocase-single.xcc), and character sets that are negated
  * (grammars/nocase-negated.xcc).
  *
  * @author  Heng Yuan
@@ -66,6 +67,35 @@ public class NocaseTest
                                      lexer.newInstance ().lex ("\u00e9\u00c9e"), table);
             Assertions.assertEquals (GeneratedCode.list ("AB:ab", "AB:aB", "AB:AB", "CHAR:x"),
                                      lexer.newInstance ().lex ("abaBABx"), table);
+        }
+    }
+
+    /**
+     * One character never matches two, even if its other case has two in
+     * Unicode.  The user guide lists these characters.
+     */
+    @Test
+    public void testSingleCharacters () throws Exception
+    {
+        for (String table : new String[]{ "ecs", "compressed" })
+        {
+            File dir = new File (m_folder, "single" + table);
+            Assertions.assertTrue (dir.mkdir ());
+            GeneratedCode lexer = GeneratedCode.generate (GeneratedCode.parseXml (GeneratedCode.grammar ("nocase-single.xcc")),
+                                                          dir, "SingleLexer", "-lexertable", table, "-unicode");
+            // sharp s, small and capital, and ss, also with the long s
+            Assertions.assertEquals (GeneratedCode.list ("SHARP:\u00df", "SHARP:\u1e9e", "SS:ss", "SS:SS", "SS:sS", "SS:\u017fs", "CHAR:s"),
+                                     lexer.newInstance ().lex ("\u00df\u1e9essSSsS\u017fss"), table);
+            // the ligature fi is not the two letters
+            Assertions.assertEquals (GeneratedCode.list ("LIGATURE:\ufb01", "CHAR:f", "I:i", "CHAR:F", "I:I"),
+                                     lexer.newInstance ().lex ("\ufb01fiFI"), table);
+            Assertions.assertEquals (GeneratedCode.list ("SIGMA:\u03c3", "SIGMA:\u03a3", "SIGMA:\u03c2"),
+                                     lexer.newInstance ().lex ("\u03c3\u03a3\u03c2"), table);
+            // a letter and its accent are two characters
+            Assertions.assertEquals (GeneratedCode.list ("ACUTE:\u00e9", "ACUTE:\u00c9", "CHAR:e", "CHAR:\u0301", "I:\u0130", "I:\u0131", "I:i", "CHAR:\u0307"),
+                                     lexer.newInstance ().lex ("\u00e9\u00c9e\u0301\u0130\u0131i\u0307"), table);
+            Assertions.assertEquals (GeneratedCode.list ("STREET:Stra\u00dfe", "STREET:STRA\u1e9eE", "STREET:STRASSE"),
+                                     lexer.newInstance ().lex ("Stra\u00dfeSTRA\u1e9eESTRASSE"), table);
         }
     }
 

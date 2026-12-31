@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	A lexer-only grammar for the nocase tests: characters whose upper or lower
+	case has more than one character in Unicode.
+-->
+<cookcc>
+	<lexer>
+		<state name="INITIAL">
+			<rule>
+				<pattern nocase="true">ß</pattern>
+				<action>out.add ("SHARP:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">ss</pattern>
+				<action>out.add ("SS:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">ﬁ</pattern>
+				<action>out.add ("LIGATURE:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">σ</pattern>
+				<action>out.add ("SIGMA:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">é</pattern>
+				<action>out.add ("ACUTE:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">i</pattern>
+				<action>out.add ("I:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern nocase="true">stra(ß|ss)e</pattern>
+				<action>out.add ("STREET:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern>.|\n</pattern>
+				<action>out.add ("CHAR:" + yyText ());</action>
+			</rule>
+			<rule>
+				<pattern><![CDATA[<<EOF>>]]></pattern>
+				<action>return 0;</action>
+			</rule>
+		</state>
+	</lexer>
+	<code>
+		public final java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;String&gt; ();
+	</code>
+</cookcc>

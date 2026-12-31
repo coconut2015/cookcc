@@ -210,6 +210,39 @@ public class XtxTest
     }
 
     /**
+     * The number of classes is the length of a row of the table, which has a
+     * column for each byte or <code>char</code> and one for the end of the
+     * input.  In ecs tables, symbols share columns.
+     */
+    @Test
+    public void testClassCount () throws Exception
+    {
+        File file = writeFile ("a.xcc", lexerGrammar ("a"));
+        checkClassCount (257, file, "-lexertable", "full");
+        checkClassCount (65537, file, "-lexertable", "full", "-unicode");
+        // a, the end of the input, and everything else
+        checkClassCount (3, file, "-lexertable", "ecs");
+        // and the two halves of surrogate pairs
+        checkClassCount (5, file, "-lexertable", "ecs", "-unicode");
+    }
+
+    private void checkClassCount (int count, File file, String... options) throws Exception
+    {
+        String name = Arrays.toString (options);
+        Element lexer = XtxReader.child (XtxReader.parse (xtx (file, options)), "lexer");
+        Assertions.assertEquals (String.valueOf (count), XtxReader.child (lexer, "stats").getAttribute ("classes"), name);
+        for (Element array : XtxReader.children (lexer, "array"))
+        {
+            if ("next".equals (array.getAttribute ("name")))
+            {
+                Assertions.assertEquals (String.valueOf (count), array.getAttribute ("columns"), name);
+                return;
+            }
+        }
+        Assertions.fail (name);
+    }
+
+    /**
      * A pattern error gives the pattern's id and where in the pattern the
      * error was found, counted in chars from 0.
      */

@@ -14,7 +14,7 @@
 	<token name="NE" value="266"/>
 	<token name="UMINUS" value="267"/>
 	<lexer table="full" unicode="false" eob="false" backup="false" bol="false" bolstates="false" linemode="false" yywrap="false" position="false">
-		<stats states="31" classes="258" cases="16" maxsymbol="256" eof="256"/>
+		<stats states="31" classes="257" cases="16" maxsymbol="256" eof="256"/>
 		<state name="INITIAL" begin="0"/>
 		<case value="1" newline="false"/>
 		<case value="2" newline="false"/>

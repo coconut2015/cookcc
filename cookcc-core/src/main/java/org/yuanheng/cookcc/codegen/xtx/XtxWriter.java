@@ -227,7 +227,7 @@ public class XtxWriter
         Object dfa = lexer.getDfa ();
         int states = "ecs".equals (table) ? ((ECSTable)dfa).getSize () :
                      ("full".equals (table) ? ((FullTable)dfa).getSize () : ((CompressedTable)dfa).getSize ());
-        int classes = "full".equals (table) ? lexer.getMaxSymbol () + 2 : lexer.getEcsGroupCount ();
+        int classes = "full".equals (table) ? lexer.getMaxSymbol () + 1 : lexer.getEcsGroupCount ();
         StringBuilder b = new StringBuilder ();
         b.append ("\t\t<stats states=\"").append (states).append ("\" classes=\"").append (classes);
         b.append ("\" cases=\"").append (lexer.getCaseCount ()).append ("\" maxsymbol=\"").append (lexer.getMaxSymbol ());

@@ -88,6 +88,9 @@ public class JavaCheckerTest
         checkError ("Error on line 4: $3 is used in the action of a rule of s that has only $1 to $2.", parser ("A B", "$$ = $3;"));
         checkError ("Error on line 4: $2 is used in the action of a rule of s that has only $1.", parser ("A", "$$ = $1 + $2;"));
         checkError ("Error on line 4: $2 is used in the action of a rule of s that has only $1.", parser ("(A B)*", "$$ = $2;"));
+        // a choice is one symbol, also without parentheses
+        checkError ("Error on line 4: $2 is used in the action of a rule of s that has only $1.", parser ("A B | A", "$$ = $2;"));
+        checkError ("Error on line 4: $2 is used in the action of a rule of s that has only $1.", parser ("(A B | A)", "$$ = $2;"));
         checkError ("Error on line 4: $1 is used in the action of a rule of s that has no symbols.", parser ("", "$$ = $1;"));
         checkError ("Error on line 4: $0 is used in the action of a rule of s that has only $1.", parser ("A", "$$ = $0;"));
         checkError ("Error on line 4: $99999999999 is used in the action of a rule of s that has only $1.", parser ("A", "$99999999999;"));

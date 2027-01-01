@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2026, Heng Yuan
+ * Copyright (c) 2008-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -960,6 +960,18 @@ public class Main
             return;
         }
         System.err.println ("warning: " + msg);
+    }
+
+    /**
+     * Checks if <code>-quiet</code> is set, so that code can skip the work for
+     * a warning that is not reported.
+     *
+     * @return  true if warnings are not reported.
+     * @since   1.0
+     */
+    public static boolean isQuiet ()
+    {
+        return current ().m_quiet;
     }
 
     /**

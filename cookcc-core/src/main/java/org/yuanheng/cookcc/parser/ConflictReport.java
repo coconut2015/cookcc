@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,6 +46,7 @@ class ConflictReport
     /** for each state, the columns of the tokens on which precedence rules out a reduction */
     private final Map<Integer, BitSet> m_noReduces = new HashMap<Integer, BitSet> ();
     private List<Conflict> m_merged;
+    private ExampleFinder m_finder;
 
     ConflictReport (Parser parser)
     {
@@ -136,10 +137,14 @@ class ConflictReport
     }
 
     /**
-     * Reports the conflicts as warnings.
+     * Reports the conflicts as warnings, unless <code>-quiet</code> is set.
      */
     void warn ()
     {
+        if (Main.isQuiet ())
+        {
+            return;
+        }
         List<Conflict> conflicts = merge ();
         // with -lang xtx, a program reads the messages: give all of them
         boolean collecting = Main.isCollectingMessages ();
@@ -206,7 +211,7 @@ class ConflictReport
      *
      * @return  the conflicts to describe.
      */
-    private List<Conflict> merge ()
+    List<Conflict> merge ()
     {
         if (m_merged != null)
         {
@@ -229,16 +234,30 @@ class ConflictReport
             copy.m_places.addAll (conflict.m_places);
             merged.add (copy);
         }
-        if (!merged.isEmpty ())
-        {
-            ExampleFinder finder = new ExampleFinder (m_parser, m_noReduces);
-            for (Conflict conflict : merged)
-            {
-                addDetails (conflict, finder);
-            }
-        }
         m_merged = merged;
         return merged;
+    }
+
+    /**
+     * Gets the example and the hint of a conflict.  The search for an example can take a while, so
+     * it is only done for the conflicts that are described, and once for each.
+     *
+     * @param   conflict
+     *          the conflict.
+     * @return  the lines with the example and the hint.
+     */
+    private List<String> getDetails (Conflict conflict)
+    {
+        if (conflict.m_details == null)
+        {
+            if (m_finder == null)
+            {
+                m_finder = new ExampleFinder (m_parser, m_noReduces);
+            }
+            conflict.m_details = new ArrayList<String> ();
+            addDetails (conflict, m_finder);
+        }
+        return conflict.m_details;
     }
 
     /**
@@ -437,7 +456,7 @@ class ConflictReport
                 lines.add ((used ? "\tused:   " : "\tunused: ") + getRule (production, production.size ()));
                 used = false;
             }
-            lines.addAll (conflict.m_details);
+            lines.addAll (getDetails (conflict));
             return;
         }
 
@@ -464,7 +483,7 @@ class ConflictReport
             ++count;
             lines.add ("\treduce: " + getRule (production, production.size ()));
         }
-        lines.addAll (conflict.m_details);
+        lines.addAll (getDetails (conflict));
     }
 
     private String getTokens (Set<Integer> tokens, int max)

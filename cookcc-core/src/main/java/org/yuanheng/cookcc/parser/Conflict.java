@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,8 +30,8 @@ class Conflict
     final Set<Integer> m_tokens = new LinkedHashSet<Integer> ();
     final Set<Item> m_shifts = new TreeSet<Item> (Item.getClosureComparator ());
     final List<ConflictPlace> m_places = new ArrayList<ConflictPlace> ();
-    /** the lines with the example and the hint */
-    final List<String> m_details = new ArrayList<String> ();
+    /** the lines with the example and the hint, or null before the example is searched */
+    List<String> m_details;
 
     Conflict (Collection<Production> reduces, String outcome)
     {

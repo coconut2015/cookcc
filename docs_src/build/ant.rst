@@ -105,9 +105,9 @@ Attributes
    * - ``analysis``
      - ``true`` is the same as ``-analysis``.
    * - ``lexertable``
-     - Same as ``-lexertable``, but the name must be in lower case.
+     - Same as ``-lexertable``.
    * - ``parsertable``
-     - Same as ``-parsertable``, but the name must be in lower case.
+     - Same as ``-parsertable``.
    * - ``defaultreduce``
      - ``true`` is the same as ``-defaultreduce``.
 

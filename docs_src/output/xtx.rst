@@ -157,7 +157,9 @@ UTF-8 bytes; see `UTF-8 lexers`_.
     position is ``offset`` characters from the ``start`` or the ``end`` of
     the match, then for each ``<scan chars skip wholechars>``, forward to the
     first character in ``chars`` (pairs of first and last character), then
-    ``skip`` more.
+    ``skip`` more. If there is no such character before the end of the match,
+    the position is the end of the match. For example, ``h`` of
+    ``(?<g>[a-c]*)(?<h>x*)`` is empty in ``abc``.
 
 * Arrays: ``accept`` (the case of each state, 0 if the state does not
   accept); with ``full``, ``next`` (a row of next states for each state);

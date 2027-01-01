@@ -150,6 +150,9 @@ Actions
 - ``^`` also matches at the beginning of a line if reading the input threw an
   exception there, such as a timeout, and ``yyLex ()`` was called again. Before, it
   did not match.
+- Captured tokens are kept if reading the input threw an exception after them and
+  ``yyParse ()`` was called again. Before, they were lost, and
+  ``getCapturedTerminals (n)`` did not return them.
 - An empty match, such as ``<<EOF>>`` or ``a*/b`` before a ``b``, does not change
   whether ``^`` matches at the next token. Before, ``^`` did not match after most of
   them. If your ``<<EOF>>`` action calls ``yyPopInput ()``, ``^`` now matches after an

@@ -691,6 +691,7 @@ ${generated}
 	private char m_yyTokenGroup;	// the column of the token in the parser table
 	private Object m_yyTokenValue;
 <#if parser.captureList>
+	// the captured tokens before it, also while it is not read yet
 	private ArrayList<Object[]> m_yyTokenCaptures;
 </#if>
 <#if positions>
@@ -3074,9 +3075,6 @@ ${generated}
 
 		int yyToState;
 
-<#if parser.captureList>
-		ArrayList<Object[]> yyCaptureList = null;
-</#if>
 		for (;;)
 		{
 			int yyFromState;
@@ -3121,11 +3119,13 @@ ${generated}
 <#if parser.captureList>
 				else if (yyCh == 4)	// Capture List
 				{
-					if (yyCaptureList == null)
+					// not in a local variable, since yyLex () can throw an exception
+					// before the next token and yyParse () can be called again
+					if (m_yyTokenCaptures == null)
 					{
-						yyCaptureList = new ArrayList<Object[]> ();
+						m_yyTokenCaptures = new ArrayList<Object[]> ();
 					}
-					yyCaptureList.add (new Object[] { yyGetInteger (yyVal), _yyValue });
+					m_yyTokenCaptures.add (new Object[] { yyGetInteger (yyVal), _yyValue });
 					continue;
 				}
 </#if>
@@ -3136,10 +3136,6 @@ ${generated}
 				yyFindEnd ();
 				m_yyTokenStart = m_yyStart.copy ();
 				m_yyTokenEnd = m_yyEnd.copy ();
-</#if>
-<#if parser.captureList>
-				m_yyTokenCaptures = yyCaptureList;
-				yyCaptureList = null;
 </#if>
 				m_yyHasToken = true;
 			}

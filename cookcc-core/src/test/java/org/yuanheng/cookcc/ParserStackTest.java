@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -148,6 +148,35 @@ public class ParserStackTest
         Assertions.assertThrows (IOException.class, () -> parser.parse ("((a!));"));
         Assertions.assertEquals (0, parser.call ("yyParse"));
         Assertions.assertEquals ("a@1-7", parser.getField ("result"));
+    }
+
+    /**
+     * The captured tokens before the exception are not lost: they belong to the
+     * next token, together with the ones after the exception.
+     */
+    @Test
+    public void testCapturedTokensAfterException () throws Exception
+    {
+        GeneratedCode parser = parser ();
+        Assertions.assertThrows (IOException.class, () -> parser.parse ("  ! (a   !!  );"));
+        Assertions.assertThrows (IOException.class, () -> parser.call ("yyParse"));
+        Assertions.assertThrows (IOException.class, () -> parser.call ("yyParse"));
+        Assertions.assertEquals (0, parser.call ("yyParse"));
+        Assertions.assertEquals ("a2132@5-15", parser.getField ("result"));
+    }
+
+    /**
+     * The tokens captured before an exception are not for the input after
+     * reset ().
+     */
+    @Test
+    public void testCapturedTokensAfterReset () throws Exception
+    {
+        GeneratedCode parser = parser ();
+        Assertions.assertThrows (IOException.class, () -> parser.parse ("  !(a);"));
+        parser.call ("reset");
+        Assertions.assertEquals (0, parser.parse ("(b );"));
+        Assertions.assertEquals ("b1@1-5", parser.getField ("result"));
     }
 
     /**

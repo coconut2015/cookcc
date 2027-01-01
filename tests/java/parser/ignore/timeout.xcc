@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	The input throws an exception between two captured tokens, as a socket does on
+	a timeout.  Parsing goes on after it, and both tokens are captured.
+-->
+<cookcc main="false">
+	<tokens>WORD COMMENT</tokens>
+	<lexer>
+		<rule>
+			<pattern>[a-z]+</pattern>
+			<action>return WORD;</action>
+		</rule>
+		<rule>
+			<pattern>[#][a-z]*\n</pattern>
+			<action>_yyValue = yyText ().trim (); return COMMENT;</action>
+		</rule>
+		<rule>
+			<pattern>[ \n]+</pattern>
+		</rule>
+		<rule>
+			<pattern>.</pattern>
+			<action>return yyText ().charAt (0);</action>
+		</rule>
+		<rule>
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>return 0;</action>
+		</rule>
+	</lexer>
+	<parser start="stmts">
+		<ignore list="COMMENT" capture="COMMENT"/>
+		<grammar rule="stmts">
+			<rhs>stmt</rhs>
+			<rhs>stmts stmt</rhs>
+		</grammar>
+		<grammar rule="stmt">
+			<rhs>WORD ';'</rhs>
+			<action>
+				System.out.print ("statement:");
+				if (getCapturedTerminals (1) != null)
+				{
+					for (Object[] comment : getCapturedTerminals (1))
+					{
+						System.out.print (" " + comment[1]);
+					}
+				}
+				System.out.println ();
+			</action>
+		</grammar>
+	</parser>
+	<code name="default"><![CDATA[
+		/** Returns one part at a time, and throws an exception at the end of each. */
+		private static class SlowInput extends java.io.InputStream
+		{
+			private final String[] m_parts = { "#one\n ", "#two\nword", ";\nother; " };
+			private int m_next;
+			private boolean m_timeout;
+
+			@Override
+			public int read ()
+			{
+				throw new UnsupportedOperationException ();
+			}
+
+			@Override
+			public int read (byte[] buffer, int offset, int length) throws IOException
+			{
+				if (m_timeout)
+				{
+					m_timeout = false;
+					throw new java.net.SocketTimeoutException ();
+				}
+				if (m_next == m_parts.length)
+				{
+					return -1;
+				}
+				byte[] part = m_parts[m_next++].getBytes ();
+				System.arraycopy (part, 0, buffer, offset, part.length);
+				m_timeout = true;
+				return part.length;
+			}
+		}
+
+		public static void main (String[] args) throws Exception
+		{
+			Lexer parser = new Lexer ();
+			parser.setInput (new SlowInput ());
+			for (;;)
+			{
+				try
+				{
+					System.out.println ("result: " + parser.yyParse ());
+					return;
+				}
+				catch (java.net.SocketTimeoutException ex)
+				{
+					System.out.println ("timeout");
+				}
+			}
+		}
+	]]></code>
+</cookcc>

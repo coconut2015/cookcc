@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -232,7 +232,20 @@ class ExampleFinder
         m_queue = new PriorityQueue<ExampleStep> ();
         m_visited = new HashSet<Object> ();
         m_order = 0;
+        try
+        {
+            return searchSteps (state, token, reduces);
+        }
+        finally
+        {
+            // they can be large, and the parser keeps this object
+            m_queue = null;
+            m_visited = null;
+        }
+    }
 
+    private ExampleStep searchSteps (int state, int token, Production... reduces)
+    {
         ExampleSide[] sides = new ExampleSide[reduces.length];
         for (int i = 0; i < sides.length; ++i)
         {

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
@@ -699,19 +700,80 @@ public class ParserConstructionTest
                      "\t\tunused: [B?: /* empty */ .]");
     }
 
-    @Test
-    public void testReportIsLimited () throws Exception
+    /**
+     * Builds a parser with reduce/reduce conflicts between different rules.
+     *
+     * @param   count
+     *          the number of conflicts.
+     */
+    private Parser buildConflicts (int count) throws Exception
     {
         StringBuilder rules = new StringBuilder ("S : 'z'");
         StringBuilder more = new StringBuilder ();
-        for (int i = 0; i < 12; ++i)
+        for (int i = 0; i < count; ++i)
         {
             char ch = (char)('a' + i);
             rules.append (" | A").append (i).append (" | B").append (i);
             more.append ("\nA").append (i).append (" : '").append (ch).append ("' ;");
             more.append ("\nB").append (i).append (" : '").append (ch).append ("' ;");
         }
-        ConflictReport report = build (rules + " ;" + more).getConflictReport ();
+        return build (rules + " ;" + more);
+    }
+
+    /**
+     * Counts the conflicts for which an example was searched.
+     */
+    private static int countSearched (ConflictReport report)
+    {
+        int count = 0;
+        for (Conflict conflict : report.merge ())
+        {
+            if (conflict.m_details != null)
+            {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * The search for an example can take a while, so it is only done for the
+     * conflicts that are reported.
+     */
+    @Test
+    public void testExamplesAreSearchedWhenReported () throws Exception
+    {
+        // the warnings show the first ones
+        ConflictReport report = buildConflicts (12).getConflictReport ();
+        Assertions.assertEquals (12, report.merge ().size ());
+        Assertions.assertEquals (ConflictReport.MAX_CONFLICTS, countSearched (report));
+        // the analysis has all of them
+        report.describe (true);
+        Assertions.assertEquals (12, countSearched (report));
+        Assertions.assertEquals (3, countSearched (buildConflicts (3).getConflictReport ()));
+
+        Main.parseOptions (Collections.<String, String>singletonMap (Main.OPTION_QUIET, null));
+        try
+        {
+            Parser parser = buildConflicts (12);
+            Assertions.assertEquals (12, parser.getReduceConflict ());
+            report = parser.getConflictReport ();
+            Assertions.assertEquals (0, countSearched (report));
+            // they can still be described
+            List<String> lines = report.describe (false);
+            Assertions.assertTrue (lines.contains ("\texample with two meanings: 'a' ."), lines.toString ());
+            Assertions.assertEquals (ConflictReport.MAX_CONFLICTS, countSearched (report));
+        }
+        finally
+        {
+            Main.endRun ();
+        }
+    }
+
+    @Test
+    public void testReportIsLimited () throws Exception
+    {
+        ConflictReport report = buildConflicts (12).getConflictReport ();
         List<String> lines = report.describe (false);
         Assertions.assertEquals (ConflictReport.MAX_CONFLICTS * 6 + 1, lines.size ());
         Assertions.assertEquals ("2 more not shown.  Use -analysis to write all of them to a file.", lines.get (lines.size () - 1));

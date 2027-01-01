@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,9 +17,7 @@ package org.yuanheng.cookcc;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -138,11 +136,11 @@ public class MainTest
     /**
      * Runs a grammar with a conflict.
      *
-     * @param   option
-     *          an extra option.
+     * @param   options
+     *          extra options.
      * @return  what is printed to System.err.
      */
-    private String runConflict (String option) throws Exception
+    private String runConflict (String... options) throws Exception
     {
         File file = writeFile ("conflict.y", "%%\nS : 'i' S | 'i' S 'e' S | 'x' ;\n%%\n");
         PrintStream err = System.err;
@@ -150,7 +148,9 @@ public class MainTest
         System.setErr (new PrintStream (os, true, "UTF-8"));
         try
         {
-            Main.run (new String[]{ option, "-analysisdir", m_tempDir.getPath (), "-d", m_tempDir.getPath (), "-class", "Conflict", file.getPath () });
+            List<String> args = new ArrayList<String> (Arrays.asList (options));
+            args.addAll (Arrays.asList ("-analysisdir", m_tempDir.getPath (), "-d", m_tempDir.getPath (), "-class", "Conflict", file.getPath ()));
+            Main.run (args.toArray (new String[args.size ()]));
         }
         finally
         {
@@ -164,6 +164,19 @@ public class MainTest
     {
         String example = "\texample with two meanings: 'i' 'i' S . 'e' S";
         Assertions.assertTrue (runConflict ("-analysis").contains (example));
+        checkAnalysis (example);
+    }
+
+    @Test
+    public void testConflictInAnalysisWithQuiet () throws Exception
+    {
+        // no warning, but the file still has the example
+        Assertions.assertEquals ("", runConflict ("-quiet", "-analysis"));
+        checkAnalysis ("\texample with two meanings: 'i' 'i' S . 'e' S");
+    }
+
+    private void checkAnalysis (String example) throws Exception
+    {
         File[] files = m_tempDir.listFiles ((dir, name) -> name.contains ("parser_analysis"));
         Assertions.assertEquals (1, files.length);
         String analysis = new String (Files.readAllBytes (files[0].toPath ()), "UTF-8");

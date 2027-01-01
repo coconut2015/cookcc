@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2027, Heng Yuan
+ * Copyright (c) 2008-2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,6 @@ package org.yuanheng.cookcc.ant;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Locale;
 
 import org.apache.tools.ant.AntClassLoader;
 import org.apache.tools.ant.BuildException;
@@ -135,34 +133,19 @@ public class Task extends org.apache.tools.ant.Task
 
     public void setLexerTable (String table)
     {
-        m_lexerTable = checkTable ("lexer", table, "ecs", "full", "compressed");
+        if (!"ecs".equals (table) &&
+            !"full".equals (table) &&
+            !"compressed".equals (table))
+            throw new IllegalArgumentException ("Unknown lexer table: " + table);
+        m_lexerTable = table;
     }
 
     public void setParserTable (String table)
     {
-        m_parserTable = checkTable ("parser", table, "ecs", "compressed");
-    }
-
-    /**
-     * Checks the name of a table format.  Like the options of CookCC, it can be
-     * in any letter case.
-     *
-     * @param   kind
-     *          lexer or parser, for the error message.
-     * @param   table
-     *          the name.
-     * @param   choices
-     *          the valid names, in lower case.
-     * @return  the name in lower case.
-     */
-    private static String checkTable (String kind, String table, String... choices)
-    {
-        String lower = table.toLowerCase (Locale.ROOT);
-        if (!Arrays.asList (choices).contains (lower))
-        {
-            throw new IllegalArgumentException ("Unknown " + kind + " table: " + table);
-        }
-        return lower;
+        if (!"ecs".equals (table) &&
+            !"compressed".equals (table))
+            throw new IllegalArgumentException ("Unknown parser table: " + table);
+        m_parserTable = table;
     }
 
     public void setLang (String lang)

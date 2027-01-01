@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026-2027, Heng Yuan
+ * Copyright (c) 2026, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -687,28 +687,6 @@ public class TaskTest
         {
             Assertions.assertEquals ("Unknown lexer table: unknown", ex.getMessage ());
         }
-    }
-
-    /**
-     * The names can be in any letter case, as on the command line.
-     */
-    @Test
-    public void testTableLetterCase ()
-    {
-        RecordingTask task = new RecordingTask ();
-        task.setLexerTable ("FULL");
-        task.setParserTable ("Compressed");
-        task.setSrc ("grammar.xcc");
-        task.execute ();
-        Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
-                                       "-lexertable", "full",
-                                       "-parsertable", "compressed",
-                                       "grammar.xcc"),
-                                 task.commands.get (0));
-
-        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class,
-            () -> new Task ().setParserTable ("FULL"));
-        Assertions.assertEquals ("Unknown parser table: FULL", ex.getMessage ());
     }
 
     @Test

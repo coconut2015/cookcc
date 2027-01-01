@@ -178,9 +178,9 @@ an ``ASTNode``.
 The parentheses can be left out if the choice is the whole right-hand side:
 ``A B | C`` is the same as ``(A B | C)``, and not the same as ``A (B | C)``. It is still
 one symbol, and not two productions as in yacc, so the action has only ``$1``: an
-``ASTNode`` for ``A B``, or the value of ``C``. In the same way, only ``args = "1"`` is
-possible in a ``@Rule``. To get the values of ``A`` and ``B`` as ``$1`` and ``$2``,
-write two productions:
+``ASTNode`` for ``A B``, or the value of ``C``. In the same way, the ``args`` of a
+``@Rule`` can only have position 1. To get the values of ``A`` and ``B`` as ``$1`` and
+``$2``, write two productions:
 
 .. code-block:: xml
 

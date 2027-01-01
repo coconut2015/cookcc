@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -687,6 +688,38 @@ public class TaskTest
         {
             Assertions.assertEquals ("Unknown lexer table: unknown", ex.getMessage ());
         }
+    }
+
+    /**
+     * The names can be in any letter case, as on the command line.  The case
+     * does not depend on the system language: in Turkish, I is not the upper
+     * case of i.
+     */
+    @Test
+    public void testTableLetterCase ()
+    {
+        Locale locale = Locale.getDefault ();
+        try
+        {
+            Locale.setDefault (new Locale ("tr", "TR"));
+            RecordingTask task = new RecordingTask ();
+            task.setLexerTable ("ECS");
+            task.setParserTable ("Compressed");
+            task.setSrc ("grammar.xcc");
+            task.execute ();
+            Assertions.assertEquals (list ("-cp", COOKCC_PATH, "org.yuanheng.cookcc.Main",
+                                           "-lexertable", "ecs",
+                                           "-parsertable", "compressed",
+                                           "grammar.xcc"),
+                                     task.commands.get (0));
+        }
+        finally
+        {
+            Locale.setDefault (locale);
+        }
+        IllegalArgumentException ex = Assertions.assertThrows (IllegalArgumentException.class,
+            () -> new Task ().setParserTable ("FULL"));
+        Assertions.assertEquals ("Unknown parser table: FULL", ex.getMessage ());
     }
 
     @Test

@@ -159,6 +159,25 @@ Any other option, such as ``-class`` or ``-nogenerated``, is passed with a
 nested ``<option>`` element. ``name`` is the option, including the leading
 ``-``, and ``value`` is its argument, if it has one.
 
+The generated Java files of an ``.xcc`` or yacc grammar go to the main source directory,
+unless there is a ``-d`` option. For another :doc:`output language
+<../reference/options>`, use ``-lang`` and ``-o``:
+
+.. code-block:: xml
+
+   <task src="src/main/xcc/Grammar.xcc">
+       <option name="-lang" value="xtx"/>
+       <option name="-o" value="${project.build.directory}/grammar.xtx"/>
+   </task>
+
+Start the directory of ``-o`` or ``-d`` with a Maven property, as here: a relative one
+is not always relative to the project. Apart from the build directory, it must exist.
+
+.. note::
+
+   Versions of the plugin up to 1.0.2 fail if an ``.xcc`` or yacc grammar has the
+   ``-lang`` option, and ignore its ``-d`` option.
+
 Running
 -------
 

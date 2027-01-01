@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -223,6 +223,31 @@ public class Utf8Test
     {
         compare (10, "(?<one>.)(?<rest>[^=\\n]*)=(?<last>.)", "(?<k>(?i:k))(?<s>(?i:s))x*");
         compare (11, "(?<a>[\u0430-\u044f]+)(?<b>=+)(?<c>[\u4e2d\ud83d\ude00]+)", "(?<n>[ab]+)(?<m>\u4e2d.)");
+    }
+
+    /**
+     * The next group can be empty, so no character tells where it starts.
+     * The position is then the end of the match, even if the input goes on
+     * with a character that the group can start with.
+     */
+    @Test
+    public void testEmptyGroupAtEnd () throws Exception
+    {
+        String[] patterns = { "(?<g>[a-c\u4e2d]*)(?<h>x*)", "(?<i>1+)(?<j>x*)/=x", "(?<k>[d-f]+)(?<l>-?)(?<m>y*)" };
+        for (String mode : new String[] { "-utf8", "-unicode" })
+        {
+            for (String[] table : TABLES)
+            {
+                XtxLexer lexer = lexer (mode, table, patterns);
+                Assertions.assertEquals (Arrays.asList ("p0:abc|g=abc|h="), scan (lexer, "abc"));
+                Assertions.assertEquals (Arrays.asList ("p0:a\u4e2d|g=a\u4e2d|h=", "default:!", "p0:axx|g=a|h=xx"), scan (lexer, "a\u4e2d!axx"));
+                Assertions.assertEquals (Arrays.asList ("p0:xx|g=|h=xx"), scan (lexer, "xx"));
+                // the x after = is not in the text of the token
+                Assertions.assertEquals (Arrays.asList ("p1:11|i=11|j=", "default:=", "p0:x|g=|h=x"), scan (lexer, "11=x"));
+                Assertions.assertEquals (Arrays.asList ("p2:de|k=de|l=|m=", "p0:a|g=a|h=", "p2:d-y|k=d|l=-|m=y"), scan (lexer, "dead-y"));
+            }
+        }
+        compare (12, "(?<g>[a-c\u4e2d]*)(?<h>x*)", "(?<k>[\u0430-\u044f]+)(?<l>=?)(?<m>\ud83d\ude00*)");
     }
 
     @Test

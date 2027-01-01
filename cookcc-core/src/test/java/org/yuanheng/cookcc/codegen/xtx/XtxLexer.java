@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -291,7 +291,7 @@ class XtxLexer
         for (Element scan : XtxReader.children (elm, "scan"))
         {
             String[] chars = scan.getAttribute ("chars").trim ().split ("\\s+");
-            while (!contains (chars, symbols[pos]))
+            while (pos < end && !contains (chars, symbols[pos]))
             {
                 ++pos;
             }

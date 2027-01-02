@@ -1,0 +1,23 @@
+<?xml version = "1.0" encoding="UTF-8"?>
+<!DOCTYPE cookcc PUBLIC "-//CookCC//1.0" "https://raw.githubusercontent.com/coconut2015/cookcc/master/cookcc-core/src/main/resources/cookcc.dtd">
+<cookcc>
+	<lexer table="ecs" warnbackup="true">
+		<!-- only SHORT has to back up, since INITIAL accepts ab too -->
+		<rule state="INITIAL,SHORT">
+			<pattern>abc</pattern>
+			<action>System.out.print ("*" + yyText () + "*"); begin (SHORT);</action>
+		</rule>
+		<rule>
+			<pattern>ab</pattern>
+			<action>System.out.print ("(" + yyText () + ")");</action>
+		</rule>
+		<rule state="INITIAL,SHORT">
+			<pattern>.|\n</pattern>
+			<action>echo ();</action>
+		</rule>
+		<rule state="INITIAL,SHORT">
+			<pattern><![CDATA[<<EOF>>]]></pattern>
+			<action>System.out.println ("[[EOF]]"); return 0;</action>
+		</rule>
+	</lexer>
+</cookcc>

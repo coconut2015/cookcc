@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -261,6 +261,41 @@ public class LexerConstructionTest
     {
         Lexer lexer = build ("[a-z]+", "[0-9]+", ".|\\n");
         Assertions.assertFalse (lexer.hasBackup ());
+    }
+
+    /**
+     * A rule can be in several states, and back up only in some of them.
+     */
+    @Test
+    public void testBackupStates () throws Exception
+    {
+        String rest = "<rule state=\"INITIAL,S,T\"><pattern>.|\\n</pattern><action>return 3;</action></rule>\n";
+        String abc = "<rule state=\"INITIAL,S,T\"><pattern>abc</pattern><action>return 1;</action></rule>\n";
+        String ab = "<pattern>ab</pattern><action>return 2;</action></rule>\n";
+
+        // the first and the last state have the rule that makes it unnecessary
+        Assertions.assertEquals (Collections.singletonList ("S: abc"),
+                                 getBackup (buildRules (false, abc + "<rule state=\"INITIAL,T\">" + ab + rest)));
+        // none of them has it
+        Assertions.assertEquals (Arrays.asList ("INITIAL: abc", "S: abc", "T: abc"), getBackup (buildRules (false, abc + rest)));
+        // all of them have it
+        Lexer lexer = buildRules (false, abc + "<rule state=\"INITIAL,S,T\">" + ab + rest);
+        Assertions.assertFalse (lexer.hasBackup ());
+        Assertions.assertNull (lexer.getBackupPatterns ());
+    }
+
+    private static List<String> getBackup (Lexer lexer)
+    {
+        List<String> list = new ArrayList<String> ();
+        for (Map.Entry<LexerStateDoc, Collection<PatternDoc>> entry : lexer.getBackupPatterns ().entrySet ())
+        {
+            for (PatternDoc pattern : entry.getValue ())
+            {
+                list.add (entry.getKey ().getName () + ": " + pattern.getPattern ());
+            }
+        }
+        Collections.sort (list);
+        return list;
     }
 
     @Test

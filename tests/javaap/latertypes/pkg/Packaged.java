@@ -29,12 +29,12 @@ import later.First;
 
 /**
  * Tests {@link Rule} functions in a package, with parameters whose classes another annotation
- * processor writes.  The grammar has a type variable of its own.
+ * processor writes.  The grammar has type variables of its own.
  *
  * @author  Heng Yuan
  */
 @CookCCOption
-public class Packaged<V> extends Parser
+public class Packaged<V, W extends First<String>> extends Parser
 {
     @CookCCToken
     static enum Token
@@ -58,7 +58,7 @@ public class Packaged<V> extends Parser
     {
     }
 
-    @Rule (lhs = "start", rhs = "stack first recursive second nested", args = "1 2 3 4 5")
+    @Rule (lhs = "start", rhs = "stack first recursive second nested both", args = "1 2 3 4 5")
     void parseStart (Stack<String> stack, First<V> first, List<First<String>> list, later.Second<V> second, Nested<V> nested)
     {
         System.out.println (stack.value + " " + first.value + " " + list.size () + " " + second.value + " " + later + " " + Stack);
@@ -102,6 +102,31 @@ public class Packaged<V> extends Parser
         return new later.Second<String> ("second");
     }
 
+    @Rule (lhs = "both", rhs = "task own")
+    void parseBoth ()
+    {
+    }
+
+    // The first of these has the bounds of the second one.
+    @Rule (lhs = "task", rhs = "run", args = "1 1")
+    <S extends T, T extends First<String> & Runnable> void parseTask (S same, T task)
+    {
+        System.out.print (same.value + " ");
+        task.run ();
+    }
+
+    @Rule (lhs = "run", rhs = "")
+    Task parseRun ()
+    {
+        return new Task ("task");
+    }
+
+    @Rule (lhs = "own", rhs = "first", args = "1")
+    void parseOwn (W value)
+    {
+        System.out.println ("own " + value.value);
+    }
+
     @Rule (lhs = "nested", rhs = "")
     Nested<String> parseNested ()
     {
@@ -110,7 +135,7 @@ public class Packaged<V> extends Parser
 
     public static void main (String[] args) throws Exception
     {
-        Packaged<String> parser = new Packaged<String> ();
+        Packaged<String, First<String>> parser = new Packaged<String, First<String>> ();
         parser.setInput (new FileInputStream (args[0]));
         parser.yyParse ();
     }

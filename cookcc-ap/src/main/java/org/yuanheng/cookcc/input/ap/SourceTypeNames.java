@@ -15,7 +15,9 @@
  */
 package org.yuanheng.cookcc.input.ap;
 
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.lang.model.element.Element;
@@ -110,10 +112,6 @@ class SourceTypeNames
             }
             return name + "[]";
         }
-        if (tree instanceof PrimitiveTypeTree)
-        {
-            return tree.toString ();
-        }
         Tree type = getUnderlyingType (tree);
         if (type != null)
         {
@@ -193,21 +191,36 @@ class SourceTypeNames
      */
     private String getBound (String name)
     {
-        for (TypeParameterTree parameter : ((MethodTree)m_method.getLeaf ()).getTypeParameters ())
+        for (TreePath path = m_method; path != null; path = path.getParentPath ())
         {
-            if (!parameter.getName ().contentEquals (name) || !m_variables.add (name))
+            for (TypeParameterTree parameter : getTypeParameters (path.getLeaf ()))
             {
-                continue;
+                if (parameter.getName ().contentEquals (name) && m_variables.add (name))
+                {
+                    return getBounds (new TreePath (path, parameter), parameter.getBounds ());
+                }
             }
-            StringBuilder buffer = new StringBuilder ();
-            for (Tree bound : parameter.getBounds ())
-            {
-                buffer.append (buffer.length () == 0 ? "" : " & ").append (getName (new TreePath (m_method, parameter), bound, false));
-            }
-            return buffer.length () == 0 ? "java.lang.Object" : buffer.toString ();
         }
-        // a type variable of the class
         m_unknown = true;
         return "";
+    }
+
+    private static List<? extends TypeParameterTree> getTypeParameters (Tree tree)
+    {
+        if (tree instanceof MethodTree)
+        {
+            return ((MethodTree)tree).getTypeParameters ();
+        }
+        return tree instanceof ClassTree ? ((ClassTree)tree).getTypeParameters () : Collections.<TypeParameterTree>emptyList ();
+    }
+
+    private String getBounds (TreePath path, List<? extends Tree> bounds)
+    {
+        StringBuilder buffer = new StringBuilder ();
+        for (Tree bound : bounds)
+        {
+            buffer.append (buffer.length () == 0 ? "" : " & ").append (getName (path, bound, false));
+        }
+        return buffer.length () == 0 ? "java.lang.Object" : buffer.toString ();
     }
 }

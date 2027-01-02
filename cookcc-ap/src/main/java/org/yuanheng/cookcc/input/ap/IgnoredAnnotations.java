@@ -1,0 +1,168 @@
+/*
+ * Copyright (c) 2027, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.yuanheng.cookcc.input.ap;
+
+import java.lang.annotation.Annotation;
+import java.util.*;
+
+import javax.annotation.processing.RoundEnvironment;
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
+import javax.lang.model.element.TypeElement;
+
+import org.yuanheng.cookcc.*;
+
+/**
+ * Finds the annotations that CookCC does not use, since they are not on a method of a grammar
+ * class.  Without a warning, a pattern or rule would just be missing from the generated class.
+ *
+ * @author  Heng Yuan
+ * @since   1.0
+ */
+class IgnoredAnnotations
+{
+    /** the annotations of methods, and the names that the user gave them */
+    private final static Map<Class<? extends Annotation>, String> s_names = new LinkedHashMap<Class<? extends Annotation>, String> ();
+
+    /** the annotations of a token enum and its constants */
+    private final static Map<Class<? extends Annotation>, String> s_tokenNames = new LinkedHashMap<Class<? extends Annotation>, String> ();
+
+    static
+    {
+        s_names.put (Lex.class, "@Lex");
+        s_names.put (LexContainer.class, "@Lex");
+        s_names.put (Lexs.class, "@Lexs");
+        s_names.put (Rule.class, "@Rule");
+        s_names.put (RuleContainer.class, "@Rule");
+        s_names.put (Rules.class, "@Rules");
+        s_names.put (Shortcut.class, "@Shortcut");
+        s_names.put (Shortcuts.class, "@Shortcuts");
+        s_names.put (Ignore.class, "@Ignore");
+        s_tokenNames.put (CookCCToken.class, "@CookCCToken");
+        s_tokenNames.put (TokenGroup.class, "@TokenGroup");
+        s_tokenNames.put (TokenName.class, "@TokenName");
+    }
+
+    private final CookCCProcessor m_parent;
+    /** the classes that already have a message */
+    private final Set<Element> m_classes = new HashSet<Element> ();
+
+    IgnoredAnnotations (CookCCProcessor parent)
+    {
+        m_parent = parent;
+    }
+
+    /**
+     * Finds an annotation of CookCC on an element or in it, such as on a method of a class or in
+     * a nested class.
+     *
+     * @param   elem
+     *          the element.
+     * @return  the name of the annotation, such as <code>@Lex</code>, or null if there is none.
+     */
+    static String find (Element elem)
+    {
+        if (elem.getAnnotation (CookCCOption.class) != null)
+        {
+            return "@CookCCOption";
+        }
+        for (Map<Class<? extends Annotation>, String> names : Arrays.asList (s_names, s_tokenNames))
+        {
+            for (Map.Entry<Class<? extends Annotation>, String> entry : names.entrySet ())
+            {
+                if (elem.getAnnotation (entry.getKey ()) != null)
+                {
+                    return entry.getValue ();
+                }
+            }
+        }
+        for (Element child : elem.getEnclosedElements ())
+        {
+            String name = find (child);
+            if (name != null)
+            {
+                return name;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Leaves out the warning for a class that already has an error.
+     *
+     * @param   typeElem
+     *          the class.
+     */
+    void skip (TypeElement typeElem)
+    {
+        m_classes.add (typeElem);
+    }
+
+    /**
+     * Warns about the ignored annotations of the classes in a round.
+     *
+     * @param   roundEnv
+     *          the round.
+     */
+    void check (RoundEnvironment roundEnv)
+    {
+        for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCOption.class))
+        {
+            if (elem.getKind () != ElementKind.CLASS)
+            {
+                warn (elem, CookCCOption.class, "@CookCCOption", "it is not on a class");
+            }
+        }
+        for (Map.Entry<Class<? extends Annotation>, String> entry : s_tokenNames.entrySet ())
+        {
+            boolean isEnum = entry.getKey () == CookCCToken.class;
+            for (Element elem : roundEnv.getElementsAnnotatedWith (entry.getKey ()))
+            {
+                if (elem.getKind () != (isEnum ? ElementKind.ENUM : ElementKind.ENUM_CONSTANT))
+                {
+                    warn (elem, entry.getKey (), entry.getValue (), isEnum ? "it is not on an enum" : "it is not on an enum constant");
+                }
+            }
+        }
+        for (Map.Entry<Class<? extends Annotation>, String> entry : s_names.entrySet ())
+        {
+            for (Element elem : roundEnv.getElementsAnnotatedWith (entry.getKey ()))
+            {
+                check (elem, entry.getKey (), entry.getValue ());
+            }
+        }
+    }
+
+    private void check (Element elem, Class<? extends Annotation> annotation, String name)
+    {
+        if (elem.getKind () != ElementKind.METHOD)
+        {
+            warn (elem, annotation, name, "it is not on a method");
+            return;
+        }
+        Element owner = elem.getEnclosingElement ();
+        // one warning is enough for a class with many patterns and rules
+        if (owner.getAnnotation (CookCCOption.class) == null && m_classes.add (owner))
+        {
+            warn (elem, annotation, name, owner + " does not have @CookCCOption.  CookCC reads only the methods of a class that has it");
+        }
+    }
+
+    private void warn (Element elem, Class<? extends Annotation> annotation, String name, String reason)
+    {
+        m_parent.warn (name + " is ignored, since " + reason + ".", new SourceLocation (elem, ClassVisitor.getAnnotationMirror (elem, annotation.getName ())));
+    }
+}

@@ -170,17 +170,17 @@ class ClassVisitor
     }
 
     /**
-     * Finds an annotation of a method.
+     * Finds an annotation of an element, such as a method.
      *
-     * @param   method
-     *          the method.
+     * @param   elem
+     *          the element.
      * @param   className
      *          the annotation class name.
-     * @return  the annotation, or null if the method does not have it.
+     * @return  the annotation, or null if the element does not have it.
      */
-    private static AnnotationMirror getAnnotationMirror (ExecutableElement method, String className)
+    static AnnotationMirror getAnnotationMirror (Element elem, String className)
     {
-        for (AnnotationMirror mirror : method.getAnnotationMirrors ())
+        for (AnnotationMirror mirror : elem.getAnnotationMirrors ())
         {
             TypeElement type = (TypeElement)mirror.getAnnotationType ().asElement ();
             if (type.getQualifiedName ().contentEquals (className))
@@ -677,6 +677,7 @@ class ClassVisitor
             // the generated class has a file of its own
             throw new IllegalArgumentException (inputClass + " cannot extend " + superClass.getQualifiedName () + ", since the class to be generated must not be nested in another class.");
         }
+        m_parent.checkSuperClass (typeElem, superClass);
         m_doc.setProperty (PROP_OUTPUT, superClass.getQualifiedName ().toString ());
 
         if (superClass.getModifiers ().contains (Modifier.PUBLIC))

@@ -38,7 +38,8 @@ Patterns
        last character. ``\-`` works in any position.
    * - ``[\[\]]``
      - A character class with the literal characters ``[`` and ``]``. Both need a
-       backslash in a class, also ``[``, which flex takes without one.
+       backslash in a class, also where flex takes them without one: ``[`` in any
+       position, and ``]`` as the first character.
    * - ``[^A-Z]``
      - A negated character class: any character except an uppercase letter.
    * - ``[^A-Z\n]``

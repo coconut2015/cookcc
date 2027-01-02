@@ -87,7 +87,8 @@ annotations of its grammars, and ``javac`` may not call the processors after it.
 A rule method can have parameters whose classes another processor writes, such as
 ``Node<String>``. Import such a class by its name. With an import such as
 ``import nodes.*``, CookCC cannot know its package, and the generated class does not
-compile. Classes in the package of the grammar need no import.
+compile. Classes in the package of the grammar need no import, unless the parameter is a
+class nested in one of them: for ``Stack.Nested<String>``, import ``Stack``.
 
 Gradle and other build tools
 ----------------------------

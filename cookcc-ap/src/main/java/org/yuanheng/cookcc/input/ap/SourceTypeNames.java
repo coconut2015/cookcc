@@ -95,6 +95,12 @@ class SourceTypeNames
         }
         if (tree instanceof MemberSelectTree)
         {
+            // the first part can have the name of a static import, which is not meant here
+            String name = getExistingName (path);
+            if (name != null)
+            {
+                return name;
+            }
             String outer = getName (path, ((MemberSelectTree)tree).getExpression (), true);
             return outer + "." + ((MemberSelectTree)tree).getIdentifier ();
         }
@@ -141,6 +147,21 @@ class SourceTypeNames
         }
     }
 
+    /**
+     * Gets the full name of a class that exists.
+     *
+     * @return  null if the class does not exist yet, or if it is not a class.
+     */
+    private String getExistingName (TreePath path)
+    {
+        Element element = m_trees.getElement (path);
+        if (element instanceof TypeElement && element.asType ().getKind () != TypeKind.ERROR)
+        {
+            return ((TypeElement)element).getQualifiedName ().toString ();
+        }
+        return null;
+    }
+
     private String getSimpleName (TreePath path, String name, boolean isPrefix)
     {
         Element element = m_trees.getElement (path);
@@ -148,9 +169,10 @@ class SourceTypeNames
         {
             return getBound (name);
         }
-        if (element instanceof TypeElement && element.asType ().getKind () != TypeKind.ERROR)
+        String existing = getExistingName (path);
+        if (existing != null)
         {
-            return ((TypeElement)element).getQualifiedName ().toString ();
+            return existing;
         }
         CompilationUnitTree unit = path.getCompilationUnit ();
         for (ImportTree tree : unit.getImports ())

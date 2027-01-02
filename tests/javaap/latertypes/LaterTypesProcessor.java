@@ -47,6 +47,7 @@ public class LaterTypesProcessor extends AbstractProcessor
             write ("later", "Second");
             write ("", "Same");
             write ("pkg", "Stack");
+            write ("pkg", "Collection");
         }
         return false;
     }
@@ -58,7 +59,7 @@ public class LaterTypesProcessor extends AbstractProcessor
             Writer writer = processingEnv.getFiler ().createSourceFile (pkg.isEmpty () ? name : pkg + "." + name).openWriter ();
             try
             {
-                writer.write ((pkg.isEmpty () ? "" : "package " + pkg + ";\n\n") + "public class " + name + "<T>\n{\n    public static class Nested<U>\n    {\n    }\n\n    public final T value;\n\n");
+                writer.write ((pkg.isEmpty () ? "" : "package " + pkg + ";\n\n") + "public class " + name + "<T>\n{\n    public static class Nested<U>\n    {\n    }\n\n    public static int java;\n\n    public final T value;\n\n");
                 writer.write ("    public " + name + " (T v)\n    {\n        value = v;\n    }\n}\n");
             }
             finally

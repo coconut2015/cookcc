@@ -1,3 +1,5 @@
 task runs
 own first
+full 0
+outer pkg.Collection$Nested
 abc first 0 second 5 6

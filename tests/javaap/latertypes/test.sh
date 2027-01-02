@@ -7,7 +7,7 @@ CC=org.yuanheng.cookcc.input.ap.CookCCProcessor
 function clean ()
 {
 	rm -rf later
-	rm -f pkg/Stack.java pkg/Parser.java pkg/*.class
+	rm -f pkg/Stack.java pkg/Collection.java pkg/Parser.java pkg/*.class
 	rm -f Parser.java Same.java ccoutput output *.class
 }
 

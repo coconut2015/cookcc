@@ -16,6 +16,7 @@
 package pkg;
 
 import static later.First.Nested;
+import static later.First.java;
 import static pkg.Fields.Stack;
 import static pkg.Fields.later;
 
@@ -26,6 +27,7 @@ import java.util.List;
 import org.yuanheng.cookcc.*;
 
 import later.First;
+import pkg.Collection;
 
 /**
  * Tests {@link Rule} functions in a package, with parameters whose classes another annotation
@@ -102,7 +104,7 @@ public class Packaged<V, W extends First<String>> extends Parser
         return new later.Second<String> ("second");
     }
 
-    @Rule (lhs = "both", rhs = "task own")
+    @Rule (lhs = "both", rhs = "task own full outer")
     void parseBoth ()
     {
     }
@@ -125,6 +127,26 @@ public class Packaged<V, W extends First<String>> extends Parser
     void parseOwn (W value)
     {
         System.out.println ("own " + value.value);
+    }
+
+    // later.First.java is not the start of this name.
+    @Rule (lhs = "full", rhs = "list", args = "1")
+    void parseFull (java.util.List<First<String>> list)
+    {
+        System.out.println ("full " + list.size ());
+    }
+
+    // The generated parser imports java.util.Collection, so this one is imported here.
+    @Rule (lhs = "outer", rhs = "inner", args = "1")
+    void parseOuter (Collection.Nested<String> nested)
+    {
+        System.out.println ("outer " + nested.getClass ().getName ());
+    }
+
+    @Rule (lhs = "inner", rhs = "")
+    Collection.Nested<String> parseInner ()
+    {
+        return new Collection.Nested<String> ();
     }
 
     @Rule (lhs = "nested", rhs = "")

@@ -100,14 +100,14 @@ Annotations at a glance
      - Method
      - Tokens that the parser ignores or captures.
 
-CookCC reads only the methods of the class with ``@CookCCOption``. It does not use a ``@Lex``,
-``@Rule``, ``@Shortcut`` or ``@Ignore`` in a class without it, or any annotation in another place
-than the table says, and warns about them. ``-Aquiet`` turns the warnings off. All patterns and rules of a grammar have to be in the same class.
-They cannot be in the class that it extends, which is an error, since CookCC replaces that
-class.
+CookCC reads only the methods of the class with ``@CookCCOption``. A ``@Lex``, ``@Rule``,
+``@Shortcut`` or ``@Ignore`` in a class without it is an error, since a pattern or rule would be
+missing from the generated class. So is any annotation in another place than the table says. All
+patterns and rules of a grammar have to be in the same class. They cannot be in the class that it
+extends, since CookCC replaces that class.
 
 .. versionadded:: 1.0
-   The warnings and the error.
+   The errors.
 
 ``@CookCCOption``
 -----------------

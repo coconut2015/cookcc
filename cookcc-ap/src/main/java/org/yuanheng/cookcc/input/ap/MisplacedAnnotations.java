@@ -26,13 +26,14 @@ import javax.lang.model.element.TypeElement;
 import org.yuanheng.cookcc.*;
 
 /**
- * Finds the annotations that CookCC does not use, since they are not on a method of a grammar
- * class.  Without a warning, a pattern or rule would just be missing from the generated class.
+ * Finds the annotations in places where CookCC does not read them, such as on a method of a class
+ * that is not a grammar.  Without an error, a pattern or rule would just be missing from the
+ * generated class.
  *
  * @author  Heng Yuan
  * @since   1.0
  */
-class IgnoredAnnotations
+class MisplacedAnnotations
 {
     /** the annotations of methods, and the names that the user gave them */
     private final static Map<Class<? extends Annotation>, String> s_names = new LinkedHashMap<Class<? extends Annotation>, String> ();
@@ -57,10 +58,11 @@ class IgnoredAnnotations
     }
 
     private final CookCCProcessor m_parent;
-    /** the classes that already have a message */
+    /** the classes that already have an error */
     private final Set<Element> m_classes = new HashSet<Element> ();
+    private boolean m_found;
 
-    IgnoredAnnotations (CookCCProcessor parent)
+    MisplacedAnnotations (CookCCProcessor parent)
     {
         m_parent = parent;
     }
@@ -101,7 +103,7 @@ class IgnoredAnnotations
     }
 
     /**
-     * Leaves out the warning for a class that already has an error.
+     * Leaves out the error for a class that already has another one.
      *
      * @param   typeElem
      *          the class.
@@ -112,18 +114,20 @@ class IgnoredAnnotations
     }
 
     /**
-     * Warns about the ignored annotations of the classes in a round.
+     * Reports the misplaced annotations of the classes in a round.
      *
      * @param   roundEnv
      *          the round.
+     * @return  true if there are none.
      */
-    void check (RoundEnvironment roundEnv)
+    boolean check (RoundEnvironment roundEnv)
     {
+        m_found = false;
         for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCOption.class))
         {
             if (elem.getKind () != ElementKind.CLASS)
             {
-                warn (elem, CookCCOption.class, "@CookCCOption", "it is not on a class");
+                error (elem, CookCCOption.class, "@CookCCOption must be on a class.");
             }
         }
         for (Map.Entry<Class<? extends Annotation>, String> entry : s_tokenNames.entrySet ())
@@ -133,7 +137,7 @@ class IgnoredAnnotations
             {
                 if (elem.getKind () != (isEnum ? ElementKind.ENUM : ElementKind.ENUM_CONSTANT))
                 {
-                    warn (elem, entry.getKey (), entry.getValue (), isEnum ? "it is not on an enum" : "it is not on an enum constant");
+                    error (elem, entry.getKey (), entry.getValue () + (isEnum ? " must be on an enum." : " must be on an enum constant."));
                 }
             }
         }
@@ -144,25 +148,27 @@ class IgnoredAnnotations
                 check (elem, entry.getKey (), entry.getValue ());
             }
         }
+        return !m_found;
     }
 
     private void check (Element elem, Class<? extends Annotation> annotation, String name)
     {
         if (elem.getKind () != ElementKind.METHOD)
         {
-            warn (elem, annotation, name, "it is not on a method");
+            error (elem, annotation, name + " must be on a method.");
             return;
         }
         Element owner = elem.getEnclosingElement ();
-        // one warning is enough for a class with many patterns and rules
+        // one error is enough for a class with many patterns and rules
         if (owner.getAnnotation (CookCCOption.class) == null && m_classes.add (owner))
         {
-            warn (elem, annotation, name, owner + " does not have @CookCCOption.  CookCC reads only the methods of a class that has it");
+            error (elem, annotation, name + " has no effect, since " + owner + " does not have @CookCCOption.  CookCC reads only the methods of a class that has it.");
         }
     }
 
-    private void warn (Element elem, Class<? extends Annotation> annotation, String name, String reason)
+    private void error (Element elem, Class<? extends Annotation> annotation, String message)
     {
-        m_parent.warn (name + " is ignored, since " + reason + ".", new SourceLocation (elem, ClassVisitor.getAnnotationMirror (elem, annotation.getName ())));
+        m_found = true;
+        m_parent.error (message, new SourceLocation (elem, ClassVisitor.getAnnotationMirror (elem, annotation.getName ())));
     }
 }

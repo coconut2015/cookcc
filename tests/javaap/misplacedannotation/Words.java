@@ -16,18 +16,18 @@
 
 import java.io.FileInputStream;
 
-import org.yuanheng.cookcc.*;
+import org.yuanheng.cookcc.CookCCOption;
+import org.yuanheng.cookcc.Lex;
+import org.yuanheng.cookcc.Lexs;
 
 /**
- * A grammar with annotations in the wrong places.
+ * A grammar with another one nested in it, both without an error.
+ *
+ * @author  Heng Yuan
  */
 @CookCCOption
-@Ignore (list = "WORD")
 public class Words extends Lexer
 {
-    @Shortcut (name = "digit", pattern = "[0-9]")
-    final static int DIGITS = 1;
-
     @Lex (pattern = "[a-z]+")
     void word ()
     {
@@ -55,7 +55,6 @@ public class Words extends Lexer
         words.yyLex ();
     }
 
-    // This one has @CookCCOption, so there is no warning.
     @CookCCOption
     static class Inner extends InnerLexer
     {
@@ -70,47 +69,4 @@ public class Words extends Lexer
             return 0;
         }
     }
-}
-
-/**
- * CookCC does not read this class.  It has only one warning.
- */
-class Base
-{
-    @Lex (pattern = "[0-9]+")
-    @Lex (pattern = "[A-Z]+")
-    void number ()
-    {
-    }
-
-    @Rule (lhs = "s", rhs = "")
-    void rule ()
-    {
-    }
-}
-
-@CookCCOption
-interface Letters
-{
-    @Lex (pattern = "a")
-    void letter ();
-}
-
-@CookCCOption
-enum Colors
-{
-    RED;
-
-    @Lex (pattern = "a")
-    void letter ()
-    {
-    }
-}
-
-@CookCCToken
-class Tokens
-{
-    @TokenGroup
-    @TokenName ("plus")
-    final static int PLUS = 1;
 }

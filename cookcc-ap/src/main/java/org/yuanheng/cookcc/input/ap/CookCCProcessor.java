@@ -90,7 +90,7 @@ public class CookCCProcessor implements Processor
     /** the documents whose output an earlier round already generated */
     private final Set<Document> m_generated = Collections.newSetFromMap (new IdentityHashMap<Document, Boolean> ());
 
-    private final IgnoredAnnotations m_ignoredAnnotations = new IgnoredAnnotations (this);
+    private final MisplacedAnnotations m_misplacedAnnotations = new MisplacedAnnotations (this);
 
     /** there is an error in the -A options */
     private boolean m_badOptions;
@@ -139,23 +139,6 @@ public class CookCCProcessor implements Processor
     void error (String message, SourceLocation location)
     {
         report (Diagnostic.Kind.ERROR, message, location);
-    }
-
-    /**
-     * Reports a warning on a source element through the compiler, unless <code>-Aquiet</code> is
-     * set.
-     *
-     * @param   message
-     *          the warning.
-     * @param   location
-     *          where the problem is.
-     */
-    void warn (String message, SourceLocation location)
-    {
-        if (!Main.isQuiet ())
-        {
-            report (Diagnostic.Kind.WARNING, message, location);
-        }
     }
 
     private void report (Diagnostic.Kind kind, String message, SourceLocation location)
@@ -683,10 +666,10 @@ public class CookCCProcessor implements Processor
      */
     void checkSuperClass (TypeElement typeElem, TypeElement superClass)
     {
-        String name = m_javaOutput ? IgnoredAnnotations.find (superClass) : null;
+        String name = m_javaOutput ? MisplacedAnnotations.find (superClass) : null;
         if (name != null)
         {
-            m_ignoredAnnotations.skip (superClass);
+            m_misplacedAnnotations.skip (superClass);
             throw new IllegalArgumentException (typeElem + " cannot extend " + superClass + ", which has " + name + ", since CookCC would replace it with the generated class.");
         }
     }
@@ -778,7 +761,11 @@ public class CookCCProcessor implements Processor
                 visit (elem);
             }
 
-            m_ignoredAnnotations.check (roundEnv);
+            if (!m_misplacedAnnotations.check (roundEnv))
+            {
+                // the output could lack a pattern or rule, so leave the old one
+                return false;
+            }
 
             // Generate only the documents found in this round.  Those from
             // earlier rounds are already generated, and generating them again

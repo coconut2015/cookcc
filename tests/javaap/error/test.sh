@@ -111,9 +111,9 @@ grep -q '@Lex ' BadParent.java || testerror "BadGrammarParent.java (BadParent.ja
 apt_error_only BadNestedGrammar.java "BadNestedGrammar.java:24: error: BadNestedGrammar.Inner cannot extend BadNestedGrammar, which has @CookCCOption, since CookCC would replace it with the generated class."
 grep -q '@Lex ' BadNestedGrammar.java || testerror "BadNestedGrammar.java (it is replaced)"
 apt_error_only BadTokenParent.java "BadTokenParent.java:20: error: BadTokenParent cannot extend TokenParent, which has @CookCCToken, since CookCC would replace it with the generated class."
-# only the error, no warning about the same class too
+# only one error, not another one for the same class
 "$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . BadParent.java OwnParent.java > ccoutput 2>&1
-if grep -q "warning:" ccoutput || ! grep -q "BadParent cannot extend OwnParent" ccoutput; then
+if [ "$(grep -c "error:" ccoutput)" != "1" ] || ! grep -q "BadParent cannot extend OwnParent" ccoutput; then
 	cat ccoutput
 	testerror "BadParent.java OwnParent.java"
 fi

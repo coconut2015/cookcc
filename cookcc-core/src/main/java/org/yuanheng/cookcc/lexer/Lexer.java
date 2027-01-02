@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2026, Heng Yuan
+ * Copyright (c) 2008-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -95,6 +95,7 @@ public class Lexer
 
     private boolean m_bolStates;
     private boolean m_backup;
+    // the case values that back up in the lexer state being built
     private boolean[] m_backupCases;
     // the patterns and the number of their NFA states by case value, to name
     // the largest one in errors
@@ -472,7 +473,6 @@ public class Lexer
 
             m_lexerStates = lexerStates;
             m_beginLocations = new int[lexerStates.length];
-
             m_backupCases = new boolean[m_caseCount + 1];
 
             if (m_out != null)
@@ -488,7 +488,10 @@ public class Lexer
 
                 m_beginLocations[i] = m_dfaStates.size ();
 
+                // not for the whole lexer, since a rule can be in several states
+                Arrays.fill (m_backupCases, false);
                 buildDFA (startSet, bolSet, lexerStates[i].getName ());
+                addBackupPatterns (lexerStates[i]);
 
                 // check shadowed patterns for each state
                 // we do it here because some rules may be used in multiple states
@@ -564,34 +567,6 @@ public class Lexer
             if (m_eob)
             {
                 moveNulTransitions ();
-            }
-
-            if (m_backup)
-            {
-                m_backupPatterns = new HashMap<LexerStateDoc, Collection<PatternDoc>> ();
-                for (int i = 0; i < lexerStates.length; ++i)
-                {
-                    for (RuleDoc rule : lexerStates[i].getRules ())
-                    {
-                        for (PatternDoc pattern : rule.getPatterns ())
-                        {
-                            if (m_backupCases[pattern.getCaseValue ()])
-                            {
-                                Collection<PatternDoc> list = m_backupPatterns.get (lexerStates[i]);
-                                if (list == null)
-                                {
-                                    list = new LinkedList<PatternDoc> ();
-                                    m_backupPatterns.put (lexerStates[i], list);
-                                }
-                                list.add (pattern);
-                            }
-                        }
-                    }
-                }
-                if (m_backupPatterns.isEmpty ())
-                {
-                    m_backupPatterns = null;
-                }
             }
         }
         finally
@@ -999,6 +974,36 @@ public class Lexer
             m_emptyHeadPatterns.put (lexerState, list);
         }
         list.add (pattern);
+    }
+
+    /**
+     * Adds the patterns that make a lexer state back up.
+     *
+     * @param   lexerState
+     *          the lexer state, whose DFA was just built.
+     */
+    private void addBackupPatterns (LexerStateDoc lexerState)
+    {
+        Collection<PatternDoc> list = new LinkedList<PatternDoc> ();
+        for (RuleDoc rule : lexerState.getRules ())
+        {
+            for (PatternDoc pattern : rule.getPatterns ())
+            {
+                if (m_backupCases[pattern.getCaseValue ()])
+                {
+                    list.add (pattern);
+                }
+            }
+        }
+        if (list.isEmpty ())
+        {
+            return;
+        }
+        if (m_backupPatterns == null)
+        {
+            m_backupPatterns = new HashMap<LexerStateDoc, Collection<PatternDoc>> ();
+        }
+        m_backupPatterns.put (lexerState, list);
     }
 
     public Map<LexerStateDoc, Collection<PatternDoc>> getBackupPatterns ()

@@ -473,6 +473,9 @@ Command line and builds
   have patterns that cover all character sets``, even when its patterns matched every
   character. That warning now lists only states that miss characters. If a build or
   a tool looks for the old text, look for both. See :ref:`lexer-warnings-eof`.
+- The :ref:`backup warning <lexer-backup>` of a rule in several states lists only the
+  states that back up. Before, it listed all of them if one did. If a build or a tool
+  compares the warnings, update what it expects.
 - **Ant:** ``destdir`` is now used for ``.xcc`` and ``.y`` files as well, and relative paths
   in ``src`` start at the base directory of the project. See :doc:`../build/ant`.
 - **For binary input, use** ``-eob off`` **with a** ``compressed`` **lexer table.** Such a lexer

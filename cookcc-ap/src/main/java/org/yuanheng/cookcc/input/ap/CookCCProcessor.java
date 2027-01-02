@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2026, Heng Yuan
+ * Copyright (c) 2008-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -239,12 +239,12 @@ public class CookCCProcessor implements Processor
         }
         if (bound.getKind () != TypeKind.INTERSECTION)
         {
-            return m_typeUtils.erasure (t).toString ();
+            return TypeNames.get (m_typeUtils.erasure (t));
         }
         StringBuilder buffer = new StringBuilder ();
         for (TypeMirror type : ((IntersectionType)bound).getBounds ())
         {
-            buffer.append (buffer.length () == 0 ? "" : " & ").append (m_typeUtils.erasure (type));
+            buffer.append (buffer.length () == 0 ? "" : " & ").append (TypeNames.get (m_typeUtils.erasure (type)));
         }
         return buffer.toString ();
     }

@@ -1,5 +1,5 @@
 /*
- * CookCC Copyright (c) 2008-2026, Heng Yuan
+ * CookCC Copyright (c) 2008-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
 import javax.lang.model.type.DeclaredType;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 
 import org.yuanheng.cookcc.*;
@@ -539,15 +540,18 @@ class ClassVisitor
 
         if (token == null || (token = token.trim ()).length () == 0)
         {
-            if (!"void".equals (method.getReturnType ().toString ()))
+            if (method.getReturnType ().getKind () != TypeKind.VOID)
+            {
                 buffer.append ("return ");
+            }
             buffer.append (THIS_STR).append (method.getSimpleName ()).append (" ();");
             return buffer.toString ();
         }
 
-        String returnType = method.getReturnType ().toString ();
-        if (!"void".equals (returnType))
+        if (method.getReturnType ().getKind () != TypeKind.VOID)
+        {
             buffer.append ("_yyValue = ");
+        }
 
         buffer.append (THIS_STR).append (method.getSimpleName ()).append (" ()");
         buffer.append (";");
@@ -567,11 +571,16 @@ class ClassVisitor
             args = "";
         StringBuffer buffer = new StringBuffer ();
 
-        String returnType = method.getReturnType ().toString ();
-        if ("int".equals (returnType))
+        // not the name of the type, which has its annotations
+        TypeKind returnKind = method.getReturnType ().getKind ();
+        if (returnKind == TypeKind.INT)
+        {
             buffer.append ("return ");
-        else if (!"void".equals (returnType))
-        buffer.append ("_yyValue = ");
+        }
+        else if (returnKind != TypeKind.VOID)
+        {
+            buffer.append ("_yyValue = ");
+        }
 
         buffer.append (THIS_STR).append (method.getSimpleName ()).append (" (");
 
@@ -595,7 +604,7 @@ class ClassVisitor
                 buffer.append (", ");
             int v = argv[i];
             TypeMirror type = params[i].asType ();
-            String cl = type.toString ();
+            String cl = TypeNames.get (type);
             if (TypeVariables.isUsed (type))
             {
                 // the generated class does not have the type variable

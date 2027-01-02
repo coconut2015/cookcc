@@ -21,7 +21,10 @@ import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.yuanheng.cookcc.*;
+import org.yuanheng.cookcc.CookCCOption;
+import org.yuanheng.cookcc.CookCCToken;
+import org.yuanheng.cookcc.Lex;
+import org.yuanheng.cookcc.Rule;
 
 import later.*;
 
@@ -56,13 +59,13 @@ public class Star extends Parser
     {
     }
 
-    @Rule (lhs = "start", rhs = "NAME list full field", args = "2")
+    @Rule (lhs = "start", rhs = "NAME list full field other", args = "2")
     void parseStart (List<Second<String>> list)
     {
         System.out.println ("list " + list.size ());
     }
 
-    void parseStart (Object object)
+    <T> void parseStart (Iterable<T> list)
     {
         System.out.println ("the wrong function");
     }
@@ -79,12 +82,16 @@ public class Star extends Parser
         System.out.println ("the wrong function");
     }
 
-    // The static import is a field, not this class.  The type argument does not matter, since
-    // the other functions cannot be meant.
+    // The static import is a field, not this class.
     @Rule (lhs = "field", rhs = "stacks", args = "1")
     void parseField (List<Stack<String>> list)
     {
         System.out.println ("field " + list.size ());
+    }
+
+    <T> void parseField (Iterable<T> list)
+    {
+        System.out.println ("the wrong function");
     }
 
     void parseField (String... text)
@@ -92,12 +99,29 @@ public class Star extends Parser
         System.out.println ("the wrong function");
     }
 
-    void parseField (Object first, Object second)
+    void parseField (Object... values)
     {
         System.out.println ("the wrong function");
     }
 
-    void parseField (Object... values)
+    // The type argument does not matter, since no other function has any.
+    @Rule (lhs = "other", rhs = "stacks", args = "1")
+    void parseOther (List<Stack<String>> list)
+    {
+        System.out.println ("other " + list.size ());
+    }
+
+    void parseOther (Object object)
+    {
+        System.out.println ("the wrong function");
+    }
+
+    void parseOther (String... text)
+    {
+        System.out.println ("the wrong function");
+    }
+
+    void parseOther (Object first, Object second)
     {
         System.out.println ("the wrong function");
     }

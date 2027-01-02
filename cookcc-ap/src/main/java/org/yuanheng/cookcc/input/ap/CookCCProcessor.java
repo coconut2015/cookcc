@@ -355,7 +355,7 @@ public class CookCCProcessor implements Processor
         for (Element member : m_elementUtils.getAllMembers ((TypeElement)method.getEnclosingElement ()))
         {
             if (member.getKind () == ElementKind.METHOD && member != method && member.getSimpleName ().equals (method.getSimpleName ()) &&
-                isApplicable ((ExecutableElement)member, method.getParameters ()))
+                isAmbiguous ((ExecutableElement)member, method.getParameters ()))
             {
                 return true;
             }
@@ -363,7 +363,11 @@ public class CookCCProcessor implements Processor
         return false;
     }
 
-    private boolean isApplicable (ExecutableElement method, List<? extends VariableElement> arguments)
+    /**
+     * Checks if a method accepts arguments without type arguments, but may not accept them
+     * with type arguments.
+     */
+    private boolean isAmbiguous (ExecutableElement method, List<? extends VariableElement> arguments)
     {
         List<? extends VariableElement> parameters = method.getParameters ();
         // also for a varargs method, since Java prefers a method that fits without varargs
@@ -371,14 +375,17 @@ public class CookCCProcessor implements Processor
         {
             return false;
         }
+        boolean generic = false;
         for (int i = 0; i < parameters.size (); ++i)
         {
             TypeMirror type = arguments.get (i).asType ();
             TypeMirror argument = m_typeUtils.erasure (type);
-            TypeMirror parameter = m_typeUtils.erasure (parameters.get (i).asType ());
+            TypeMirror parameterType = parameters.get (i).asType ();
+            TypeMirror parameter = m_typeUtils.erasure (parameterType);
             // nothing is known about a class that does not exist yet
             if (MissingTypes.isUsed (argument) || MissingTypes.isUsed (parameter))
             {
+                generic = true;
                 continue;
             }
             // the erasure of a type variable has only its first bound
@@ -386,8 +393,10 @@ public class CookCCProcessor implements Processor
             {
                 return false;
             }
+            // type arguments do not matter for a parameter without them, such as an Object
+            generic |= !m_typeUtils.isSameType (parameterType, parameter);
         }
-        return true;
+        return generic;
     }
 
     /**

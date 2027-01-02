@@ -24,7 +24,9 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
+import javax.lang.model.type.TypeMirror;
 
 import com.sun.source.tree.*;
 import com.sun.source.util.TreePath;
@@ -40,7 +42,8 @@ import com.sun.source.util.Trees;
  * The name is the erasure, since a cast does not need the type arguments, and the generated
  * class cannot name all of them.  It has the type arguments only if the method has the same
  * name as another one and Java needs them to choose the method.  It is the erasure there too
- * if one of them is a type variable, or if it is not certain which class it is.
+ * if one of them is a type variable, if the generated class cannot use it,
+ * or if it is not certain which class it is.
  *
  * @author  Heng Yuan
  */
@@ -112,6 +115,7 @@ class SourceTypeNames
         if (tree instanceof MemberSelectTree)
         {
             Tree expression = ((MemberSelectTree)tree).getExpression ();
+            checkAccess (m_trees.getElement (path));
             if (m_withArguments && isParameterized (expression))
             {
                 // an inner class of a class with type arguments
@@ -194,14 +198,38 @@ class SourceTypeNames
     }
 
     /**
-     * Checks for a private class, which the generated class cannot name, and for an inner
-     * class that is written without the type arguments of the classes around it.  Its name
-     * alone is a raw type, which is not the type of the parameter.
+     * Checks if the generated class can use a class.  If not, the type arguments cannot be
+     * written.
+     */
+    private void checkAccess (Element element)
+    {
+        if (!m_withArguments || !(element instanceof TypeElement) || element.getModifiers ().contains (Modifier.PUBLIC))
+        {
+            return;
+        }
+        Element grammar = m_trees.getElement (m_method.getParentPath ());
+        TypeMirror parent = ((TypeElement)grammar).getSuperclass ();
+        // the parent class of the grammar is the generated class, which can be in another package
+        Element generated = parent.getKind () == TypeKind.DECLARED ? ((DeclaredType)parent).asElement () : grammar;
+        m_unknown |= element.getModifiers ().contains (Modifier.PRIVATE) || !getPackage (element).equals (getPackage (generated));
+    }
+
+    private static Element getPackage (Element element)
+    {
+        while (element.getKind () != ElementKind.PACKAGE)
+        {
+            element = element.getEnclosingElement ();
+        }
+        return element;
+    }
+
+    /**
+     * Checks for an inner class that is written without the type arguments of the classes
+     * around it.  Its name alone is a raw type, which is not the type of the parameter.
      */
     private void checkClass (TreePath path)
     {
         Element element = m_trees.getElement (path);
-        m_unknown |= m_withArguments && element instanceof TypeElement && element.getModifiers ().contains (Modifier.PRIVATE);
         while (m_withArguments && element instanceof TypeElement && !element.getModifiers ().contains (Modifier.STATIC))
         {
             element = element.getEnclosingElement ();
@@ -261,6 +289,11 @@ class SourceTypeNames
         String existing = getExistingName (path);
         if (existing != null)
         {
+            // the full name has all the classes around it
+            for (Element e = element; e instanceof TypeElement; e = e.getEnclosingElement ())
+            {
+                checkAccess (e);
+            }
             return existing;
         }
         CompilationUnitTree unit = path.getCompilationUnit ();
@@ -269,6 +302,8 @@ class SourceTypeNames
             String imported = tree.getQualifiedIdentifier ().toString ();
             if (imported.endsWith ("." + name) && (!tree.isStatic () || isOwnerMissing (unit, tree)))
             {
+                // a static import can also be a field or a method
+                m_unknown |= m_withArguments && tree.isStatic ();
                 return imported;
             }
         }

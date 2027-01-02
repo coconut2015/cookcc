@@ -15,6 +15,8 @@
  */
 package pkg;
 
+import static external.Public.Nested;
+
 import java.io.FileInputStream;
 import java.util.AbstractMap.SimpleEntry;
 import java.util.ArrayList;
@@ -23,7 +25,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.yuanheng.cookcc.*;
+import org.yuanheng.cookcc.CookCCOption;
+import org.yuanheng.cookcc.CookCCToken;
+import org.yuanheng.cookcc.Lex;
+import org.yuanheng.cookcc.Rule;
 
 import later.First;
 
@@ -38,6 +43,13 @@ public class Arguments extends Parser
 {
     private static class Secret<T>
     {
+    }
+
+    static class Box<T>
+    {
+        private class Secret<U>
+        {
+        }
     }
 
     static class Both extends AtomicInteger implements Runnable
@@ -72,7 +84,7 @@ public class Arguments extends Parser
     {
     }
 
-    @Rule (lhs = "start", rhs = "NAME list map deep arrays outer variable secret two")
+    @Rule (lhs = "start", rhs = "NAME list map deep arrays outer variable secret two box hidden")
     void parseStart ()
     {
     }
@@ -150,7 +162,7 @@ public class Arguments extends Parser
 
     // The generated class does not have V.
     @Rule (lhs = "variable", rhs = "numbers", args = "1")
-    <V extends Number & Runnable> void parseVariable (Map<First<String>, V> map)
+    <V extends Number & Runnable> void parseVariable (HashMap<First<String>, V> map)
     {
         System.out.println ("variable " + map.size ());
     }
@@ -161,7 +173,7 @@ public class Arguments extends Parser
         return new HashMap<Object, Object> ();
     }
 
-    void parseVariable (Object object)
+    <K, V> void parseVariable (Map<K, V> map)
     {
         System.out.println ("the wrong function");
     }
@@ -191,7 +203,30 @@ public class Arguments extends Parser
         System.out.println ("secret " + list.size ());
     }
 
-    void parseSecret (Object object)
+    <T> void parseSecret (Iterable<T> list)
+    {
+        System.out.println ("the wrong function");
+    }
+
+    @Rule (lhs = "box", rhs = "secrets", args = "1")
+    void parseBox (List<Box<First<String>>.Secret<String>> list)
+    {
+        System.out.println ("box " + list.size ());
+    }
+
+    <T> void parseBox (Iterable<T> list)
+    {
+        System.out.println ("the wrong function");
+    }
+
+    // Nested is a class of a parent class that is not public.
+    @Rule (lhs = "hidden", rhs = "secrets", args = "1")
+    void parseHidden (List<Nested<First<String>>> list)
+    {
+        System.out.println ("hidden " + list.size ());
+    }
+
+    <T> void parseHidden (Iterable<T> list)
     {
         System.out.println ("the wrong function");
     }

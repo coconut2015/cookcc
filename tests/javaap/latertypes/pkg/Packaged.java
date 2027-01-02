@@ -148,7 +148,7 @@ public class Packaged<V, W extends First<String>, X extends W> extends Parser
         System.out.println ("inner " + list.size ());
     }
 
-    void parseInner (Object object)
+    <T> void parseInner (Iterable<T> list)
     {
         System.out.println ("the wrong function");
     }

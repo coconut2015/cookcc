@@ -1,0 +1,27 @@
+start
+pair ab
+comment at 3
+pair cd
+a#b;cd; -> 0, 7 tokens read
+xy; -> 0, 0 tokens read
+start
+pair xy
+xy; -> 0, 3 tokens read
+error at 1
+;ef; -> 1, 1 tokens read
+start
+pair gh
+error at 5
+skipped
+gh;i; -> 0, 5 tokens read
+start
+error at 2
+j# -> 1, 2 tokens read
+error at 1
+;ef; -> 1, 1 tokens read
+stopped at 2
+start
+pair kl
+kl; -> 0, 3 tokens read
+start
+ -> 0, 0 tokens read

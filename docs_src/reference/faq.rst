@@ -55,6 +55,11 @@ all of the gain.
 
 See also :ref:`java-buffer-size`.
 
+Why does ``yyParse ()`` return at once the second time?
+-------------------------------------------------------
+
+Call ``reset ()`` before you use the same object for another input; see :ref:`java-reset`.
+
 .. _faq-utf8:
 
 Why does a Unicode lexer decode UTF-8 instead of matching its bytes?

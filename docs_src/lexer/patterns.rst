@@ -36,6 +36,10 @@ Patterns
    * - ``[+-]`` or ``[-+]``
      - A character class with a literal ``-``, which must be the first or the
        last character. ``\-`` works in any position.
+   * - ``[\[\]]``
+     - A character class with the literal characters ``[`` and ``]``. Both need a
+       backslash in a class, also where flex takes them without one: ``[`` in any
+       position, and ``]`` as the first character.
    * - ``[^A-Z]``
      - A negated character class: any character except an uppercase letter.
    * - ``[^A-Z\n]``
@@ -373,7 +377,7 @@ CookCC's own and do not work in flex.
      - Yes
      - POSIX
    * - ``[:punct:]``
-     - ``[!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~]``
+     - ``[!"#$%&'()*+,-./:;<=>?@\[\\\]^_`{|}~]``
      - ``ispunct``
      - Yes
      - POSIX

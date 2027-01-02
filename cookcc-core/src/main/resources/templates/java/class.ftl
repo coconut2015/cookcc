@@ -2039,6 +2039,7 @@ ${generated}
 </#if>
 	}
 
+</#if>
 	/**
 	 * Reset the internal state to reuse the same parser.
 	 * <p>
@@ -2143,6 +2144,7 @@ ${generated}
 </#if>
 </#if>
 	}
+<#if lexer?has_content>
 
 <#if lexer.eob>
 	// the final DFA state of yyLexSlow ()

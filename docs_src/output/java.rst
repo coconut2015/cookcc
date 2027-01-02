@@ -236,6 +236,69 @@ Input
 Call ``setInput (InputStream)`` before ``yyLex ()`` or ``yyParse ()``. The
 lexer reads bytes; for 16-bit characters, see :ref:`java-unicode`.
 
+.. _java-reset:
+
+Several inputs, one after the other
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+To use the same object for another input, call ``reset ()`` before the next ``yyLex ()`` or
+``yyParse ()``:
+
+.. code-block:: java
+
+   MyParser parser = new MyParser ();
+   for (File file : files)
+   {
+       try (InputStream in = new FileInputStream (file))
+       {
+           parser.reset ();
+           parser.setInput (in);
+           if (parser.yyParse () != 0)
+           {
+               System.err.println (file + " has errors");
+           }
+       }
+   }
+
+``reset ()`` is ``protected``. In a grammar written with annotations, call it in your class, or
+override it there as ``public``:
+
+.. code-block:: java
+
+   @Override
+   public void reset ()
+   {
+       super.reset ();
+       m_variables.clear ();       // your own fields
+   }
+
+The code in an ``.xcc`` or ``.y`` file is in the generated class itself, which already has
+``reset ()``. Add a ``public`` method with another name there that calls it, or override it in a
+subclass.
+
+**Without** ``reset ()``, the next ``yyParse ()`` goes on where the last one ended. After a
+complete parse, that is at the end of the old input, so it returns at once, without reading
+the new input. If the action of the start rule returns the result, it runs again. After an error
+that stopped the parser, ``yyParse ()`` usually finds the same error again.
+
+A lexer without a parser does read the new input, but some things stay as they were at the
+end of the old one: the state, whether ``^`` matches, and the line that ``getLineNumber ()``
+returns.
+
+.. versionchanged:: 1.0
+   A parser without a lexer has ``reset ()`` too.
+
+``reset ()`` also works after an error or an exception. It drops the text that is in the buffer
+and the saved inputs, and goes back to the state ``INITIAL``, the beginning of a line, and line 1.
+It keeps the buffer size. It also keeps the current stream, which has no text for the part that
+was already read, so set the new input too, before or after ``reset ()``.
+
+Each object can be used by one thread at a time. Threads that parse at the same time need an
+object each. These are small, since all objects share the tables.
+
+To read several inputs as if they were one, such as a file and the files that it includes, see
+:doc:`../lexer/switching-inputs`.
+
 .. _java-buffer-size:
 
 Buffer size

@@ -288,9 +288,10 @@ returns.
 .. versionchanged:: 1.0
    A parser without a lexer has ``reset ()`` too.
 
-``reset ()`` also works after an error or an exception. It drops the rest of the old input and
-the saved inputs, and goes back to the state ``INITIAL``, the beginning of a line, and line 1. It
-keeps the buffer size and the input from ``setInput ()``.
+``reset ()`` also works after an error or an exception. It drops the text that is in the buffer
+and the saved inputs, and goes back to the state ``INITIAL``, the beginning of a line, and line 1.
+It keeps the buffer size. It also keeps the current stream, which has no text for the part that
+was already read, so set the new input too, before or after ``reset ()``.
 
 Each object can be used by one thread at a time. Threads that parse at the same time need an
 object each. These are small, since all objects share the tables.

@@ -343,7 +343,51 @@ public class CookCCProcessor implements Processor
         {
             return null;
         }
-        return new SourceTypeNames (trees, path).get (((MethodTree)path.getLeaf ()).getParameters ().get (index));
+        return new SourceTypeNames (trees, path).get (((MethodTree)path.getLeaf ()).getParameters ().get (index), isOverloaded (method));
+    }
+
+    /**
+     * Checks if the class of a method has another method with the same name, which a
+     * call can also mean if the arguments do not have type arguments.
+     */
+    private boolean isOverloaded (ExecutableElement method)
+    {
+        for (Element member : m_elementUtils.getAllMembers ((TypeElement)method.getEnclosingElement ()))
+        {
+            if (member.getKind () == ElementKind.METHOD && member != method && member.getSimpleName ().equals (method.getSimpleName ()) &&
+                isApplicable ((ExecutableElement)member, method.getParameters ()))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isApplicable (ExecutableElement method, List<? extends VariableElement> arguments)
+    {
+        List<? extends VariableElement> parameters = method.getParameters ();
+        // also for a varargs method, since Java prefers a method that fits without varargs
+        if (parameters.size () != arguments.size ())
+        {
+            return false;
+        }
+        for (int i = 0; i < parameters.size (); ++i)
+        {
+            TypeMirror type = arguments.get (i).asType ();
+            TypeMirror argument = m_typeUtils.erasure (type);
+            TypeMirror parameter = m_typeUtils.erasure (parameters.get (i).asType ());
+            // nothing is known about a class that does not exist yet
+            if (MissingTypes.isUsed (argument) || MissingTypes.isUsed (parameter))
+            {
+                continue;
+            }
+            // the erasure of a type variable has only its first bound
+            if (!m_typeUtils.isAssignable (argument, parameter) && !m_typeUtils.isAssignable (type, parameter))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

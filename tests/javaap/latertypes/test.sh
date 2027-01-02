@@ -49,6 +49,16 @@ compile $v $v
 run pkg.Packaged $v packaged.input packaged.output
 clean
 
+for c in Arguments Star; do
+	v=pkg/$c.java
+	echo testing $v
+	cp pkg/Parser.java.orig pkg/Parser.java
+	apt_later $v
+	compile $v $v
+	run pkg.$c $v packaged.input $c.output
+	clean
+done
+
 # no Parser.java here, since the class of the parameter must not exist
 v=Own.java
 echo testing $v

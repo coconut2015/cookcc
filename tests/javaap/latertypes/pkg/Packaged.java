@@ -38,6 +38,11 @@ import pkg.Collection;
 @CookCCOption
 public class Packaged<V, W extends First<String>, X extends W> extends Parser
 {
+    /** An inner class, whose full name has the type arguments of the grammar. */
+    class Inner<U>
+    {
+    }
+
     @CookCCToken
     static enum Token
     {
@@ -104,7 +109,7 @@ public class Packaged<V, W extends First<String>, X extends W> extends Parser
         return new later.Second<String> ("second");
     }
 
-    @Rule (lhs = "both", rhs = "task own full outer hidden inherited")
+    @Rule (lhs = "both", rhs = "task own full outer hidden inherited mine")
     void parseBoth ()
     {
     }
@@ -134,6 +139,18 @@ public class Packaged<V, W extends First<String>, X extends W> extends Parser
     <W extends Runnable> void parseHidden (X value)
     {
         System.out.println ("hidden " + value.value);
+    }
+
+    // The full name of Inner is Packaged<V, W, X>.Inner.
+    @Rule (lhs = "mine", rhs = "list", args = "1")
+    void parseInner (List<Inner<First<String>>> list)
+    {
+        System.out.println ("inner " + list.size ());
+    }
+
+    void parseInner (Object object)
+    {
+        System.out.println ("the wrong function");
     }
 
     // Nested is a class of a parent class that is not public.

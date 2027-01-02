@@ -104,13 +104,13 @@ cp Parser.java.orig Parser.java
 
 # a grammar cannot extend a class with patterns or another grammar, since the generated class
 # would replace it
-apt_error_only BadParent.java "BadParent.java:4: error: BadParent cannot extend OwnParent, which has @Lexs, since CookCC would replace it with the generated class."
+apt_error_only BadParent.java "BadParent.java:20: error: BadParent cannot extend OwnParent, which has @Lexs, since CookCC would replace it with the generated class."
 grep -q '@Lex ' OwnParent.java || testerror "BadParent.java (OwnParent.java is replaced)"
-apt_error_only BadGrammarParent.java "BadGrammarParent.java:4: error: BadGrammarParent cannot extend BadParent, which has @CookCCOption, since CookCC would replace it with the generated class."
+apt_error_only BadGrammarParent.java "BadGrammarParent.java:20: error: BadGrammarParent cannot extend BadParent, which has @CookCCOption, since CookCC would replace it with the generated class."
 grep -q '@Lex ' BadParent.java || testerror "BadGrammarParent.java (BadParent.java is replaced)"
-apt_error_only BadNestedGrammar.java "BadNestedGrammar.java:7: error: BadNestedGrammar.Inner cannot extend BadNestedGrammar, which has @CookCCOption, since CookCC would replace it with the generated class."
+apt_error_only BadNestedGrammar.java "BadNestedGrammar.java:24: error: BadNestedGrammar.Inner cannot extend BadNestedGrammar, which has @CookCCOption, since CookCC would replace it with the generated class."
 grep -q '@Lex ' BadNestedGrammar.java || testerror "BadNestedGrammar.java (it is replaced)"
-apt_error_only BadTokenParent.java "BadTokenParent.java:4: error: BadTokenParent cannot extend TokenParent, which has @CookCCToken, since CookCC would replace it with the generated class."
+apt_error_only BadTokenParent.java "BadTokenParent.java:20: error: BadTokenParent cannot extend TokenParent, which has @CookCCToken, since CookCC would replace it with the generated class."
 # only the error, no warning about the same class too
 "$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . BadParent.java OwnParent.java > ccoutput 2>&1
 if grep -q "warning:" ccoutput || ! grep -q "BadParent cannot extend OwnParent" ccoutput; then

@@ -117,6 +117,15 @@ if [ "$(grep -c "error:" ccoutput)" != "1" ] || ! grep -q "BadParent cannot exte
 	cat ccoutput
 	testerror "BadParent.java OwnParent.java"
 fi
+# The same if javac reads the class file, which does not have the annotations.
+mkdir classes
+"$javac" -proc:none -cp "${COOKCC}:." -d classes OwnParent.java || testerror OwnParent.java
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:classes" -sourcepath classes -s . BadParent.java > ccoutput 2>&1
+if ! grep -q "BadParent cannot extend OwnParent, which has @Lexs" ccoutput || ! grep -q '@Lex ' OwnParent.java; then
+	cat ccoutput
+	testerror "BadParent.java (class file)"
+fi
+rm -rf classes
 # other output does not replace the class
 "$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet BadParent.java > ccoutput 2>&1 || testerror "BadParent.java (plain)"
 rm -f ccoutput

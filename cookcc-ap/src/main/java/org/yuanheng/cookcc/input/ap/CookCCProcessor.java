@@ -15,6 +15,7 @@
  */
 package org.yuanheng.cookcc.input.ap;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.lang.reflect.Method;
@@ -36,6 +37,7 @@ import org.yuanheng.cookcc.codegen.TemplateCoverage;
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
+import org.yuanheng.cookcc.codegen.options.OutputDirectoryOption;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.exception.CookCCException;
@@ -663,10 +665,22 @@ public class CookCCProcessor implements Processor
      *          the grammar class.
      * @param   superClass
      *          the class that it extends, which is the one to be generated.
+     * @throws  Exception
+     *          if CookCC would replace it, or its source file cannot be read.
      */
-    void checkSuperClass (TypeElement typeElem, TypeElement superClass)
+    void checkSuperClass (TypeElement typeElem, TypeElement superClass) throws Exception
     {
-        String name = m_javaOutput ? MisplacedAnnotations.find (superClass) : null;
+        if (!m_javaOutput)
+        {
+            return;
+        }
+        String name = MisplacedAnnotations.find (superClass);
+        if (name == null && getSource (superClass) == null)
+        {
+            // a class file does not have the annotations, but the source file to be replaced does
+            String dir = Main.getCodeGen ().getOptions ().getArgument (OutputDirectoryOption.OPTION_OUTPUT_DIR);
+            name = MisplacedAnnotations.find (new File (dir, superClass.getQualifiedName ().toString ().replace ('.', '/') + ".java"));
+        }
         if (name != null)
         {
             m_misplacedAnnotations.skip (superClass);

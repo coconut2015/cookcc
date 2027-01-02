@@ -15,8 +15,14 @@
  */
 package org.yuanheng.cookcc.input.ap;
 
+import java.io.File;
+import java.io.IOException;
 import java.lang.annotation.Annotation;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.element.Element;
@@ -56,6 +62,11 @@ class MisplacedAnnotations
         s_tokenNames.put (TokenGroup.class, "@TokenGroup");
         s_tokenNames.put (TokenName.class, "@TokenName");
     }
+
+    private final static Pattern s_comment = Pattern.compile ("(?s)/\\*.*?\\*/");
+    /** an annotation at the start of a line, so not one in a // comment or a string */
+    private final static Pattern s_pattern =
+        Pattern.compile ("(?m)^\\s*@(?:org\\.yuanheng\\.cookcc\\.)?(CookCC(?:Option|Token)|Lexs?|Rules?|Shortcuts?|Ignore|Token(?:Group|Name))\\b");
 
     private final CookCCProcessor m_parent;
     /** the classes that already have an error */
@@ -102,6 +113,28 @@ class MisplacedAnnotations
             }
         }
         return null;
+    }
+
+    /**
+     * Finds an annotation of CookCC in a source file.
+     *
+     * @param   file
+     *          the source file.
+     * @return  the name of the annotation, such as <code>@Lex</code>, or null if there is none or
+     *          the file does not exist.
+     * @throws  IOException
+     *          if the file cannot be read.
+     */
+    static String find (File file) throws IOException
+    {
+        if (!file.isFile ())
+        {
+            return null;
+        }
+        // the names are ASCII, so the encoding of the file does not matter
+        String source = new String (Files.readAllBytes (file.toPath ()), StandardCharsets.ISO_8859_1);
+        Matcher matcher = s_pattern.matcher (s_comment.matcher (source).replaceAll (""));
+        return matcher.find () ? "@" + matcher.group (1) : null;
     }
 
     /**

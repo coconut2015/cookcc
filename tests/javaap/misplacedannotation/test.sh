@@ -12,6 +12,15 @@ apt $v
 compile $v $v
 run Words $v test.input test.output
 
+# the generated class can come from a class file too
+mkdir classes
+mv Lexer*.class InnerLexer*.class classes
+cp Lexer.java.orig Lexer.java
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:classes" -sourcepath classes -s . $v || testerror "$v (class file)"
+cmp -s Lexer.java Lexer.java.orig && testerror "$v (class file, nothing is generated)"
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:classes" -sourcepath classes -s . $v || testerror "$v (class file, second time)"
+rm -rf classes
+
 # the same errors with -Aquiet
 for option in -Alang=java -Aquiet; do
 	echo testing Misplaced.java $option

@@ -31,7 +31,7 @@ parser tables and calls your annotated methods:
 
 Because the parent class does not exist before CookCC runs, start with a
 placeholder in the same package. It must have a file of its own, and cannot be
-nested in another class:
+nested in another class. CookCC replaces the file, so do not put code of your own in it:
 
 .. code-block:: java
 
@@ -99,6 +99,16 @@ Annotations at a glance
    * - ``@Ignore``
      - Method
      - Tokens that the parser ignores or captures.
+
+CookCC reads only the methods of the class with ``@CookCCOption``. A ``@Lex``, ``@Rule``,
+``@Shortcut`` or ``@Ignore`` in a class without it is an error, since a pattern or rule would be
+missing from the generated class. So is any annotation in another place than the table says, or
+``@TokenGroup`` and ``@TokenName`` in an enum that is not the token enum of a grammar. All
+patterns and rules of a grammar have to be in the same class. They cannot be in the class that it
+extends, since CookCC replaces that class.
+
+.. versionadded:: 1.0
+   The errors.
 
 ``@CookCCOption``
 -----------------

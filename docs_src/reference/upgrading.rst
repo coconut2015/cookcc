@@ -419,6 +419,15 @@ Annotation grammars
   its own.
 - **Conflicts are** ``javac`` **warnings**, so a grammar with conflicts fails with
   ``-Werror``. Resolve the conflicts, or turn off the warnings with ``-Aquiet``.
+- **Annotations in a wrong place are an error**, such as a ``@Lex`` in a class without
+  ``@CookCCOption``, or a ``@Shortcut`` on a field. Before, they were ignored without a
+  message. Move them to a method of the grammar class, or delete them. To turn a grammar off,
+  delete all its annotations, not only ``@CookCCOption``.
+- **A grammar cannot extend a class that has annotations of CookCC**, such as ``@Lex``,
+  ``@CookCCToken`` or ``@CookCCOption``, also in a nested class. This is an error now. Before,
+  CookCC replaced the file of that class with the generated class without a message, and the
+  code in it was lost. Move the methods to the grammar class, and let it extend a class that
+  has no code of yours.
 - **The generated class cannot be nested in another class.** Before, CookCC wrote
   it to the wrong package, and it did not compile. Move it to a file of its own.
 - **A** ``@Rule`` **method whose** ``int`` **result has an annotation stops the parser**, as

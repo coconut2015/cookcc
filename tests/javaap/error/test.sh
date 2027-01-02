@@ -107,6 +107,44 @@ rm -f ccoutput
 cp Lexer.java.orig Lexer.java
 cp Parser.java.orig Parser.java
 
+# a grammar cannot extend a class with patterns or another grammar, since the generated class
+# would replace it
+apt_error_only BadParent.java "BadParent.java:20: error: BadParent cannot extend OwnParent, which has @Lex, since CookCC would replace it with the generated class."
+grep -q '@Lex ' OwnParent.java || testerror "BadParent.java (OwnParent.java is replaced)"
+apt_error_only BadGrammarParent.java "BadGrammarParent.java:20: error: BadGrammarParent cannot extend BadParent, which has @CookCCOption, since CookCC would replace it with the generated class."
+grep -q '@Lex ' BadParent.java || testerror "BadGrammarParent.java (BadParent.java is replaced)"
+apt_error_only BadNestedGrammar.java "BadNestedGrammar.java:24: error: BadNestedGrammar.Inner cannot extend BadNestedGrammar, which has @CookCCOption, since CookCC would replace it with the generated class."
+grep -q '@Lex ' BadNestedGrammar.java || testerror "BadNestedGrammar.java (it is replaced)"
+apt_error_only BadTokenParent.java "BadTokenParent.java:20: error: BadTokenParent cannot extend TokenParent, which has @CookCCToken, since CookCC would replace it with the generated class."
+# only one error, not another one for the same class
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -s . BadParent.java OwnParent.java > ccoutput 2>&1
+if [ "$(grep -c "error:" ccoutput)" != "1" ] || ! grep -q "BadParent cannot extend OwnParent" ccoutput; then
+	cat ccoutput
+	testerror "BadParent.java OwnParent.java"
+fi
+# The same if javac reads the class file, which does not have the annotations.
+mkdir classes
+"$javac" -proc:none -cp "${COOKCC}:." -d classes OwnParent.java || testerror OwnParent.java
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:classes" -sourcepath classes -s . BadParent.java > ccoutput 2>&1
+if ! grep -q "BadParent cannot extend OwnParent, which has @Lexs" ccoutput || ! grep -q '@Lex ' OwnParent.java; then
+	cat ccoutput
+	testerror "BadParent.java (class file)"
+fi
+# also if its only annotation does not start a line
+mkdir out
+echo 'class OwnParent extends Object { @Deprecated @org.yuanheng.cookcc.Lex (pattern = "b") void b () {} }' > out/OwnParent.java
+cp out/OwnParent.java classes/OwnParent.java.orig
+"$javac" -proc:none -cp "${COOKCC}" -d classes out/OwnParent.java || testerror "OwnParent.java (one line)"
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:classes" -sourcepath classes -Ad=out BadParent.java > ccoutput 2>&1
+if ! grep -q "BadParent cannot extend OwnParent, which has @Lex," ccoutput || ! cmp -s out/OwnParent.java classes/OwnParent.java.orig; then
+	cat ccoutput
+	testerror "BadParent.java (class file, one line)"
+fi
+rm -rf classes out
+# other output does not replace the class
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet BadParent.java > ccoutput 2>&1 || testerror "BadParent.java (plain)"
+rm -f ccoutput
+
 # nothing is generated after an error in the options
 COOKCC_JAVAC_OPTS="$COOKCC_JAVAC_OPTS -Alexertable=bad" apt_error BadLexer.java "error: invalid lexer table: bad.  Valid choices are ecs, full, compressed."
 

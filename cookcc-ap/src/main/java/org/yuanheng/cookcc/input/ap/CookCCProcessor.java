@@ -15,6 +15,7 @@
  */
 package org.yuanheng.cookcc.input.ap;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.lang.reflect.Method;
@@ -33,6 +34,7 @@ import org.yuanheng.cookcc.codegen.TemplateCoverage;
 import org.yuanheng.cookcc.codegen.java.JavaCodeGen;
 import org.yuanheng.cookcc.codegen.options.AbstractOption;
 import org.yuanheng.cookcc.codegen.options.ClassOption;
+import org.yuanheng.cookcc.codegen.options.OutputDirectoryOption;
 import org.yuanheng.cookcc.doc.Document;
 import org.yuanheng.cookcc.doc.TokensDoc;
 import org.yuanheng.cookcc.exception.CookCCException;
@@ -86,6 +88,8 @@ public class CookCCProcessor implements Processor
     private final Map<String, Collection<TokensDoc>> m_tokens = new HashMap<String, Collection<TokensDoc>> ();
     /** the documents whose output an earlier round already generated */
     private final Set<Document> m_generated = Collections.newSetFromMap (new IdentityHashMap<Document, Boolean> ());
+
+    private final MisplacedAnnotations m_misplacedAnnotations = new MisplacedAnnotations (this);
 
     /** there is an error in the -A options */
     private boolean m_badOptions;
@@ -719,6 +723,52 @@ public class CookCCProcessor implements Processor
         return null;
     }
 
+    /**
+     * Checks that the class to be generated is not one that the user wrote.  The output would
+     * replace its file, and the patterns and rules in it would be lost.
+     *
+     * @param   typeElem
+     *          the grammar class.
+     * @param   superClass
+     *          the class that it extends, which is the one to be generated.
+     * @throws  Exception
+     *          if CookCC would replace it, or its source file cannot be read.
+     */
+    void checkSuperClass (TypeElement typeElem, TypeElement superClass) throws Exception
+    {
+        if (!m_javaOutput)
+        {
+            return;
+        }
+        String name = MisplacedAnnotations.find (superClass);
+        if (name == null && getSource (superClass) == null)
+        {
+            // a class file does not have the annotations, but the source file to be replaced does
+            String dir = Main.getCodeGen ().getOptions ().getArgument (OutputDirectoryOption.OPTION_OUTPUT_DIR);
+            name = MisplacedAnnotations.find (new File (dir, superClass.getQualifiedName ().toString ().replace ('.', '/') + ".java"));
+        }
+        if (name != null)
+        {
+            m_misplacedAnnotations.skip (superClass);
+            throw new IllegalArgumentException (typeElem + " cannot extend " + superClass + ", which has " + name + ", since CookCC would replace it with the generated class.");
+        }
+    }
+
+    /**
+     * Checks if CookCC reads the annotations of an enum.
+     *
+     * @param   typeElem
+     *          the enum.
+     * @return  true if its tokens are known, or if it is not known whether they are used, since the
+     *          class around it has an error.
+     */
+    boolean isTokenEnum (TypeElement typeElem)
+    {
+        Element owner = typeElem.getEnclosingElement ();
+        return m_tokens.containsKey (typeElem.getQualifiedName ().toString ()) ||
+               owner.getAnnotation (CookCCOption.class) != null && !m_docs.containsKey (((TypeElement)owner).getQualifiedName ().toString ());
+    }
+
     public void visit (Element elem)
     {
         if (elem.getKind () == ElementKind.ENUM)
@@ -804,6 +854,12 @@ public class CookCCProcessor implements Processor
             for (Element elem : roundEnv.getElementsAnnotatedWith (CookCCOption.class))
             {
                 visit (elem);
+            }
+
+            if (!m_misplacedAnnotations.check (roundEnv))
+            {
+                // the output could lack a pattern or rule, so leave the old one
+                return false;
             }
 
             // Generate only the documents found in this round.  Those from

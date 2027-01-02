@@ -414,6 +414,10 @@ Annotation grammars
   ``-Werror``. Resolve the conflicts, or turn off the warnings with ``-Aquiet``.
 - **The generated class cannot be nested in another class.** Before, CookCC wrote
   it to the wrong package, and it did not compile. Move it to a file of its own.
+- **A** ``@Rule`` **method whose** ``int`` **result has an annotation stops the parser**, as
+  any other ``int`` method does. This is about annotations for types, such as a
+  ``@Nullable`` with the target ``TYPE_USE``. Before, the parser went on and
+  used the result as the value of the rule. If that is what you need, return ``Integer``.
 - **The** ``@TreeRule`` **annotation is gone**. It never did anything. Delete it from your
   code. The ``<treerule>`` tag of ``.xcc`` files, which was ignored, is an error like any
   other unknown tag.

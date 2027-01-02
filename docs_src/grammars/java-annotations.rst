@@ -453,7 +453,8 @@ Returning ``void``
       }
 
 Returning a value
-   The return value becomes the value of the left-hand side.
+   The return value becomes the value of the left-hand side. For a number, return
+   ``Integer``, since ``int`` stops the parser (see below). The parameters can be either.
 
    .. code-block:: java
 

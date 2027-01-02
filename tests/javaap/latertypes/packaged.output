@@ -1,0 +1,7 @@
+task runs
+own first
+full 0
+outer pkg.Collection$Nested
+hidden first
+inherited external.Hidden$Nested
+abc first 0 second 5 6

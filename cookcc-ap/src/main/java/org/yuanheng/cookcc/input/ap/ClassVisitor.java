@@ -612,6 +612,16 @@ class ClassVisitor
                 getParser ().setProperty (PROP_SUPPRESSING_UNCHECK_WARNING, Boolean.TRUE);
                 cl = m_parent.getErasure (type);
             }
+            if (MissingTypes.isUsed (type))
+            {
+                // another annotation processor can write the class
+                String name = m_parent.getSourceType (method, i);
+                if (name != null)
+                {
+                    getParser ().setProperty (PROP_SUPPRESSING_UNCHECK_WARNING, Boolean.TRUE);
+                    cl = name;
+                }
+            }
             if (!"java.lang.Object".equals (cl))
             {
                 buffer.append ("(").append (cl).append (")");

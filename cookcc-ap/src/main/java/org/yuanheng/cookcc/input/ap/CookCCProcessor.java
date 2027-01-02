@@ -325,6 +325,28 @@ public class CookCCProcessor implements Processor
     }
 
     /**
+     * Gets the type of a parameter for a cast from the source, for a class that
+     * the compiler does not know yet.
+     *
+     * @param   method
+     *          the method.
+     * @param   index
+     *          the index of the parameter.
+     * @return  the name of the type, or null if it is unknown, such as when the
+     *          compiler is not javac.
+     */
+    String getSourceType (ExecutableElement method, int index)
+    {
+        Trees trees = getTrees ();
+        TreePath path = trees == null ? null : trees.getPath (method);
+        if (path == null || !(path.getLeaf () instanceof MethodTree))
+        {
+            return null;
+        }
+        return new SourceTypeNames (trees, path).get (((MethodTree)path.getLeaf ()).getParameters ().get (index));
+    }
+
+    /**
      * Gets the compiler's syntax tree API.
      *
      * @return  the trees, or null if the compiler is not javac (Eclipse's compiler, for example).

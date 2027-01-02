@@ -78,6 +78,19 @@ on a ``@Rule``; see :ref:`parser-conflicts`. ``-Aquiet`` turns them off. With
    CookCC 0.4.3 and earlier print such errors without failing ``javac``, and
    report errors in ``@Lexs`` and ``@Rules`` on line 0.
 
+Other annotation processors
+---------------------------
+
+If you name the processors with ``-processor``, list CookCC last. It claims the
+annotations of its grammars, and ``javac`` may not call the processors after it.
+
+A rule method can have parameters whose classes another processor writes, such as
+``Node<String>``. Import such a class by its name. With an import such as
+``import nodes.*``, CookCC cannot know its package, and the generated class does not
+compile. Classes in the package of the grammar need no import. For a class nested in one of
+them, such as ``Stack.Nested<String>``, import the outer class too: the generated class can
+import another class with its name, such as ``java.util.Stack``.
+
 Gradle and other build tools
 ----------------------------
 

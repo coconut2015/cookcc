@@ -4,4 +4,5 @@ full 0
 outer pkg.Collection$Nested
 hidden first
 inherited external.Hidden$Nested
+inner 0
 abc first 0 second 5 6

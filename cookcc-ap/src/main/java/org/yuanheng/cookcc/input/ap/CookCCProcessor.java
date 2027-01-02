@@ -343,7 +343,60 @@ public class CookCCProcessor implements Processor
         {
             return null;
         }
-        return new SourceTypeNames (trees, path).get (((MethodTree)path.getLeaf ()).getParameters ().get (index));
+        return new SourceTypeNames (trees, path).get (((MethodTree)path.getLeaf ()).getParameters ().get (index), isOverloaded (method));
+    }
+
+    /**
+     * Checks if the class of a method has another method with the same name, which a
+     * call can also mean if the arguments do not have type arguments.
+     */
+    private boolean isOverloaded (ExecutableElement method)
+    {
+        for (Element member : m_elementUtils.getAllMembers ((TypeElement)method.getEnclosingElement ()))
+        {
+            if (member.getKind () == ElementKind.METHOD && member != method && member.getSimpleName ().equals (method.getSimpleName ()) &&
+                isAmbiguous ((ExecutableElement)member, method.getParameters ()))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks if a method accepts arguments without type arguments, but may not accept them
+     * with type arguments.
+     */
+    private boolean isAmbiguous (ExecutableElement method, List<? extends VariableElement> arguments)
+    {
+        List<? extends VariableElement> parameters = method.getParameters ();
+        // also for a varargs method, since Java prefers a method that fits without varargs
+        if (parameters.size () != arguments.size ())
+        {
+            return false;
+        }
+        boolean generic = false;
+        for (int i = 0; i < parameters.size (); ++i)
+        {
+            TypeMirror type = arguments.get (i).asType ();
+            TypeMirror argument = m_typeUtils.erasure (type);
+            TypeMirror parameterType = parameters.get (i).asType ();
+            TypeMirror parameter = m_typeUtils.erasure (parameterType);
+            // nothing is known about a class that does not exist yet
+            if (MissingTypes.isUsed (argument) || MissingTypes.isUsed (parameter))
+            {
+                generic = true;
+                continue;
+            }
+            // the erasure of a type variable has only its first bound
+            if (!m_typeUtils.isAssignable (argument, parameter) && !m_typeUtils.isAssignable (type, parameter))
+            {
+                return false;
+            }
+            // type arguments do not matter for a parameter without them, such as an Object
+            generic |= !m_typeUtils.isSameType (parameterType, parameter);
+        }
+        return generic;
     }
 
     /**

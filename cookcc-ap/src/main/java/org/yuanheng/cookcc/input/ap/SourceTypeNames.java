@@ -22,8 +22,11 @@ import java.util.Set;
 
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
+import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
+import javax.lang.model.type.TypeMirror;
 
 import com.sun.source.tree.*;
 import com.sun.source.util.TreePath;
@@ -36,8 +39,11 @@ import com.sun.source.util.Trees;
  * It is for classes that do not exist yet.  The compiler does not know their
  * packages, and has no name at all for one with type arguments.
  * <p>
- * The name is the erasure, without type arguments.  A cast does not need them, and
- * they can have types that the generated class cannot name, such as type variables.
+ * The name is the erasure, since a cast does not need the type arguments, and the generated
+ * class cannot name all of them.  It has the type arguments only if the method has the same
+ * name as another one and Java needs them to choose the method.  It is the erasure there too
+ * if one of them is a type variable, if the generated class cannot use it,
+ * or if it is not certain which class it is.
  *
  * @author  Heng Yuan
  */
@@ -47,7 +53,9 @@ class SourceTypeNames
     private final TreePath m_method;
     /** the type variables whose bounds were used; one can have itself as the bound by mistake */
     private final Set<TypeParameterTree> m_variables = new HashSet<TypeParameterTree> ();
-    /** the type has a node that is not handled */
+    /** write the type arguments too */
+    private boolean m_withArguments;
+    /** the type has a part that cannot be written */
     private boolean m_unknown;
 
     /**
@@ -67,10 +75,21 @@ class SourceTypeNames
      *
      * @param   parameter
      *          the parameter.
+     * @param   overloaded
+     *          whether Java needs the type arguments to choose the method.
      * @return  the name of its type, or null if it is unknown.
      */
-    String get (VariableTree parameter)
+    String get (VariableTree parameter, boolean overloaded)
     {
+        String name = overloaded ? getName (parameter, true) : null;
+        return name == null ? getName (parameter, false) : name;
+    }
+
+    private String getName (VariableTree parameter, boolean withArguments)
+    {
+        m_withArguments = withArguments;
+        m_unknown = false;
+        m_variables.clear ();
         String name = getName (new TreePath (m_method, parameter), parameter.getType (), false);
         return m_unknown ? null : name;
     }
@@ -96,6 +115,13 @@ class SourceTypeNames
         if (tree instanceof MemberSelectTree)
         {
             Tree expression = ((MemberSelectTree)tree).getExpression ();
+            checkAccess (m_trees.getElement (path));
+            if (m_withArguments && isParameterized (expression))
+            {
+                // an inner class of a class with type arguments
+                return getName (path, expression, true) + "." + ((MemberSelectTree)tree).getIdentifier ();
+            }
+            checkClass (path);
             // The first part of a package can have the name of a static import, which is not meant
             // here.  A nested class keeps the class before it, since it can be an inherited one
             // whose own outer class is not accessible.
@@ -109,7 +135,8 @@ class SourceTypeNames
         }
         if (tree instanceof ParameterizedTypeTree)
         {
-            return getName (path, ((ParameterizedTypeTree)tree).getType (), isPrefix);
+            String name = getName (path, ((ParameterizedTypeTree)tree).getType (), isPrefix);
+            return m_withArguments ? name + getArguments (path, ((ParameterizedTypeTree)tree).getTypeArguments ()) : name;
         }
         if (tree instanceof ArrayTypeTree)
         {
@@ -121,6 +148,10 @@ class SourceTypeNames
             }
             return name + "[]";
         }
+        if (tree instanceof PrimitiveTypeTree)
+        {
+            return tree.toString ();
+        }
         Tree type = getUnderlyingType (tree);
         if (type != null)
         {
@@ -128,6 +159,82 @@ class SourceTypeNames
         }
         m_unknown = true;
         return "";
+    }
+
+    private String getArguments (TreePath path, List<? extends Tree> types)
+    {
+        StringBuilder buffer = new StringBuilder ("<");
+        for (Tree type : types)
+        {
+            buffer.append (buffer.length () == 1 ? "" : ",").append (getArgument (path, type));
+        }
+        return buffer.append (">").toString ();
+    }
+
+    private String getArgument (TreePath parent, Tree tree)
+    {
+        Tree type = getUnderlyingType (tree);
+        if (type != null)
+        {
+            return getArgument (new TreePath (parent, tree), type);
+        }
+        if (!(tree instanceof WildcardTree))
+        {
+            return getName (parent, tree, false);
+        }
+        Tree bound = ((WildcardTree)tree).getBound ();
+        if (bound == null)
+        {
+            return "?";
+        }
+        String keyword = tree.getKind () == Tree.Kind.SUPER_WILDCARD ? "? super " : "? extends ";
+        return keyword + getName (new TreePath (parent, tree), bound, false);
+    }
+
+    private static boolean isParameterized (Tree tree)
+    {
+        Tree type = getUnderlyingType (tree);
+        return type == null ? tree instanceof ParameterizedTypeTree : isParameterized (type);
+    }
+
+    /**
+     * Checks if the generated class can use a class.  If not, the type arguments cannot be
+     * written.
+     */
+    private void checkAccess (Element element)
+    {
+        if (!m_withArguments || !(element instanceof TypeElement) || element.getModifiers ().contains (Modifier.PUBLIC))
+        {
+            return;
+        }
+        Element grammar = m_trees.getElement (m_method.getParentPath ());
+        TypeMirror parent = ((TypeElement)grammar).getSuperclass ();
+        // the parent class of the grammar is the generated class, which can be in another package
+        Element generated = parent.getKind () == TypeKind.DECLARED ? ((DeclaredType)parent).asElement () : grammar;
+        m_unknown |= element.getModifiers ().contains (Modifier.PRIVATE) || !getPackage (element).equals (getPackage (generated));
+    }
+
+    private static Element getPackage (Element element)
+    {
+        while (element.getKind () != ElementKind.PACKAGE)
+        {
+            element = element.getEnclosingElement ();
+        }
+        return element;
+    }
+
+    /**
+     * Checks for an inner class that is written without the type arguments of the classes
+     * around it.  Its name alone is a raw type, which is not the type of the parameter.
+     */
+    private void checkClass (TreePath path)
+    {
+        Element element = m_trees.getElement (path);
+        while (m_withArguments && element instanceof TypeElement && !element.getModifiers ().contains (Modifier.STATIC))
+        {
+            element = element.getEnclosingElement ();
+            m_unknown |= element instanceof TypeElement && !((TypeElement)element).getTypeParameters ().isEmpty ();
+        }
     }
 
     /**
@@ -170,11 +277,23 @@ class SourceTypeNames
         Element element = m_trees.getElement (path);
         if (element != null && element.getKind () == ElementKind.TYPE_PARAMETER)
         {
+            if (m_withArguments)
+            {
+                // the generated class does not have the type variable
+                m_unknown = true;
+                return "";
+            }
             return getBound (path, name);
         }
+        checkClass (path);
         String existing = getExistingName (path);
         if (existing != null)
         {
+            // the full name has all the classes around it
+            for (Element e = element; e instanceof TypeElement; e = e.getEnclosingElement ())
+            {
+                checkAccess (e);
+            }
             return existing;
         }
         CompilationUnitTree unit = path.getCompilationUnit ();
@@ -183,8 +302,15 @@ class SourceTypeNames
             String imported = tree.getQualifiedIdentifier ().toString ();
             if (imported.endsWith ("." + name) && (!tree.isStatic () || isOwnerMissing (unit, tree)))
             {
+                // a static import can also be a field or a method
+                m_unknown |= m_withArguments && tree.isStatic ();
                 return imported;
             }
+        }
+        // The first part of a full name usually starts with a small letter.
+        if (m_withArguments && (isPrefix ? Character.isUpperCase (name.charAt (0)) : isHidden (path)))
+        {
+            m_unknown = true;
         }
         if (isPrefix || unit.getPackageName () == null)
         {
@@ -194,6 +320,52 @@ class SourceTypeNames
         // The generated class imports some classes, such as java.util.Stack, so the simple
         // name of a class of the same package is not enough.
         return unit.getPackageName () + "." + name;
+    }
+
+    /**
+     * Checks if a class that does not exist yet can be in a place that the source
+     * does not tell: the package of an import such as <code>import nodes.*</code>, or
+     * a parent class that does not exist yet either.
+     */
+    private boolean isHidden (TreePath use)
+    {
+        for (ImportTree tree : use.getCompilationUnit ().getImports ())
+        {
+            String name = tree.getQualifiedIdentifier ().toString ();
+            // no processor writes classes in these packages
+            if (name.endsWith (".*") && !name.startsWith ("java.") && !name.startsWith ("org.yuanheng.cookcc."))
+            {
+                return true;
+            }
+        }
+        for (TreePath path = use; path != null; path = path.getParentPath ())
+        {
+            if (path.getLeaf () instanceof ClassTree)
+            {
+                ClassTree tree = (ClassTree)path.getLeaf ();
+                if (isMissing (path, tree.getExtendsClause ()))
+                {
+                    return true;
+                }
+                for (Tree type : tree.getImplementsClause ())
+                {
+                    if (isMissing (path, type))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isMissing (TreePath parent, Tree type)
+    {
+        if (type instanceof ParameterizedTypeTree)
+        {
+            return isMissing (new TreePath (parent, type), ((ParameterizedTypeTree)type).getType ());
+        }
+        return type != null && getExistingName (new TreePath (parent, type)) == null;
     }
 
     /**

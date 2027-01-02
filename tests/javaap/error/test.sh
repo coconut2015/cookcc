@@ -125,7 +125,17 @@ if ! grep -q "BadParent cannot extend OwnParent, which has @Lexs" ccoutput || ! 
 	cat ccoutput
 	testerror "BadParent.java (class file)"
 fi
-rm -rf classes
+# also if its only annotation does not start a line
+mkdir out
+echo 'class OwnParent extends Object { @Deprecated @org.yuanheng.cookcc.Lex (pattern = "b") void b () {} }' > out/OwnParent.java
+cp out/OwnParent.java classes/OwnParent.java.orig
+"$javac" -proc:none -cp "${COOKCC}" -d classes out/OwnParent.java || testerror "OwnParent.java (one line)"
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:classes" -sourcepath classes -Ad=out BadParent.java > ccoutput 2>&1
+if ! grep -q "BadParent cannot extend OwnParent, which has @Lex," ccoutput || ! cmp -s out/OwnParent.java classes/OwnParent.java.orig; then
+	cat ccoutput
+	testerror "BadParent.java (class file, one line)"
+fi
+rm -rf classes out
 # other output does not replace the class
 "$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet BadParent.java > ccoutput 2>&1 || testerror "BadParent.java (plain)"
 rm -f ccoutput

@@ -63,10 +63,11 @@ class MisplacedAnnotations
         s_tokenNames.put (TokenName.class, "@TokenName");
     }
 
-    private final static Pattern s_comment = Pattern.compile ("(?s)/\\*.*?\\*/");
-    /** an annotation at the start of a line, so not one in a // comment or a string */
-    private final static Pattern s_pattern =
-        Pattern.compile ("(?m)^\\s*@(?:org\\.yuanheng\\.cookcc\\.)?(CookCC(?:Option|Token)|Lexs?|Rules?|Shortcuts?|Ignore|Token(?:Group|Name))\\b");
+    /** comments, strings and characters, without a repeated group that could overflow the stack */
+    private final static Pattern s_text =
+        Pattern.compile ("/\\*(?s:.*?)\\*/|//.*|\"\"\"(?s:.*?)\"\"\"|\".*?(?<!\\\\)(?:\\\\\\\\)*+\"|'.*?(?<!\\\\)(?:\\\\\\\\)*+'");
+    private final static Pattern s_annotation =
+        Pattern.compile ("@\\s*(?:org\\s*\\.\\s*yuanheng\\s*\\.\\s*cookcc\\s*\\.\\s*)?(CookCC(?:Option|Token)|Lex(?:s|Container)?|Rule(?:s|Container)?|Shortcuts?|Ignore|Token(?:Group|Name))\\b");
 
     private final CookCCProcessor m_parent;
     /** the classes that already have an error */
@@ -133,7 +134,7 @@ class MisplacedAnnotations
         }
         // the names are ASCII, so the encoding of the file does not matter
         String source = new String (Files.readAllBytes (file.toPath ()), StandardCharsets.ISO_8859_1);
-        Matcher matcher = s_pattern.matcher (s_comment.matcher (source).replaceAll (""));
+        Matcher matcher = s_annotation.matcher (s_text.matcher (source).replaceAll (" "));
         return matcher.find () ? "@" + matcher.group (1) : null;
     }
 

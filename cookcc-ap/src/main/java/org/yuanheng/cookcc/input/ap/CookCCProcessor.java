@@ -674,6 +674,21 @@ public class CookCCProcessor implements Processor
         }
     }
 
+    /**
+     * Checks if CookCC reads the annotations of an enum.
+     *
+     * @param   typeElem
+     *          the enum.
+     * @return  true if its tokens are known, or if it is not known whether they are used, since the
+     *          class around it has an error.
+     */
+    boolean isTokenEnum (TypeElement typeElem)
+    {
+        Element owner = typeElem.getEnclosingElement ();
+        return m_tokens.containsKey (typeElem.getQualifiedName ().toString ()) ||
+               owner.getAnnotation (CookCCOption.class) != null && !m_docs.containsKey (((TypeElement)owner).getQualifiedName ().toString ());
+    }
+
     public void visit (Element elem)
     {
         if (elem.getKind () == ElementKind.ENUM)

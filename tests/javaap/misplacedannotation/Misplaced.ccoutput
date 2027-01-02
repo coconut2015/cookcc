@@ -1,19 +1,25 @@
-Misplaced.java:54: error: @CookCCOption must be on a class.
+Misplaced.java:76: error: @CookCCOption must be on a class.
 @CookCCOption
 ^
-Misplaced.java:61: error: @CookCCOption must be on a class.
+Misplaced.java:83: error: @CookCCOption must be on a class.
 @CookCCOption
 ^
-Misplaced.java:72: error: @CookCCToken must be on an enum.
+Misplaced.java:94: error: @CookCCToken must be on an enum.
 @CookCCToken
 ^
-Misplaced.java:75: error: @TokenGroup must be on an enum constant.
+Misplaced.java:40: error: @TokenGroup has no effect, since Misplaced.Modes does not have @CookCCToken.
+        @TokenGroup
+        ^
+Misplaced.java:55: error: @TokenGroup has no effect, since Unused does not have @CookCCToken.
     @TokenGroup
     ^
-Misplaced.java:76: error: @TokenName must be on an enum constant.
+Misplaced.java:97: error: @TokenGroup must be on an enum constant.
+    @TokenGroup
+    ^
+Misplaced.java:98: error: @TokenName must be on an enum constant.
     @TokenName ("plus")
     ^
-Misplaced.java:44: error: @Lex has no effect, since Base does not have @CookCCOption.  CookCC reads only the methods of a class that has it.
+Misplaced.java:66: error: @Lex has no effect, since Base does not have @CookCCOption.  CookCC reads only the methods of a class that has it.
     void number ()
          ^
 Misplaced.java:28: error: @Shortcut must be on a method.
@@ -22,4 +28,4 @@ Misplaced.java:28: error: @Shortcut must be on a method.
 Misplaced.java:25: error: @Ignore must be on a method.
 @Ignore (list = "WORD")
 ^
-8 errors
+10 errors

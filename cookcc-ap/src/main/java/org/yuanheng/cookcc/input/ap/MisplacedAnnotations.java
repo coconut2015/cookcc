@@ -60,6 +60,8 @@ class MisplacedAnnotations
     private final CookCCProcessor m_parent;
     /** the classes that already have an error */
     private final Set<Element> m_classes = new HashSet<Element> ();
+    /** the classes that have an error from elsewhere */
+    private final Set<Element> m_skipped = new HashSet<Element> ();
     private boolean m_found;
 
     MisplacedAnnotations (CookCCProcessor parent)
@@ -103,14 +105,26 @@ class MisplacedAnnotations
     }
 
     /**
-     * Leaves out the error for a class that already has another one.
+     * Leaves out the errors for a class that already has another one, and for the classes in it.
      *
      * @param   typeElem
      *          the class.
      */
     void skip (TypeElement typeElem)
     {
-        m_classes.add (typeElem);
+        m_skipped.add (typeElem);
+    }
+
+    private boolean isSkipped (Element elem)
+    {
+        for (Element owner = elem; owner != null; owner = owner.getEnclosingElement ())
+        {
+            if (m_skipped.contains (owner))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -139,6 +153,10 @@ class MisplacedAnnotations
                 {
                     error (elem, entry.getKey (), entry.getValue () + (isEnum ? " must be on an enum." : " must be on an enum constant."));
                 }
+                else if (!isEnum && !m_parent.isTokenEnum ((TypeElement)elem.getEnclosingElement ()) && m_classes.add (elem.getEnclosingElement ()))
+                {
+                    error (elem, entry.getKey (), entry.getValue () + " has no effect, since " + elem.getEnclosingElement () + " does not have @CookCCToken.");
+                }
             }
         }
         for (Map.Entry<Class<? extends Annotation>, String> entry : s_names.entrySet ())
@@ -160,7 +178,7 @@ class MisplacedAnnotations
         }
         Element owner = elem.getEnclosingElement ();
         // one error is enough for a class with many patterns and rules
-        if (owner.getAnnotation (CookCCOption.class) == null && m_classes.add (owner))
+        if (owner.getAnnotation (CookCCOption.class) == null && !isSkipped (owner) && m_classes.add (owner))
         {
             error (elem, annotation, name + " has no effect, since " + owner + " does not have @CookCCOption.  CookCC reads only the methods of a class that has it.");
         }

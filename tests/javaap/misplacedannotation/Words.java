@@ -53,14 +53,21 @@ public class Words extends Lexer
         Words words = new Words ();
         words.setInput (new FileInputStream (args[0]));
         words.yyLex ();
+        Inner inner = new Inner ();
+        inner.setInput (new FileInputStream (args[0]));
+        inner.yyLex ();
+        System.out.println (inner.m_count + " characters");
     }
 
     @CookCCOption
     static class Inner extends InnerLexer
     {
+        private int m_count;
+
         @Lex (pattern = ".|\\n")
         void any ()
         {
+            ++m_count;
         }
 
         @Lex (pattern = "<<EOF>>")

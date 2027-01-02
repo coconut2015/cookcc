@@ -23,4 +23,13 @@ public class OwnParent extends CookCCByte
     void b ()
     {
     }
+
+    // its @Lex does not get an error of its own
+    static class Inner
+    {
+        @Lex (pattern = "d")
+        void d ()
+        {
+        }
+    }
 }

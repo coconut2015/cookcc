@@ -28,10 +28,32 @@ public class Misplaced extends Lexer
     @Shortcut (name = "digit", pattern = "[0-9]")
     final static int DIGITS = 1;
 
+    enum Token
+    {
+        @TokenGroup
+        WORD
+    }
+
+    // CookCC reads only the first enum, unless another one has @CookCCToken
+    enum Modes
+    {
+        @TokenGroup
+        FAST
+    }
+
     @Lex (pattern = ".|\\n")
     void any ()
     {
     }
+}
+
+enum Unused
+{
+    @TokenName ("a")
+    A,
+
+    @TokenGroup
+    B
 }
 
 /**

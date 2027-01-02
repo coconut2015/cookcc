@@ -104,7 +104,7 @@ cp Parser.java.orig Parser.java
 
 # a grammar cannot extend a class with patterns or another grammar, since the generated class
 # would replace it
-apt_error_only BadParent.java "BadParent.java:20: error: BadParent cannot extend OwnParent, which has @Lexs, since CookCC would replace it with the generated class."
+apt_error_only BadParent.java "BadParent.java:20: error: BadParent cannot extend OwnParent, which has @Lex, since CookCC would replace it with the generated class."
 grep -q '@Lex ' OwnParent.java || testerror "BadParent.java (OwnParent.java is replaced)"
 apt_error_only BadGrammarParent.java "BadGrammarParent.java:20: error: BadGrammarParent cannot extend BadParent, which has @CookCCOption, since CookCC would replace it with the generated class."
 grep -q '@Lex ' BadParent.java || testerror "BadGrammarParent.java (BadParent.java is replaced)"

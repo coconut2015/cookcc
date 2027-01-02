@@ -36,7 +36,7 @@ import pkg.Collection;
  * @author  Heng Yuan
  */
 @CookCCOption
-public class Packaged<V, W extends First<String>> extends Parser
+public class Packaged<V, W extends First<String>, X extends W> extends Parser
 {
     @CookCCToken
     static enum Token
@@ -104,7 +104,7 @@ public class Packaged<V, W extends First<String>> extends Parser
         return new later.Second<String> ("second");
     }
 
-    @Rule (lhs = "both", rhs = "task own full outer")
+    @Rule (lhs = "both", rhs = "task own full outer hidden inherited")
     void parseBoth ()
     {
     }
@@ -127,6 +127,26 @@ public class Packaged<V, W extends First<String>> extends Parser
     void parseOwn (W value)
     {
         System.out.println ("own " + value.value);
+    }
+
+    // The bound of X is the W of the class, not the one of the method.
+    @Rule (lhs = "hidden", rhs = "first", args = "1")
+    <W extends Runnable> void parseHidden (X value)
+    {
+        System.out.println ("hidden " + value.value);
+    }
+
+    // Nested is a class of a parent class that is not public.
+    @Rule (lhs = "inherited", rhs = "instance", args = "1")
+    void parseInherited (external.Public.Nested<First<String>> nested)
+    {
+        System.out.println ("inherited " + nested.getClass ().getName ());
+    }
+
+    @Rule (lhs = "instance", rhs = "")
+    external.Public.Nested<First<String>> parseInstance ()
+    {
+        return new external.Public.Nested<First<String>> ();
     }
 
     // later.First.java is not the start of this name.
@@ -157,7 +177,7 @@ public class Packaged<V, W extends First<String>> extends Parser
 
     public static void main (String[] args) throws Exception
     {
-        Packaged<String, First<String>> parser = new Packaged<String, First<String>> ();
+        Packaged<String, First<String>, First<String>> parser = new Packaged<String, First<String>, First<String>> ();
         parser.setInput (new FileInputStream (args[0]));
         parser.yyParse ();
     }

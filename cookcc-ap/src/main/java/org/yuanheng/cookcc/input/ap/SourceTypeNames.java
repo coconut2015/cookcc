@@ -46,7 +46,7 @@ class SourceTypeNames
     private final Trees m_trees;
     private final TreePath m_method;
     /** the type variables whose bounds were used; one can have itself as the bound by mistake */
-    private final Set<String> m_variables = new HashSet<String> ();
+    private final Set<TypeParameterTree> m_variables = new HashSet<TypeParameterTree> ();
     /** the type has a node that is not handled */
     private boolean m_unknown;
 
@@ -95,13 +95,16 @@ class SourceTypeNames
         }
         if (tree instanceof MemberSelectTree)
         {
-            // the first part can have the name of a static import, which is not meant here
+            Tree expression = ((MemberSelectTree)tree).getExpression ();
+            // The first part of a package can have the name of a static import, which is not meant
+            // here.  A nested class keeps the class before it, since it can be an inherited one
+            // whose own outer class is not accessible.
             String name = getExistingName (path);
-            if (name != null)
+            if (name != null && getExistingName (new TreePath (path, expression)) == null)
             {
                 return name;
             }
-            String outer = getName (path, ((MemberSelectTree)tree).getExpression (), true);
+            String outer = getName (path, expression, true);
             return outer + "." + ((MemberSelectTree)tree).getIdentifier ();
         }
         if (tree instanceof ParameterizedTypeTree)
@@ -167,7 +170,7 @@ class SourceTypeNames
         Element element = m_trees.getElement (path);
         if (element != null && element.getKind () == ElementKind.TYPE_PARAMETER)
         {
-            return getBound (name);
+            return getBound (path, name);
         }
         String existing = getExistingName (path);
         if (existing != null)
@@ -207,17 +210,19 @@ class SourceTypeNames
     /**
      * Gets the erasure of a type variable.
      *
+     * @param   use
+     *          the path to the place where it is used, whose closest declaration counts.
      * @param   name
      *          the name of the variable.
      * @return  its bounds.
      */
-    private String getBound (String name)
+    private String getBound (TreePath use, String name)
     {
-        for (TreePath path = m_method; path != null; path = path.getParentPath ())
+        for (TreePath path = use; path != null; path = path.getParentPath ())
         {
             for (TypeParameterTree parameter : getTypeParameters (path.getLeaf ()))
             {
-                if (parameter.getName ().contentEquals (name) && m_variables.add (name))
+                if (parameter.getName ().contentEquals (name) && m_variables.add (parameter))
                 {
                     return getBounds (new TreePath (path, parameter), parameter.getBounds ());
                 }

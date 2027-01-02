@@ -131,9 +131,9 @@ Actions
   Before, only a class with a lexer had it. If the code of such a grammar has a ``reset ()`` of
   its own, ``javac`` reports that it is already defined. Use the generated one, or rename yours.
   The same name in a subclass overrides it, so it has to be ``protected`` or ``public`` and call
-  ``super.reset ()``. If the parent class from ``-extend`` has a ``reset ()``, the generated one
-  replaces it and does not call it, or does not compile if the one of the parent class is
-  ``public`` or ``final``. Rename the one in the parent class, and call both.
+  ``super.reset ()``. If the class inherits a ``reset ()`` from the parent class of ``-extend``,
+  the generated one replaces it without calling it, or does not compile, such as if the inherited
+  one is ``public``. Rename the one in the parent class, and call both.
 - A carriage return, such as ``&#13;`` in an ``.xcc`` file, ends a ``//`` comment in an
   action, as in Java. Before, ``$1`` in the code after it was not replaced.
 - The parser actions of a large grammar are in methods of their own, not in

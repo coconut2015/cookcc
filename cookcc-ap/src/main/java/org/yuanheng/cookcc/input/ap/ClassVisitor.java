@@ -569,6 +569,7 @@ class ClassVisitor
     {
         if (args == null)
             args = "";
+        m_parent.checkArrayBounds (method);
         StringBuffer buffer = new StringBuffer ();
 
         // not the name of the type, which has its annotations

@@ -79,6 +79,11 @@ apt_error_only BadLexsParameter.java "BadLexsParameter.java:10: error: Method sc
 "$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet BadLexParameter.java > ccoutput 2>&1 || testerror "BadLexParameter.java (plain)"
 rm -f ccoutput
 
+# an array whose elements have two bounds, which Java has no cast for
+apt_error_only BadArrayBounds.java "BadArrayBounds.java:38: error: A method with @Rule cannot have a parameter of the type T[], since its elements have several bounds and Java has no cast to such an array.  Use an array of one of them, such as java.lang.Number[]."
+"$javac" $COOKCC_JAVAC_OPTS -proc:only -processor org.yuanheng.cookcc.input.ap.CookCCProcessor -cp "${COOKCC}:." -Alang=plain -Aquiet BadArrayBounds.java > ccoutput 2>&1 || testerror "BadArrayBounds.java (plain)"
+rm -f ccoutput
+
 # a class that does not extend the class to generate, a token enum that does not exist
 apt_error NoSuperClass.java "NoSuperClass.java:4: error: NoSuperClass must extend the class to be generated."
 if [ -e java ]; then

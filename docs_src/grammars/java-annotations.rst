@@ -495,6 +495,9 @@ in the order listed:
    }
 
 The method can have type variables of its own, such as ``<T> void add (List<T> list, T item)``.
+An array of a type variable with several bounds, such as ``T[]`` with
+``<T extends Number & Runnable>``, is an error, since Java has no cast to it. It is fine
+if the first bound has the other ones too.
 
 The value of ``VARIABLE`` is passed as ``var`` and the value of ``expr`` as
 ``expr``. The positions can be in any order, so ``args = "3 1"`` with the

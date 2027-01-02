@@ -23,10 +23,7 @@ import java.util.*;
 import javax.annotation.processing.*;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
-import javax.lang.model.type.IntersectionType;
-import javax.lang.model.type.TypeKind;
-import javax.lang.model.type.TypeMirror;
-import javax.lang.model.type.TypeVariable;
+import javax.lang.model.type.*;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import javax.tools.*;
@@ -247,6 +244,75 @@ public class CookCCProcessor implements Processor
             buffer.append (buffer.length () == 0 ? "" : " & ").append (TypeNames.get (m_typeUtils.erasure (type)));
         }
         return buffer.toString ();
+    }
+
+    /**
+     * Checks that the generated code can call a method with arrays of type
+     * variables.
+     * <p>
+     * The cast for such a parameter is an array of the first bound of the type
+     * variable.  If there are more bounds, the first one has to have them too,
+     * since Java has no cast to an array with several element types.
+     *
+     * @param   method
+     *          the method with a rule.
+     * @throws  IllegalArgumentException
+     *          if it cannot be called.
+     */
+    void checkArrayBounds (ExecutableElement method)
+    {
+        // other output does not have the casts
+        if (!m_javaOutput || isRawCall (method))
+        {
+            return;
+        }
+        for (VariableElement parameter : method.getParameters ())
+        {
+            TypeMirror element = parameter.asType ();
+            boolean array = false;
+            while (element.getKind () == TypeKind.ARRAY || element.getKind () == TypeKind.TYPEVAR)
+            {
+                array |= element.getKind () == TypeKind.ARRAY;
+                element = element.getKind () == TypeKind.ARRAY ? ((ArrayType)element).getComponentType () : ((TypeVariable)element).getUpperBound ();
+            }
+            if (array && element.getKind () == TypeKind.INTERSECTION && !isFirstBoundEnough ((IntersectionType)element))
+            {
+                throw new IllegalArgumentException ("A method with @Rule cannot have a parameter of the type " + TypeNames.get (parameter.asType ()) +
+                                                    ", since its elements have several bounds and Java has no cast to such an array.  Use an array of one of them, such as " +
+                                                    TypeNames.get (m_typeUtils.erasure (parameter.asType ())) + ".");
+            }
+        }
+    }
+
+    /**
+     * Checks if the generated code calls a method of a raw type, since its class
+     * or one around it has type parameters.  Java ignores the bounds then.
+     */
+    private static boolean isRawCall (ExecutableElement method)
+    {
+        Element element = method;
+        while (!element.getModifiers ().contains (Modifier.STATIC) && element.getEnclosingElement () instanceof TypeElement)
+        {
+            element = element.getEnclosingElement ();
+            if (!((TypeElement)element).getTypeParameters ().isEmpty ())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isFirstBoundEnough (IntersectionType type)
+    {
+        TypeMirror first = m_typeUtils.erasure (type.getBounds ().get (0));
+        for (TypeMirror bound : type.getBounds ())
+        {
+            if (!m_typeUtils.isSubtype (first, m_typeUtils.erasure (bound)))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     public String getJavaDoc (Element e)

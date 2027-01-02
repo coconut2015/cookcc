@@ -18,6 +18,14 @@ fi
 
 run Names $v test.input test.output
 
+# a grammar with type parameters of its own
+v=Raw.java
+echo testing $v
+cp Parser.java.orig Parser.java
+apt $v
+compile $v $v
+run Raw $v test.input Raw.output
+
 rm -f Parser.java
 rm -f *.class
 rm -f output

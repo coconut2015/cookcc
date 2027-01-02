@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Heng Yuan
+ * Copyright (c) 2026-2027, Heng Yuan
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,10 +50,17 @@ public class Names extends Parser
     {
     }
 
-    @Rule (lhs = "start", rhs = "first names", args = "1 2")
-    <T> void parseStart (T first, List<T> names)
+    @Rule (lhs = "start", rhs = "first names marks", args = "1 2 3")
+    <T, S extends String & Comparable<String>> void parseStart (T first, List<T> names, S[] marks)
     {
-        System.out.println (names.size () + " names after " + first + ": " + names);
+        // String has the other bound of S, so the cast to String[] is enough
+        System.out.println (names.size () + " names after " + first + ": " + names + marks[0] + marks[1]);
+    }
+
+    @Rule (lhs = "marks", rhs = "")
+    String[] parseMarks ()
+    {
+        return new String[] { "!", "?" };
     }
 
     @Rule (lhs = "first", rhs = "NAME", args = "1")

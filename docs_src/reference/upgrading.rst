@@ -418,6 +418,10 @@ Annotation grammars
   any other ``int`` method does. This is about annotations for types, such as a
   ``@Nullable`` with the target ``TYPE_USE``. Before, the parser went on and
   used the result as the value of the rule. If that is what you need, return ``Integer``.
+- **An array of a type variable with several bounds is an error** as a parameter of a
+  ``@Rule`` method, unless the first bound has the other ones too. Before, the generated
+  class did not compile, or it called another method with the same name, or ``T...`` got
+  the array as its only element. Use an array of one of the bounds, such as ``Number[]``.
 - **The** ``@TreeRule`` **annotation is gone**. It never did anything. Delete it from your
   code. The ``<treerule>`` tag of ``.xcc`` files, which was ignored, is an error like any
   other unknown tag.
